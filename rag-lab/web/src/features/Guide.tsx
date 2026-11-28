@@ -11,8 +11,8 @@ import { previewShows } from '@/state/membership'
 import { downloadRunsCsv, hasFullRun } from '@/state/benchmark'
 import { chatBusy, chatRuns } from '@/state/chatRuns'
 import {
-  chooseGuideStep, EXTRA_IDS, GUIDE_CLOSING, guideStepPart, initialGuideStep, isExtra, nextGuideStep, prevGuideStep,
-  showGuideStep, STEP_IDS, WORKSHOP_IDS, type GuideStepId,
+  chooseGuideStep, EXTRA_IDS, GUIDE_CLOSING, guideStepPart, initialGuideStep, isExtra, nextGuideStep, nextLabel, prevGuideStep,
+  showGuideStep, STEP_IDS, stripExpansion, wayIn, WORKSHOP_IDS, type GuideStepId, type WayLabel,
 } from '@/state/guideSteps'
 import { useT } from '@/i18n'
 import { Badge } from '@/components/ui/badge'
@@ -164,21 +164,32 @@ function askFromGuide(q: string) {
  * after that the current step changes only when the participant moves (no automatic advance).
  */
 export function GuideTracker() {
-  const state = useStore((s) => s)
-  const sticky = state.ui.guideDone
+  const doneNow = useStore(doneNowKey)
+  const sticky = useStore((s) => s.ui.guideDone)
+  const guideStep = useStore((s) => s.ui.guideStep)
   const seeded = useRef(false)
   useEffect(() => {
-    const newly = STEP_IDS.filter((id) => !sticky.includes(id) && STEPS[id].done(state))
+    const live = splitKey(doneNow)
+    const newly = STEP_IDS.filter((id) => !sticky.includes(id) && live.includes(id))
     const patch: Partial<AppState['ui']> = newly.length ? { guideDone: [...sticky, ...newly] } : {}
     if (!seeded.current) {
       seeded.current = true
       const start = initialGuideStep([...sticky, ...newly])
-      if (state.ui.guideStep === 0 && start !== 0) patch.guideStep = start
+      if (guideStep === 0 && start !== 0) patch.guideStep = start
     }
     if (Object.keys(patch).length) setUi(patch)
-  }, [state, sticky])
+  }, [doneNow, sticky, guideStep])
   return null
 }
+
+/**
+ * The steps whose check holds right now, as one string ("sources,split"). Components select this
+ * primitive instead of the whole store, so a streamed token re-renders nothing unless a step's state changes.
+ */
+function doneNowKey(s: AppState): string {
+  return STEP_IDS.filter((id) => STEPS[id].done(s)).join(',')
+}
+const splitKey = (k: string): string[] => (k ? k.split(',') : [])
 
 // ---------------------------------------------------------------- the current step
 
@@ -186,12 +197,17 @@ type StepText = { module?: string; title: string; body: string; action?: string 
 
 /** Everything the strip and the cards show about the current step. */
 function useCurrentStep() {
-  const state = useStore((s) => s)
+  const i = useStore((s) => s.ui.guideStep)
+  const sticky = useStore((s) => s.ui.guideDone)
+  const doneNow = useStore(doneNowKey)
+  const authed = useStore((s) => s.auth.status === 'active')
+  const busy = useStore((s) => chatBusy(s.runs))
+  const hasRuns = useStore((s) => s.bench.runs.length > 0)
   const t = useT()
   const tx = t.shell.guide
-  const i = state.ui.guideStep
   const id = STEP_IDS[i] as GuideStepId | undefined
-  const isDone = (sid: GuideStepId) => state.ui.guideDone.includes(sid) || STEPS[sid].done(state)
+  const live = splitKey(doneNow)
+  const isDone = (sid: GuideStepId) => sticky.includes(sid) || live.includes(sid)
   const part = guideStepPart(i)
   return {
     i,
@@ -205,13 +221,10 @@ function useCurrentStep() {
     extra: isExtra(i),
     part,
     partName: part ? t.shell.parts[part] : '',
-    partNameOf: (k: number) => {
-      const p = guideStepPart(k)
-      return p ? t.shell.parts[p] : ''
-    },
-    authed: state.auth.status === 'active',
-    busy: chatBusy(state.runs),
-    hasRuns: state.bench.runs.length > 0,
+    partNames: t.shell.parts,
+    authed,
+    busy,
+    hasRuns,
     tx,
   }
 }
@@ -225,7 +238,8 @@ function countText(c: Current): string {
 
 /** Back and Next. Next is always enabled (the trainer may skip) and becomes the accent button once the step is done. */
 function StepNav({ c, move, className }: { c: Current; move: (i: number) => void; className?: string }) {
-  const nextLabel = c.i === WORKSHOP_IDS.length - 1 ? c.tx.finish : c.i === GUIDE_CLOSING - 1 ? c.tx.closingLabel : c.tx.next
+  const word = nextLabel(c.i)
+  const label = word === 'finish' ? c.tx.finish : word === 'closing' ? c.tx.closingLabel : c.tx.next
   return (
     <div className={cn('flex shrink-0 items-center gap-2', className)}>
       <Button size="xs" variant="ghost" onClick={() => move(prevGuideStep(c.i))} disabled={c.i === 0} data-testid="step-prev">
@@ -233,7 +247,7 @@ function StepNav({ c, move, className }: { c: Current; move: (i: number) => void
       </Button>
       {!c.closing && (
         <Button size="xs" variant={c.done ? 'accent' : 'outline'} onClick={() => move(nextGuideStep(c.i))} data-testid="step-next">
-          {nextLabel} <ArrowRight />
+          {label} <ArrowRight />
         </Button>
       )}
     </div>
@@ -297,7 +311,7 @@ function ClosingContent({ c, move }: { c: Current; move: (i: number) => void }) 
 }
 
 /** The head line of a step: icon (a tick once done), count, module, title. */
-function StepHead({ c, count, compact }: { c: Current; count?: boolean; compact?: boolean }) {
+function StepHead({ c, count, compact, headingRef }: { c: Current; count?: boolean; compact?: boolean; headingRef?: React.Ref<HTMLHeadingElement> }) {
   const doneLabel = useT().shell.common.status.completed
   const title = c.closing ? c.tx.closingTitle : c.text!.title
   return (
@@ -308,7 +322,7 @@ function StepHead({ c, count, compact }: { c: Current; count?: boolean; compact?
           <span className="font-semibold text-foreground" data-testid={count ? 'step-count' : undefined}>{countText(c)}</span>
           {!compact && c.text?.module && <span className="max-sm:hidden">{c.text.module}</span>}
         </div>
-        <h3 className={cn('font-display font-bold leading-tight', compact ? 'truncate text-[14px]' : 'text-[15px]')}>{title}</h3>
+        <h3 ref={headingRef} tabIndex={headingRef ? -1 : undefined} className={cn('font-display font-bold leading-tight outline-none', compact ? 'truncate text-[14px]' : 'text-[15px]')}>{title}</h3>
       </div>
       {c.done && <Badge variant="ok" className="max-sm:hidden"><Check strokeWidth={3} /> {doneLabel}</Badge>}
     </div>
@@ -326,17 +340,25 @@ export function StepStrip() {
   const [expanded, setExpanded] = useState(false)
   const [overflows, setOverflows] = useState(false)
   const body = useRef<HTMLParagraphElement>(null)
-  // Expanded the first time a step is shown on its own part; collapsed when the step changes otherwise.
+  const section = useRef<HTMLElement>(null)
+  const heading = useRef<HTMLHeadingElement>(null)
+  // Opens by itself the first time a step is shown on its own part (not on a phone), closes when the
+  // step changes otherwise: the rule is stripExpansion in state/guideSteps.ts.
   const seen = useRef(new Set<number>())
   const lastStep = useRef(c.i)
   useEffect(() => {
-    const changed = lastStep.current !== c.i
+    const stepChanged = lastStep.current !== c.i
     lastStep.current = c.i
-    if (part === c.part && !seen.current.has(c.i)) {
-      seen.current.add(c.i)
-      setExpanded(true)
-    } else if (changed) setExpanded(false)
-  }, [c.i, part, c.part])
+    const r = stripExpansion({ step: c.i, stepChanged, part, seen: seen.current.has(c.i), width: window.innerWidth })
+    if (r.markSeen) seen.current.add(c.i)
+    if (r.expanded !== null) setExpanded(r.expanded)
+    // A step change from the strip (Next on the last step disappears) or with the focus lost: the focus goes
+    // to the new step's title, so the keyboard stays in the strip instead of falling to the page.
+    if (stepChanged) {
+      const active = document.activeElement
+      if (!active || active === document.body || section.current?.contains(active)) heading.current?.focus({ preventScroll: true })
+    }
+  }, [c.i, part])
   // "Show all" only when the collapsed text really is cut (measured, so it follows the window width).
   useLayoutEffect(() => {
     const measure = () => {
@@ -348,27 +370,34 @@ export function StepStrip() {
     return () => window.removeEventListener('resize', measure)
   }, [expanded, c.i, compact])
   const move = (i: number) => chooseGuideStep(i)
-  const way = wayIn(c)
+  const go = way(c)
   return (
     <section
+      ref={section}
       aria-label={c.tx.stripAria}
       data-testid="step-strip"
+      data-expanded={!compact && !c.closing && expanded}
       data-guide-step={c.id ?? 'closing'}
       data-done={c.done}
       data-compact={compact}
       className="shrink-0 border-b bg-background px-2 py-1.5 sm:px-4"
     >
+      {/* Read out when the step changes: its count and title. */}
+      <div className="sr-only" aria-live="polite" aria-atomic="true" data-testid="step-announce">
+        {countText(c)}: {c.closing ? c.tx.closingTitle : c.text!.title}
+      </div>
       <div className="mx-auto max-w-[72rem] rounded-xl border-2 border-[var(--yellow)] bg-card px-3 py-2 sm:px-4">
         {compact ? (
           <div className="flex items-center gap-3">
-            <div className="min-w-0 flex-1"><StepHead c={c} count compact /></div>
+            <div className="min-w-0 flex-1"><StepHead c={c} count compact headingRef={heading} /></div>
             {/* The page below shows the step in full with its progress dots; here only the way into the step's part. */}
             {c.closing ? (
               <StepNav c={c} move={move} />
             ) : (
-              <Button size="xs" variant="accent" onClick={() => chooseGuideStep(way.target)} data-testid={way.next ? 'step-next' : 'strip-go'}>
-                <span className="max-sm:hidden">{way.label}</span>
-                <span className="sm:hidden">{way.next ? c.tx.next : c.tx.goShort}</span>
+              <Button size="xs" variant="accent" onClick={() => chooseGuideStep(go.target)} data-testid={go.next ? 'step-next' : 'strip-go'}>
+                <span className="max-sm:hidden">{go.label}</span>
+                {/* Short on a phone; towards the closing card the same word as Next in the full strip. */}
+                <span className="sm:hidden">{go.next ? (go.target === GUIDE_CLOSING ? go.label : c.tx.next) : c.tx.goShort}</span>
                 <ArrowRight />
               </Button>
             )}
@@ -376,7 +405,7 @@ export function StepStrip() {
         ) : (
           <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:gap-4">
             <div className="min-w-0 flex-1 space-y-1.5">
-              <StepHead c={c} count />
+              <StepHead c={c} count headingRef={heading} />
               {c.closing ? (
                 <ClosingContent c={c} move={move} />
               ) : (
@@ -444,24 +473,31 @@ function ProgressDots({ c, pick }: { c: Current; pick: (i: number) => void }) {
   )
 }
 
-/**
- * The Students face's way forward from the Case part: into the current step's part ("Start" on a fresh
- * start, then "Continue with step N (part)"); once the step is done, on to the next step (the accent Next).
- */
-function wayIn(c: Current): { target: number; label: string; next: boolean } {
-  if (c.done) {
-    const target = nextGuideStep(c.i)
-    const label = target === GUIDE_CLOSING ? c.tx.finish : isExtra(target) ? c.tx.openPart(c.partNameOf(target)) : c.tx.continueWith(target + 1, c.partNameOf(target))
-    return { target, label, next: true }
+/** The Students face's way forward (rule in state/guideSteps.ts `wayIn`), in words. */
+function way(c: Current): { target: number; label: string; next: boolean } {
+  const w = wayIn(c.i, c.done, c.doneCount)
+  return { ...w, label: wayWords(c, w.label) }
+}
+function wayWords(c: Current, l: WayLabel): string {
+  const parts = c.partNames
+  switch (l.kind) {
+    case 'start':
+      return c.tx.start
+    case 'finish':
+      return c.tx.finish
+    case 'closing':
+      return c.tx.closingLabel
+    case 'openPart':
+      return c.tx.openPart(parts[l.part])
+    case 'continueWith':
+      return c.tx.continueWith(l.step, parts[l.part])
   }
-  const label = c.extra ? c.tx.openPart(c.partName) : c.i === 0 && c.doneCount === 0 ? c.tx.start : c.tx.continueWith(c.i + 1, c.partName)
-  return { target: c.i, label, next: false }
 }
 
 /** The one current-step card of the Case part: full text, the step's own button, then the way in (Students) or Back / Next (Tech). */
 function StepCard({ c, face, move }: { c: Current; face: 'students' | 'tech'; move: (i: number) => void }) {
   // Tech: the card's button opens the current step's part (Back / Next stay in the tab). Students: the way in, or on.
-  const way = face === 'tech' ? { target: c.i, label: c.tx.openPart(c.partName) } : wayIn(c)
+  const go = face === 'tech' ? { target: c.i, label: c.tx.openPart(c.partName) } : way(c)
   return (
     <section
       data-testid="guide-step-card"
@@ -484,8 +520,8 @@ function StepCard({ c, face, move }: { c: Current; face: 'students' | 'tech'; mo
       {(!c.closing || face === 'tech') && (
         <div className="flex flex-wrap items-center gap-x-3 gap-y-2 border-t border-dashed px-4 py-2.5">
           {!c.closing && (
-            <Button size="sm" variant={face === 'tech' && c.done ? 'outline' : 'accent'} onClick={() => chooseGuideStep(way.target)} data-testid="step-go">
-              {way.label} <ArrowRight />
+            <Button size="sm" variant={face === 'tech' && c.done ? 'outline' : 'accent'} onClick={() => chooseGuideStep(go.target)} data-testid="step-go">
+              {go.label} <ArrowRight />
             </Button>
           )}
           {face === 'tech' && <StepNav c={c} move={move} className="ml-auto" />}

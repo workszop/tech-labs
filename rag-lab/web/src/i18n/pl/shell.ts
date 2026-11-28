@@ -167,7 +167,7 @@ export const shell = {
 
   resetApp: {
     button: 'Reset',
-    aria: 'Zacznij ćwiczenie od nowa',
+    aria: 'Reset: zacznij ćwiczenie od nowa',
     title: 'Zacząć ćwiczenie od nowa?',
     body: 'Usuniemy z tej przeglądarki zaznaczone dokumenty, bazę wektorową, rozmowę, wyniki i własne pytania benchmarku, postęp przewodnika oraz wszystkie ustawienia. Kod dostępu, język i widok zostają. Tego nie da się cofnąć.',
     cancel: 'Anuluj',

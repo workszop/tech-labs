@@ -147,7 +147,7 @@ export const shell = {
 
   resetApp: {
     button: 'Reset',
-    aria: 'Start the exercise again',
+    aria: 'Reset: start the exercise again',
     title: 'Start the exercise again?',
     body: 'This browser will lose the ticked documents, the vector database, the conversation, the benchmark results and your own benchmark questions, the guide progress and all settings. The access code, the language and the view stay. This cannot be undone.',
     cancel: 'Cancel',
