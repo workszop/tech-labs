@@ -556,21 +556,21 @@ Version 2, in force from 1 April 2026. The procedure is owned by Piotr Zielak. I
 
 Approval and distribution
 
-Version 2 replaces version 1 of 1 July 2023. The procedure was prepared by Piotr Zielak, quality and food safety manager, and approved by the plant director.
+Version 2 supersedes version 1, dated 1 July 2023. The procedure was prepared by Piotr Zielak, quality and food safety manager, and approved by the plant director.
 
-The version in the document system is the one that applies. Printed copies hang in the foremen’s office, in the finished goods warehouse and in the laboratory.
+The version in the document system applies; printed copies hang in the foremen’s office, the warehouse and the laboratory.
 
 Purpose and scope
 
 The procedure ensures that a batch in doubt does not go on sale before the quality department has examined it and made a decision.
 
-The procedure applies to finished products from all lines, from the moment the cans are closed in the seamer until they leave the warehouse, and to batches that have already been shipped to customers. It does not apply to raw materials and packaging at receipt: accepting or rejecting them is covered by the “Receiving raw material and packaging” procedure.
+The procedure applies to finished products from all lines, from closing in the seamer until dispatch from the warehouse, and to batches already shipped to customers. It does not apply to raw materials and packaging at receipt: accepting or rejecting them is covered by the “Receiving raw material and packaging” procedure.
 
 Definitions
 
 Batch – cans of one product from one production day and one line, marked with the same batch code. The code format is set out in the “Labeling and batch code” procedure.
 
-Hold – blocking a batch or part of it in the warehouse system with the status “ON HOLD”. A batch on hold must not be shipped, repacked or taken out of zone K.
+Hold – blocking a batch or part of it in the warehouse system with the status “ON HOLD”. A batch on hold must not be shipped or repacked.
 
 Re-sorting – inspecting every can of a batch on hold and separating the defective cans from the good ones.
 
@@ -590,7 +590,7 @@ The warehouse operative marks the pallets with a red label, moves them to zone K
 
 The quality manager or his deputy leads the investigation, signs the decision on form F-12 and communicates it to the warehouse, the sales department and, when the hold followed a complaint, the complaints team.
 
-The plant director decides on a market withdrawal. The logistics and sales departments provide the dispatch and customer data for that decision.
+The plant director decides on a market withdrawal (section “Market withdrawal”).
 
 Hold and release step by step
 
@@ -614,9 +614,9 @@ Pallets on hold are marked with a red label and moved to the separate zone K in 
 
 Reports from the complaints team
 
-Customer reports of a possible food safety hazard, for example a bulging can, are passed to the quality department by the complaints team, within the time set in the “Complaint handling” procedure. This procedure takes effect from the moment the case reaches the quality department.
+Customer reports of a possible food safety hazard, for example a bulging can, are passed to the quality department by the complaints team, within the time set in the “Complaint handling” procedure. This procedure applies from the moment the case is handed over to the quality department.
 
-The 2-hour limit for entering the status “ON HOLD” then runs from the hand-over to the quality department, not from the moment the complaint reached Rybex. The time of the hand-over is entered in the register of batches on hold.
+If the quality department decides on a hold (always for a bulging can, section “Bulging cans”), the 2-hour limit for entering the status “ON HOLD” runs from the hand-over to the quality department, not from the moment the complaint reached Rybex. The time of the hand-over is then entered in the register of batches on hold.
 
 The quality inspector reads the batch code from the report or from the photo of the can bottom. When the case is marked “batch not established”, the quality department looks for the batch in the dispatch system using the trade customer’s WZ dispatch note or invoice number. If that fails, the quality manager decides whether to hold all batches of that product shipped to that customer.
 
@@ -628,7 +628,7 @@ Zone K is an area of the finished goods warehouse fenced off with mesh and marke
 
 The red label shows the batch code, the number of cartons, the date and time of the hold, the reason and the signature of the person who attached it.
 
-Cans isolated after an out-of-tolerance seam check under the “Can seam inspection” procedure are part of a batch on hold. After sterilization they go to zone K together with the other pallets on hold.
+Cans isolated after an out-of-tolerance seam check under the “Can seam inspection” procedure are treated as the held part of their batch. After sterilization they go to zone K.
 
 Batch already at the customer
 
@@ -638,7 +638,7 @@ Market withdrawal
 
 The quality manager prepares the information for the withdrawal decision: the investigation result or its status so far, the number of cartons shipped and the list of customers. The logistics department supplies the list of customers with dispatch dates within 4 hours of the request.
 
-Once a withdrawal has been decided, the sales department notifies the trade customers by phone and by e-mail on the same day. The customer takes the batch off sale and sets it aside for collection. Returned cartons go back to zone K.
+After a withdrawal decision, the sales department notifies the trade customers by phone and e-mail the same day. The customer takes the batch off sale and sets it aside for collection. Returned cartons go back to zone K.
 
 When the product may be a health hazard, the plant director notifies the competent food control authority of the withdrawal. If the batch may have reached consumers, the director agrees a notice to consumers with that authority.
 
@@ -668,7 +668,7 @@ From every batch produced, 6 cans are kept as a retention sample. Samples are st
 
 Storing retention samples
 
-Retention samples are set aside by the quality inspector from the end of the batch’s production run, after drying, and labelled with the batch code. They are kept in the locked sample store next to the laboratory.
+The quality inspector takes the retention samples from the end of the production run, after drying, and labels them with the batch code. They are kept in the locked sample store next to the laboratory.
 
 For a complaint, the quality department first opens a retention sample of the batch concerned and compares it with the customer’s can. The result of the comparison is recorded on form F-12 or, when the batch was not put on hold, in the complaints register.
 
@@ -686,9 +686,9 @@ A bulging can is never opened on the production floor or in the warehouse. It is
 
 Records and retention
 
-The register of batches on hold is kept by the quality department in the warehouse system. Each entry gives the batch code, the date and time of the report and of the hold, who reported it, the reason, the number of pallets and cartons, the number of the F-12 form and the date the status was removed.
+The register of batches on hold is kept by the quality department in the warehouse system. Each entry gives the batch code, the date and time of the report and of the hold, who reported it, the reason, the hand-over time for a complaint, the number of pallets and cartons, any extended deadline, the number of the F-12 form and the date the status was removed.
 
-F-12 forms with their attachments (test results, disposal certificates, customer lists for a withdrawal) are kept by the quality department for 4 years from the decision, which is longer than the longest shelf life of Rybex products.
+F-12 forms with their attachments (test results, disposal certificates, customer lists for a withdrawal) are kept by the quality department for 4 years from the decision.
 
 Related documents
 
@@ -706,7 +706,9 @@ Change history
 
 Version 1, 1 July 2023: first issue. Status “ON HOLD” within 4 hours of the report, a sample of 10 cans from each pallet. A re-sorted batch could be released by the shift manager.
 
-Version 2, 1 April 2026: status within 2 hours, a sample of 20 cans from each pallet, release only by the quality manager or the deputy. For a bulging can, two other batches from the same retort are checked as well. New sections on a batch already at the customer and on market withdrawal.`,
+Version 2, 1 April 2026: status within 2 hours, a sample of 20 cans from each pallet, release only by the quality manager or the deputy. For a bulging can, two other batches from the same retort are checked as well. New sections on a batch already at the customer and on market withdrawal.
+
+Editorial amendment, 1 September 2026, without a new version: references to version 3 of the “Can seam inspection” procedure (isolated cans to zone K, the F-07 card).`,
   },
   {
     id: "proces-03",
@@ -725,7 +727,7 @@ Version 2, in force from 15 January 2025. The procedure is owned by the quality 
 
 Approval and distribution
 
-Version 2 replaces version 1 of 1 June 2021. The procedure was prepared by the quality department and approved by Piotr Zielak, quality and food safety manager. A printed copy hangs by every labeller.
+Version 2 supersedes version 1, dated 1 June 2021. The procedure was prepared by the quality department and approved by Piotr Zielak, quality and food safety manager. A printed copy hangs by every labeller.
 
 Purpose and scope
 
@@ -735,13 +737,13 @@ The procedure covers the code on the can bottom, the labels on the cans and the 
 
 Definitions
 
-Batch code – the batch identifier in the format given in the section “Batch code format”. A batch is the cans of one product from one production day and one line.
+Batch code – the batch identifier in the format given in the section “Batch code format”. A batch is the cans of one product from one production day and one line. The code does not include the product: after a product change during the day, two batches from the same line share one code, so a batch is always identified by its code together with the product name.
 
 Production day – the date on which the shift started. A night shift that ends after midnight keeps printing the code with the date on which it started.
 
 Best-before date – the date after the words “Best before”, until which the product keeps its properties.
 
-Label template – the label design for one product approved by the quality department, with a number and the date of approval.
+Label design – the approved label artwork for one product, approved by the quality department, with a number and the date of approval.
 
 Line log – the record in the line system: the product, the batch code set in the printer, operating hours and stoppages.
 
@@ -753,7 +755,7 @@ The foreman sets the batch code and the best-before date in the printer at the s
 
 The labeller operator loads the labels, checks their position with the template, reconciles the labels at the end of the shift and keeps the entries on the shift card.
 
-The shift manager investigates differences in the label reconciliation. The quality manager approves label templates and decides on cans that cannot be identified.
+The shift manager investigates differences in the label reconciliation. The quality manager approves label designs and decides on cans that cannot be identified.
 
 Batch code format
 
@@ -767,13 +769,13 @@ Printer setting and camera check
 
 The foreman copies the batch code and the best-before date from the production plan. The quality inspector compares the first coded can with the plan and signs the shift card; only then does the line start running product.
 
-When the camera detects an illegible code, the line stops feeding cans. The cans made since the last good reading are set aside and checked one by one, and the illegible ones are sent for re-marking.
+When the camera detects an illegible code, the line stops feeding empty cans. Cans filled and sealed since the last good reading go through sterilization without delay, are checked one by one after drying, and the illegible ones are sent for re-marking.
 
 Printer failure
 
-When the printer stops printing, the operator stops feeding cans and calls the foreman. Cans without a code are set aside in a separate crate marked with the line number and the time of the stop.
+When the printer stops printing, the operator stops feeding empty cans and calls the foreman. Empty cans without a code go back to the feeder once the printer is repaired. Cans without a code that have already been filled are sealed and sterilized without delay in a separate basket, marked with the line number and the time of the stop.
 
-The code of these cans is established from the line log, by the time of the stop, and applied as set out in the section “Re-marking”. The line restarts only after the printer has been repaired and the quality inspector has checked the first can.
+The code of the filled cans is established from the line log, by the time of the stop, and applied after drying as set out in the section “Re-marking”. The line restarts only after the printer has been repaired and the quality inspector has checked the first can.
 
 Best-before date
 
@@ -789,11 +791,11 @@ Label check
 
 The label must not be shifted by more than 2 mm relative to the can axis. This is checked with a template on 5 cans every hour.
 
-Label content and templates
+Label content and designs
 
-The label gives the information required by food labelling law: the product name, the list of ingredients with allergens emphasised, the net weight and the drained net weight, storage conditions, Rybex’s name and address, and the plant’s veterinary identification mark. Fish is an allergen, so it is always emphasised in the list of ingredients.
+The label gives the information required by food labelling law: the product name, the list of ingredients with allergens emphasised, the net weight and the drained net weight, the nutrition declaration, storage conditions, Rybex’s name and address, and the plant’s veterinary identification mark. Fish is an allergen, so it is always emphasised in the list of ingredients.
 
-The quality manager approves a label template after checking it against the product specification. The quality inspector checks every new delivery of labels against the approved template before it goes to the line.
+The quality manager approves a label design after checking it against the product specification. The quality inspector checks every new delivery of labels against the approved design before it goes to the line.
 
 Re-marking
 
@@ -843,7 +845,7 @@ Records and retention
 
 The shift card records the printer setting with the quality inspector’s signature, product changes, re-marking and the label reconciliation. Shift cards and line log printouts are kept by the quality department for 4 years.
 
-Label templates are kept by the quality department in the document system, including withdrawn ones, for 4 years after a template is withdrawn.
+Label designs are kept by the quality department in the document system, including withdrawn ones, for 4 years after a design is withdrawn.
 
 Related documents
 
@@ -878,7 +880,7 @@ Version 4, in force from 1 February 2026. The procedure is owned by the quality 
 
 Approval and distribution
 
-Version 4 replaces version 3 of 1 September 2023. The procedure was prepared by the quality department and approved by Piotr Zielak, quality and food safety manager. A printed copy hangs by each retort.
+Version 4 supersedes version 3, dated 1 September 2023. The procedure was prepared by the quality department and approved by Piotr Zielak, quality and food safety manager. A printed copy hangs by each retort.
 
 Purpose and scope
 
@@ -976,7 +978,7 @@ Retort temperature sensors are calibrated every 6 months and the pressure gauge 
 
 Review of records before release
 
-The quality inspector reviews every cycle printout during the same shift: a program matching the format, temperature and time not below the settings, the reference thermometer readings and the operator’s signature. After the review the inspector signs the batch card.
+The quality inspector reviews every cycle printout during the same shift: a program matching the format, temperature and time not below the settings, the reference thermometer readings and the operator’s signature. The quality inspector treats a printout showing a temperature or time below the settings as a failed cycle (section “Cycle record and failures”). After the review the inspector signs the batch card.
 
 A batch without the quality inspector’s signature on the batch card must not go to labelling or to the finished goods warehouse. This is how a batch is released after a normal cycle; a batch on hold is released only under the “Batch hold and release” procedure.
 
@@ -984,7 +986,7 @@ Checking the sensors between calibrations
 
 In the first cycle of every shift the operator compares the recorder reading with the reference thermometer and enters both readings in the batch log.
 
-When the difference exceeds 0.5°C, the operator does not start another cycle and calls maintenance. The quality inspector puts on hold, under the “Batch hold and release” procedure, the loads sterilized since the last matching comparison.
+When the difference exceeds 0.5°C, the operator does not start another cycle and calls maintenance. The quality inspector puts the loads sterilized since the last matching comparison on hold under the “Batch hold and release” procedure.
 
 Operator training
 
@@ -996,13 +998,13 @@ The batch log, cycle printouts, batch cards, chlorine results and calibration ce
 
 Related documents
 
-“Batch hold and release”: batches blocked after a failed cycle and, for a bulging can, the check of batches sterilized the same day in the same retort.
+“Batch hold and release”: batches blocked after a failed cycle.
 
 “Can seam inspection”: the seam, on which it depends whether the can stays hermetic after sterilization.
 
 “Labeling and batch code”: the batch code on the basket tag and labelling after drying.
 
-Records: settings card KN-3, the batch log, the cycle printout, the batch card, the list of retort operators.
+Records: the settings cards (for 170 g cans, and card KN-3 for 300 g cans), the batch log, the cycle printout, the batch card, the list of retort operators.
 
 Change history
 

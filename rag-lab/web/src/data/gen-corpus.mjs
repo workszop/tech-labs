@@ -198,7 +198,7 @@ const EXT = {
       pl: ['Zatwierdzenie i obieg', [
         'Wersja 2 zastępuje wersję 1 z 1 czerwca 2021. Procedurę przygotował dział jakości, a zatwierdził Piotr Zielak, kierownik działu jakości i bezpieczeństwa żywności. Wydruk wisi przy każdej etykieciarce.']],
       en: ['Approval and distribution', [
-        'Version 2 replaces version 1 of 1 June 2021. The procedure was prepared by the quality department and approved by Piotr Zielak, quality and food safety manager. A printed copy hangs by every labeller.']] },
+        'Version 2 supersedes version 1, dated 1 June 2021. The procedure was prepared by the quality department and approved by Piotr Zielak, quality and food safety manager. A printed copy hangs by every labeller.']] },
     { after: 'Metryka dokumentu',
       pl: ['Cel i zakres', [
         'Procedura ma zapewnić, że każdą puszkę da się przypisać do partii, a przez partię do surowca, cyklu retorty i klientów, oraz że etykieta podaje konsumentowi prawdziwe i pełne informacje.',
@@ -208,17 +208,17 @@ const EXT = {
         'The procedure covers the code on the can bottom, the labels on the cans and the labels on cartons and pallets from production.']] },
     { after: 'Metryka dokumentu',
       pl: ['Definicje', [
-        'Kod partii – oznaczenie partii w formacie podanym w sekcji „Format kodu partii”. Partia to puszki jednego produktu z jednego dnia produkcji i jednej linii.',
+        'Kod partii – oznaczenie partii w formacie podanym w sekcji „Format kodu partii”. Partia to puszki jednego produktu z jednego dnia produkcji i jednej linii. Kod nie zawiera produktu: po zmianie produktu w ciągu dnia dwie partie z tej samej linii mają ten sam kod, dlatego partię wskazuje się zawsze kodem i nazwą produktu.',
         'Dzień produkcji – data rozpoczęcia zmiany. Zmiana nocna, która kończy się po północy, do końca drukuje kod z datą swojego rozpoczęcia.',
         'Data minimalnej trwałości – data poprzedzona napisem „Najlepiej spożyć przed”, do której wyrób zachowuje swoje właściwości.',
         'Wzór etykiety – zatwierdzony przez dział jakości projekt etykiety jednego produktu, z numerem i datą zatwierdzenia.',
         'Dziennik linii – zapis w systemie linii: produkt, kod partii ustawiony w drukarce, godziny pracy i postojów.',
         'Rozliczenie etykiet – porównanie liczby etykiet wydanych, zwróconych i zniszczonych na zmianie z liczbą puszek z licznika linii.']],
       en: ['Definitions', [
-        'Batch code – the batch identifier in the format given in the section “Batch code format”. A batch is the cans of one product from one production day and one line.',
+        'Batch code – the batch identifier in the format given in the section “Batch code format”. A batch is the cans of one product from one production day and one line. The code does not include the product: after a product change during the day, two batches from the same line share one code, so a batch is always identified by its code together with the product name.',
         'Production day – the date on which the shift started. A night shift that ends after midnight keeps printing the code with the date on which it started.',
         'Best-before date – the date after the words “Best before”, until which the product keeps its properties.',
-        'Label template – the label design for one product approved by the quality department, with a number and the date of approval.',
+        'Label design – the approved label artwork for one product, approved by the quality department, with a number and the date of approval.',
         'Line log – the record in the line system: the product, the batch code set in the printer, operating hours and stoppages.',
         'Label reconciliation – comparing the labels issued, returned and destroyed during a shift with the number of cans on the line counter.']] },
     { after: 'Metryka dokumentu',
@@ -229,21 +229,21 @@ const EXT = {
       en: ['Responsibilities', [
         'The foreman sets the batch code and the best-before date in the printer at the start of the shift and at every product change. The quality inspector checks the setting against the production plan.',
         'The labeller operator loads the labels, checks their position with the template, reconciles the labels at the end of the shift and keeps the entries on the shift card.',
-        'The shift manager investigates differences in the label reconciliation. The quality manager approves label templates and decides on cans that cannot be identified.']] },
+        'The shift manager investigates differences in the label reconciliation. The quality manager approves label designs and decides on cans that cannot be identified.']] },
     { after: 'Nanoszenie i kontrola kodu',
       pl: ['Ustawienie drukarki i odczyt kamery', [
         'Brygadzista przepisuje kod partii i datę minimalnej trwałości z planu produkcji. Kontroler jakości porównuje pierwszą zakodowaną puszkę z planem i podpisuje kartę zmiany; dopiero wtedy linia rusza z produktem.',
-        'Gdy kamera wykryje nieczytelny kod, linia zatrzymuje podawanie puszek. Puszki od ostatniego dobrego odczytu odkłada się i przegląda pojedynczo, a nieczytelne kieruje do ponownego znakowania.']],
+        'Gdy kamera wykryje nieczytelny kod, linia zatrzymuje podawanie pustych puszek. Puszki napełnione i zamknięte od ostatniego dobrego odczytu przechodzą sterylizację bez zwłoki, po suszeniu przegląda się je pojedynczo, a nieczytelne kieruje do ponownego znakowania.']],
       en: ['Printer setting and camera check', [
         'The foreman copies the batch code and the best-before date from the production plan. The quality inspector compares the first coded can with the plan and signs the shift card; only then does the line start running product.',
-        'When the camera detects an illegible code, the line stops feeding cans. The cans made since the last good reading are set aside and checked one by one, and the illegible ones are sent for re-marking.']] },
+        'When the camera detects an illegible code, the line stops feeding empty cans. Cans filled and sealed since the last good reading go through sterilization without delay, are checked one by one after drying, and the illegible ones are sent for re-marking.']] },
     { after: 'Nanoszenie i kontrola kodu',
       pl: ['Awaria drukarki', [
-        'Gdy drukarka przestanie drukować, operator zatrzymuje podawanie puszek i wzywa brygadzistę. Puszki bez kodu odkłada się do osobnej skrzyni opisanej numerem linii i godziną zatrzymania.',
-        'Kod tych puszek ustala się z dziennika linii, według godziny zatrzymania, i nanosi według sekcji „Ponowne znakowanie”. Linia rusza dopiero po naprawie drukarki i sprawdzeniu pierwszej puszki przez kontrolera jakości.']],
+        'Gdy drukarka przestanie drukować, operator zatrzymuje podawanie pustych puszek i wzywa brygadzistę. Puste puszki bez kodu wracają na podajnik po naprawie drukarki. Puszki bez kodu, które zdążyły zostać napełnione, zamyka się i sterylizuje bez zwłoki w osobnym koszu, opisanym numerem linii i godziną zatrzymania.',
+        'Kod napełnionych puszek ustala się z dziennika linii, według godziny zatrzymania, i nanosi po suszeniu według sekcji „Ponowne znakowanie”. Linia rusza dopiero po naprawie drukarki i sprawdzeniu pierwszej puszki przez kontrolera jakości.']],
       en: ['Printer failure', [
-        'When the printer stops printing, the operator stops feeding cans and calls the foreman. Cans without a code are set aside in a separate crate marked with the line number and the time of the stop.',
-        'The code of these cans is established from the line log, by the time of the stop, and applied as set out in the section “Re-marking”. The line restarts only after the printer has been repaired and the quality inspector has checked the first can.']] },
+        'When the printer stops printing, the operator stops feeding empty cans and calls the foreman. Empty cans without a code go back to the feeder once the printer is repaired. Cans without a code that have already been filled are sealed and sterilized without delay in a separate basket, marked with the line number and the time of the stop.',
+        'The code of the filled cans is established from the line log, by the time of the stop, and applied after drying as set out in the section “Re-marking”. The line restarts only after the printer has been repaired and the quality inspector has checked the first can.']] },
     { after: 'Data minimalnej trwałości',
       pl: ['Wyliczanie daty minimalnej trwałości', [
         'Datę liczy się od dnia produkcji, z tym samym dniem miesiąca. Na przykład partia RYB-261031-L2, szprot w oleju, ma datę minimalnej trwałości 31.10.2029.',
@@ -253,11 +253,11 @@ const EXT = {
         'For products in other sauces, for example mustard sauce, the shelf life is given in the product specification approved by the quality department. Without a specification the foreman does not set the printer, and production of that product does not start.']] },
     { after: 'Kontrola etykiety',
       pl: ['Treść etykiety i wzory', [
-        'Etykieta podaje informacje wymagane przepisami o znakowaniu żywności: nazwę produktu, wykaz składników z wyróżnionymi alergenami, masę netto i masę netto po odsączeniu, warunki przechowywania, nazwę i adres Rybex oraz weterynaryjny znak identyfikacyjny zakładu. Ryba jest alergenem, więc w wykazie składników zawsze się ją wyróżnia.',
+        'Etykieta podaje informacje wymagane przepisami o znakowaniu żywności: nazwę produktu, wykaz składników z wyróżnionymi alergenami, masę netto i masę netto po odsączeniu, wartość odżywczą, warunki przechowywania, nazwę i adres Rybex oraz weterynaryjny znak identyfikacyjny zakładu. Ryba jest alergenem, więc w wykazie składników zawsze się ją wyróżnia.',
         'Kierownik działu jakości zatwierdza wzór etykiety po porównaniu ze specyfikacją wyrobu. Kontroler jakości porównuje każdą nową dostawę etykiet z zatwierdzonym wzorem, zanim trafi ona na linię.']],
-      en: ['Label content and templates', [
-        'The label gives the information required by food labelling law: the product name, the list of ingredients with allergens emphasised, the net weight and the drained net weight, storage conditions, Rybex’s name and address, and the plant’s veterinary identification mark. Fish is an allergen, so it is always emphasised in the list of ingredients.',
-        'The quality manager approves a label template after checking it against the product specification. The quality inspector checks every new delivery of labels against the approved template before it goes to the line.']] },
+      en: ['Label content and designs', [
+        'The label gives the information required by food labelling law: the product name, the list of ingredients with allergens emphasised, the net weight and the drained net weight, the nutrition declaration, storage conditions, Rybex’s name and address, and the plant’s veterinary identification mark. Fish is an allergen, so it is always emphasised in the list of ingredients.',
+        'The quality manager approves a label design after checking it against the product specification. The quality inspector checks every new delivery of labels against the approved design before it goes to the line.']] },
     { after: 'Ponowne znakowanie',
       pl: ['Jak znakuje się ponownie', [
         'Ponowne znakowanie prowadzi się poza linią, na stanowisku przy etykieciarce, w obecności kontrolera jakości. Kod drukuje się drukarką ręczną na dnie puszki, w tym samym formacie, a krzywą etykietę zdejmuje się i zakłada nową.',
@@ -299,7 +299,7 @@ const EXT = {
         'Wzory etykiet przechowuje dział jakości w systemie dokumentów, także wzory wycofane, przez 4 lata od wycofania wzoru.']],
       en: ['Records and retention', [
         'The shift card records the printer setting with the quality inspector’s signature, product changes, re-marking and the label reconciliation. Shift cards and line log printouts are kept by the quality department for 4 years.',
-        'Label templates are kept by the quality department in the document system, including withdrawn ones, for 4 years after a template is withdrawn.']] },
+        'Label designs are kept by the quality department in the document system, including withdrawn ones, for 4 years after a design is withdrawn.']] },
     { after: 'Rozliczenie etykiet',
       pl: ['Dokumenty powiązane', [
         '„Wstrzymanie i zwolnienie partii”: puszki bez identyfikacji i palety po niewyjaśnionej różnicy w rozliczeniu etykiet.',
@@ -325,7 +325,7 @@ const EXT = {
       pl: ['Zatwierdzenie i obieg', [
         'Wersja 4 zastępuje wersję 3 z 1 września 2023. Procedurę przygotował dział jakości, a zatwierdził Piotr Zielak, kierownik działu jakości i bezpieczeństwa żywności. Wydruk wisi przy każdej retorcie.']],
       en: ['Approval and distribution', [
-        'Version 4 replaces version 3 of 1 September 2023. The procedure was prepared by the quality department and approved by Piotr Zielak, quality and food safety manager. A printed copy hangs by each retort.']] },
+        'Version 4 supersedes version 3, dated 1 September 2023. The procedure was prepared by the quality department and approved by Piotr Zielak, quality and food safety manager. A printed copy hangs by each retort.']] },
     { after: 'Metryka dokumentu',
       pl: ['Cel i zakres', [
         'Sterylizacja niszczy drobnoustroje w zamkniętej puszce, także przetrwalniki bakterii, które wytwarzają jad kiełbasiany. W planie HACCP Rybex sterylizacja jest krytycznym punktem kontroli: błędu popełnionego na tym etapie nie naprawi żaden późniejszy.',
@@ -404,10 +404,10 @@ const EXT = {
         'When the measurement shows no chlorine, the loads chilled since the last good measurement are put on hold under the “Batch hold and release” procedure, and maintenance checks the chlorine dosing unit.']] },
     { after: 'Zwolnienie i wzorcowanie',
       pl: ['Przegląd zapisów przed zwolnieniem', [
-        'Kontroler jakości przegląda każdy wydruk cyklu na tej samej zmianie: program zgodny z formatem, temperatura i czas nie niższe niż w nastawach, odczyty termometru kontrolnego i podpis operatora. Po przeglądzie podpisuje kartę partii.',
+        'Kontroler jakości przegląda każdy wydruk cyklu na tej samej zmianie: program zgodny z formatem, temperatura i czas nie niższe niż w nastawach, odczyty termometru kontrolnego i podpis operatora. Wydruk z temperaturą lub czasem poniżej nastaw kontroler jakości traktuje jak nieudany cykl (sekcja „Zapis cyklu i awarie”). Po przeglądzie podpisuje kartę partii.',
         'Partia bez podpisu kontrolera jakości na karcie partii nie może trafić do etykietowania ani do magazynu wyrobów gotowych. Tak zwalnia się partię po zwykłym cyklu; partię wstrzymaną zwalnia się tylko według procedury „Wstrzymanie i zwolnienie partii”.']],
       en: ['Review of records before release', [
-        'The quality inspector reviews every cycle printout during the same shift: a program matching the format, temperature and time not below the settings, the reference thermometer readings and the operator’s signature. After the review the inspector signs the batch card.',
+        'The quality inspector reviews every cycle printout during the same shift: a program matching the format, temperature and time not below the settings, the reference thermometer readings and the operator’s signature. The quality inspector treats a printout showing a temperature or time below the settings as a failed cycle (section “Cycle record and failures”). After the review the inspector signs the batch card.',
         'A batch without the quality inspector’s signature on the batch card must not go to labelling or to the finished goods warehouse. This is how a batch is released after a normal cycle; a batch on hold is released only under the “Batch hold and release” procedure.']] },
     { after: 'Zwolnienie i wzorcowanie',
       pl: ['Sprawdzanie czujników między wzorcowaniami', [
@@ -415,7 +415,7 @@ const EXT = {
         'Gdy różnica przekracza 0,5°C, operator nie uruchamia kolejnego cyklu i wzywa utrzymanie ruchu. Wsady sterylizowane od ostatniego zgodnego porównania kontroler jakości wstrzymuje według procedury „Wstrzymanie i zwolnienie partii”.']],
       en: ['Checking the sensors between calibrations', [
         'In the first cycle of every shift the operator compares the recorder reading with the reference thermometer and enters both readings in the batch log.',
-        'When the difference exceeds 0.5°C, the operator does not start another cycle and calls maintenance. The quality inspector puts on hold, under the “Batch hold and release” procedure, the loads sterilized since the last matching comparison.']] },
+        'When the difference exceeds 0.5°C, the operator does not start another cycle and calls maintenance. The quality inspector puts the loads sterilized since the last matching comparison on hold under the “Batch hold and release” procedure.']] },
     { after: 'Zwolnienie i wzorcowanie',
       pl: ['Szkolenie operatorów', [
         'Retortę obsługuje tylko operator przeszkolony przez dział jakości i utrzymanie ruchu i wpisany na listę operatorów retorty. Szkolenie powtarza się raz w roku i po każdej nowej wersji procedury; brygadzista nie przydziela do retorty nikogo spoza listy.']],
@@ -428,15 +428,15 @@ const EXT = {
         'The batch log, cycle printouts, batch cards, chlorine results and calibration certificates are kept by the quality department for 4 years. Heat penetration studies are kept for as long as the settings are in use and for 4 years after that.']] },
     { after: 'Zwolnienie i wzorcowanie',
       pl: ['Dokumenty powiązane', [
-        '„Wstrzymanie i zwolnienie partii”: partie zablokowane po nieudanym cyklu, a przy bombażu sprawdzenie partii sterylizowanych tego samego dnia w tej samej retorcie.',
+        '„Wstrzymanie i zwolnienie partii”: partie zablokowane po nieudanym cyklu.',
         '„Kontrola szwu puszki”: szew, od którego zależy, czy puszka pozostanie szczelna po sterylizacji.',
         '„Etykietowanie i kod partii”: kod partii na zawieszce kosza i etykietowanie po suszeniu.',
-        'Zapisy: karta nastaw KN-3, dziennik partii, wydruk cyklu, karta partii, lista operatorów retorty.']],
+        'Zapisy: karty nastaw (dla puszek 170 g i karta KN-3 dla puszek 300 g), dziennik partii, wydruk cyklu, karta partii, lista operatorów retorty.']],
       en: ['Related documents', [
-        '“Batch hold and release”: batches blocked after a failed cycle and, for a bulging can, the check of batches sterilized the same day in the same retort.',
+        '“Batch hold and release”: batches blocked after a failed cycle.',
         '“Can seam inspection”: the seam, on which it depends whether the can stays hermetic after sterilization.',
         '“Labeling and batch code”: the batch code on the basket tag and labelling after drying.',
-        'Records: settings card KN-3, the batch log, the cycle printout, the batch card, the list of retort operators.']] },
+        'Records: the settings cards (for 170 g cans, and card KN-3 for 300 g cans), the batch log, the cycle printout, the batch card, the list of retort operators.']] },
     { after: 'Zwolnienie i wzorcowanie',
       pl: ['Historia zmian', [
         'Wersja 1, 1 marca 2018: pierwsze wydanie, jedna retorta R-1, zapis temperatury ręcznie co 5 minut.',
@@ -454,27 +454,27 @@ const EXT = {
     { after: 'Metryka dokumentu',
       pl: ['Zatwierdzenie i obieg', [
         'Wersja 2 zastępuje wersję 1 z 1 lipca 2023. Procedurę przygotował Piotr Zielak, kierownik działu jakości i bezpieczeństwa żywności, a zatwierdził dyrektor zakładu.',
-        'Obowiązuje wersja z systemu dokumentów. Wydruki wiszą w biurze brygadzistów, w magazynie wyrobów gotowych i w laboratorium.']],
+        'Obowiązuje wersja z systemu dokumentów; wydruki wiszą u brygadzistów, w magazynie i w laboratorium.']],
       en: ['Approval and distribution', [
-        'Version 2 replaces version 1 of 1 July 2023. The procedure was prepared by Piotr Zielak, quality and food safety manager, and approved by the plant director.',
-        'The version in the document system is the one that applies. Printed copies hang in the foremen’s office, in the finished goods warehouse and in the laboratory.']] },
+        'Version 2 supersedes version 1, dated 1 July 2023. The procedure was prepared by Piotr Zielak, quality and food safety manager, and approved by the plant director.',
+        'The version in the document system applies; printed copies hang in the foremen’s office, the warehouse and the laboratory.']] },
     { after: 'Metryka dokumentu',
       pl: ['Cel i zakres', [
-        'Procedura ma zapewnić, że partia, co do której są wątpliwości, nie trafi do sprzedaży, zanim dział jakości jej nie zbada i nie podejmie decyzji.',
+        'Procedura ma zapewnić, że partia, co do której są wątpliwości, nie trafi do sprzedaży, zanim dział jakości ją zbada i podejmie decyzję.',
         'Procedura dotyczy wyrobów gotowych ze wszystkich linii, od zamknięcia puszek w zamykarce do wydania z magazynu, a także partii, które wyjechały już do klientów. Nie dotyczy surowca i opakowań przy przyjęciu: ich przyjęcie albo odesłanie opisuje procedura „Przyjęcie surowca i opakowań”.']],
       en: ['Purpose and scope', [
         'The procedure ensures that a batch in doubt does not go on sale before the quality department has examined it and made a decision.',
-        'The procedure applies to finished products from all lines, from the moment the cans are closed in the seamer until they leave the warehouse, and to batches that have already been shipped to customers. It does not apply to raw materials and packaging at receipt: accepting or rejecting them is covered by the “Receiving raw material and packaging” procedure.']] },
+        'The procedure applies to finished products from all lines, from closing in the seamer until dispatch from the warehouse, and to batches already shipped to customers. It does not apply to raw materials and packaging at receipt: accepting or rejecting them is covered by the “Receiving raw material and packaging” procedure.']] },
     { after: 'Metryka dokumentu',
       pl: ['Definicje', [
         'Partia – puszki jednego produktu z jednego dnia produkcji i jednej linii, oznaczone tym samym kodem partii. Format kodu podaje procedura „Etykietowanie i kod partii”.',
-        'Wstrzymanie – zablokowanie partii albo jej części w systemie magazynowym statusem „WSTRZYMANA”. Wstrzymanej partii nie wolno wydać, przepakować ani wywieźć ze strefy K.',
+        'Wstrzymanie – zablokowanie partii albo jej części w systemie magazynowym statusem „WSTRZYMANA”. Wstrzymanej partii nie wolno wydać ani przepakować.',
         'Przesortowanie – obejrzenie każdej puszki wstrzymanej partii i oddzielenie puszek wadliwych od dobrych.',
         'Bombaż – wybrzuszenie wieczka albo dna puszki, zwykle od gazu, który wytwarzają drobnoustroje. Może świadczyć o niedostatecznej sterylizacji albo o nieszczelnym szwie.',
         'Próbka archiwalna – puszki odłożone z każdej partii do porównań przy reklamacjach i badaniach (sekcja „Próbki archiwalne”).']],
       en: ['Definitions', [
         'Batch – cans of one product from one production day and one line, marked with the same batch code. The code format is set out in the “Labeling and batch code” procedure.',
-        'Hold – blocking a batch or part of it in the warehouse system with the status “ON HOLD”. A batch on hold must not be shipped, repacked or taken out of zone K.',
+        'Hold – blocking a batch or part of it in the warehouse system with the status “ON HOLD”. A batch on hold must not be shipped or repacked.',
         'Re-sorting – inspecting every can of a batch on hold and separating the defective cans from the good ones.',
         'Bulging (blown can) – a swollen end or bottom of a can, usually caused by gas produced by microorganisms. It may indicate insufficient sterilization or a seam that is not hermetic.',
         'Retention sample – cans set aside from every batch for comparison in complaints and investigations (section “Retention samples”).']] },
@@ -485,14 +485,14 @@ const EXT = {
         'Kontroler jakości wprowadza status „WSTRZYMANA” w systemie magazynowym, pobiera próbki i prowadzi rejestr wstrzymanych partii. Jeżeli kontroler jakości nie może tego zrobić w terminie, status wprowadza kierownik zmiany.',
         'Magazynier oznacza palety czerwoną etykietą, przewozi je do strefy K i pilnuje, żeby nikt ich stamtąd nie zabrał.',
         'Kierownik działu jakości albo jego zastępca prowadzi badanie, podpisuje decyzję na formularzu F-12 i zawiadamia o niej magazyn, dział sprzedaży oraz, gdy wstrzymanie wynikło z reklamacji, obsługę reklamacji.',
-        'Dyrektor zakładu decyduje o wycofaniu partii z rynku. Dział logistyki i dział sprzedaży przygotowują dla niego dane o wydaniach i klientach.']],
+        'Dyrektor zakładu decyduje o wycofaniu partii z rynku (sekcja „Wycofanie z rynku”).']],
       en: ['Responsibilities', [
         'Any employee who notices a hazard to the quality or safety of a product reports it to the foreman. They do not need to be certain, and they do not need a superior’s permission.',
         'The foreman immediately informs the shift’s quality inspector and points out the pallets the report concerns.',
         'The quality inspector enters the status “ON HOLD” in the warehouse system, takes the samples and keeps the register of batches on hold. If the quality inspector cannot do so in time, the shift manager enters the status.',
         'The warehouse operative marks the pallets with a red label, moves them to zone K and makes sure nobody takes them away.',
         'The quality manager or his deputy leads the investigation, signs the decision on form F-12 and communicates it to the warehouse, the sales department and, when the hold followed a complaint, the complaints team.',
-        'The plant director decides on a market withdrawal. The logistics and sales departments provide the dispatch and customer data for that decision.']] },
+        'The plant director decides on a market withdrawal (section “Market withdrawal”).']] },
     { after: 'Metryka dokumentu',
       pl: ['Przebieg wstrzymania i zwolnienia', [
         '1. Zgłoszenie. Pracownik zgłasza wątpliwość brygadziście, a brygadzista kontrolerowi jakości. Zgłoszenia klientów przychodzą do działu jakości z obsługi reklamacji (sekcja „Zgłoszenie z obsługi reklamacji”).',
@@ -510,24 +510,24 @@ const EXT = {
         '6. Implementation. The decision is carried out as set out in the section “Form F-12 and carrying out the decision”. Only the quality department removes the status “ON HOLD” in the system.']] },
     { after: 'Wstrzymanie partii',
       pl: ['Zgłoszenie z obsługi reklamacji', [
-        'Zgłoszenia klientów o możliwym zagrożeniu bezpieczeństwa żywności, na przykład o wybrzuszonej puszce, przekazuje do działu jakości obsługa reklamacji, w terminie podanym w procedurze „Obsługa reklamacji”. Ta procedura zaczyna działać w chwili, gdy sprawa trafiła do działu jakości.',
-        'Termin 2 godzin na wprowadzenie statusu „WSTRZYMANA” liczy się wtedy od przekazania sprawy do działu jakości, a nie od wpływu reklamacji do Rybex. Godzinę przekazania wpisuje się do rejestru wstrzymanych partii.',
+        'Zgłoszenia klientów o możliwym zagrożeniu bezpieczeństwa żywności, na przykład o wybrzuszonej puszce, przekazuje do działu jakości obsługa reklamacji, w terminie podanym w procedurze „Obsługa reklamacji”. Tę procedurę stosuje się od chwili przekazania sprawy do działu jakości.',
+        'Jeżeli dział jakości zdecyduje o wstrzymaniu (przy bombażu zawsze, sekcja „Bombaż”), termin 2 godzin na wprowadzenie statusu „WSTRZYMANA” liczy się od przekazania sprawy do działu jakości, a nie od wpływu reklamacji do Rybex. Godzinę przekazania wpisuje się wtedy do rejestru wstrzymanych partii.',
         'Kontroler jakości odczytuje kod partii ze zgłoszenia albo ze zdjęcia dna puszki. Gdy sprawa ma dopisek „partia nieustalona”, dział jakości szuka partii w systemie wysyłek po numerze dokumentu WZ albo faktury klienta handlowego. Jeżeli się nie uda, kierownik działu jakości decyduje, czy wstrzymać wszystkie partie tego produktu wydane temu klientowi.',
         'Decyzję z formularza F-12 dział jakości przekazuje obsłudze reklamacji w dniu jej podpisania. Dopiero wtedy obsługa reklamacji podaje klientowi przyczynę wady.']],
       en: ['Reports from the complaints team', [
-        'Customer reports of a possible food safety hazard, for example a bulging can, are passed to the quality department by the complaints team, within the time set in the “Complaint handling” procedure. This procedure takes effect from the moment the case reaches the quality department.',
-        'The 2-hour limit for entering the status “ON HOLD” then runs from the hand-over to the quality department, not from the moment the complaint reached Rybex. The time of the hand-over is entered in the register of batches on hold.',
+        'Customer reports of a possible food safety hazard, for example a bulging can, are passed to the quality department by the complaints team, within the time set in the “Complaint handling” procedure. This procedure applies from the moment the case is handed over to the quality department.',
+        'If the quality department decides on a hold (always for a bulging can, section “Bulging cans”), the 2-hour limit for entering the status “ON HOLD” runs from the hand-over to the quality department, not from the moment the complaint reached Rybex. The time of the hand-over is then entered in the register of batches on hold.',
         'The quality inspector reads the batch code from the report or from the photo of the can bottom. When the case is marked “batch not established”, the quality department looks for the batch in the dispatch system using the trade customer’s WZ dispatch note or invoice number. If that fails, the quality manager decides whether to hold all batches of that product shipped to that customer.',
         'The quality department passes the decision on form F-12 to the complaints team on the day it is signed. Only then does the complaints team tell the customer the cause of the defect.']] },
     { after: 'Wstrzymanie partii',
       pl: ['Strefa K i oznaczenie palet', [
         'Strefa K to pole w magazynie wyrobów gotowych odgrodzone siatką i oznaczone tablicą „PALETY WSTRZYMANE”. Klucz mają magazynier zmiany i dział jakości.',
         'Czerwona etykieta zawiera kod partii, liczbę kartonów, datę i godzinę wstrzymania, powód i podpis osoby, która ją założyła.',
-        'Puszki odizolowane po wyniku kontroli szwu poza normą, według procedury „Kontrola szwu puszki”, są częścią wstrzymanej partii. Po sterylizacji trafiają do strefy K razem z innymi wstrzymanymi paletami.']],
+        'Puszki odizolowane po wyniku kontroli szwu poza normą, według procedury „Kontrola szwu puszki”, traktuje się jak wstrzymaną część partii. Po sterylizacji trafiają do strefy K.']],
       en: ['Zone K and pallet labels', [
         'Zone K is an area of the finished goods warehouse fenced off with mesh and marked with the sign “PALLETS ON HOLD”. The keys are held by the shift’s warehouse operative and the quality department.',
         'The red label shows the batch code, the number of cartons, the date and time of the hold, the reason and the signature of the person who attached it.',
-        'Cans isolated after an out-of-tolerance seam check under the “Can seam inspection” procedure are part of a batch on hold. After sterilization they go to zone K together with the other pallets on hold.']] },
+        'Cans isolated after an out-of-tolerance seam check under the “Can seam inspection” procedure are treated as the held part of their batch. After sterilization they go to zone K.']] },
     { after: 'Partia u klienta',
       pl: ['Wycofanie z rynku', [
         'Dane do decyzji o wycofaniu przygotowuje kierownik działu jakości: wynik badania albo jego dotychczasowy stan, liczbę wydanych kartonów i listę klientów. Listę klientów z datami wydań dział logistyki przekazuje w ciągu 4 godzin od prośby.',
@@ -535,7 +535,7 @@ const EXT = {
         'Gdy produkt może zagrażać zdrowiu, dyrektor zakładu zawiadamia o wycofaniu właściwy organ urzędowej kontroli żywności. Jeżeli partia mogła trafić do konsumentów, uzgadnia z tym organem komunikat dla konsumentów.']],
       en: ['Market withdrawal', [
         'The quality manager prepares the information for the withdrawal decision: the investigation result or its status so far, the number of cartons shipped and the list of customers. The logistics department supplies the list of customers with dispatch dates within 4 hours of the request.',
-        'Once a withdrawal has been decided, the sales department notifies the trade customers by phone and by e-mail on the same day. The customer takes the batch off sale and sets it aside for collection. Returned cartons go back to zone K.',
+        'After a withdrawal decision, the sales department notifies the trade customers by phone and e-mail the same day. The customer takes the batch off sale and sets it aside for collection. Returned cartons go back to zone K.',
         'When the product may be a health hazard, the plant director notifies the competent food control authority of the withdrawal. If the batch may have reached consumers, the director agrees a notice to consumers with that authority.']] },
     { after: 'Badanie i decyzja',
       pl: ['Formularz F-12 i wykonanie decyzji', [
@@ -555,7 +555,7 @@ const EXT = {
         'Próbki archiwalne odkłada kontroler jakości z końca produkcji partii, po suszeniu, i opisuje je kodem partii. Przechowuje się je w zamykanym magazynie próbek przy laboratorium.',
         'Przy reklamacji dział jakości otwiera najpierw próbkę archiwalną reklamowanej partii i porównuje ją z puszką od klienta. Wynik porównania wpisuje się na formularz F-12, a gdy partii nie wstrzymano, do rejestru reklamacji.']],
       en: ['Storing retention samples', [
-        'Retention samples are set aside by the quality inspector from the end of the batch’s production run, after drying, and labelled with the batch code. They are kept in the locked sample store next to the laboratory.',
+        'The quality inspector takes the retention samples from the end of the production run, after drying, and labels them with the batch code. They are kept in the locked sample store next to the laboratory.',
         'For a complaint, the quality department first opens a retention sample of the batch concerned and compares it with the customer’s can. The result of the comparison is recorded on form F-12 or, when the batch was not put on hold, in the complaints register.']] },
     { after: 'Bombaż',
       pl: ['Partie z tej samej retorty', [
@@ -568,11 +568,11 @@ const EXT = {
         'A bulging can is never opened on the production floor or in the warehouse. It is placed in a sealed bag, labelled with the batch code and where it was found, and handed to the laboratory. The same applies to a can from a customer, whose collection is covered by the “Complaint handling” procedure.']] },
     { after: 'Bombaż',
       pl: ['Zapisy i okres przechowywania', [
-        'Rejestr wstrzymanych partii prowadzi dział jakości w systemie magazynowym. Każdy wpis zawiera kod partii, datę i godzinę zgłoszenia i wstrzymania, osobę zgłaszającą, powód, liczbę palet i kartonów, numer formularza F-12 i datę zdjęcia statusu.',
-        'Formularze F-12 z załącznikami (wyniki badań, protokoły utylizacji, listy klientów przy wycofaniu) przechowuje dział jakości przez 4 lata od decyzji, czyli dłużej niż najdłuższy termin przydatności wyrobów Rybex.']],
+        'Rejestr wstrzymanych partii prowadzi dział jakości w systemie magazynowym. Każdy wpis zawiera kod partii, datę i godzinę zgłoszenia i wstrzymania, osobę zgłaszającą, powód, godzinę przekazania sprawy z reklamacji, liczbę palet i kartonów, przedłużony termin, numer formularza F-12 i datę zdjęcia statusu.',
+        'Formularze F-12 z załącznikami (wyniki badań, protokoły utylizacji, listy klientów przy wycofaniu) przechowuje dział jakości przez 4 lata od decyzji.']],
       en: ['Records and retention', [
-        'The register of batches on hold is kept by the quality department in the warehouse system. Each entry gives the batch code, the date and time of the report and of the hold, who reported it, the reason, the number of pallets and cartons, the number of the F-12 form and the date the status was removed.',
-        'F-12 forms with their attachments (test results, disposal certificates, customer lists for a withdrawal) are kept by the quality department for 4 years from the decision, which is longer than the longest shelf life of Rybex products.']] },
+        'The register of batches on hold is kept by the quality department in the warehouse system. Each entry gives the batch code, the date and time of the report and of the hold, who reported it, the reason, the hand-over time for a complaint, the number of pallets and cartons, any extended deadline, the number of the F-12 form and the date the status was removed.',
+        'F-12 forms with their attachments (test results, disposal certificates, customer lists for a withdrawal) are kept by the quality department for 4 years from the decision.']] },
     { after: 'Bombaż',
       pl: ['Dokumenty powiązane', [
         '„Obsługa reklamacji”: jak i w jakim terminie zgłoszenie klienta o zagrożeniu trafia do działu jakości.',
@@ -589,10 +589,12 @@ const EXT = {
     { after: 'Bombaż',
       pl: ['Historia zmian', [
         'Wersja 1, 1 lipca 2023: pierwsze wydanie. Status „WSTRZYMANA” w ciągu 4 godzin od zgłoszenia, próbka 10 puszek z każdej palety. Partię po przesortowaniu mógł zwolnić kierownik zmiany.',
-        'Wersja 2, 1 kwietnia 2026: status w ciągu 2 godzin, próbka 20 puszek z każdej palety, zwolnienie tylko przez kierownika działu jakości albo zastępcę. Przy bombażu sprawdza się także dwie partie z tej samej retorty. Nowe sekcje o partii u klienta i o wycofaniu z rynku.']],
+        'Wersja 2, 1 kwietnia 2026: status w ciągu 2 godzin, próbka 20 puszek z każdej palety, zwolnienie tylko przez kierownika działu jakości albo zastępcę. Przy bombażu sprawdza się także dwie partie z tej samej retorty. Nowe sekcje o partii u klienta i o wycofaniu z rynku.',
+        'Zmiana redakcyjna, 1 września 2026, bez nowej wersji: odesłania do wersji 3 procedury „Kontrola szwu puszki” (puszki odizolowane do strefy K, karta F-07).']],
       en: ['Change history', [
         'Version 1, 1 July 2023: first issue. Status “ON HOLD” within 4 hours of the report, a sample of 10 cans from each pallet. A re-sorted batch could be released by the shift manager.',
-        'Version 2, 1 April 2026: status within 2 hours, a sample of 20 cans from each pallet, release only by the quality manager or the deputy. For a bulging can, two other batches from the same retort are checked as well. New sections on a batch already at the customer and on market withdrawal.']] },
+        'Version 2, 1 April 2026: status within 2 hours, a sample of 20 cans from each pallet, release only by the quality manager or the deputy. For a bulging can, two other batches from the same retort are checked as well. New sections on a batch already at the customer and on market withdrawal.',
+        'Editorial amendment, 1 September 2026, without a new version: references to version 3 of the “Can seam inspection” procedure (isolated cans to zone K, the F-07 card).']] },
   ],
   // Kontrola szwu puszki, version 3 (Task 3 of the content plan, production folder).
   'PROCES-01': [
