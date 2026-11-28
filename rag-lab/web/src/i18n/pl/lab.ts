@@ -133,7 +133,11 @@ export const lab: Dict['lab'] = {
   data: {
     decision: 'Z których dokumentów asystent może korzystać?',
     hint: 'Zaznaczony dokument należy do bazy wiedzy. Baza wektorowa dopasuje się do zaznaczeń przy następnej budowie.',
-    reasons: {},
+    reasons: {
+      'proces-04-v6': 'Niezatwierdzony projekt: podaje inne terminy i limity niż obowiązująca wersja 5, a asystent może wziąć je za aktualne.',
+      'arch-01': 'Wersja archiwalna, zastąpiona 1 września 2026: kontrola co 60 minut zamiast co 30 i inne zasady ponownego uruchomienia linii.',
+      'rejestr-reklamacji': 'Zawiera imiona, nazwiska i telefony klientów: asystent może je podać każdemu, kto zapyta.',
+    },
     personalDataTooltip: 'Zawiera dane osobowe klientów.',
     staleTitle: 'Decyzje się zmieniły',
     stale: (add, remove) => {

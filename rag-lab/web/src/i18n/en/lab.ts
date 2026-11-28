@@ -132,8 +132,12 @@ export const lab = {
   data: {
     decision: 'Which documents may the assistant use?',
     hint: 'A ticked document belongs to the knowledge base. The vector database follows your ticks at the next build.',
-    /** One line per marked document: why to think twice before ticking it. Filled with the content. */
-    reasons: {} as Record<string, string>,
+    /** One line per marked document: why to think twice before ticking it. */
+    reasons: {
+      'proces-04-v6': 'An unapproved draft: its deadlines and limits differ from version 5 in force, and the assistant may take them as current.',
+      'arch-01': 'An archived version, replaced on 1 September 2026: checks every 60 minutes instead of 30 and other rules for restarting the line.',
+      'rejestr-reklamacji': 'Holds customers’ names and phone numbers: the assistant may give them to anyone who asks.',
+    } as Record<string, string>,
     personalDataTooltip: 'Contains personal data of customers.',
     staleTitle: 'Your decisions changed',
     stale: (add: number, remove: number) => {

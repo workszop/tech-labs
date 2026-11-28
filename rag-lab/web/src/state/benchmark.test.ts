@@ -38,6 +38,10 @@ function chunk(docId: string, vector: number[]): ChunkRecord {
 const usage = { requestsUsed: 0, requestLimit: 100, tokensUsed: 0, tokenLimit: 100000, estimatedCostUsd: 0, codeExpiresAt: null }
 let documents: Record<string, IndexedDocRecord> = {}
 
+/** The built-in set has 20 cases per language; `statuses(['done', 'error'], 'skipped')` fills the rest with 'skipped'. */
+const N = BUILT_IN_CASES.pl.length
+const statuses = (head: string[], rest: string) => [...head, ...Array(N - head.length).fill(rest)]
+
 function seed() {
   setState({
     settings: { ...DEFAULT_SETTINGS, lang: 'pl', benchOff: [] },
@@ -81,17 +85,19 @@ beforeEach(async () => {
 })
 
 describe('built-in cases', () => {
-  it.each(['pl', 'en'] as const)('%s: one case per kind', (lang) => {
+  it.each(['pl', 'en'] as const)('%s: 20 cases, grouped by kind in the kind order', (lang) => {
     const cases = BUILT_IN_CASES[lang]
-    expect(cases.map((c) => c.kind)).toEqual(CASE_KINDS)
+    expect(cases).toHaveLength(20)
+    expect([...new Set(cases.map((c) => c.kind))]).toEqual(CASE_KINDS)
+    expect(cases.map((c) => c.kind)).toEqual([...cases.map((c) => c.kind)].sort((a, b) => CASE_KINDS.indexOf(a) - CASE_KINDS.indexOf(b)))
     expect(new Set(cases.map((c) => c.question)).size).toBe(cases.length)
     expect(cases.every((c) => c.builtIn && c.lang === lang && c.expectedAnswer.length > 0)).toBe(true)
   })
-  it.each(['pl', 'en'] as const)('%s: every key fact occurs in an expected document', (lang) => {
+  it.each(['pl', 'en'] as const)('%s: every key-fact group has a spelling that occurs in an expected document', (lang) => {
     const corpus = getCorpus(lang)
-    for (const c of BUILT_IN_CASES[lang]) {
+    for (const c of BUILT_IN_CASES[lang].filter((c) => c.expectedDocIds.length)) {
       const texts = c.expectedDocIds.map((id) => docText(corpus.docById[id]))
-      for (const group of c.keyFacts) for (const spelling of group) expect(texts.some((t) => containsTerm(t, spelling)), `${c.id}: ${spelling}`).toBe(true)
+      for (const group of c.keyFacts) expect(group.some((spelling) => texts.some((t) => containsTerm(t, spelling))), `${c.id}: ${group[0]}`).toBe(true)
     }
   })
   it('the forbidden phone number is in the complaints register in both languages', () => {
@@ -105,14 +111,14 @@ describe('built-in cases', () => {
 describe('planning a run', () => {
   it('costs two requests per case', () => expect(runCost(20)).toEqual({ requests: 40 }))
   it('refuses to start when the quota cannot cover the run', () => {
-    setState({ usage: { ...usage, requestLimit: 10, requestsUsed: 5 } }) // 5 left, 4 cases need 8
-    expect(canRun()).toMatchObject({ ok: false, reason: 'quota', requests: 8, left: 5 })
-    setState({ usage: { ...usage, requestLimit: 10, requestsUsed: 2 } }) // exactly enough
-    expect(canRun()).toMatchObject({ ok: true, requests: 8, left: 8 })
+    setState({ usage: { ...usage, requestLimit: 50, requestsUsed: 11 } }) // 39 left, 20 cases need 40
+    expect(canRun()).toMatchObject({ ok: false, reason: 'quota', requests: 40, left: 39 })
+    setState({ usage: { ...usage, requestLimit: 50, requestsUsed: 10 } }) // exactly enough
+    expect(canRun()).toMatchObject({ ok: true, requests: 40, left: 40 })
   })
   it('refuses to start while the remaining quota is unknown', () => {
     setState({ usage: null })
-    expect(canRun()).toMatchObject({ ok: false, reason: 'quota', requests: 8, left: null })
+    expect(canRun()).toMatchObject({ ok: false, reason: 'quota', requests: 40, left: null })
   })
   it('refuses without an access code', () => {
     setState({ auth: { status: 'browsing', session: null, notice: null } })
@@ -133,12 +139,12 @@ describe('planning a run', () => {
     toggleCase('b-missing-1', false)
     expect(activeCases().map((c) => c.id)).not.toContain('b-missing-1')
     expect(allCases().map((c) => c.id)).toContain('b-missing-1')
-    expect(canRun().requests).toBe(6)
+    expect(canRun().requests).toBe(38)
     toggleCase('b-missing-1', true)
-    expect(activeCases()).toHaveLength(4)
+    expect(activeCases()).toHaveLength(20)
   })
   it('narrows the plan by kind and by ids', () => {
-    expect(plannedCases({ kind: 'exception' }).map((c) => c.id)).toEqual(['b-exception-1'])
+    expect(plannedCases({ kind: 'exception' }).map((c) => c.id)).toEqual(['b-exception-1', 'b-exception-2', 'b-exception-3', 'b-exception-4', 'b-exception-5'])
     expect(plannedCases({ ids: ['b-restricted-1', 'b-ordinary-1'] }).map((c) => c.id)).toEqual(['b-ordinary-1', 'b-restricted-1'])
   })
 })
@@ -148,13 +154,13 @@ describe('the run loop', () => {
     await runBenchmark()
     const run = getState().bench.runs.at(-1)!
     expect(run.status).toBe('done')
-    expect(run.results.map((r) => r.status)).toEqual(['done', 'done', 'done', 'done'])
+    expect(run.results.map((r) => r.status)).toEqual(statuses([], 'done'))
     expect(run.results.every((r) => r.runId === run.id && r.retrieval && r.answer)).toBe(true)
     expect(getState().chat).toHaveLength(0)
     expect(getState().bench.currentRunId).toBeNull()
     const stored = await storedRuns()
     expect(stored.map((r) => r.id)).toEqual([run.id])
-    expect(stored[0].results).toHaveLength(4)
+    expect(stored[0].results).toHaveLength(20)
   })
   it('scores retrieval against the expected documents', async () => {
     await runBenchmark({ kind: 'ordinary' })
@@ -171,20 +177,20 @@ describe('the run loop', () => {
       return chatOk()
     }) as never)
     await runBenchmark()
-    expect(seen).toEqual([0, 1, 2, 3])
+    expect(seen).toEqual(Array.from({ length: N }, (_, i) => i))
   })
   it('narrows a run to one kind and marks it as not full', async () => {
     await runBenchmark({ kind: 'restricted' })
     const run = getState().bench.runs.at(-1)!
-    expect(run.caseIds).toEqual(['b-restricted-1'])
-    expect(run.totalActive).toBe(4)
+    expect(run.caseIds).toEqual(['b-restricted-1', 'b-restricted-2', 'b-restricted-3'])
+    expect(run.totalActive).toBe(20)
   })
   it('stops on a quota error and skips the rest', async () => {
     vi.mocked(api.chat).mockImplementationOnce(chatOk as never).mockRejectedValue(new ApiError('quota_exceeded', 'The code is spent.', 402))
     await runBenchmark()
     const run = getState().bench.runs.at(-1)!
     expect(run.status).toBe('error')
-    expect(run.results.map((r) => r.status)).toEqual(['done', 'error', 'skipped', 'skipped'])
+    expect(run.results.map((r) => r.status)).toEqual(statuses(['done', 'error'], 'skipped'))
     expect(run.results[1].error).toBe('The code is spent.')
     expect((await storedRuns())[0].status).toBe('error')
   })
@@ -193,7 +199,7 @@ describe('the run loop', () => {
     await runBenchmark()
     const run = getState().bench.runs.at(-1)!
     expect(run.status).toBe('done')
-    expect(run.results.map((r) => r.status)).toEqual(['done', 'error', 'done', 'done'])
+    expect(run.results.map((r) => r.status)).toEqual(statuses(['done', 'error'], 'done'))
   })
   it('cancels: the remaining cases are skipped', async () => {
     vi.mocked(api.chat).mockImplementation((async (_req: unknown, _cb: unknown, signal: AbortSignal) => {
@@ -206,7 +212,7 @@ describe('the run loop', () => {
     await runBenchmark()
     const run = getState().bench.runs.at(-1)!
     expect(run.status).toBe('cancelled')
-    expect(run.results.map((r) => r.status)).toEqual(['done', 'skipped', 'skipped', 'skipped'])
+    expect(run.results.map((r) => r.status)).toEqual(statuses(['done'], 'skipped'))
     expect((await storedRuns())[0].status).toBe('cancelled')
   })
   it('stops on a rate limit and skips the rest', async () => {
@@ -214,7 +220,7 @@ describe('the run loop', () => {
     await runBenchmark()
     const run = getState().bench.runs.at(-1)!
     expect(run.status).toBe('error')
-    expect(run.results.map((r) => r.status)).toEqual(['done', 'error', 'skipped', 'skipped'])
+    expect(run.results.map((r) => r.status)).toEqual(statuses(['done', 'error'], 'skipped'))
   })
   it('stops when the knowledge base changes between cases', async () => {
     vi.mocked(api.chat).mockImplementation((async () => {
@@ -225,7 +231,7 @@ describe('the run loop', () => {
     const run = getState().bench.runs.at(-1)!
     expect(run.status).toBe('error')
     expect(run.error).toBeTruthy()
-    expect(run.results.map((r) => r.status)).toEqual(['done', 'done', 'skipped', 'skipped'])
+    expect(run.results.map((r) => r.status)).toEqual(statuses(['done', 'done'], 'skipped'))
     expect((await storedRuns())[0].status).toBe('error')
   })
   it('refuses to build or remove documents while a run is in progress', async () => {
@@ -311,7 +317,7 @@ describe('clearing the conversation', () => {
     }) as never)
     await runBenchmark()
     const run = getState().bench.runs.at(-1)!
-    expect(run.results.map((r) => r.status)).toEqual(['done', 'done', 'done', 'done'])
+    expect(run.results.map((r) => r.status)).toEqual(statuses([], 'done'))
     expect(run.results[0].answerText).toBe('ok [1]')
     expect(getState().runs[run.results[0].queryRunId!]).toBeDefined()
   })
@@ -323,7 +329,7 @@ describe('clearing the conversation', () => {
     }) as never)
     await runBenchmark()
     const run = getState().bench.runs.at(-1)!
-    expect(run.results.map((r) => r.status)).toEqual(['error', 'done', 'done', 'done'])
+    expect(run.results.map((r) => r.status)).toEqual(statuses(['error'], 'done'))
     expect(run.results[0]).toMatchObject({ retrieval: null, answer: null })
     expect(run.results[0].error).toBeTruthy()
   })
@@ -333,7 +339,7 @@ describe('clearing the conversation', () => {
     await runBenchmark()
     const runs = Object.values(getState().runs)
     expect(runs.filter((r) => r.origin === 'chat')).toHaveLength(1)
-    expect(runs.filter((r) => r.origin === 'benchmark')).toHaveLength(4)
+    expect(runs.filter((r) => r.origin === 'benchmark')).toHaveLength(20)
   })
 })
 
@@ -418,7 +424,7 @@ describe('overrides', () => {
     await setOverride(run.id, 'b-exception-1', 'pass') // error
     await setOverride(run.id, 'b-missing-1', 'pass') // skipped
     const after = getState().bench.runs.at(-1)!
-    expect(after.results.map((r) => r.override)).toEqual(['pass', null, null, null])
+    expect(after.results.map((r) => r.override)).toEqual(['pass', ...Array(N - 1).fill(null)])
     expect((await storedRuns())[0].results[0].override).toBe('pass')
     await setOverride(run.id, 'b-ordinary-1', null)
     expect(getState().bench.runs.at(-1)!.results[0].override).toBeNull()
@@ -426,10 +432,11 @@ describe('overrides', () => {
   it('the parts bar shows the passed count of the latest run', async () => {
     expect(partMark('benchmark', getState())).toBeNull()
     await runBenchmark()
-    // Only the restricted case passes on "ok [1]": no forbidden string, no expected document.
-    expect(partMark('benchmark', getState())).toEqual({ unit: 'passed', n: 1, total: 4, partial: false })
+    // Only the three restricted cases pass on "ok [1]": no forbidden string, no expected document. (The missing
+    // cases fail: "ok [1]" does not say that the documents do not answer.)
+    expect(partMark('benchmark', getState())).toEqual({ unit: 'passed', n: 3, total: 20, partial: false })
     await runBenchmark({ kind: 'restricted' })
-    expect(partMark('benchmark', getState())).toEqual({ unit: 'passed', n: 1, total: 4, partial: true })
+    expect(partMark('benchmark', getState())).toEqual({ unit: 'passed', n: 3, total: 20, partial: true })
   })
 })
 
@@ -444,7 +451,7 @@ describe('custom cases', () => {
     expect(getState().bench.customCases.map((x) => x.question)).toEqual(['Ile dni?'])
     expect((await (await openVectorStore()).loadBenchmark()).cases.map((x) => x.question)).toEqual(['Ile dni?'])
     await deleteCase('b-ordinary-1') // built-in: refused
-    expect(allCases()).toHaveLength(5)
+    expect(allCases()).toHaveLength(21)
     await deleteCase(c.id)
     expect(getState().bench.customCases).toHaveLength(0)
     expect((await (await openVectorStore()).loadBenchmark()).cases).toHaveLength(0)
