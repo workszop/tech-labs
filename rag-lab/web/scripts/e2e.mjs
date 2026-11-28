@@ -124,6 +124,42 @@ await step('A: valid code activates the app in the Students face', async () => {
   assert((await page.getByTestId('view-students').getAttribute('aria-checked')) === 'true', 'the app should open in the Students face')
 })
 
+await step('guide: one step at a time, leading into its part; parts bar without numbers', async () => {
+  // The parts are parts of the stack, not steps: no leading numbers.
+  for (const p of PARTS) {
+    const label = await page.getByTestId(`nav-${p}`).innerText()
+    assert(!/^\s*\d/.test(label), `nav-${p} starts with a number: ${label}`)
+  }
+  // The Case part shows exactly one step card (no list of all steps); the strip is one line there.
+  assert((await page.locator('[data-testid=part-case] [data-testid=guide-step-card]').count()) === 1, 'the Case part should show exactly one step card')
+  assert((await page.locator('[data-testid=part-case] [data-guide-step]').count()) === 1, 'no other step on the Case page')
+  assert((await page.getByTestId('step-strip').getAttribute('data-compact')) === 'true', 'the strip is one line on the Case part')
+  // The quiet marker in the parts bar shows where step 1 works.
+  await page.getByTestId('step-here-data').waitFor()
+  await page.getByTestId('step-go').click()
+  assert((await page.getByTestId('nav-data').getAttribute('aria-current')) === 'page', 'Start should open Data')
+  const strip = page.getByTestId('step-strip')
+  assert(/Step 1 of 7/i.test(await strip.getByTestId('step-count').innerText()), 'the strip shows step 1 of 7 on Data')
+  assert((await strip.getAttribute('data-guide-step')) === 'sources', 'step 1 is "sources"')
+  await strip.getByTestId('step-next').click()
+  assert((await strip.getAttribute('data-guide-step')) === 'outdated', 'Next moves to step 2')
+  assert((await page.getByTestId('nav-data').getAttribute('aria-current')) === 'page', 'step 2 stays on Data')
+  await strip.getByTestId('step-next').click()
+  assert((await strip.getAttribute('data-guide-step')) === 'split', 'Next moves to step 3')
+  assert((await page.getByTestId('nav-vectors').getAttribute('aria-current')) === 'page', 'step 3 lands on Vector database')
+  // Back to the first step for the rest of the run; nothing was done, so nothing is ticked.
+  await strip.getByTestId('step-prev').click()
+  await strip.getByTestId('step-prev').click()
+  assert((await strip.getAttribute('data-guide-step')) === 'sources' && (await strip.getAttribute('data-done')) === 'false', 'back at step 1, not ticked')
+  // The Tech face is for looking under the hood: no strip; its Guide tab shows the same single card.
+  await face('tech')
+  assert((await page.getByTestId('step-strip').count()) === 0, 'no strip in the Tech face')
+  await nav('case')
+  await page.getByTestId('tab-guide').click()
+  assert((await page.locator('[data-testid=part-case] [data-testid=guide-step-card]').count()) === 1, 'the Guide tab shows one step card')
+  await face('students')
+})
+
 await step('C: select three documents and build a real vector index', async () => {
   await tick(['Complaint handling', 'Batch hold and release', 'Can seam inspection'])
   await build()
@@ -193,7 +229,8 @@ await step('guide button shows the guide in both faces without changing the face
     await nav('generator')
     await guideButton().click()
     assert((await viewOf('case')) === v, `the face changed from ${v}`)
-    await page.locator('[data-guide-step=sources]').waitFor()
+    await page.locator('[data-testid=part-case] [data-testid=guide-step-card]').waitFor()
+    assert((await page.locator('[data-testid=part-case] [data-testid=guide-step-card]').count()) === 1, 'one step card')
     if (v === 'tech') assert((await page.getByTestId('tab-guide').getAttribute('data-state')) === 'active', 'Guide tab not selected')
   }
   await face('students')
@@ -340,11 +377,12 @@ await step('R: Reset (header) erases the work and starts the exercise again; a r
   const check = async (when) => {
     assert((await page.getByTestId('nav-case').getAttribute('aria-current')) === 'page', `${when}: the Case part should be open`)
     for (const p of ['data', 'vectors', 'benchmark']) assert((await page.getByTestId(`mark-${p}`).count()) === 0, `${when}: the ${p} mark should be gone`)
-    // The view is the participant's: still Tech; its Guide tab shows the guide at step 1.
+    // The view is the participant's: still Tech; its Guide tab shows the guide back at step 1.
     assert((await viewOf('case')) === 'tech', `${when}: the view changed`)
     await page.getByTestId('tab-guide').click()
-    await page.locator('[data-guide-step=sources][data-next=true]').waitFor({ timeout: 5000 })
-    assert((await page.locator('[data-guide-step][data-done=true]').count()) === 0, `${when}: no guide step should be ticked`)
+    await page.locator('[data-testid=guide-step-card][data-guide-step=sources]').waitFor({ timeout: 5000 })
+    assert((await page.locator('[data-dot][data-done=true]').count()) === 0, `${when}: no guide step should be ticked`)
+    assert((await page.locator('[data-testid=guide-step-card]').getAttribute('data-done')) === 'false', `${when}: step 1 should not be ticked`)
     await nav('benchmark')
     assert((await page.getByTestId('bench-runs').locator('tbody tr').count()) === 0, `${when}: benchmark runs should be gone`)
     await nav('case')
