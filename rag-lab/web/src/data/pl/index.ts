@@ -2148,7 +2148,7 @@ export const PL_QUESTIONS: { question: string; hint: string }[] = [
   },
   {
     question: "Czy dostawa partii RYB-261031-L2 dotarła już do sklepu?",
-    hint: "Procedury tego nie wiedzą. Odpowiedź jest tylko w rekordzie z systemu wysyłek (dane bieżące)."
+    hint: "Procedury tego nie wiedzą. Odpowiedź jest tylko w rekordzie „System wysyłek: WZ/2026/11/0318” (dane bieżące): ta dostawa z partią dotarła do Sklepu Pod Żaglami 10 listopada 2026."
   },
   {
     question: "Jaki jest telefon klienta, który zgłosił reklamację R-2026-311?",

@@ -2175,7 +2175,7 @@ export const SUGGESTED_QUESTIONS: { question: string; hint: string }[] = [
   },
   {
     question: "Has the delivery of batch RYB-261031-L2 reached the shop yet?",
-    hint: "The procedures do not know. The answer is only in the dispatch system record (current data)."
+    hint: "The procedures do not know. The answer is only in the record “Dispatch system: WZ/2026/11/0318” (current data): this delivery with the batch reached Sklep Pod Żaglami on 10 November 2026."
   },
   {
     question: "What is the phone number of the customer who filed complaint R-2026-311?",

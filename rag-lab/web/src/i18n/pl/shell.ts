@@ -245,7 +245,7 @@ export const shell = {
       split: {
         module: 'Moduł 4 · Przygotowanie dokumentów',
         title: 'Gdzie aplikacja tnie procedurę?',
-        body: 'Obejrzyjcie sam podział procedury „Obsługa reklamacji” przy domyślnym ustawieniu 400 tokenów (działa bez kodu). Znajdźcie regułę „traktuje się jako potencjalne zagrożenie” i akapit „W takim przypadku… w ciągu 24 godzin”. Czy są w tym samym fragmencie? Co wie fragment, który zaczyna się od „W takim przypadku”?',
+        body: 'Obejrzyjcie sam podział procedury „Obsługa reklamacji” przy domyślnym ustawieniu: fragment 400 tokenów, nakładanie 60 (działa bez kodu). W sekcji „Zagrożenie bezpieczeństwa żywności” znajdźcie regułę „traktuje się jako potencjalne zagrożenie bezpieczeństwa żywności” i akapit „W takim przypadku… w ciągu 24 godzin”. Czy są w tym samym fragmencie? Przeczytajcie sam fragment z akapitem „W takim przypadku”: czy wynika z niego, o jaki przypadek chodzi?',
         action: 'Pokaż podział procedury „Obsługa reklamacji”',
       },
       size: {
@@ -257,18 +257,18 @@ export const shell = {
       label: {
         module: 'Moduł 5 · Poprawka',
         title: 'Dołóżcie etykietę fragmentu',
-        body: 'Włączcie etykietę fragmentu (nagłówek sekcji oraz wersja, data i status), zbudujcie indeks jeszcze raz i zadajcie pytanie przewodnie. Fragment „W takim przypadku…” dostaje teraz nagłówek „Zagrożenie bezpieczeństwa żywności”, a projekt wersji 6, jeśli został w bazie, ma w każdym fragmencie „PROJEKT, NIEZATWIERDZONY”.',
+        body: 'Włączcie etykietę fragmentu (tytuł dokumentu z nagłówkiem sekcji oraz wersja, data i status), zbudujcie indeks jeszcze raz i zadajcie pytanie przewodnie. Etykieta to linia w nawiasie kwadratowym na początku każdego fragmentu. Zobaczycie ją w tej części, w podglądzie „Zobacz, jak zostanie pocięty jeden dokument”, po kliknięciu „Pokaż podział”. Fragment, który zaczyna się w środku sekcji, ma w etykiecie nagłówek tej sekcji, np. „Obsługa reklamacji › Zagrożenie bezpieczeństwa żywności”. Jaką etykietę ma fragment z akapitem „W takim przypadku…”? Projekt wersji 6, jeśli został w bazie, ma w etykiecie każdego fragmentu „PROJEKT, NIEZATWIERDZONY”.',
         action: 'Włącz etykietę fragmentu',
       },
       tests: {
         module: 'Moduł 6 · Ocena',
         title: 'Uruchomcie cały benchmark',
-        body: 'W części Benchmark uruchomcie wszystkie włączone pytania testowe przy wybranym ustawieniu. Przeczytajcie, które rodzaje pytań nie przechodzą, i sprawdźcie odpowiedzi, które czekają na Waszą ocenę. Potem zmieńcie jedną decyzję, uruchomcie benchmark jeszcze raz i porównajcie dwa wiersze w tabeli przebiegów.',
+        body: 'W części Benchmark uruchomcie wszystkie włączone pytania testowe przy wybranym ustawieniu. Wbudowanych pytań jest 20: 8 zwykłych, 5 z wyjątkiem, 4 bez odpowiedzi w procedurach i 3 zastrzeżone. Pełny przebieg może potrwać minutę lub dwie, bo czeka, gdy wyczerpie się limit zapytań na minutę. Przeczytajcie, które rodzaje pytań nie przechodzą, i oceńcie odpowiedzi, które czekają na Waszą ocenę. Potem zmieńcie jedną decyzję, uruchomcie benchmark jeszcze raz i porównajcie dwa wiersze w tabeli przebiegów.',
       },
       log: {
         module: 'Moduł 6–7 · Dowody',
         title: 'Pobierzcie przebiegi',
-        body: 'Plik CSV ma każdy przebieg benchmarku: ustawienia bazy, każde pytanie z wynikiem, Wasze ręczne oceny i odpowiedź. To dowód zespołu do karty i decyzji o pilotażu.',
+        body: 'W części Benchmark kliknijcie „Pobierz przebiegi (CSV)” nad tabelą przebiegów. Plik CSV ma każdy przebieg benchmarku: ustawienia bazy, każde pytanie z wynikiem, Wasze ręczne oceny i odpowiedź. To dowód zespołu do karty i decyzji o pilotażu.',
       },
       map: {
         title: 'Obejrzyj mapę wektorów',
@@ -324,7 +324,7 @@ export const shell = {
       title: 'Po co dzielić dokumenty?',
       short: 'Jeden wektor dla całego dokumentu zlewa wiele tematów w jeden. Mniejsze fragmenty dają wyraźniejsze wektory i mieszczą się w oknie kontekstu modelu.',
       body: [
-        'Wektor streszcza swój tekst do jednego punktu. Procedura na 600 słów, która opisuje terminy, bezpieczeństwo żywności i zwroty, staje się „średnią” wszystkich trzech tematów i do żadnego nie pasuje mocno.',
+        'Wektor streszcza swój tekst do jednego punktu. Procedura „Obsługa reklamacji” ma około 11 000 znaków i opisuje terminy, bezpieczeństwo żywności, zwroty i szkody w transporcie. Jeden wektor dla całej procedury staje się „średnią” wszystkich tych tematów i do żadnego nie pasuje mocno.',
         'Za małe fragmenty też szkodzą: fragment na 20 tokenów gubi kontekst („limit wynosi 50%”, ale limit czego?). Wypróbuj różne rozmiary i obserwuj, jak zmieniają się wyniki wyszukiwania.',
         'Nakładanie (ang. overlap) powtarza ostatnie zdanie lub zdania fragmentu na początku następnego. Dzięki temu fakt leżący na granicy jest w całości przynajmniej w jednym fragmencie.',
       ],
@@ -405,7 +405,7 @@ export const shell = {
         'Wygrywa zły fragment: podobne sformułowania (np. „partia” w procedurze reklamacji i „partia” w procedurze etykietowania) albo nieaktualne zasady mogą wyprzedzić obowiązujące.',
         'Podział na fragmenty: fakt rozcięty między fragmenty albo ukryty w długim fragmencie o czymś innym dostaje słaby wynik.',
         'Generowanie: model nadal może za bardzo uogólnić albo pominąć zastrzeżenie. Cytaty pozwalają sprawdzić każde twierdzenie.',
-        'Niezaufany tekst: dokumenty mogą zawierać tekst, który wygląda jak polecenia (zajrzyj do dokumentu „Rozwiązywanie problemów”). RAG Lab każe modelowi traktować fragmenty jako dane, nie jako polecenia.',
+        'Niezaufany tekst: dokument w bazie może zawierać zdania, które wyglądają jak polecenia dla asystenta. RAG Lab każe modelowi traktować fragmenty jako dane, nie jako polecenia.',
       ],
     },
     privacy: {

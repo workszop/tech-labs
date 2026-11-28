@@ -224,7 +224,7 @@ export const shell = {
       split: {
         module: 'Module 4 · Preparing documents',
         title: 'Where does the app cut the procedure?',
-        body: 'Look at the split of “Complaint handling” at the default 400 tokens (works without a code). Find the rule “treated as a potential food safety hazard” and the paragraph “In that case… within 24 hours”. Are they in the same chunk? What does a chunk that starts with “In that case” know?',
+        body: 'Look at the split of “Complaint handling” at the default settings: chunk size 400 tokens, overlap 60 (works without a code). In the section “Food safety hazard”, find the rule “treated as a potential food safety hazard” and the paragraph “In that case… within 24 hours”. Are they in the same chunk? Read the chunk with the paragraph “In that case” on its own: does it tell you which case is meant?',
         action: 'Show the split of “Complaint handling”',
       },
       size: {
@@ -236,18 +236,18 @@ export const shell = {
       label: {
         module: 'Module 5 · The fix',
         title: 'Add a chunk label',
-        body: 'Turn on the chunk label (section heading plus version, date and status), build the index again and ask the guiding question. The chunk “In that case…” now carries the heading “Food safety hazard”, and draft version 6, if it is still indexed, says “DRAFT, NOT APPROVED” in every chunk.',
+        body: 'Turn on the chunk label (document title with the section heading, plus version, date and status), build the index again and ask the guiding question. The label is a line in square brackets at the start of every chunk. You can see it in this part, in the preview “See how one document is cut”, after clicking “Show the split”. A chunk that starts in the middle of a section carries that section’s heading in its label, for example “Complaint handling › Food safety hazard”. Which label does the chunk with the paragraph “In that case…” have? Draft version 6, if it is still indexed, says “DRAFT, NOT APPROVED” in the label of every chunk.',
         action: 'Turn on the chunk label',
       },
       tests: {
         module: 'Module 6 · Evaluation',
         title: 'Run the whole benchmark',
-        body: 'In the Benchmark part, run every active test question at your chosen settings. Read which kinds of question fail and check the answers that wait for your verdict. Then change one decision, run the benchmark again and compare the two rows in the runs table.',
+        body: 'In the Benchmark part, run every active test question at your chosen settings. There are 20 built-in questions: 8 ordinary, 5 exception, 4 not in the procedures and 3 restricted. A full run can take a minute or two, because it waits whenever the requests-per-minute limit runs out. Read which kinds of question fail and give your verdict on the answers that wait for it. Then change one decision, run the benchmark again and compare the two rows in the runs table.',
       },
       log: {
         module: 'Modules 6–7 · Evidence',
         title: 'Download the runs',
-        body: 'The CSV file holds every benchmark run: the knowledge base settings, each question with its result, your verdicts by hand and the answer. It is the team’s evidence for the team sheet and the pilot decision.',
+        body: 'In the Benchmark part, click “Download runs (CSV)” above the runs table. The CSV file holds every benchmark run: the knowledge base settings, each question with its result, your verdicts by hand and the answer. It is the team’s evidence for the team sheet and the pilot decision.',
       },
       map: {
         title: 'Explore the vector map',
@@ -303,7 +303,7 @@ export const shell = {
       title: 'Why split documents?',
       short: 'One vector per whole document blurs many topics together. Smaller chunks give sharper vectors and fit into the model’s context window.',
       body: [
-        'An embedding summarises its text as a single point. A 600-word procedure covering deadlines, food safety and refunds becomes an “average” of all three – and matches none of them strongly.',
+        'An embedding summarises its text as a single point. The “Complaint handling” procedure is about 11,000 characters long and covers deadlines, food safety, refunds and transport damage. One vector for the whole procedure becomes an “average” of all these topics and matches none of them strongly.',
         'Too small is also bad: a 20-token chunk loses context (“it is capped at 50%” – what is?). Try different sizes and watch the retrieval scores change.',
         'Overlap repeats the last sentence(s) of one chunk at the start of the next, so a fact that straddles a boundary is still complete in at least one chunk.',
       ],
@@ -364,7 +364,7 @@ export const shell = {
       short: 'The maximum amount of text (in tokens) the model can read in one request – instructions, retrieved chunks and the question together.',
       body: [
         'Retrieved chunks are pasted into the prompt. The more you include, the more tokens each question costs, and the server enforces a limit.',
-        'Open “Inspect prompt” on any answer to see the exact text the model received.',
+        'Open “Inspect prompt sent to the LLM” on any answer to see the exact text the model received.',
       ],
     },
     pca: {
@@ -384,7 +384,7 @@ export const shell = {
         'Wrong chunk wins: similar wording (e.g. “batch” in the complaints procedure and “batch” in the labelling procedure) or an outdated policy can outrank the current one.',
         'Chunking: a fact split across chunks, or buried in a long chunk about something else, scores poorly.',
         'Generation: the model can still over-generalise or ignore a caveat. Citations let you check every claim.',
-        'Untrusted text: documents can contain text that looks like instructions (try the Troubleshooting Guide). RAG Lab tells the model to treat excerpts as data, not commands.',
+        'Untrusted text: a document in the knowledge base can contain sentences that look like instructions to the assistant. RAG Lab tells the model to treat excerpts as data, not commands.',
       ],
     },
     privacy: {
