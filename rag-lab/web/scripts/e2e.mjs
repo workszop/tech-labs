@@ -94,7 +94,7 @@ async function ask(q) {
   await page.getByTestId('chat-input').press('Enter')
   await page.getByTestId('answer').nth(n).locator('text=/\\d+ in \\/ \\d+ out tokens/').waitFor({ timeout: 30000 })
 }
-/** Click a document's checkbox in Data · Students (folders open collapsed each time the part opens). */
+/** Click a document's checkbox in Data · Students; opens each folder that is still closed (folders keep their open state). */
 async function tick(titles) {
   await nav('data')
   for (const f of ['complaints', 'quality', 'production']) {
@@ -212,11 +212,16 @@ await step('Compare mode (Generator · Students): answers with and without docum
   await page.getByTestId('answer-mode').getByRole('button').nth(0).click()
 })
 
-await step('b: untick a document → stale alert; the build removes it', async () => {
+await step('b: untick a document → stale alert (also in Data · Tech); the Tech face of Vector database builds it away', async () => {
   await tick(['Can seam inspection'])
   await page.getByTestId('data-stale').waitFor()
+  // The Tech face is where the run bar, the chat and the guide send a participant to build: it must be able to.
+  await face('tech')
+  await page.getByTestId('data-stale').waitFor({ timeout: 3000 })
   await build()
+  assert((await viewOf('vectors')) === 'tech', 'the build happened in the Tech face')
   await page.getByTestId('vectors-result').filter({ hasText: /from 2 documents/ }).waitFor()
+  await face('students')
   await nav('data')
   assert((await page.getByTestId('data-stale').count()) === 0, 'stale alert should be gone after the build')
   // The folders opened by tick() are still open after leaving Data and coming back.
@@ -227,7 +232,7 @@ await step('c: a benchmark run gives every built-in case a verdict mark (pass, f
   await nav('benchmark')
   await page.getByTestId('bench-cost').filter({ hasText: /questions = \d+ requests, you have \d+ left/ }).waitFor()
   // The mock answers in milliseconds: slow each answer down so the run is still going while we look.
-  const slow = (route) => setTimeout(() => route.continue().catch(() => {}), 1500)
+  const slow = (route) => setTimeout(() => route.continue().catch(() => {}), 2500)
   await page.route('**/api/chat', slow)
   try {
     await page.getByTestId('bench-run').click()
@@ -236,6 +241,12 @@ await step('c: a benchmark run gives every built-in case a verdict mark (pass, f
     // run: a benchmark never scores a database that differs from the decisions on screen.)
     await nav('vectors')
     await page.getByTestId('build-blocked-bench').waitFor({ timeout: 3000 })
+    // The chat is not held by the benchmark: its send button is no Stop, and a question gets its answer.
+    await nav('case')
+    assert((await page.locator('[data-panel=chat]').getByRole('button', { name: 'Stop' }).count()) === 0, 'the chat shows Stop during a benchmark')
+    await ask('What does the complaint procedure say about refunds?')
+    await nav('benchmark')
+    assert((await page.getByTestId('bench-progress').count()) === 1, 'the chat answer should arrive while the benchmark still runs')
   } finally {
     await page.unroute('**/api/chat', slow)
   }
@@ -249,6 +260,17 @@ await step('c: a benchmark run gives every built-in case a verdict mark (pass, f
   assert((await page.getByTestId('build-blocked-bench').count()) === 0, 'the build-blocked note should go away when the run ends')
   await nav('benchmark')
   await page.getByTestId('bench-runs').locator('tbody tr').first().waitFor()
+  // An override flips the row's verdict; undo brings the automatic one back.
+  const row = page.locator('[data-testid=bench-cases] [data-case]').filter({ has: page.getByTestId('bench-override-pass') }).first()
+  const caseId = await row.getAttribute('data-case')
+  const auto = await row.getAttribute('data-verdict')
+  const target = auto === 'pass' ? 'fail' : 'pass'
+  await row.getByTestId(`bench-override-${target}`).click()
+  const same = page.locator(`[data-testid=bench-cases] [data-case="${caseId}"]`)
+  await page.waitForFunction(([id, v]) => document.querySelector(`[data-testid=bench-cases] [data-case="${id}"]`)?.getAttribute('data-verdict') === v, [caseId, target], { timeout: 5000 })
+  await same.getByTestId('bench-undo').click()
+  await page.waitForFunction(([id, v]) => document.querySelector(`[data-testid=bench-cases] [data-case="${id}"]`)?.getAttribute('data-verdict') === v, [caseId, auto], { timeout: 5000 })
+  await same.getByTestId(`bench-override-${target}`).click() // kept for the reload check
   const [download] = await Promise.all([page.waitForEvent('download'), page.getByTestId('bench-export').click()])
   assert(/\.csv$/.test(download.suggestedFilename()), `CSV expected, got ${download.suggestedFilename()}`)
   const csv = readFileSync(await download.path(), 'utf8')
@@ -256,11 +278,14 @@ await step('c: a benchmark run gives every built-in case a verdict mark (pass, f
   await shot('08-benchmark')
 })
 
-await step('G: the local vector index survives a reload', async () => {
+await step('G: the local vector index and the benchmark runs (with an override) survive a reload', async () => {
   await page.reload()
   await activateWith(code)
   await nav('vectors')
   await page.getByTestId('vectors-result').filter({ hasText: /from 2 documents/ }).waitFor({ timeout: 10000 })
+  await nav('benchmark')
+  await page.getByTestId('bench-runs').locator('tbody tr').first().waitFor({ timeout: 10000 })
+  await page.getByTestId('bench-overridden').first().waitFor({ timeout: 3000 })
 })
 
 await step('I: no provider secrets in the bundle or browser storage', async () => {
@@ -272,6 +297,16 @@ await step('I: no provider secrets in the bundle or browser storage', async () =
   }
   const ls = await page.evaluate(() => JSON.stringify({ ...localStorage }) + JSON.stringify({ ...sessionStorage }) + document.cookie)
   assert(!/token|RAG-[0-9A-Z]{4}/.test(ls.replace(/"rag-lab-(theme|prefs-v1)"/g, '')), 'session token or code found in web storage')
+})
+
+await step('a language switch clears the benchmark runs (they measured the other language)', async () => {
+  await nav('benchmark')
+  assert((await page.getByTestId('bench-runs').locator('tbody tr').count()) > 0, 'a run to clear')
+  await page.getByTestId('lang-switch').getByRole('button', { name: 'pl', exact: true }).click()
+  await page.getByRole('button', { name: 'Switch and clear' }).click()
+  await page.waitForFunction(() => document.documentElement.lang === 'pl', null, { timeout: 5000 })
+  await page.getByTestId('bench-runs').locator('tbody tr').waitFor({ state: 'detached', timeout: 5000 }).catch(() => {})
+  assert((await page.getByTestId('bench-runs').locator('tbody tr').count()) === 0, 'runs should be cleared by the language switch')
 })
 
 await step('d: at 390 px nothing overflows sideways, in any part or face', async () => {
