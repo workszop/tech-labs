@@ -9,6 +9,7 @@ import type { ChunkConfig, TextChunk } from '@/rag/chunker'
 import type { ChunkLabelOptions } from '@/rag/chunkHeader'
 import type { ChunkRecord, IndexMeta, IndexedDocRecord } from '@/rag/db'
 import type { BenchmarkCase, BenchmarkRun, CaseResult, IndexSnapshot } from '@/rag/benchmark'
+import { GUIDE_CLOSING, STEP_IDS } from './guideIds'
 // The benchmark run types live with the scoring (rag/benchmark.ts, also read by rag/db.ts); re-exported for existing imports.
 export type { BenchCaseInfo, BenchmarkRun, IndexSnapshot } from '@/rag/benchmark'
 
@@ -211,13 +212,17 @@ export interface AppState {
     mapFolders: string[] | null
     /** Folders open in the Data part, kept while the app is open so returning to Data finds them as left. */
     openFolders: string[]
-    /** Guide steps that were completed at least once (they stay ticked). */
+    /**
+     * Guide steps that were completed at least once (they stay ticked). Stored with the preferences, like
+     * `guideStep` and `benchExported`, so a reload keeps the place and the ticks; Reset clears all three.
+     */
     guideDone: string[]
     /**
      * The one guide step on screen: an index into the seven workshop steps, then the two extras, or the
-     * closing card after them (see state/guideSteps.ts). In memory only; a reset brings it back to 0.
+     * closing card after them (see state/guideSteps.ts). A reset brings it back to 0.
      */
     guideStep: number
+    /** The runs CSV was downloaded (guide step 7). */
     benchExported: boolean
   }
 }
@@ -272,17 +277,45 @@ export const DEFAULT_UI: AppState['ui'] = {
 const PREFS_KEY = 'rag-lab-prefs-v1'
 
 const VIEWS: View[] = ['students', 'tech']
+const KNOWN_STEPS: readonly string[] = STEP_IDS
 /** Settings older versions stored that no longer exist (the retrieval-detail toggles of the removed settings dialog). */
 const DROPPED_SETTINGS = ['showAllScores', 'showRetrievalDetails']
+
+/** The guide's place and ticks as stored with the preferences (in `ui` as guideStep, guideDone, benchExported). */
+export interface StoredGuide {
+  step: number
+  done: string[]
+  benchExported: boolean
+}
+const NO_GUIDE: StoredGuide = { step: 0, done: [], benchExported: false }
 
 /**
  * Stored preferences. `selectionIsMembership` marks prefs written by a version where a tick means
  * "belongs to the knowledge base"; without it the ticks still need the one-time migration (see initApp).
+ * `guide` is missing in prefs of versions that kept the guide in memory: they open at step 1 with no ticks.
  */
 export interface StoredPrefs {
   settings: Settings
   selection: string[]
   selectionIsMembership: boolean
+  guide: StoredGuide
+}
+
+/** A stored guide, or step 1 with no ticks: an unknown step or tick is dropped, never guessed. */
+function guideFrom(g: unknown): StoredGuide {
+  if (!g || typeof g !== 'object') return NO_GUIDE
+  const { step, done, benchExported } = g as Record<string, unknown>
+  return {
+    step: Number.isInteger(step) && (step as number) >= 0 && (step as number) <= GUIDE_CLOSING ? (step as number) : 0,
+    done: Array.isArray(done) ? [...new Set(done.filter((x): x is string => typeof x === 'string' && KNOWN_STEPS.includes(x)))] : [],
+    benchExported: benchExported === true,
+  }
+}
+
+/** What is written to localStorage: settings, selection, the membership marker and the guide's place and ticks. */
+export function prefsJson(s: AppState, membership: boolean): string {
+  const guide: StoredGuide = { step: s.ui.guideStep, done: s.ui.guideDone, benchExported: s.ui.benchExported }
+  return JSON.stringify({ settings: s.settings, selection: s.selection, selectionIsMembership: membership, guide })
 }
 
 export function loadPrefsFrom(raw: string | null): StoredPrefs {
@@ -298,12 +331,13 @@ export function loadPrefsFrom(raw: string | null): StoredPrefs {
         settings: { ...DEFAULT_SETTINGS, ...stored, view, vizMode: DEFAULT_SETTINGS.vizMode },
         selection: Array.isArray(p?.selection) ? p.selection : [],
         selectionIsMembership: p?.selectionIsMembership === true,
+        guide: guideFrom(p?.guide),
       }
     }
   } catch {
     /* broken JSON: use defaults */
   }
-  return { settings: DEFAULT_SETTINGS, selection: [], selectionIsMembership: false }
+  return { settings: DEFAULT_SETTINGS, selection: [], selectionIsMembership: false, guide: NO_GUIDE }
 }
 
 function loadPrefs(): StoredPrefs {
@@ -316,7 +350,7 @@ function loadPrefs(): StoredPrefs {
   return loadPrefsFrom(raw)
 }
 
-const prefs: StoredPrefs = typeof window === 'undefined' ? { settings: DEFAULT_SETTINGS, selection: [], selectionIsMembership: false } : loadPrefs()
+const prefs: StoredPrefs = typeof window === 'undefined' ? loadPrefsFrom(null) : loadPrefs()
 /** Did the prefs found at start-up already carry the membership marker? Read once by initApp. */
 export const loadedSelectionIsMembership = prefs.selectionIsMembership
 /** Whether saved prefs carry the membership marker; initApp turns it on once the migration really ran. */
@@ -339,7 +373,8 @@ let state: AppState = {
   bench: { customCases: [], runs: [], currentRunId: null, ticked: [] },
   settings: prefs.settings,
   resetCount: 0,
-  ui: DEFAULT_UI,
+  // The guide opens where it was left: a restored tick is the same as one earned now (GuideTracker only adds).
+  ui: { ...DEFAULT_UI, guideStep: prefs.guide.step, guideDone: prefs.guide.done, benchExported: prefs.guide.benchExported },
 }
 
 const listeners = new Set<() => void>()
@@ -352,9 +387,10 @@ export function setState(update: Partial<AppState> | ((s: AppState) => Partial<A
   const patch = typeof update === 'function' ? update(state) : update
   const prev = state
   state = { ...state, ...patch }
-  if (prev.settings !== state.settings || prev.selection !== state.selection) {
+  const guideMoved = prev.ui.guideStep !== state.ui.guideStep || prev.ui.guideDone !== state.ui.guideDone || prev.ui.benchExported !== state.ui.benchExported
+  if (prev.settings !== state.settings || prev.selection !== state.selection || guideMoved) {
     try {
-      localStorage.setItem(PREFS_KEY, JSON.stringify({ settings: state.settings, selection: state.selection, selectionIsMembership }))
+      localStorage.setItem(PREFS_KEY, prefsJson(state, selectionIsMembership))
     } catch {
       /* ignore */
     }

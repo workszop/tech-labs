@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { DEFAULT_SETTINGS, loadPrefsFrom, getState, setSettings, setUi } from './store'
+import { DEFAULT_SETTINGS, loadPrefsFrom, getState, prefsJson, setSettings, setUi } from './store'
 import { goTo, openGuide, PARTS, partMark, partMarkText, showRunDetails, toggleFolder } from './nav'
 import { en } from '@/i18n/en'
 import { pl } from '@/i18n/pl'
@@ -24,6 +24,24 @@ describe('stored preferences', () => {
   })
   it('rejects an unknown view value', () => {
     expect(loadPrefsFrom(JSON.stringify({ settings: { view: 'admin' } })).settings.view).toBe('students')
+  })
+  it('round-trips the guide position, its ticks and the runs-export tick', () => {
+    const s = getState()
+    const raw = prefsJson({ ...s, ui: { ...s.ui, guideStep: 4, guideDone: ['sources', 'outdated', 'split'], benchExported: true } }, true)
+    expect(loadPrefsFrom(raw).guide).toEqual({ step: 4, done: ['sources', 'outdated', 'split'], benchExported: true })
+  })
+  it('opens the guide at step 1 with no ticks when the stored prefs come from a version without them', () => {
+    const p = loadPrefsFrom(JSON.stringify({ settings: { chunkSize: 300 }, selection: ['proces-04'], selectionIsMembership: true }))
+    expect(p.guide).toEqual({ step: 0, done: [], benchExported: false })
+    expect(loadPrefsFrom(null).guide).toEqual({ step: 0, done: [], benchExported: false })
+    expect(loadPrefsFrom('{oops').guide).toEqual({ step: 0, done: [], benchExported: false })
+  })
+  it('drops a stored guide position or tick it does not know', () => {
+    const bad = (guide: unknown) => loadPrefsFrom(JSON.stringify({ settings: {}, selection: [], guide })).guide
+    expect(bad({ step: 99, done: ['sources', 'nope', 3], benchExported: 'yes' })).toEqual({ step: 0, done: ['sources'], benchExported: false })
+    expect(bad({ step: 2.5, done: 'sources' })).toEqual({ step: 0, done: [], benchExported: false })
+    expect(bad({ step: 9, done: ['map', 'map'] })).toEqual({ step: 9, done: ['map'], benchExported: false })
+    expect(bad(null)).toEqual({ step: 0, done: [], benchExported: false })
   })
 })
 

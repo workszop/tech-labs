@@ -11,7 +11,7 @@ import { previewShows } from '@/state/membership'
 import { downloadRunsCsv, hasFullRun } from '@/state/benchmark'
 import { chatBusy, chatRuns } from '@/state/chatRuns'
 import {
-  chooseGuideStep, EXTRA_IDS, GUIDE_CLOSING, guideStepPart, initialGuideStep, isExtra, nextGuideStep, nextLabel, prevGuideStep,
+  chooseGuideStep, EXTRA_IDS, GUIDE_CLOSING, guideStepPart, isExtra, nextGuideStep, nextLabel, prevGuideStep,
   showGuideStep, STEP_IDS, stripExpansion, wayIn, WORKSHOP_IDS, type GuideStepId, type WayLabel,
 } from '@/state/guideSteps'
 import { useT } from '@/i18n'
@@ -160,25 +160,17 @@ function askFromGuide(q: string) {
 /**
  * Records steps the moment they are done, wherever the user is (mounted once in App): a step such as
  * the vector map is done in another part. A step that was done once stays ticked, even after the team
- * changes the index again. On its first pass it also opens the guide at the first step not done yet;
- * after that the current step changes only when the participant moves (no automatic advance).
+ * changes the index again. It only adds ticks: the ticks and the current step restored from the stored
+ * preferences are kept as they are, and the current step changes only when the participant moves.
  */
 export function GuideTracker() {
   const doneNow = useStore(doneNowKey)
   const sticky = useStore((s) => s.ui.guideDone)
-  const guideStep = useStore((s) => s.ui.guideStep)
-  const seeded = useRef(false)
   useEffect(() => {
     const live = splitKey(doneNow)
     const newly = STEP_IDS.filter((id) => !sticky.includes(id) && live.includes(id))
-    const patch: Partial<AppState['ui']> = newly.length ? { guideDone: [...sticky, ...newly] } : {}
-    if (!seeded.current) {
-      seeded.current = true
-      const start = initialGuideStep([...sticky, ...newly])
-      if (guideStep === 0 && start !== 0) patch.guideStep = start
-    }
-    if (Object.keys(patch).length) setUi(patch)
-  }, [doneNow, sticky, guideStep])
+    if (newly.length) setUi({ guideDone: [...sticky, ...newly] })
+  }, [doneNow, sticky])
   return null
 }
 

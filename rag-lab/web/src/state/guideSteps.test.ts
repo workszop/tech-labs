@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { DEFAULT_UI, getState, setSettings, setUi } from './store'
 import {
-  chooseGuideStep, EXTRA_IDS, GUIDE_CLOSING, guideStepPart, initialGuideStep, isExtra, nextGuideStep, prevGuideStep,
+  chooseGuideStep, EXTRA_IDS, GUIDE_CLOSING, guideStepPart, isExtra, nextGuideStep, prevGuideStep,
   nextLabel, showGuideStep, STEP_IDS, stepPart, STRIP_AUTO_EXPAND_MIN_PX, stripExpansion, wayIn, WORKSHOP_IDS,
 } from './guideSteps'
 
@@ -31,23 +31,6 @@ describe('guide steps: order and parts', () => {
     expect(isExtra(7)).toBe(true)
     expect(isExtra(6)).toBe(false)
     expect(isExtra(GUIDE_CLOSING)).toBe(false)
-  })
-})
-
-describe('the step to open with', () => {
-  it('is the first step on a fresh start', () => {
-    expect(initialGuideStep([])).toBe(0)
-  })
-  it('is the first workshop step that is not done', () => {
-    expect(initialGuideStep(['sources', 'outdated'])).toBe(2)
-    // A later step done out of order does not skip an earlier one.
-    expect(initialGuideStep(['sources', 'tests'])).toBe(1)
-    // Extras do not count.
-    expect(initialGuideStep(['map', 'compare'])).toBe(0)
-  })
-  it('is the last workshop step when all seven are done', () => {
-    expect(initialGuideStep([...WORKSHOP_IDS])).toBe(6)
-    expect(initialGuideStep([...STEP_IDS])).toBe(6)
   })
 })
 

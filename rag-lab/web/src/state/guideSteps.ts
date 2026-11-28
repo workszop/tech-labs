@@ -8,13 +8,9 @@
  */
 import { goTo } from './nav'
 import { getState, setUi, type Part } from './store'
+import { EXTRA_IDS, GUIDE_CLOSING, STEP_IDS, WORKSHOP_IDS, type GuideStepId } from './guideIds'
 
-export const WORKSHOP_IDS = ['sources', 'outdated', 'split', 'size', 'label', 'tests', 'log'] as const
-export const EXTRA_IDS = ['map', 'compare'] as const
-export type GuideStepId = (typeof WORKSHOP_IDS)[number] | (typeof EXTRA_IDS)[number]
-export const STEP_IDS: readonly GuideStepId[] = [...WORKSHOP_IDS, ...EXTRA_IDS]
-/** The closing card: what was done, the export of the runs, the two extras. */
-export const GUIDE_CLOSING = STEP_IDS.length
+export { EXTRA_IDS, GUIDE_CLOSING, STEP_IDS, WORKSHOP_IDS, type GuideStepId }
 
 const LAST_WORKSHOP = WORKSHOP_IDS.length - 1
 const FIRST_EXTRA = WORKSHOP_IDS.length
@@ -44,12 +40,6 @@ export function guideStepPart(i: number): Part | null {
 
 export function isExtra(i: number): boolean {
   return i >= FIRST_EXTRA && i < GUIDE_CLOSING
-}
-
-/** The step to open with: the first workshop step not done yet; the last one when all seven are done. */
-export function initialGuideStep(doneIds: readonly string[]): number {
-  const i = WORKSHOP_IDS.findIndex((id) => !doneIds.includes(id))
-  return i === -1 ? LAST_WORKSHOP : i
 }
 
 /**

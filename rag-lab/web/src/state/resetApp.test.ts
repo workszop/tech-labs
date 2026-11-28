@@ -156,7 +156,15 @@ describe('resetApp: start the exercise again', () => {
     // A fresh load reads these preferences: defaults with the view and language as they were, no ticks,
     // and the membership marker still set (the old-version migration must not tick documents again).
     const prefs = loadPrefsFrom(localStorage.getItem(PREFS_KEY))
-    expect(prefs).toEqual({ settings: { ...DEFAULT_SETTINGS, lang: 'pl', view: 'tech' }, selection: [], selectionIsMembership: true })
+    // The guide is back at step 1 with no ticks after a reload too.
+    expect(prefs).toEqual({ settings: { ...DEFAULT_SETTINGS, lang: 'pl', view: 'tech' }, selection: [], selectionIsMembership: true, guide: { step: 0, done: [], benchExported: false } })
+  })
+
+  it('stores the guide position and its ticks with the preferences, so a reload keeps them', async () => {
+    await seedWork()
+    expect(loadPrefsFrom(localStorage.getItem(PREFS_KEY)).guide).toEqual({ step: 4, done: ['sources', 'split'], benchExported: true })
+    await resetApp()
+    expect(loadPrefsFrom(localStorage.getItem(PREFS_KEY)).guide).toEqual({ step: 0, done: [], benchExported: false })
   })
 
   it('a benchmark run in progress is stopped and never written back', async () => {
