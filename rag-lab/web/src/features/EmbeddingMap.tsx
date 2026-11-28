@@ -173,7 +173,7 @@ export function EmbeddingMap() {
           y: idxs.map((i) => pos[i][1]),
           ...(is3d ? { z: idxs.map((i) => pos[i][2]) } : {}),
           text: idxs.map((i) => (labelled(i) ? `${rankOf.get(chunks[i].id)}` : settings.showLabels ? `#${chunks[i].chunkIndex}` : '')),
-          textposition: 'top center',
+          textposition: questionView ? idxs.map((i) => outward(pos[i][0], pos[i][1])) : 'top center',
           textfont: { size: questionView ? 11 : 9, color: questionView ? PLOT.ink : PLOT.muted, family: PLOT.mono },
           customdata: idxs.map((i) => chunks[i].id),
           hovertext: idxs.map((i) => {
@@ -217,7 +217,7 @@ export function EmbeddingMap() {
           x: [0],
           y: [0],
           text: [tx.you],
-          textposition: 'top center',
+          textposition: questionLabelSide(activeRun.context.included.map((id) => pos[chunks.findIndex((c) => c.id === id)]).filter(Boolean)),
           textfont: { size: 12, color: PLOT.query, family: PLOT.sans },
           hovertext: [`<b>${tx.questionHover}</b><br>${wrap(activeRun.question)}`],
           hoverinfo: 'text',
@@ -369,6 +369,22 @@ export function EmbeddingMap() {
       </p>
     </div>
   )
+}
+
+/** Plotly text position that points away from the centre, so a rank number never sits on the question. */
+export function outward(x: number, y: number) {
+  const a = Math.atan2(y, x)
+  const v = Math.sin(a) > 0.38 ? 'top' : Math.sin(a) < -0.38 ? 'bottom' : 'middle'
+  const h = Math.cos(a) > 0.38 ? 'right' : Math.cos(a) < -0.38 ? 'left' : 'center'
+  return v === 'middle' && h === 'center' ? 'top center' : `${v} ${h}`
+}
+
+/** Put the question's own label opposite the retrieved chunks, which are the dots closest to the centre. */
+export function questionLabelSide(near: number[][]) {
+  if (!near.length) return 'top center'
+  // the closer a dot is, the more its side counts (1 / r²)
+  const y = near.reduce((sum, p) => sum + p[1] / Math.max(1e-6, p[0] * p[0] + p[1] * p[1]), 0)
+  return y > 0 ? 'bottom center' : 'top center'
 }
 
 function esc(s: string) {
