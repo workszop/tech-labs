@@ -433,6 +433,23 @@ describe('the requests-per-minute limit (a run waits it out)', () => {
     expect(hasFullRun(getState().bench.runs)).toBe(true)
   })
 
+  it('a case refused at the answer stage is asked again with the vector it already has: one embedding request per case', async () => {
+    vi.mocked(api.chat).mockRejectedValueOnce(refused(2)).mockImplementation(chatOk as never)
+    const pending = runBenchmark()
+    await until(waiting)
+    await vi.advanceTimersByTimeAsync(2000)
+    await pending
+    const run = getState().bench.runs.at(-1)!
+    expect(run.status).toBe('done')
+    expect(vi.mocked(api.embed)).toHaveBeenCalledTimes(N)
+    expect(vi.mocked(api.chat)).toHaveBeenCalledTimes(N + 1)
+    // The retried case's trace has the vector and the stage record of the request that made it.
+    const trace = getState().runs[run.results[0].queryRunId!]
+    expect(trace.embed).toMatchObject({ status: 'completed', model: 'm', tokens: 3 })
+    expect(Array.from(trace.vector!)).toEqual([1, 0])
+    expect(trace.search.status).toBe('completed')
+  })
+
   it('a refused query embedding is waited out too', async () => {
     vi.mocked(api.embed).mockRejectedValueOnce(refused(3)).mockImplementation(embedOk as never)
     const pending = runBenchmark({ kind: 'restricted' })
@@ -442,6 +459,8 @@ describe('the requests-per-minute limit (a run waits it out)', () => {
     const run = getState().bench.runs.at(-1)!
     expect(run.status).toBe('done')
     expect(run.results.every((r) => r.status === 'done')).toBe(true)
+    // Nothing to reuse: the refused request made no vector, so the retry asks for one.
+    expect(vi.mocked(api.embed)).toHaveBeenCalledTimes(run.caseIds.length + 1)
     expect(rateLimitedTraces()).toEqual([])
   })
 

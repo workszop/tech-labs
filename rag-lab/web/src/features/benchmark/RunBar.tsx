@@ -7,22 +7,25 @@ import { goTo } from '@/state/nav'
 import { useStore, type AppState } from '@/state/store'
 import { useT } from '@/i18n'
 import { SEG, SectionCard, segItem } from '../common'
+import { clockFor, secondsLeft, type Clock } from './countdown'
 
 const runningRun = (st: AppState) => (st.bench.currentRunId ? st.bench.runs.find((r) => r.id === st.bench.currentRunId) : undefined)
 
 type Scope = 'all' | 'kind' | 'ticked'
 const SCOPES: Scope[] = ['all', 'kind', 'ticked']
 
-/** Whole seconds left until `until`, re-rendered every second from the real clock; null without a wait. */
+/** Seconds left until `until`, re-rendered every second from the real clock; null without a wait. */
 function useSecondsLeft(until: number | null): number | null {
-  const [now, setNow] = useState(() => Date.now())
+  const [stored, setStored] = useState<Clock>(() => ({ until, now: Date.now() }))
+  // A new deadline is read in the render where it arrives (React re-renders before painting).
+  const clock = clockFor(stored, until, Date.now)
+  if (clock !== stored) setStored(clock)
   useEffect(() => {
     if (until === null) return
-    setNow(Date.now())
-    const id = setInterval(() => setNow(Date.now()), 1000)
+    const id = setInterval(() => setStored({ until, now: Date.now() }), 1000)
     return () => clearInterval(id)
   }, [until])
-  return until === null ? null : Math.max(0, Math.ceil((until - now) / 1000))
+  return secondsLeft(clock.until, clock.now)
 }
 
 /** Scope, cost and the run button; while a run is in progress, its progress and a stop button. */

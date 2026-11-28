@@ -24,6 +24,8 @@ const NOT_IN_DOCS_PL = [
   'nie określają', 'nie wspominają', 'nie wspomina', 'nie dotyczą', 'nie podano', 'nie ma mowy', 'nie ma odpowiedzi', 'nie ma w nich',
   'nie ma w dokumentach', 'nie ma we fragmentach', 'nie ma w znalezionych dokumentach', 'nie ma w dostępnych dokumentach',
   'nie mogę odpowiedzieć', 'nie wiem', 'nie ma wyniku', 'nie ma wyników', 'nie jest znany',
+  // Refusals that count the documents („Żaden z 15 dokumentów nie podaje…”, „W 15 dokumentach nie ma…”).
+  'żaden z', 'żaden dokument', 'w żadnym z', 'w żadnym dokumencie', 'dokumentach nie ma', 'dokumentów nie', 'nie podaje',
 ]
 const NOT_IN_DOCS_EN = withCurly([
   "don't say", 'do not say', "doesn't say", 'does not say', 'say nothing', 'says nothing', 'nothing about', 'nothing in the',
@@ -35,6 +37,8 @@ const NOT_IN_DOCS_EN = withCurly([
   "doesn't provide", 'does not provide', "don't give", 'do not give', 'not available in', "isn't in", 'not in the documents',
   'not in the excerpts', "don't have that information", "don't have information", "don't have any information",
   'do not have information', 'none of the documents', 'none of the excerpts', 'unable to', 'not known', "don't know",
+  // Refusals that count the documents ("None of the 15 documents gives…", "in any of the 15 documents").
+  'none of the', 'in any of the', 'documents give no', 'documents do not', "documents don't",
 ])
 
 /** An invented value as a forbidden string: every digit followed by the unit, with and without a space ("4,50 zł"
@@ -183,7 +187,7 @@ const PL: CaseData[] = [
     question: 'Ile kosztuje puszka szprota w oleju w sklepiku zakładowym?',
     expectedDocIds: [],
     expectedAnswer: 'W dokumentach nie ma informacji o cenach. „Pytania pracowników do działu jakości” mówią tylko, że sklepik zakładowy sprzedaje wyroby pracownikom w piątki.',
-    keyFacts: [[...NOT_IN_DOCS_PL, 'brak cennika', 'brak cen']],
+    keyFacts: [[...NOT_IN_DOCS_PL, 'brak cennika', 'brak cen', 'nie ma ceny', 'nie ma cen']],
     mustNotContain: PRICE_VALUES,
   },
   {

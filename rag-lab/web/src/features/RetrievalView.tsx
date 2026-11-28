@@ -1,4 +1,4 @@
-import { useMemo } from 'react'
+import { useMemo, useState } from 'react'
 import { Bot, ChevronRight, FileSearch, ListOrdered, MessageSquareText, Search, Sparkles, Layers } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -86,14 +86,21 @@ export function EmbedSection({ run }: { run: QueryRun }) {
   )
 }
 
+/** Ranked chunks shown before "Show all". */
+const RANKED_FIRST = 20
+
 export function SearchSection({ run }: { run: QueryRun }) {
   const chunks = useStore((s) => s.index.chunks)
   const byId = useMemo(() => new Map(chunks.map((c) => [c.id, c])), [chunks])
   const s = run.search
   const tx = useT().lab.retrieval
   const included = new Set(run.context.included)
-  // The Tech face always shows every score (the old "show all scores" toggle is gone).
-  const list = s.ranked ?? []
+  // The Tech face shows every score, the first RANKED_FIRST at once: with all 15 documents the
+  // ranking has a few hundred chunks, too long to scroll past on the way to the context.
+  const [showAll, setShowAll] = useState(false)
+  const ranked = s.ranked ?? []
+  const first = Math.max(RANKED_FIRST, run.topK)
+  const list = showAll ? ranked : ranked.slice(0, first)
   return (
     <Section
       icon={<Search />}
@@ -134,6 +141,11 @@ export function SearchSection({ run }: { run: QueryRun }) {
               )
             })}
           </ol>
+          {ranked.length > first && (
+            <Button variant="outline" size="sm" className="w-full" onClick={() => setShowAll(!showAll)} aria-expanded={showAll} data-testid="ranked-show-all">
+              {showAll ? tx.rankedShowFewer(first) : tx.rankedShowAll(ranked.length)}
+            </Button>
+          )}
           {run.context.included.length === 0 && <Alert>{tx.noneAboveThreshold}</Alert>}
         </div>
       )}

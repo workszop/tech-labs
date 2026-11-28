@@ -708,6 +708,12 @@ export interface QueryOptions {
   /** true: the question and answer appear in the Case chat and become the active run. */
   toChat: boolean
   signal: AbortSignal
+  /**
+   * The question's vector from an earlier attempt at the same question on the same index (a benchmark
+   * case refused at the answer stage by the requests-per-minute limit): reused, so a retry costs one
+   * request, not two. Its stage record is the real one of the request that made it.
+   */
+  queryVector?: { vector: Float32Array; embed: QueryRun['embed'] }
 }
 
 /** A question typed in the chat: replaces the previous chat question, settings come from the store. */
@@ -804,18 +810,24 @@ export async function runQuery(question: string, opts: QueryOptions): Promise<Qu
     updateRun(run.id, (r) => ({ ...r, embed: { status: 'processing' } }))
     const t0 = performance.now()
     let qv: Float32Array
-    try {
-      const res = await api.embed([q], signal)
-      qv = new Float32Array(res.embeddings[0])
-      setState({ usage: res.quota })
-      updateRun(run.id, (r) => ({
-        ...r,
-        vector: qv,
-        embed: { status: 'completed', ms: performance.now() - t0, model: res.model, dims: res.dimensions, sample: res.embeddings[0].slice(0, 12), tokens: res.usage.inputTokens },
-      }))
-    } catch (e) {
-      failRun(run.id, 'embed', e)
-      return getState().runs[run.id] ?? run
+    const reuse = opts.queryVector
+    if (reuse && reuse.embed.status === 'completed') {
+      qv = reuse.vector
+      updateRun(run.id, (r) => ({ ...r, vector: qv, embed: reuse.embed }))
+    } else {
+      try {
+        const res = await api.embed([q], signal)
+        qv = new Float32Array(res.embeddings[0])
+        setState({ usage: res.quota })
+        updateRun(run.id, (r) => ({
+          ...r,
+          vector: qv,
+          embed: { status: 'completed', ms: performance.now() - t0, model: res.model, dims: res.dimensions, sample: res.embeddings[0].slice(0, 12), tokens: res.usage.inputTokens },
+        }))
+      } catch (e) {
+        failRun(run.id, 'embed', e)
+        return getState().runs[run.id] ?? run
+      }
     }
     // Stage 3 – similarity search (exact cosine over the original vectors)
     updateRun(run.id, (r) => ({ ...r, search: { status: 'processing' } }))

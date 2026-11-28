@@ -357,6 +357,8 @@ export const lab = {
     topK: (k: number, threshold: string | null) => `Top-${k}${threshold ? `, threshold ≥ ${threshold}` : ''} go into the context`,
     inContext: 'in context',
     noneAboveThreshold: 'No chunk passed the similarity threshold. The model will be told that nothing relevant was found.',
+    rankedShowAll: (total: number) => `Show all chunks (${total})`,
+    rankedShowFewer: (n: number) => `Show only the first ${n}`,
     contextTitle: 'Context assembly',
     contextMeta: (chunks: number, tokens: number) => `${chunks} chunks · ${tokens} tokens`,
     included: (list: string, excluded: number) => `Included: ${list}. Excluded: the other ${excluded} chunks.`,
@@ -572,7 +574,7 @@ export const lab = {
     indexChanged: 'The knowledge base changed during the run. The remaining questions were skipped; run the benchmark again.',
     rateWait: (n: number) => `Requests-per-minute limit: waiting ${n} s, then continuing.`,
     rateLimitGaveUp: (n: number) => `The requests-per-minute limit kept refusing, also after ${n} pauses. The remaining questions were skipped; run the benchmark again in a minute.`,
-    ratePause: 'The run will pause for the requests-per-minute limit.',
+    ratePause: 'The run will pause for the requests-per-minute limit. Waiting uses no requests from the code’s allowance.',
     csv: {
       time: 'Run time',
       run: 'Run no.',

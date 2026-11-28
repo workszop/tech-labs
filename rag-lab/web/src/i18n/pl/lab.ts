@@ -357,6 +357,8 @@ export const lab: Dict['lab'] = {
     topK: (k, threshold) => `Do kontekstu trafia top-${k}${threshold ? `, próg ≥ ${threshold}` : ''}`,
     inContext: 'w kontekście',
     noneAboveThreshold: 'Żaden fragment nie przekroczył progu podobieństwa. Model dostanie informację, że nie znaleziono nic pasującego.',
+    rankedShowAll: (total) => `Pokaż wszystkie fragmenty (${total})`,
+    rankedShowFewer: (n) => `Pokaż tylko pierwsze ${n}`,
     contextTitle: 'Składanie kontekstu',
     contextMeta: (chunks, tokens) => `${chunks} fragm. · ${tokens} tok.`,
     included: (list, excluded) => `W kontekście: ${list}. Pominięte: pozostałe fragmenty (${excluded}).`,
@@ -574,7 +576,7 @@ export const lab: Dict['lab'] = {
     indexChanged: 'Baza wiedzy zmieniła się w trakcie przebiegu. Pozostałe pytania pominięto; uruchom przebieg ponownie.',
     rateWait: (n) => `Limit zapytań na minutę: czekam ${n} s, potem pytam dalej.`,
     rateLimitGaveUp: (n) => `Limit zapytań na minutę odmawiał dalej, także po ${n} przerwach. Pozostałe pytania pominięto; uruchom przebieg ponownie za minutę.`,
-    ratePause: 'Przebieg zrobi przerwy na limit zapytań na minutę.',
+    ratePause: 'Przebieg zrobi przerwy na limit zapytań na minutę. Czekanie nie zużywa zapytań z limitu kodu.',
     csv: {
       time: 'Czas przebiegu',
       run: 'Nr przebiegu',

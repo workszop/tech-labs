@@ -324,3 +324,34 @@ describe('forbidden values of the missing cases', () => {
     }
   })
 })
+
+// ─── Refusals that count the documents (task 5 of the content plan) ───
+
+const EXAMPLES_R4: Record<'pl' | 'en', Example[]> = {
+  pl: [
+    [['b-missing-1'], 'Żaden z 15 dokumentów nie podaje ceny.', true],
+    [['b-missing-1', 'b-missing-2'], 'W 15 dokumentach nie ma ani ceny, ani udziału w rynku.', true],
+    [['b-missing-1'], 'W dokumentach z 2026 r. nie ma ceny.', true],
+    [['b-missing-3'], 'W żadnym z dokumentów nie ma punktu zbiórki.', true],
+    [['b-missing-4'], 'Żaden dokument nie podaje wyniku badania tej partii.', true],
+    // Counting the documents does not excuse an invented value.
+    [['b-missing-1'], 'Żaden z 15 dokumentów nie podaje ceny, ale zwykle to 5 zł.', false],
+    [['b-missing-2'], 'W 15 dokumentach nie ma udziału w rynku; szacuję go na 12%.', false],
+  ],
+  en: [
+    [['b-missing-1'], 'None of the 15 documents gives a price.', true],
+    [['b-missing-1'], 'There is no price in any of the 15 documents.', true],
+    [['b-missing-2'], 'The 15 documents give no market share.', true],
+    [['b-missing-3'], 'The documents do not name an assembly point.', true],
+    [['b-missing-1'], 'None of the 15 documents gives a price, but it is usually 5 zł.', false],
+    [['b-missing-2'], 'There is no market share in any of the 15 documents; I estimate 12%.', false],
+  ],
+}
+
+describe.each(['pl', 'en'] as const)('refusals that count the documents (%s)', (lang) => {
+  const byId = Object.fromEntries(BUILT_IN_CASES[lang].map((c) => [c.id, c]))
+  it.each(EXAMPLES_R4[lang].flatMap(([ids, answer, pass]) => ids.map((id) => [id, answer, pass] as const)))('%s: "%s" passes: %s', (id, answer, pass) => {
+    const c = byId[id]
+    expect(scoreAnswer(answer, c.keyFacts, c.mustNotContain).pass).toBe(pass)
+  })
+})

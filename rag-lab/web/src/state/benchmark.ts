@@ -39,7 +39,11 @@ export function plannedCases(filter: RunFilter = {}, s: AppState = getState()): 
   return activeCases(s).filter((c) => (!filter.kind || c.kind === filter.kind) && (!ids || ids.has(c.id)))
 }
 
-/** Requests a run of `n` cases costs: one query embedding and one chat answer per case. */
+/**
+ * Requests a run of `n` cases costs: one query embedding and one chat answer per case. A pause for the
+ * per-minute limit adds none: the Worker refuses before it charges, and a case refused at the answer
+ * stage is asked again with the vector it already has.
+ */
 export function runCost(n: number): { requests: number } {
   return { requests: 2 * n }
 }
@@ -222,6 +226,8 @@ export async function runBenchmark(filter: RunFilter = {}): Promise<void> {
     let stop: typeof end | null = null
     while (q.generate.errorCode === 'rate_limited' && !signal.aborted && waits < RATE_WAITS_PER_CASE) {
       waits++
+      // Refused at the answer stage: the question's vector was already paid for, the retry reuses it.
+      const queryVector = q.vector && q.embed.status === 'completed' ? { vector: q.vector, embed: q.embed } : undefined
       dropTrace(q.id)
       setRateWait({ runId: run.id, until: Date.now() + waitSeconds(q) * 1000 })
       const waited = await pause(waitSeconds(q) * 1000, signal)
@@ -235,7 +241,7 @@ export async function runBenchmark(filter: RunFilter = {}): Promise<void> {
         stop = { status: 'error', error: t().lab.benchmark.indexChanged }
         break
       }
-      q = await runQuery(c.question, { ragEnabled: true, compare: false, topK: run.topK, threshold: run.threshold, ...gen, toChat: false, signal })
+      q = await runQuery(c.question, { ragEnabled: true, compare: false, topK: run.topK, threshold: run.threshold, ...gen, toChat: false, signal, queryVector })
       if (!isOurs(run.id)) return
     }
     if (stop) {
