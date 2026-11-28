@@ -13,12 +13,15 @@ let R = {}; // Rybex documents by code, filled by main()
 
 // [pl heading, en heading, paragraph numbers (1-based)]; paragraphs not listed come first, without a heading.
 const H = {
-  'PROCES-01': [[null, null, [1]], ['Częstotliwość kontroli', 'Inspection frequency', [2]], ['Pomiar i rozbiórka szwu', 'Measurement and seam teardown', [3, 4]], ['Odchylenie od normy', 'Out-of-tolerance result', [5, 6]], ['Zapis i przechowywanie', 'Records and retention', [7, 8]], ['Wyjątek: przezbrojenie', 'Exception: changeover', [9]]],
-  'ARCH-01': [[null, null, [1]], ['Częstotliwość kontroli', 'Inspection frequency', [2]], ['Pomiar i rozbiórka szwu', 'Measurement and seam teardown', [3, 4]], ['Odchylenie od normy', 'Out-of-tolerance result', [5, 6]], ['Zapis i przechowywanie', 'Records and retention', [7, 8]]],
+  'PROCES-01': [['Metryka dokumentu', 'Document details', [1]], ['Częstotliwość kontroli', 'Inspection frequency', [2]], ['Pomiar i rozbiórka szwu', 'Measurement and seam teardown', [3, 4]], ['Odchylenie od normy', 'Out-of-tolerance result', [5, 6]], ['Zapis i przechowywanie', 'Records and retention', [7, 8]], ['Wyjątek: przezbrojenie', 'Exception: changeover', [9]]],
+  'ARCH-01': [['Metryka dokumentu', 'Document details', [1]], ['Częstotliwość kontroli', 'Inspection frequency', [2]], ['Pomiar i rozbiórka szwu', 'Measurement and seam teardown', [3, 4]], ['Odchylenie od normy', 'Out-of-tolerance result', [5, 6]], ['Zapis i przechowywanie', 'Records and retention', [7, 8]]],
   'PROCES-02': [['Metryka dokumentu', 'Document details', [1]], ['Nastawy sterylizacji', 'Sterilization settings', [2, 3, 4]], ['Zapis cyklu i awarie', 'Cycle record and failures', [5, 6]], ['Chłodzenie i suszenie', 'Chilling and drying', [7, 8]], ['Zwolnienie i wzorcowanie', 'Release and calibration', [9, 10]]],
   'PROCES-04': [['Metryka dokumentu', 'Document details', [1]], ['Termin odpowiedzi i kategorie', 'Response time and categories', [2, 3]], ['Zagrożenie bezpieczeństwa żywności', 'Food safety hazard', [4, 5, 6]], ['Zwrot lub wymiana', 'Refund or replacement', [7]], ['Szkody w transporcie', 'Transport damage', [8]], ['Dane osobowe', 'Personal data', [9]], ['Zestawienie miesięczne', 'Monthly summary', [10]]],
   'PROCES-03': [['Metryka dokumentu', 'Document details', [1]], ['Format kodu partii', 'Batch code format', [2]], ['Nanoszenie i kontrola kodu', 'Applying and checking the code', [3]], ['Data minimalnej trwałości', 'Best-before date', [4]], ['Kontrola etykiety', 'Label check', [5]], ['Ponowne znakowanie', 'Re-marking', [6, 7]], ['Zmiana produktu', 'Product change', [8]], ['Rozliczenie etykiet', 'Label reconciliation', [9]]],
   'PROCES-06': [['Metryka dokumentu', 'Document details', [1]], ['Wstrzymanie partii', 'Putting a batch on hold', [2, 3]], ['Partia u klienta', 'Batch already at the customer', [4]], ['Badanie i decyzja', 'Investigation and decision', [5, 6, 7]], ['Próbki archiwalne', 'Retention samples', [8]], ['Bombaż', 'Bulging cans', [9]]],
+  'NOTATKA-01': [[null, null, [1]], ['Od kiedy', 'From when', [2]], ['Tło zmiany', 'Background', [3]], ['Co się zmienia', 'What changes', [4, 5, 6]], ['Termin szkoleń', 'Training dates', [7]], ['Karty i pytania', 'Cards and questions', [8]]],
+  'INSTR-01': [['Metryka dokumentu', 'Document details', [1]], ['Ubiór i osłony', 'Clothing and guards', [2]], ['Przygotowanie maszyny', 'Preparing the machine', [3]], ['Praca zamykarki', 'Running the seamer', [4, 5, 6]], ['Zacięcia', 'Jams', [7, 8]], ['Przezbrojenie i rozruch', 'Changeover and start-up', [9, 10, 11]], ['Przekazanie zmiany', 'Handing over the shift', [12]], ['Sytuacje awaryjne', 'Emergencies', [13]]],
+  'PROCES-05': [['Metryka dokumentu', 'Document details', [1]], ['Smarowanie', 'Lubrication', [2]], ['Wymiana rolek', 'Roller replacement', [3]], ['Drgania', 'Vibration', [4, 5]], ['Przegląd tygodniowy', 'Weekly service', [6]], ['Kalibracja', 'Calibration', [7]], ['Części zamienne', 'Spare parts', [8]], ['Postoje', 'Stoppages', [9]]],
 };
 
 export const META = {
@@ -590,6 +593,543 @@ const EXT = {
       en: ['Change history', [
         'Version 1, 1 July 2023: first issue. Status “ON HOLD” within 4 hours of the report, a sample of 10 cans from each pallet. A re-sorted batch could be released by the shift manager.',
         'Version 2, 1 April 2026: status within 2 hours, a sample of 20 cans from each pallet, release only by the quality manager or the deputy. For a bulging can, two other batches from the same retort are checked as well. New sections on a batch already at the customer and on market withdrawal.']] },
+  ],
+  // Kontrola szwu puszki, version 3 (Task 3 of the content plan, production folder).
+  'PROCES-01': [
+    { after: 'Metryka dokumentu',
+      pl: ['Zatwierdzenie i obieg', [
+        'Wersja 3 zastępuje wersję 2, która obowiązywała od 1 marca 2024 do 31 sierpnia 2026. Procedurę przygotował Piotr Zielak z działem jakości, a zatwierdził dyrektor zakładu. Część o regulacji zamykarki uzgodniono z utrzymaniem ruchu.',
+        'Zmianę ogłoszono w komunikacie działu jakości „Komunikat 7/2026: zmiana procedury kontroli szwu”. Obowiązuje wersja z systemu dokumentów. Wydruki wiszą przy każdej zamykarce i w biurze brygadzistów.']],
+      en: ['Approval and distribution', [
+        'Version 3 replaces version 2, which was in force from 1 March 2024 to 31 August 2026. The procedure was prepared by Piotr Zielak with the quality department and approved by the plant director. The part on adjusting the seamer was agreed with maintenance.',
+        'The change was announced in “Notice 7/2026: change to the seam inspection procedure”. The version in the document system is the one that applies. Printed copies hang at every seamer and in the foremen’s office.']] },
+    { after: 'Metryka dokumentu',
+      pl: ['Cel i zakres', [
+        'Szew podwójny łączy wieczko z korpusem puszki i decyduje o tym, czy puszka pozostanie szczelna. Przez nieszczelny szew mogą po sterylizacji dostać się do środka drobnoustroje, a skutkiem bywa bombaż albo zepsuty produkt u klienta. Procedura ma zapewnić, że szew poza normą zostanie wykryty, zanim powstanie z niego duża liczba wadliwych puszek.',
+        'Procedura obejmuje wszystkie wyroby i formaty puszek, także rozruch po przezbrojeniu. Nie obejmuje obsługi technicznej zamykarek, którą opisuje procedura „Konserwacja zamykarki”, ani kontroli pustych puszek i wieczek przy przyjęciu, którą opisuje procedura „Przyjęcie surowca i opakowań”.']],
+      en: ['Purpose and scope', [
+        'The double seam joins the can end to the can body and decides whether the can stays airtight. Through a seam that is not airtight, microorganisms can get in after sterilization, and the result may be a bulging can or spoiled product at the customer. The procedure ensures that a seam out of tolerance is found before it turns into a large number of defective cans.',
+        'It covers all products and can formats, including the start-up after a changeover. It does not cover the servicing of the seamers, which is set out in the “Seamer maintenance” procedure, or the checks of empty cans and can ends at receipt, which are set out in the “Receiving raw material and packaging” procedure.']] },
+    { after: 'Metryka dokumentu',
+      pl: ['Definicje', [
+        'Szew podwójny – połączenie wieczka z korpusem puszki, w którym brzeg wieczka i brzeg korpusu zostają dwukrotnie zawinięte i dociśnięte przez rolki zamykarki.',
+        'Wysokość szwu – wymiar szwu mierzony wzdłuż ścianki puszki. Grubość szwu – wymiar mierzony w poprzek szwu, prostopadle do ścianki.',
+        'Hak korpusu i hak wieczka – zawinięte brzegi korpusu i wieczka, które w szwie zachodzą na siebie.',
+        'Zakładka – długość, na jakiej hak wieczka zachodzi na hak korpusu. Widać ją dopiero po rozbiórce szwu.',
+        'Rozbiórka szwu – rozcięcie puszki i rozdzielenie szwu, żeby zmierzyć jego budowę od środka (sekcja „Pomiar i rozbiórka szwu”).',
+        'Głowica zamykająca – stanowisko zamykarki, na którym zamyka się jedna puszka. Zamykarka ma kilka głowic, a wada może dotyczyć tylko jednej z nich.',
+        'Przezbrojenie – przestawienie zamykarki na inny format puszki (sekcja „Wyjątek: przezbrojenie”). Zmiana wyrobu w tym samym formacie, na przykład z oleju na sos pomidorowy, nie jest przezbrojeniem.']],
+      en: ['Definitions', [
+        'Double seam – the joint between the can end and the can body, in which the edge of the end and the edge of the body are rolled together twice and pressed tight by the seamer rollers.',
+        'Seam height – the dimension of the seam measured along the can wall. Seam thickness – the dimension measured across the seam, at right angles to the wall.',
+        'Body hook and end hook – the curled edges of the body and of the end, which interlock inside the seam.',
+        'Overlap – the length over which the end hook overlaps the body hook. It can only be seen after a seam teardown.',
+        'Seam teardown – cutting a can open and taking the seam apart to measure how it is built inside (section “Measurement and seam teardown”).',
+        'Seaming head – the station of the seamer on which one can is closed. A seamer has several heads, and a defect may affect only one of them.',
+        'Changeover – resetting the seamer to another can format (section “Exception: changeover”). A change of product in the same format, for example from oil to tomato sauce, is not a changeover.']] },
+    { after: 'Metryka dokumentu',
+      pl: ['Odpowiedzialność', [
+        'Operator zamykarki wykonuje kontrole i rozbiórki szwu, wpisuje wyniki na kartę F-07 i zatrzymuje linię, gdy wynik jest poza normą.',
+        'Brygadzista pilnuje, żeby kontrole odbywały się w terminie, i podpisuje kartę F-07. Po wyniku poza normą od razu zawiadamia kontrolera jakości zmiany i kierownika zmiany.',
+        'Kontroler jakości zmiany sprawdza wyniki kontroli po regulacji zamykarki i w imieniu działu jakości wyraża zgodę na ponowne uruchomienie linii albo jej odmawia.',
+        'Kierownik zmiany uruchamia linię po zatrzymaniu. Utrzymanie ruchu reguluje zamykarkę.',
+        'Dział jakości szkoli operatorów, sprawdza przyrządy pomiarowe, przechowuje karty F-07 i co miesiąc analizuje wyniki kontroli.']],
+      en: ['Responsibilities', [
+        'The seamer operator carries out the seam inspections and teardowns, records the results on form F-07 and stops the line when a result is out of tolerance.',
+        'The foreman makes sure the inspections are done on time and signs form F-07. After an out-of-tolerance result the foreman immediately informs the shift’s quality inspector and the shift manager.',
+        'The shift’s quality inspector reviews the inspection results after the seamer has been adjusted and, on behalf of the quality department, gives or refuses consent to restart the line.',
+        'The shift manager restarts the line after a stop. Maintenance adjusts the seamer.',
+        'The quality department trains the operators, checks the measuring instruments, keeps the F-07 forms and analyses the inspection results every month.']] },
+    { after: 'Metryka dokumentu',
+      pl: ['Przebieg kontroli krok po kroku', [
+        '1. Pobranie puszek. Operator bierze po jednej puszce z każdej głowicy zamykającej, zaraz za zamykarką, przed załadunkiem do retorty.',
+        '2. Oględziny. Operator ogląda szew dookoła każdej puszki i szuka pęknięć, fałd, ostrych krawędzi i zadziorów. Puszka z widoczną wadą szwu to wynik poza normą, nawet gdy wymiary się zgadzają.',
+        '3. Pomiar. Operator mierzy wysokość i grubość szwu każdej puszki. Wymiary i przyrządy podaje sekcja „Pomiar i rozbiórka szwu”.',
+        '4. Zapis. Wyniki wpisuje się na kartę F-07 zaraz po pomiarze, nie na koniec zmiany.',
+        '5. Puszki po kontroli. Puszek z kontroli nie odstawia się z powrotem na linię, tylko wrzuca do pojemnika na odpad.']],
+      en: ['Inspection step by step', [
+        '1. Taking the cans. The operator takes one can from each seaming head, straight after the seamer and before the cans are loaded into the retort.',
+        '2. Visual check. The operator looks at the seam all round each can for cracks, folds, sharp edges and burrs. A can with a visible seam defect is an out-of-tolerance result, even if the dimensions are right.',
+        '3. Measurement. The operator measures the seam height and thickness of each can. The dimensions and instruments are given in the section “Measurement and seam teardown”.',
+        '4. Record. The results go on form F-07 straight after the measurement, not at the end of the shift.',
+        '5. Inspected cans. Cans taken for inspection are not put back on the line; they go into the waste bin.']] },
+    { after: 'Częstotliwość kontroli',
+      pl: ['Kiedy kontroluje się częściej', [
+        'Po przezbrojeniu na inny format: sekcja „Wyjątek: przezbrojenie”.',
+        'Przy drganiach zamykarki w stanie ostrzegawczym: procedura „Konserwacja zamykarki”, sekcja „Drgania”.',
+        'Po zacięciu puszki i otwarciu osłony: instrukcja stanowiskowa operatora zamykarki danej linii.',
+        'Po zatrzymaniu linii z powodu wyniku poza normą: sekcja „Odchylenie od normy”.',
+        'Gdy dwa takie przypadki nakładają się, obowiązuje częstsza z kontroli.']],
+      en: ['When inspections are more frequent', [
+        'After a changeover to another format: section “Exception: changeover”.',
+        'When the seamer’s vibration is in the warning state: the “Seamer maintenance” procedure, section “Vibration”.',
+        'After a jammed can and opening of the guard: the workstation instruction for the seamer operator of the line.',
+        'After the line has been stopped for an out-of-tolerance result: section “Out-of-tolerance result”.',
+        'When two of these cases overlap, the more frequent inspection applies.']] },
+    { after: 'Pomiar i rozbiórka szwu',
+      pl: ['Przyrządy i rozbiórka w praktyce', [
+        'Suwmiarki do szwów dział jakości sprawdza raz w miesiącu na wzorcu i wpisuje wynik do rejestru przyrządów pomiarowych. Suwmiarki, która nie przeszła sprawdzenia albo spadła na podłogę, nie używa się do czasu ponownego sprawdzenia.',
+        'Zakładkę mierzy się na projektorze szwów. Operatorzy linii 1 i 3 zanoszą rozciętą puszkę do laboratorium przy linii 2.',
+        'Wynik rozbiórki, czyli długość zakładki i uwagi o budowie szwu, wpisuje się na kartę F-07 w osobnej rubryce. Za krótka zakładka to wynik poza normą, tak samo jak zły pomiar z zewnątrz.']],
+      en: ['Instruments and teardown in practice', [
+        'The quality department checks the seam calipers once a month against a reference gauge and records the result in the register of measuring instruments. A caliper that has failed the check or has been dropped on the floor is not used until it has been checked again.',
+        'The overlap is measured on the seam projector. Operators of lines 1 and 3 take the cut-open can to the laboratory next to line 2.',
+        'The teardown result, that is the length of the overlap and any remarks on how the seam is built, goes on form F-07 in a separate column. An overlap that is too short is an out-of-tolerance result, just like a bad outside measurement.']] },
+    { after: 'Odchylenie od normy',
+      pl: ['Izolowanie puszek i ponowne uruchomienie', [
+        'Operator zatrzymuje linię sam, bez czekania na brygadzistę, i wpisuje na kartę F-07 słowo „STOP” z godziną. Brygadzista wzywa utrzymanie ruchu.',
+        'Odizolowanych puszek nie otwiera się i nie wyrzuca. Przechodzą sterylizację, a potem trafiają do strefy K jako część wstrzymanej partii. O tym, co się z nimi stanie, decyduje dział jakości według procedury „Wstrzymanie i zwolnienie partii”.',
+        'Puszki z próbnego biegu podczas regulacji nie idą do sprzedaży. Zgodę na ponowne uruchomienie kontroler jakości zmiany wpisuje na kartę F-07 z godziną i podpisem. Bez tego wpisu kierownik zmiany nie uruchamia linii.',
+        'Zatrzymanie linii wpisuje się także do dziennika postojów, na zasadach procedury „Konserwacja zamykarki”.']],
+      en: ['Isolating cans and restarting the line', [
+        'The operator stops the line without waiting for the foreman and writes “STOP” with the time on form F-07. The foreman calls maintenance.',
+        'Isolated cans are neither opened nor thrown away. They go through sterilization and then to zone K as part of a batch on hold. The quality department decides what happens to them under the “Batch hold and release” procedure.',
+        'Cans from the trial run during adjustment do not go on sale. The shift’s quality inspector enters the consent to restart on form F-07 with the time and a signature. Without that entry the shift manager does not restart the line.',
+        'The stop is also entered in the stoppage log, under the rules of the “Seamer maintenance” procedure.']] },
+    { after: 'Zapis i przechowywanie',
+      pl: ['Karta F-07 w praktyce', [
+        'Każda zamykarka ma na każdą zmianę własną kartę F-07. Błędny wpis poprawia się przez przekreślenie i parafkę, bez korektora. Kontrolę, której nie dało się wykonać, wpisuje się z godziną i powodem, na przykład postojem linii.',
+        'Na koniec zmiany brygadzista podpisuje kartę i przekazuje ją kontrolerowi jakości zmiany. Dział jakości przegląda wyniki co miesiąc i przedstawia je na przeglądzie jakości w pierwszy poniedziałek miesiąca.']],
+      en: ['Form F-07 in practice', [
+        'Every seamer has its own F-07 form for every shift. A wrong entry is corrected by striking it through and adding initials, never with correction fluid. An inspection that could not be done is entered with the time and the reason, for example a line stop.',
+        'At the end of the shift the foreman signs the form and hands it to the shift’s quality inspector. The quality department reviews the results every month and presents them at the quality review on the first Monday of the month.']] },
+    { after: 'Wyjątek: przezbrojenie',
+      pl: ['Rozruch po przezbrojeniu', [
+        'Przezbrojenie wykonuje mechanik utrzymania ruchu, a operator prowadzi kontrole szwu w częstszym rytmie. Wyniki z tego czasu wpisuje się na kartę F-07 z dopiskiem „przezbrojenie”. Prędkość zamykarki podczas rozruchu podaje instrukcja stanowiskowa.',
+        'Wynik poza normą w czasie rozruchu oznacza postępowanie z sekcji „Odchylenie od normy”, tak samo jak w zwykłej pracy.']],
+      en: ['Start-up after a changeover', [
+        'The changeover is done by a maintenance mechanic, and the operator carries out the seam inspections at the more frequent rhythm. Results from that time go on form F-07 marked “changeover”. The seamer speed during the start-up is given in the workstation instruction.',
+        'An out-of-tolerance result during the start-up is handled as set out in the section “Out-of-tolerance result”, just as in normal running.']] },
+    { after: 'Wyjątek: przezbrojenie',
+      pl: ['Szkolenie i uprawnienia', [
+        'Kontrole szwu wykonuje tylko operator przeszkolony przez dział jakości. Dział jakości prowadzi listę przeszkolonych operatorów, a brygadzista nie przydziela do zamykarki nikogo spoza listy.',
+        'Szkolenia z wersji 3 odbyły się od 26 do 29 sierpnia 2026. Nowy operator przechodzi szkolenie, zanim samodzielnie obsłuży zamykarkę.']],
+      en: ['Training and authorisation', [
+        'Seam inspections are done only by an operator trained by the quality department. The quality department keeps the list of trained operators, and the foreman does not assign anyone who is not on the list to a seamer.',
+        'Training on version 3 took place from 26 to 29 August 2026. A new operator is trained before running a seamer alone.']] },
+    { after: 'Wyjątek: przezbrojenie',
+      pl: ['Dokumenty powiązane', [
+        '„Wstrzymanie i zwolnienie partii”: co dzieje się z odizolowanymi puszkami, strefa K i decyzja na formularzu F-12.',
+        '„Konserwacja zamykarki”: regulacja zamykarki, drgania i dziennik postojów.',
+        '„Instrukcja stanowiskowa: operator zamykarki, linia 2”: kroki operatora przy zamykarce Z-2.',
+        '„Komunikat 7/2026: zmiana procedury kontroli szwu”: co zmieniła wersja 3.',
+        'Zapisy: karta kontrolna zmiany F-07, rejestr przyrządów pomiarowych, lista przeszkolonych operatorów, dziennik postojów.']],
+      en: ['Related documents', [
+        '“Batch hold and release”: what happens to isolated cans, zone K and the decision on form F-12.',
+        '“Seamer maintenance”: adjusting the seamer, vibration and the stoppage log.',
+        '“Workstation instruction: seamer operator, line 2”: the operator’s steps at seamer Z-2.',
+        '“Notice 7/2026: change to the seam inspection procedure”: what version 3 changed.',
+        'Records: shift control card F-07, the register of measuring instruments, the list of trained operators, the stoppage log.']] },
+    { after: 'Wyjątek: przezbrojenie',
+      pl: ['Historia zmian', [
+        'Wersja 1, 1 czerwca 2019: pierwsze wydanie. Kontrola szwu co 2 godziny, wyniki w zeszycie brygadzisty.',
+        'Wersja 2, 1 marca 2024: kontrola co 60 minut, karta kontrolna zmiany, karty przechowywane przez 2 lata.',
+        'Wersja 3, 1 września 2026: kontrola co 30 minut, po jednej puszce z każdej głowicy, węższa tolerancja grubości szwu, rozbiórka co 4 godziny z pomiarem zakładki, izolacja 30 minut i wstrzymanie partii, ponowne uruchomienie po zgodzie działu jakości, karta F-07 przechowywana przez 3 lata w dziale jakości, nowy wyjątek po przezbrojeniu. Powodem były trzy przypadki za niskiego szwu w drugim kwartale 2026.']],
+      en: ['Change history', [
+        'Version 1, 1 June 2019: first issue. Seam inspection every 2 hours, results in the foreman’s notebook.',
+        'Version 2, 1 March 2024: inspection every 60 minutes, shift control card, cards kept for 2 years.',
+        'Version 3, 1 September 2026: inspection every 30 minutes, one can from each head, a narrower seam thickness tolerance, a teardown every 4 hours with the overlap measured, isolation of 30 minutes and a batch hold, restart only with the quality department’s consent, form F-07 kept for 3 years by the quality department, a new exception after a changeover. The reason was three cases of a seam that was too low in the second quarter of 2026.']] },
+  ],
+  // Kontrola szwu puszki, archived version 2: the same skeleton as version 3, with the version 2 facts.
+  'ARCH-01': [
+    { after: 'Metryka dokumentu',
+      pl: ['Zatwierdzenie i obieg', [
+        'Wersja 2 zastępuje wersję 1 z 1 czerwca 2019. Procedurę przygotował dział jakości, a zatwierdził dyrektor zakładu. Część o regulacji zamykarki uzgodniono z utrzymaniem ruchu.',
+        'Obowiązuje wersja z systemu dokumentów. Wydruki wiszą przy każdej zamykarce i w biurze brygadzistów.']],
+      en: ['Approval and distribution', [
+        'Version 2 replaces version 1 of 1 June 2019. The procedure was prepared by the quality department and approved by the plant director. The part on adjusting the seamer was agreed with maintenance.',
+        'The version in the document system is the one that applies. Printed copies hang at every seamer and in the foremen’s office.']] },
+    { after: 'Metryka dokumentu',
+      pl: ['Cel i zakres', [
+        'Szew podwójny łączy wieczko z korpusem puszki i decyduje o tym, czy puszka pozostanie szczelna. Przez nieszczelny szew mogą po sterylizacji dostać się do środka drobnoustroje, a skutkiem bywa bombaż albo zepsuty produkt u klienta. Procedura ma zapewnić, że szew poza normą zostanie wykryty, zanim powstanie z niego duża liczba wadliwych puszek.',
+        'Procedura obejmuje zamykarki na liniach 1, 2 i 3, wszystkie wyroby i formaty puszek. Nie obejmuje obsługi technicznej zamykarek, którą opisuje procedura „Konserwacja zamykarki”, ani kontroli pustych puszek i wieczek przy przyjęciu, którą opisuje procedura „Przyjęcie surowca i opakowań”.']],
+      en: ['Purpose and scope', [
+        'The double seam joins the can end to the can body and decides whether the can stays airtight. Through a seam that is not airtight, microorganisms can get in after sterilization, and the result may be a bulging can or spoiled product at the customer. The procedure ensures that a seam out of tolerance is found before it turns into a large number of defective cans.',
+        'It covers the seamers on lines 1, 2 and 3, all products and can formats. It does not cover the servicing of the seamers, which is set out in the “Seamer maintenance” procedure, or the checks of empty cans and can ends at receipt, which are set out in the “Receiving raw material and packaging” procedure.']] },
+    { after: 'Metryka dokumentu',
+      pl: ['Definicje', [
+        'Szew podwójny – połączenie wieczka z korpusem puszki, w którym brzeg wieczka i brzeg korpusu zostają dwukrotnie zawinięte i dociśnięte przez rolki zamykarki.',
+        'Wysokość szwu – wymiar szwu mierzony wzdłuż ścianki puszki. Grubość szwu – wymiar mierzony w poprzek szwu, prostopadle do ścianki.',
+        'Hak korpusu i hak wieczka – zawinięte brzegi korpusu i wieczka, które w szwie zachodzą na siebie.',
+        'Zakładka – długość, na jakiej hak wieczka zachodzi na hak korpusu. Widać ją dopiero po rozbiórce szwu.',
+        'Rozbiórka szwu – rozcięcie puszki i rozdzielenie szwu, żeby ocenić jego budowę od środka (sekcja „Pomiar i rozbiórka szwu”).',
+        'Głowica zamykająca – stanowisko zamykarki, na którym zamyka się jedna puszka. Zamykarka ma kilka głowic.']],
+      en: ['Definitions', [
+        'Double seam – the joint between the can end and the can body, in which the edge of the end and the edge of the body are rolled together twice and pressed tight by the seamer rollers.',
+        'Seam height – the dimension of the seam measured along the can wall. Seam thickness – the dimension measured across the seam, at right angles to the wall.',
+        'Body hook and end hook – the curled edges of the body and of the end, which interlock inside the seam.',
+        'Overlap – the length over which the end hook overlaps the body hook. It can only be seen after a seam teardown.',
+        'Seam teardown – cutting a can open and taking the seam apart to judge how it is built inside (section “Measurement and seam teardown”).',
+        'Seaming head – the station of the seamer on which one can is closed. A seamer has several heads.']] },
+    { after: 'Metryka dokumentu',
+      pl: ['Odpowiedzialność', [
+        'Operator zamykarki wykonuje kontrole i rozbiórki szwu i wpisuje wyniki do karty kontrolnej zmiany.',
+        'Brygadzista zatrzymuje linię przy wyniku poza normą, izoluje puszki, organizuje ich przegląd i uruchamia linię po regulacji zamykarki.',
+        'Kierownik zmiany odbiera karty kontrolne, przechowuje je i zawiadamia dział jakości o odchyleniach (sekcja „Izolowanie puszek i ponowne uruchomienie”).',
+        'Utrzymanie ruchu reguluje zamykarkę.',
+        'Dział jakości szkoli operatorów, sprawdza przyrządy pomiarowe i co miesiąc analizuje wyniki kontroli.']],
+      en: ['Responsibilities', [
+        'The seamer operator carries out the seam inspections and teardowns and records the results on the shift control card.',
+        'The foreman stops the line after an out-of-tolerance result, isolates the cans, organises their inspection and restarts the line after the seamer has been adjusted.',
+        'The shift manager collects the control cards, keeps them and informs the quality department of deviations (section “Isolating cans and restarting the line”).',
+        'Maintenance adjusts the seamer.',
+        'The quality department trains the operators, checks the measuring instruments and analyses the inspection results every month.']] },
+    { after: 'Metryka dokumentu',
+      pl: ['Przebieg kontroli krok po kroku', [
+        '1. Pobranie puszki. Operator bierze jedną puszkę z zamykarki, zaraz za zamykarką, przed załadunkiem do retorty.',
+        '2. Oględziny. Operator ogląda szew dookoła puszki i szuka pęknięć, fałd, ostrych krawędzi i zadziorów. Puszka z widoczną wadą szwu to wynik poza normą, nawet gdy wymiary się zgadzają.',
+        '3. Pomiar. Operator mierzy wysokość i grubość szwu. Wymiary i przyrząd podaje sekcja „Pomiar i rozbiórka szwu”.',
+        '4. Zapis. Wynik wpisuje się do karty kontrolnej zmiany zaraz po pomiarze, nie na koniec zmiany.',
+        '5. Puszka po kontroli. Puszki z kontroli nie odstawia się z powrotem na linię, tylko wrzuca do pojemnika na odpad.']],
+      en: ['Inspection step by step', [
+        '1. Taking the can. The operator takes one can from the seamer, straight after the seamer and before the cans are loaded into the retort.',
+        '2. Visual check. The operator looks at the seam all round the can for cracks, folds, sharp edges and burrs. A can with a visible seam defect is an out-of-tolerance result, even if the dimensions are right.',
+        '3. Measurement. The operator measures the seam height and thickness. The dimensions and the instrument are given in the section “Measurement and seam teardown”.',
+        '4. Record. The result goes on the shift control card straight after the measurement, not at the end of the shift.',
+        '5. Inspected can. A can taken for inspection is not put back on the line; it goes into the waste bin.']] },
+    { after: 'Częstotliwość kontroli',
+      pl: ['Kiedy kontroluje się częściej', [
+        'Po regulacji zamykarki: pierwsza kontrola zaraz po regulacji, sekcja „Odchylenie od normy”.',
+        'Po zacięciu puszki i otwarciu osłony: instrukcja stanowiskowa operatora zamykarki danej linii.',
+        'Przy podwyższonych drganiach zamykarki: procedura „Konserwacja zamykarki”.',
+        'Poza tymi przypadkami szew kontroluje się w zwykłym rytmie, także po przezbrojeniu na inny format.']],
+      en: ['When inspections are more frequent', [
+        'After the seamer has been adjusted: the first inspection straight after the adjustment, section “Out-of-tolerance result”.',
+        'After a jammed can and opening of the guard: the workstation instruction for the seamer operator of the line.',
+        'When the seamer’s vibration is raised: the “Seamer maintenance” procedure.',
+        'Apart from these cases the seam is inspected at the normal rhythm, including after a changeover to another format.']] },
+    { after: 'Pomiar i rozbiórka szwu',
+      pl: ['Przyrządy i rozbiórka w praktyce', [
+        'Suwmiarki do szwów dział jakości sprawdza raz w miesiącu na wzorcu i wpisuje wynik do rejestru przyrządów pomiarowych. Suwmiarki, która nie przeszła sprawdzenia albo spadła na podłogę, nie używa się do czasu ponownego sprawdzenia.',
+        'Rozbiórkę wykonuje operator przy zamykarce. Ocenę zakładki, „dobra” albo „zła”, wpisuje do karty kontrolnej zmiany. Zakładka oceniona jako zła to wynik poza normą, tak samo jak zły pomiar z zewnątrz.']],
+      en: ['Instruments and teardown in practice', [
+        'The quality department checks the seam calipers once a month against a reference gauge and records the result in the register of measuring instruments. A caliper that has failed the check or has been dropped on the floor is not used until it has been checked again.',
+        'The teardown is done by the operator at the seamer. The operator enters the assessment of the overlap, “good” or “bad”, on the shift control card. An overlap assessed as bad is an out-of-tolerance result, just like a bad outside measurement.']] },
+    { after: 'Odchylenie od normy',
+      pl: ['Izolowanie puszek i ponowne uruchomienie', [
+        'Brygadzista zatrzymuje linię, wpisuje do karty kontrolnej zmiany słowo „STOP” z godziną i wzywa utrzymanie ruchu. Wynik przeglądu odizolowanych puszek również wpisuje do karty.',
+        'Po regulacji operator wykonuje kontrolę szwu i wpisuje wynik do karty. Gdy wynik jest w normie, brygadzista uruchamia linię. Gdy nie jest, regulacja trwa dalej.',
+        'O każdym odchyleniu kierownik zmiany zawiadamia dział jakości następnego dnia roboczego i przekazuje mu kopię karty kontrolnej.',
+        'Zatrzymanie linii wpisuje się także do dziennika postojów, na zasadach procedury „Konserwacja zamykarki”.']],
+      en: ['Isolating cans and restarting the line', [
+        'The foreman stops the line, writes “STOP” with the time on the shift control card and calls maintenance. The foreman also records the result of the inspection of the isolated cans on the card.',
+        'After the adjustment the operator carries out a seam inspection and records the result on the card. If the result is within tolerance, the foreman restarts the line. If it is not, the adjustment continues.',
+        'The shift manager informs the quality department of every deviation on the next working day and passes on a copy of the control card.',
+        'The stop is also entered in the stoppage log, under the rules of the “Seamer maintenance” procedure.']] },
+    { after: 'Zapis i przechowywanie',
+      pl: ['Karta kontrolna zmiany w praktyce', [
+        'Każda zamykarka ma na każdą zmianę własną kartę kontrolną. Wpis zawiera godzinę, numer zamykarki, oba wymiary i kod partii. Błędny wpis poprawia się przez przekreślenie i parafkę, bez korektora. Kontrolę, której nie dało się wykonać, wpisuje się z godziną i powodem, na przykład postojem linii.',
+        'Raz w miesiącu kierownicy zmian dają karty do wglądu działowi jakości, który przedstawia wyniki na przeglądzie jakości w pierwszy poniedziałek miesiąca. Karty wracają potem do biura kierownika zmiany.']],
+      en: ['The shift control card in practice', [
+        'Every seamer has its own control card for every shift. An entry gives the time, the seamer number, both dimensions and the batch code. A wrong entry is corrected by striking it through and adding initials, never with correction fluid. An inspection that could not be done is entered with the time and the reason, for example a line stop.',
+        'Once a month the shift managers let the quality department see the cards, and the quality department presents the results at the quality review on the first Monday of the month. The cards then go back to the shift manager’s office.']] },
+    { after: 'Zapis i przechowywanie',
+      pl: ['Szkolenie i uprawnienia', [
+        'Kontrole szwu wykonuje tylko operator przeszkolony przez dział jakości. Dział jakości prowadzi listę przeszkolonych operatorów, a brygadzista nie przydziela do zamykarki nikogo spoza listy.',
+        'Nowy operator przechodzi szkolenie, zanim samodzielnie obsłuży zamykarkę.']],
+      en: ['Training and authorisation', [
+        'Seam inspections are done only by an operator trained by the quality department. The quality department keeps the list of trained operators, and the foreman does not assign anyone who is not on the list to a seamer.',
+        'A new operator is trained before running a seamer alone.']] },
+    { after: 'Zapis i przechowywanie',
+      pl: ['Dokumenty powiązane', [
+        '„Konserwacja zamykarki”: regulacja zamykarki i dziennik postojów.',
+        '„Instrukcja stanowiskowa: operator zamykarki, linia 2”: kroki operatora przy zamykarce Z-2.',
+        '„Sterylizacja w retorcie”: co dzieje się z puszkami po zamknięciu.',
+        'Zapisy: karta kontrolna zmiany, rejestr przyrządów pomiarowych, lista przeszkolonych operatorów, dziennik postojów.']],
+      en: ['Related documents', [
+        '“Seamer maintenance”: adjusting the seamer and the stoppage log.',
+        '“Workstation instruction: seamer operator, line 2”: the operator’s steps at seamer Z-2.',
+        '“Retort sterilization”: what happens to the cans after closing.',
+        'Records: the shift control card, the register of measuring instruments, the list of trained operators, the stoppage log.']] },
+    { after: 'Zapis i przechowywanie',
+      pl: ['Historia zmian', [
+        'Wersja 1, 1 czerwca 2019: pierwsze wydanie. Kontrola szwu co 2 godziny, wyniki w zeszycie brygadzisty.',
+        'Wersja 2, 1 marca 2024: kontrola co 60 minut zamiast co 2 godziny, karta kontrolna zmiany zamiast zeszytu brygadzisty, karty przechowywane przez 2 lata w biurze kierownika zmiany.',
+        'Wersja 2 obowiązywała do 31 sierpnia 2026. Od 1 września 2026 zastąpiła ją wersja 3 procedury „Kontrola szwu puszki”.']],
+      en: ['Change history', [
+        'Version 1, 1 June 2019: first issue. Seam inspection every 2 hours, results in the foreman’s notebook.',
+        'Version 2, 1 March 2024: inspection every 60 minutes instead of every 2 hours, a shift control card instead of the foreman’s notebook, cards kept for 2 years in the shift manager’s office.',
+        'Version 2 was in force until 31 August 2026. From 1 September 2026 it was replaced by version 3 of the “Can seam inspection” procedure.']] },
+  ],
+  // Komunikat 7/2026: the notice announcing version 3 of the seam inspection.
+  'NOTATKA-01': [
+    { after: 'Tło zmiany',
+      pl: ['Co pokazały te przypadki', [
+        'Dwa przypadki zdarzyły się na linii 2, jeden na linii 1. Za każdym razem za niski szew wyszedł dopiero przy kolejnej kontroli, po godzinie. Około 18 000 puszek to tyle, ile zamykarka linii 2 zamyka w godzinę przy zwykłej prędkości 300 puszek na minutę.',
+        'Rozbiórka na początku zmiany niczego nie wykazała, bo szew pogorszył się później, w trakcie pracy. Ocena zakładki „na oko” nie pozwalała też porównać wyników z różnych zmian.']],
+      en: ['What the three cases showed', [
+        'Two of the cases happened on line 2 and one on line 1. Each time the low seam was found only at the next inspection, an hour later. About 18,000 cans is what the line 2 seamer closes in an hour at its normal speed of 300 cans per minute.',
+        'The teardown at the start of the shift showed nothing, because the seam got worse later, while the line was running. Judging the overlap “by eye” also made it impossible to compare results between shifts.']] },
+    { after: 'Co się zmienia',
+      pl: ['Co jeszcze się zmienia', [
+        'Do każdej kontroli bierzemy po jednej puszce z każdej głowicy zamykającej. W wersji 2 była to jedna puszka z zamykarki.',
+        'Przy wyniku poza normą linię zatrzymuje od razu operator, a nie brygadzista. Odizolowanych puszek nie przegląda już zmiana: trafiają na paletę z czerwoną etykietą, a dalej postępuje się według procedury „Wstrzymanie i zwolnienie partii”.',
+        'Dział jakości dowiaduje się o odchyleniu od razu, od brygadzisty, a nie następnego dnia roboczego od kierownika zmiany.',
+        'Wyniki wpisujemy na kartę F-07, także kod partii. Karty przechowuje dział jakości przez 3 lata, a nie biuro kierownika zmiany przez 2 lata.',
+        'Zakładkę po rozbiórce mierzymy na projektorze szwów w laboratorium przy linii 2. Operatorzy linii 1 i 3 przynoszą tam rozciętą puszkę.',
+        'Nowa jest zasada po przezbrojeniu na inny format: przez pierwszą godzinę szew kontrolujemy co 10 minut, a do zwykłego rytmu wracamy po trzech dobrych wynikach z rzędu.']],
+      en: ['What else changes', [
+        'For every inspection we take one can from each seaming head. In version 2 it was one can from the seamer.',
+        'After an out-of-tolerance result the operator stops the line straight away, not the foreman. Isolated cans are no longer looked through by the shift: they go onto a pallet with a red label and are then handled under the “Batch hold and release” procedure.',
+        'The quality department learns of a deviation at once, from the foreman, and not on the next working day from the shift manager.',
+        'Results go on form F-07, including the batch code. The forms are kept by the quality department for 3 years, not in the shift manager’s office for 2 years.',
+        'After a teardown we measure the overlap on the seam projector in the laboratory next to line 2. Operators of lines 1 and 3 bring the cut-open can there.',
+        'There is a new rule after a changeover to another format: for the first hour we inspect the seam every 10 minutes, and we return to the normal rhythm after three good results in a row.']] },
+    { after: 'Co się zmienia',
+      pl: ['Co się nie zmienia', [
+        'Wysokość szwu pozostaje taka sama jak w wersji 2. Bez zmian są też zasady smarowania, drgań i przeglądów z procedury „Konserwacja zamykarki”.',
+        'Razem z wersją 3 zaczyna obowiązywać wydanie 4 instrukcji stanowiskowej operatora zamykarki na linii 2.']],
+      en: ['What stays the same', [
+        'The seam height stays as it was in version 2. The rules on lubrication, vibration and services in the “Seamer maintenance” procedure do not change either.',
+        'Issue 4 of the workstation instruction for the seamer operator on line 2 comes into force together with version 3.']] },
+    { after: 'Termin szkoleń',
+      pl: ['Kto jest szkolony', [
+        'Szkolenie obejmuje wszystkich adresatów komunikatu: operatorów zamykarek, brygadzistów, kierowników zmian i utrzymanie ruchu. Listy obecności przechowuje dział jakości.',
+        'Kto w tych dniach jest na urlopie albo na zwolnieniu lekarskim, przechodzi szkolenie na pierwszej zmianie po powrocie, zanim samodzielnie obsłuży zamykarkę.']],
+      en: ['Who is trained', [
+        'The training covers everyone this notice is addressed to: seamer operators, foremen, shift managers and maintenance. The attendance lists are kept by the quality department.',
+        'Anyone on leave or off sick on those days is trained on their first shift back, before running a seamer alone.']] },
+    { after: 'Karty i pytania',
+      pl: ['Wypełnione karty z wersji 2', [
+        'Wypełnione karty z wersji 2, które leżą w biurach kierowników zmian, kierownicy zmian przekazują do działu jakości do 30 września 2026. Dział jakości przechowuje je przez 3 lata od daty na karcie.',
+        'Nowe karty F-07 dział jakości wydaje brygadzistom 31 sierpnia 2026, przed pierwszą zmianą według wersji 3.']],
+      en: ['Filled-in version 2 cards', [
+        'Shift managers pass the filled-in version 2 cards kept in their offices to the quality department by 30 September 2026. The quality department keeps them for 3 years from the date on the card.',
+        'The quality department issues the new F-07 forms to the foremen on 31 August 2026, before the first shift under version 3.']] },
+    { after: null,
+      pl: ['Pytania i odpowiedzi', [
+        'Czy puszki sprawdzone przy kontroli mogą wrócić na linię? Nie. Trafiają do pojemnika na odpad, tak jak dotąd.',
+        'Linia stoi po złym wyniku, a kontroler jakości jest przy innej linii. Czy możemy ruszyć sami? Nie. Bez wpisu zgody działu jakości na karcie F-07 kierownik zmiany nie uruchamia linii.',
+        'Czy przejście ze szprota w oleju na szprota w sosie pomidorowym to przezbrojenie? Nie, przezbrojenie to przejście na inny format puszki. Przy zmianie wyrobu obowiązują zasady procedury „Etykietowanie i kod partii”.',
+        'Zamykarka ma drgania w stanie ostrzegawczym. Kontrolujemy co 30 minut czy częściej? Częściej, w rytmie z procedury „Konserwacja zamykarki”. Gdy dwie zasady się nakładają, obowiązuje częstsza kontrola.',
+        'Kto podpisuje kontrole? Operator podpisuje każdy wpis, a brygadzista podpisuje kartę F-07 raz na zmianę.']],
+      en: ['Questions and answers', [
+        'May cans checked at an inspection go back on the line? No. They go into the waste bin, as before.',
+        'The line has stopped after a bad result and the quality inspector is at another line. May we restart on our own? No. Without the quality department’s consent entered on form F-07 the shift manager does not restart the line.',
+        'Is switching from sprat in oil to sprat in tomato sauce a changeover? No, a changeover means moving to another can format. When the product changes, the rules of the “Labeling and batch code” procedure apply.',
+        'The seamer’s vibration is in the warning state. Do we inspect every 30 minutes or more often? More often, at the rhythm set in the “Seamer maintenance” procedure. When two rules overlap, the more frequent inspection applies.',
+        'Who signs the inspections? The operator signs every entry, and the foreman signs form F-07 once per shift.']] },
+  ],
+  // Workstation instruction for the seamer operator on line 2, issue 4.
+  'INSTR-01': [
+    { after: 'Metryka dokumentu',
+      pl: ['Zatwierdzenie', [
+        'Wydanie 4 zastępuje wydanie 3 z 1 marca 2026 i odpowiada wersji 3 procedury „Kontrola szwu puszki”. Instrukcję przygotował kierownik zmiany linii 2, a sprawdzili Piotr Zielak i Anna Bór.']],
+      en: ['Approval', [
+        'Issue 4 replaces issue 3 of 1 March 2026 and follows version 3 of the “Can seam inspection” procedure. It was prepared by the shift manager of line 2 and checked by Piotr Zielak and Anna Bór.']] },
+    { after: 'Przygotowanie maszyny',
+      pl: ['Start zmiany krok po kroku', [
+        '1. Przeczytaj uwagi zmiennika w karcie zmiany i w karcie maszyny.',
+        '2. Nasmaruj zamykarkę i wpisz smarowanie do karty maszyny.',
+        '3. Odczytaj licznik puszek z panelu i wpisz go do karty zmiany.',
+        '4. Sprawdź, czy kontroler jakości podpisał kartę zmiany po ustawieniu kodu partii w drukarce. Bez podpisu nie puszczaj produktu.',
+        '5. Przepuść puste puszki i obejrzyj szew, jak w sekcji „Przygotowanie maszyny”.',
+        '6. Pierwszą kontrolę szwu zrób na pierwszych puszkach z produktem i wpisz ją na kartę F-07.']],
+      en: ['Start of shift step by step', [
+        '1. Read the relief operator’s remarks in the shift card and in the machine card.',
+        '2. Lubricate the seamer and enter the lubrication in the machine card.',
+        '3. Read the can counter on the panel and write it in the shift card.',
+        '4. Check that the quality inspector has signed the shift card after the batch code was set in the printer. Without the signature, do not let product in.',
+        '5. Run empty cans through and look at the seam, as in the section “Preparing the machine”.',
+        '6. Do the first seam inspection on the first cans with product and enter it on form F-07.']] },
+    { after: 'Praca zamykarki',
+      pl: ['Kontrola szwu w czasie zmiany', [
+        '1. W rytmie z tabeli nastaw weź po jednej puszce z każdej głowicy, zaraz za zamykarką.',
+        '2. Obejrzyj szew dookoła, zmierz suwmiarką wysokość i grubość i od razu wpisz wyniki na kartę F-07.',
+        '3. W rytmie z tabeli zrób rozbiórkę szwu i zmierz zakładkę na projektorze w laboratorium obok linii.',
+        '4. Puszki z kontroli wrzuć do pojemnika na odpad.',
+        '5. Wynik poza normą: wciśnij STOP, wpisz na kartę F-07 „STOP” z godziną i zawołaj brygadzistę. Linii nie uruchamiaj sam.']],
+      en: ['Seam inspection during the shift', [
+        '1. At the rhythm given in the settings table, take one can from each head, straight after the seamer.',
+        '2. Look at the seam all round, measure the height and thickness with the caliper and enter the results on form F-07 straight away.',
+        '3. At the rhythm given in the table, do a seam teardown and measure the overlap on the projector in the laboratory next to the line.',
+        '4. Throw the inspected cans into the waste bin.',
+        '5. Result out of tolerance: press STOP, write “STOP” with the time on form F-07 and call the foreman. Do not restart the line yourself.']] },
+    { after: 'Praca zamykarki',
+      pl: ['Tabela nastaw i granic', [
+        'Prędkość: zwykle 300 puszek na minutę, w rozruchu kontrolowanym najwyżej 120. Nastaw nie zmieniasz sam.',
+        'Szew: wysokość 2,9–3,1 mm, grubość 1,05–1,15 mm, zakładka co najmniej 1,0 mm.',
+        'Kontrola szwu: co 30 minut. Rozbiórka: co 4 godziny. Po przezbrojeniu: co 10 minut przez pierwszą godzinę.',
+        'Drgania na panelu: poniżej 3 mm/s praca normalna. Od 3 do 4 mm/s stan ostrzegawczy, kontrola szwu co 15 minut. Powyżej 4 mm/s STOP i utrzymanie ruchu.',
+        'Smarowanie: co 8 godzin pracy, tylko smar klasy H1.']],
+      en: ['Settings and limits table', [
+        'Speed: normally 300 cans per minute, during a controlled start-up no more than 120. You do not change the settings yourself.',
+        'Seam: height 2.9–3.1 mm, thickness 1.05–1.15 mm, overlap at least 1.0 mm.',
+        'Seam inspection: every 30 minutes. Teardown: every 4 hours. After a changeover: every 10 minutes for the first hour.',
+        'Vibration on the panel: below 3 mm/s normal running. From 3 to 4 mm/s warning state, seam inspection every 15 minutes. Above 4 mm/s STOP and call maintenance.',
+        'Lubrication: every 8 hours of operation, H1 grease only.']] },
+    { after: 'Zacięcia',
+      pl: ['Usterki i co robić', [
+        'Wieczka podają się nierówno albo po dwa: zatrzymaj zamykarkę przyciskiem STOP i wezwij brygadzistę. Puszkę bez wieczka albo z dwoma wieczkami wyrzuć do pojemnika na odpad.',
+        'Wyciek oleju albo smaru pod głowicą: zgłoś brygadziście i wpisz do karty maszyny. Puszki z widocznym smarem wyrzuć do pojemnika na odpad.',
+        'Drgania w stanie ostrzegawczym: zgłoś brygadziście i kontroluj szew częściej, według tabeli nastaw. Drgania powyżej granicy: zatrzymaj zamykarkę i wezwij utrzymanie ruchu.',
+        'Puszka bez kodu partii na dnie: zatrzymaj podawanie puszek i wezwij brygadzistę. Puszki bez kodu znakuje się według procedury „Etykietowanie i kod partii”.',
+        'Puszka spadła na podłogę: do pojemnika na odpad, nawet gdy wygląda na całą.']],
+      en: ['Faults and what to do', [
+        'Can ends feed unevenly or two at a time: stop the seamer with the STOP button and call the foreman. Throw a can without an end or with two ends into the waste bin.',
+        'Oil or grease leaking under the head: tell the foreman and enter it in the machine card. Throw cans with visible grease on them into the waste bin.',
+        'Vibration in the warning state: tell the foreman and inspect the seam more often, as given in the settings table. Vibration above the limit: stop the seamer and call maintenance.',
+        'Can without a batch code on the bottom: stop feeding cans and call the foreman. Cans without a code are marked under the “Labeling and batch code” procedure.',
+        'A can fell on the floor: into the waste bin, even if it looks undamaged.']] },
+    { after: 'Przezbrojenie i rozruch',
+      pl: ['Zmiana wyrobu', [
+        'Zmiana wyrobu w tym samym formacie puszki, na przykład z oleju na sos pomidorowy, nie jest przezbrojeniem. Pierwsze puszki po zmianie sprawdza brygadzista według procedury „Etykietowanie i kod partii”.']],
+      en: ['Product change', [
+        'A change of product in the same can format, for example from oil to tomato sauce, is not a changeover. The first cans after the change are checked by the foreman under the “Labeling and batch code” procedure.']] },
+    { after: 'Przekazanie zmiany',
+      pl: ['Koniec zmiany krok po kroku', [
+        '1. Zrób ostatnią kontrolę szwu i oddaj kartę F-07 brygadziście do podpisu.',
+        '2. Uwagi o pracy maszyny wpisz także do karty maszyny, żeby zobaczyło je utrzymanie ruchu.',
+        '3. Przygotuj zamykarkę do mycia: opróżnij magazynek wieczek i zdejmij puszki z toru. Linię myje się według procedury „Mycie i higiena linii”.',
+        '4. Gdy zmiennik nie przyszedł, nie zostawiaj pracującej zamykarki. Zatrzymaj ją i powiedz o tym brygadziście.']],
+      en: ['End of shift step by step', [
+        '1. Do the last seam inspection and hand form F-07 to the foreman for signature.',
+        '2. Write your remarks about the machine in the machine card as well, so that maintenance sees them.',
+        '3. Get the seamer ready for cleaning: empty the can end magazine and take the cans off the track. The line is cleaned under the “Line cleaning and hygiene” procedure.',
+        '4. If the relief operator has not arrived, do not leave the seamer running. Stop it and tell the foreman.']] },
+  ],
+  // Konserwacja zamykarki, version 3.
+  'PROCES-05': [
+    { after: 'Metryka dokumentu',
+      pl: ['Zatwierdzenie i obieg', [
+        'Wersja 3 zastępuje wersję 2 z 1 kwietnia 2022. Procedurę przygotowała Anna Bór, kierownik utrzymania ruchu, a zatwierdził dyrektor zakładu. Części dotyczące kontroli szwu uzgodniono z Piotrem Zielakiem, kierownikiem działu jakości i bezpieczeństwa żywności.',
+        'Obowiązuje wersja z systemu dokumentów. Wydruki wiszą przy każdej zamykarce i w warsztacie utrzymania ruchu.']],
+      en: ['Approval and distribution', [
+        'Version 3 replaces version 2 of 1 April 2022. The procedure was prepared by Anna Bór, maintenance manager, and approved by the plant director. The parts that concern seam inspection were agreed with Piotr Zielak, quality and food safety manager.',
+        'The version in the document system is the one that applies. Printed copies hang at every seamer and in the maintenance workshop.']] },
+    { after: 'Metryka dokumentu',
+      pl: ['Cel i zakres', [
+        'Procedura ma utrzymać zamykarki w stanie, w którym zamykają puszki szczelnie i ze szwem w normie, oraz wykryć zużycie i luzy, zanim pogorszą szew.',
+        'Obejmuje smarowanie, wymianę rolek, nadzór nad drganiami, przegląd tygodniowy, kalibrację, części zamienne i zapis postojów. Kontrolę szwu na linii opisuje procedura „Kontrola szwu puszki”, a mycie zamykarki procedura „Mycie i higiena linii”.']],
+      en: ['Purpose and scope', [
+        'The procedure keeps the seamers in a condition in which they close cans airtight with the seam within tolerance, and finds wear and play before they affect the seam.',
+        'It covers lubrication, roller replacement, vibration monitoring, the weekly service, calibration, spare parts and the recording of stoppages. Seam inspection on the line is set out in the “Can seam inspection” procedure, and cleaning of the seamer in the “Line cleaning and hygiene” procedure.']] },
+    { after: 'Metryka dokumentu',
+      pl: ['Definicje', [
+        'Rolka zamykająca – rolka, która zawija i dociska brzegi wieczka i korpusu. Każda głowica ma rolkę pierwszej i drugiej operacji, a komplet rolek to rolki wszystkich głowic zamykarki.',
+        'Szczęka – element głowicy, który podtrzymuje wieczko od góry podczas zamykania.',
+        'Karta maszyny – zeszyt przy zamykarce, w którym zapisuje się smarowanie, przeglądy, wymiany części, kalibracje i uwagi o pracy maszyny.',
+        'Kalibracja – sprawdzenie i ustawienie położenia rolek i szczęk przyrządami nastawczymi, dla formatu, na który pracuje zamykarka.',
+        'Stan ostrzegawczy – drgania w przedziale podanym w sekcji „Drgania”, przy których zamykarka może pracować pod nadzorem.',
+        'Dziennik postojów – rejestr postojów zamykarek prowadzony przez utrzymanie ruchu (sekcja „Dziennik postojów i awarie”).']],
+      en: ['Definitions', [
+        'Seaming roller – the roller that curls and presses together the edges of the can end and the body. Each head has a first-operation and a second-operation roller, and a set of rollers means the rollers of all heads of the seamer.',
+        'Chuck – the part of the head that holds the can end from above during seaming.',
+        'Machine card – the logbook kept at the seamer, in which lubrication, services, part replacements, calibrations and remarks about the machine are recorded.',
+        'Calibration – checking and setting the position of the rollers and chucks with setting gauges, for the format the seamer is running.',
+        'Warning state – vibration in the range given in the section “Vibration”, at which the seamer may run under supervision.',
+        'Stoppage log – the record of seamer stoppages kept by maintenance (section “Stoppage log and breakdowns”).']] },
+    { after: 'Metryka dokumentu',
+      pl: ['Odpowiedzialność', [
+        'Operator zamykarki smaruje zamykarkę, obserwuje wskaźnik drgań, zatrzymuje maszynę w przypadkach opisanych w tej procedurze i prowadzi wpisy w karcie maszyny.',
+        'Mechanik utrzymania ruchu wymienia rolki, reguluje i kalibruje zamykarkę, wykonuje przegląd tygodniowy i wpisuje postoje do dziennika postojów.',
+        'Brygadzista przekazuje utrzymaniu ruchu zgłoszenia operatora i pilnuje częstszej kontroli szwu w stanie ostrzegawczym.',
+        'Kierownik utrzymania ruchu planuje przeglądy i kalibracje, przegląda dziennik postojów i decyduje o działaniach naprawczych.',
+        'Magazynier pilnuje zapasu krytycznych części zamiennych. Dział jakości wykonuje rozbiórkę szwu po kalibracji.']],
+      en: ['Responsibilities', [
+        'The seamer operator lubricates the seamer, watches the vibration reading, stops the machine in the cases described in this procedure and makes the entries in the machine card.',
+        'The maintenance mechanic replaces the rollers, adjusts and calibrates the seamer, carries out the weekly service and enters stoppages in the stoppage log.',
+        'The foreman passes the operator’s reports on to maintenance and makes sure the seam is inspected more often in the warning state.',
+        'The maintenance manager plans services and calibrations, reviews the stoppage log and decides on corrective action.',
+        'The storekeeper looks after the stock of critical spare parts. The quality department does the seam teardown after calibration.']] },
+    { after: 'Smarowanie',
+      pl: ['Smar i zapis smarowania', [
+        'Godziny pracy liczy się z licznika godzin na panelu zamykarki, a nie z zegara. Jeżeli okres smarowania minie przed końcem zmiany, operator smaruje zamykarkę ponownie i robi drugi wpis.',
+        'Używa się tylko smaru klasy H1 wydanego z magazynu utrzymania ruchu, w opisanym pojemniku. Innego smaru, nawet podobnego, nie wolno użyć.',
+        'Bez wpisu o smarowaniu w karcie maszyny zamykarka nie zaczyna pracy. Puszki zabrudzone smarem wyrzuca się do pojemnika na odpad.']],
+      en: ['Grease and lubrication records', [
+        'Hours of operation are counted on the hour meter on the seamer panel, not by the clock. If the lubrication interval runs out before the end of the shift, the operator lubricates the seamer again and makes a second entry.',
+        'Only H1 grease issued from the maintenance store, in a labelled container, is used. No other grease may be used, even a similar one.',
+        'Without a lubrication entry in the machine card the seamer does not start. Cans soiled with grease go into the waste bin.']] },
+    { after: 'Wymiana rolek',
+      pl: ['Jak wymienia się rolki', [
+        'Rolki wymienia tylko mechanik utrzymania ruchu, zawsze cały komplet naraz. W karcie maszyny wpisuje datę, stan licznika puszek i numer kompletu.',
+        'Jeżeli przy przeglądzie tygodniowym licznik pokazuje, że limit zostanie przekroczony przed następnym przeglądem, rolki wymienia się od razu, w czasie przeglądu.',
+        'Po wymianie mechanik przepuszcza puste puszki i ustawia rolki. Zanim zamykarka dostanie produkt, operator wykonuje kontrolę szwu i wpisuje ją na kartę F-07 z dopiskiem „wymiana rolek”.',
+        'Zużytych rolek nie montuje się ponownie. Mechanik je oznacza i oddaje do magazynu do utylizacji.']],
+      en: ['How rollers are replaced', [
+        'Rollers are replaced only by a maintenance mechanic, always as a complete set. The mechanic records the date, the can counter reading and the set number in the machine card.',
+        'If the counter at the weekly service shows that the limit will be passed before the next service, the rollers are replaced straight away, during the service.',
+        'After the replacement the mechanic runs empty cans through and sets the rollers. Before the seamer gets product, the operator carries out a seam inspection and enters it on form F-07 marked “roller replacement”.',
+        'Worn rollers are never refitted. The mechanic marks them and returns them to the store for disposal.']] },
+    { after: 'Drgania',
+      pl: ['Pomiar drgań i postępowanie', [
+        'Drgania pokazuje wskaźnik na panelu zamykarki. Gdy wskaźnik wejdzie w stan ostrzegawczy albo przekroczy górny próg, mechanik potwierdza odczyt przenośnym miernikiem drgań.',
+        'Początek stanu ostrzegawczego mechanik wpisuje do karty maszyny z datą i godziną. Brygadzista poleca operatorowi częstszą kontrolę szwu, a operator dopisuje „drgania” przy każdym wpisie na karcie F-07 z tego czasu.',
+        'Do zwykłego rytmu kontroli wraca się dopiero wtedy, gdy mechanik wpisze do karty maszyny wykonany przegląd, a wskaźnik pokazuje drgania poniżej stanu ostrzegawczego.',
+        'Po zatrzymaniu z powodu drgań powyżej górnego progu zamykarkę uruchamia mechanik, gdy usunie przyczynę. Przed puszczeniem produktu operator wykonuje kontrolę szwu. Jeżeli wynik jest poza normą, obowiązuje procedura „Kontrola szwu puszki”, łącznie z jej zasadą ponownego uruchomienia linii.']],
+      en: ['Measuring vibration and what to do', [
+        'Vibration is shown by the reading on the seamer panel. When the reading enters the warning state or goes above the upper limit, a mechanic confirms it with a portable vibration meter.',
+        'The mechanic records the start of the warning state in the machine card with the date and time. The foreman tells the operator to inspect the seam more often, and the operator adds “vibration” to every entry on form F-07 made during that time.',
+        'The normal inspection rhythm returns only when the mechanic has recorded the completed service in the machine card and the reading shows vibration below the warning state.',
+        'After a stop for vibration above the upper limit, the seamer is restarted by the mechanic once the cause has been removed. Before product is let in, the operator carries out a seam inspection. If the result is out of tolerance, the “Can seam inspection” procedure applies, including its rule for restarting the line.']] },
+    { after: 'Przegląd tygodniowy',
+      pl: ['Przebieg przeglądu tygodniowego', [
+        'Przegląd wykonuje mechanik utrzymania ruchu według listy kontrolnej w karcie maszyny i zaznacza każdy punkt:',
+        '1. Odczyt licznika puszek i porównanie z wpisem o ostatniej wymianie rolek.',
+        '2. Luzy głowic, stan rolek i szczęk, szczelność układu smarowania.',
+        '3. Stan paska napędowego i osłon, działanie wyłącznika awaryjnego.',
+        '4. Wpis do karty maszyny: data, wynik, wymienione części, podpis.',
+        'Gdy w poniedziałek nie ma pierwszej zmiany, przegląd wykonuje się przed pierwszą zmianą tygodnia. Usterkę, której nie da się usunąć w czasie przeglądu, mechanik zgłasza kierownikowi utrzymania ruchu, a zamykarka nie rusza bez jego decyzji.']],
+      en: ['The weekly service step by step', [
+        'The service is carried out by a maintenance mechanic from the checklist in the machine card, ticking off each item:',
+        '1. Reading the can counter and comparing it with the entry for the last roller replacement.',
+        '2. Head play, the condition of rollers and chucks, the tightness of the lubrication system.',
+        '3. The condition of the drive belt and the guards; whether the emergency stop works.',
+        '4. Entry in the machine card: date, result, parts replaced, signature.',
+        'If there is no first shift on Monday, the service is done before the first shift of the week. A fault that cannot be fixed during the service is reported by the mechanic to the maintenance manager, and the seamer does not start without the manager’s decision.']] },
+    { after: 'Kalibracja',
+      pl: ['Kalibracja i rozbiórka po kalibracji', [
+        'Kalibrację wykonuje mechanik utrzymania ruchu przyrządami nastawczymi, według karty nastaw formatu, na który pracuje zamykarka. Terminy kalibracji na cały rok planuje kierownik utrzymania ruchu.',
+        'Po kalibracji zamykarka nie dostaje produktu, dopóki dział jakości nie wykona rozbiórki szwu. Wynik wpisuje się na kartę F-07 i do karty maszyny.',
+        'Gdy wynik rozbiórki jest poza normą, mechanik powtarza kalibrację, a dział jakości rozbiórkę.']],
+      en: ['Calibration and the teardown after it', [
+        'Calibration is carried out by a maintenance mechanic with setting gauges, following the settings card of the format the seamer is running. The maintenance manager plans the calibration dates for the whole year.',
+        'After calibration the seamer gets no product until the quality department has done the seam teardown. The result goes on form F-07 and in the machine card.',
+        'If the teardown result is out of tolerance, the mechanic repeats the calibration and the quality department repeats the teardown.']] },
+    { after: 'Części zamienne',
+      pl: ['Magazyn części', [
+        'Listę krytycznych części zamiennych każdej zamykarki prowadzi kierownik utrzymania ruchu. Magazynier zapisuje każde wydanie części z magazynu utrzymania ruchu.',
+        'Mechanik zgłasza magazynierowi zużycie części jeszcze tego samego dnia, żeby zamówienie nie czekało.']],
+      en: ['Spare parts store', [
+        'The list of critical spare parts for each seamer is kept by the maintenance manager. The storekeeper records every part issued from the maintenance store.',
+        'The mechanic tells the storekeeper about a part used on the same day, so that the order is not delayed.']] },
+    { after: 'Postoje',
+      pl: ['Dziennik postojów i awarie', [
+        'Wpis w dzienniku postojów zawiera datę, numer zamykarki, godzinę początku i końca postoju, przyczynę, wykonane czynności i nazwisko mechanika.',
+        'Do 15:00 awarie zamykarki zgłasza się utrzymaniu ruchu przez brygadzistę, a po 15:00 dyżurowi utrzymania ruchu, numer wewnętrzny 245.',
+        'Gdy ta sama przyczyna postoju powtórzy się trzy razy w miesiącu na jednej zamykarce, kierownik utrzymania ruchu ustala działanie naprawcze i omawia je z działem jakości na przeglądzie jakości.']],
+      en: ['Stoppage log and breakdowns', [
+        'An entry in the stoppage log gives the date, the seamer number, the start and end time of the stoppage, the cause, what was done and the mechanic’s name.',
+        'Until 3:00 p.m. seamer breakdowns are reported to maintenance through the foreman, and after 3:00 p.m. to the maintenance duty, extension 245.',
+        'When the same cause of a stoppage occurs three times in a month on one seamer, the maintenance manager decides on corrective action and discusses it with the quality department at the quality review.']] },
+    { after: 'Postoje',
+      pl: ['Zapisy i okres przechowywania', [
+        'Kartę maszyny, razem z zapisami kalibracji i wymian rolek, przechowuje utrzymanie ruchu przez cały okres używania zamykarki. Zapełnioną kartę zastępuje się nową, a starą odkłada do archiwum warsztatu.',
+        'Dziennik postojów przechowuje się przez 3 lata.']],
+      en: ['Records and retention', [
+        'The machine card, with the records of calibrations and roller replacements, is kept by maintenance for as long as the seamer is in use. A full card is replaced with a new one, and the old one goes to the workshop archive.',
+        'The stoppage log is kept for 3 years.']] },
+    { after: 'Postoje',
+      pl: ['Dokumenty powiązane', [
+        '„Kontrola szwu puszki”: kontrola szwu, także częstsza przy drganiach, i ponowne uruchomienie linii po wyniku poza normą.',
+        '„Instrukcja stanowiskowa: operator zamykarki, linia 2”: smarowanie i drgania z punktu widzenia operatora zamykarki Z-2.',
+        '„Mycie i higiena linii”: mycie zamykarki po zmianie.',
+        'Zapisy: karta maszyny, dziennik postojów, karta kontrolna zmiany F-07, lista krytycznych części zamiennych.']],
+      en: ['Related documents', [
+        '“Can seam inspection”: seam inspection, including more frequent inspection when vibration is raised, and restarting the line after an out-of-tolerance result.',
+        '“Workstation instruction: seamer operator, line 2”: lubrication and vibration from the point of view of the seamer Z-2 operator.',
+        '“Line cleaning and hygiene”: cleaning the seamer after the shift.',
+        'Records: the machine card, the stoppage log, shift control card F-07, the list of critical spare parts.']] },
+    { after: 'Postoje',
+      pl: ['Historia zmian', [
+        'Wersja 1, 1 lutego 2019: pierwsze wydanie. Rolki wymieniane według oceny ich stanu, przegląd raz w miesiącu.',
+        'Wersja 2, 1 kwietnia 2022: wymiana rolek co 500 000 puszek, przegląd tygodniowy w piątek po ostatniej zmianie, w dzienniku postoje dłuższe niż 30 minut, drgania powyżej 4 mm/s oznaczają zatrzymanie.',
+        'Wersja 3, 1 marca 2026: stan ostrzegawczy przy drganiach od 3 do 4 mm/s, z przeglądem w ciągu 48 godzin i kontrolą szwu co 15 minut, przegląd tygodniowy w poniedziałek przed pierwszą zmianą, w dzienniku postoje dłuższe niż 15 minut, stały zapas krytycznych części zamiennych.']],
+      en: ['Change history', [
+        'Version 1, 1 February 2019: first issue. Rollers replaced according to their condition, a service once a month.',
+        'Version 2, 1 April 2022: rollers replaced every 500,000 cans, the weekly service on Friday after the last shift, stoppages longer than 30 minutes in the log, vibration above 4 mm/s means a stop.',
+        'Version 3, 1 March 2026: a warning state for vibration from 3 to 4 mm/s, with a service within 48 hours and seam inspection every 15 minutes, the weekly service on Monday before the first shift, stoppages longer than 15 minutes in the log, a permanent stock of critical spare parts.']] },
   ],
 };
 export { EXT };

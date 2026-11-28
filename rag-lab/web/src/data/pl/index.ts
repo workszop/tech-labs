@@ -998,11 +998,77 @@ Wersja 4, 1 lutego 2026: format 300 g z linii 3 z osobną kartą nastaw KN-3; po
     summary: "Kontrola szwu puszki co 30 minut, wymiary, rozbiórka szwu, postępowanie przy odchyleniu i wyjątek po przezbrojeniu.",
     content: `Kontrola szwu puszki
 
+Metryka dokumentu
+
 Wersja 3, obowiązuje od 1 września 2026. Właścicielem procedury jest Piotr Zielak, kierownik działu jakości i bezpieczeństwa żywności. Procedura dotyczy zamykarek na liniach 1, 2 i 3.
+
+Zatwierdzenie i obieg
+
+Wersja 3 zastępuje wersję 2, która obowiązywała od 1 marca 2024 do 31 sierpnia 2026. Procedurę przygotował Piotr Zielak z działem jakości, a zatwierdził dyrektor zakładu. Część o regulacji zamykarki uzgodniono z utrzymaniem ruchu.
+
+Zmianę ogłoszono w komunikacie działu jakości „Komunikat 7/2026: zmiana procedury kontroli szwu”. Obowiązuje wersja z systemu dokumentów. Wydruki wiszą przy każdej zamykarce i w biurze brygadzistów.
+
+Cel i zakres
+
+Szew podwójny łączy wieczko z korpusem puszki i decyduje o tym, czy puszka pozostanie szczelna. Przez nieszczelny szew mogą po sterylizacji dostać się do środka drobnoustroje, a skutkiem bywa bombaż albo zepsuty produkt u klienta. Procedura ma zapewnić, że szew poza normą zostanie wykryty, zanim powstanie z niego duża liczba wadliwych puszek.
+
+Procedura obejmuje wszystkie wyroby i formaty puszek, także rozruch po przezbrojeniu. Nie obejmuje obsługi technicznej zamykarek, którą opisuje procedura „Konserwacja zamykarki”, ani kontroli pustych puszek i wieczek przy przyjęciu, którą opisuje procedura „Przyjęcie surowca i opakowań”.
+
+Definicje
+
+Szew podwójny – połączenie wieczka z korpusem puszki, w którym brzeg wieczka i brzeg korpusu zostają dwukrotnie zawinięte i dociśnięte przez rolki zamykarki.
+
+Wysokość szwu – wymiar szwu mierzony wzdłuż ścianki puszki. Grubość szwu – wymiar mierzony w poprzek szwu, prostopadle do ścianki.
+
+Hak korpusu i hak wieczka – zawinięte brzegi korpusu i wieczka, które w szwie zachodzą na siebie.
+
+Zakładka – długość, na jakiej hak wieczka zachodzi na hak korpusu. Widać ją dopiero po rozbiórce szwu.
+
+Rozbiórka szwu – rozcięcie puszki i rozdzielenie szwu, żeby zmierzyć jego budowę od środka (sekcja „Pomiar i rozbiórka szwu”).
+
+Głowica zamykająca – stanowisko zamykarki, na którym zamyka się jedna puszka. Zamykarka ma kilka głowic, a wada może dotyczyć tylko jednej z nich.
+
+Przezbrojenie – przestawienie zamykarki na inny format puszki (sekcja „Wyjątek: przezbrojenie”). Zmiana wyrobu w tym samym formacie, na przykład z oleju na sos pomidorowy, nie jest przezbrojeniem.
+
+Odpowiedzialność
+
+Operator zamykarki wykonuje kontrole i rozbiórki szwu, wpisuje wyniki na kartę F-07 i zatrzymuje linię, gdy wynik jest poza normą.
+
+Brygadzista pilnuje, żeby kontrole odbywały się w terminie, i podpisuje kartę F-07. Po wyniku poza normą od razu zawiadamia kontrolera jakości zmiany i kierownika zmiany.
+
+Kontroler jakości zmiany sprawdza wyniki kontroli po regulacji zamykarki i w imieniu działu jakości wyraża zgodę na ponowne uruchomienie linii albo jej odmawia.
+
+Kierownik zmiany uruchamia linię po zatrzymaniu. Utrzymanie ruchu reguluje zamykarkę.
+
+Dział jakości szkoli operatorów, sprawdza przyrządy pomiarowe, przechowuje karty F-07 i co miesiąc analizuje wyniki kontroli.
+
+Przebieg kontroli krok po kroku
+
+1. Pobranie puszek. Operator bierze po jednej puszce z każdej głowicy zamykającej, zaraz za zamykarką, przed załadunkiem do retorty.
+
+2. Oględziny. Operator ogląda szew dookoła każdej puszki i szuka pęknięć, fałd, ostrych krawędzi i zadziorów. Puszka z widoczną wadą szwu to wynik poza normą, nawet gdy wymiary się zgadzają.
+
+3. Pomiar. Operator mierzy wysokość i grubość szwu każdej puszki. Wymiary i przyrządy podaje sekcja „Pomiar i rozbiórka szwu”.
+
+4. Zapis. Wyniki wpisuje się na kartę F-07 zaraz po pomiarze, nie na koniec zmiany.
+
+5. Puszki po kontroli. Puszek z kontroli nie odstawia się z powrotem na linię, tylko wrzuca do pojemnika na odpad.
 
 Częstotliwość kontroli
 
 Szew puszki kontroluje się co 30 minut na każdej zamykarce. Kontrolę wykonuje operator zamykarki, a brygadzista potwierdza ją podpisem raz na zmianę.
+
+Kiedy kontroluje się częściej
+
+Po przezbrojeniu na inny format: sekcja „Wyjątek: przezbrojenie”.
+
+Przy drganiach zamykarki w stanie ostrzegawczym: procedura „Konserwacja zamykarki”, sekcja „Drgania”.
+
+Po zacięciu puszki i otwarciu osłony: instrukcja stanowiskowa operatora zamykarki danej linii.
+
+Po zatrzymaniu linii z powodu wyniku poza normą: sekcja „Odchylenie od normy”.
+
+Gdy dwa takie przypadki nakładają się, obowiązuje częstsza z kontroli.
 
 Pomiar i rozbiórka szwu
 
@@ -1010,11 +1076,29 @@ Mierzy się wysokość szwu (2,9–3,1 mm) oraz grubość szwu (1,05–1,15 mm).
 
 Oprócz pomiaru z zewnątrz co 4 godziny wykonuje się rozbiórkę szwu. Operator rozcina puszkę i sprawdza, jak hak wieczka zachodzi na hak korpusu; zakładka nie może być krótsza niż 1,0 mm.
 
+Przyrządy i rozbiórka w praktyce
+
+Suwmiarki do szwów dział jakości sprawdza raz w miesiącu na wzorcu i wpisuje wynik do rejestru przyrządów pomiarowych. Suwmiarki, która nie przeszła sprawdzenia albo spadła na podłogę, nie używa się do czasu ponownego sprawdzenia.
+
+Zakładkę mierzy się na projektorze szwów. Operatorzy linii 1 i 3 zanoszą rozciętą puszkę do laboratorium przy linii 2.
+
+Wynik rozbiórki, czyli długość zakładki i uwagi o budowie szwu, wpisuje się na kartę F-07 w osobnej rubryce. Za krótka zakładka to wynik poza normą, tak samo jak zły pomiar z zewnątrz.
+
 Odchylenie od normy
 
 Przy odchyleniu od normy należy natychmiast zatrzymać linię i odizolować puszki wyprodukowane w ostatnich 30 minutach. Odizolowane puszki trafiają na paletę z czerwoną etykietą „WSTRZYMANE”, a dalej postępuje się według procedury „Wstrzymanie i zwolnienie partii”.
 
 Linię po zatrzymaniu uruchamia kierownik zmiany, ale dopiero po zgodzie działu jakości. Wcześniej utrzymanie ruchu reguluje zamykarkę, a dwie kolejne kontrole szwu muszą zmieścić się w normie.
+
+Izolowanie puszek i ponowne uruchomienie
+
+Operator zatrzymuje linię sam, bez czekania na brygadzistę, i wpisuje na kartę F-07 słowo „STOP” z godziną. Brygadzista wzywa utrzymanie ruchu.
+
+Odizolowanych puszek nie otwiera się i nie wyrzuca. Przechodzą sterylizację, a potem trafiają do strefy K jako część wstrzymanej partii. O tym, co się z nimi stanie, decyduje dział jakości według procedury „Wstrzymanie i zwolnienie partii”.
+
+Puszki z próbnego biegu podczas regulacji nie idą do sprzedaży. Zgodę na ponowne uruchomienie kontroler jakości zmiany wpisuje na kartę F-07 z godziną i podpisem. Bez tego wpisu kierownik zmiany nie uruchamia linii.
+
+Zatrzymanie linii wpisuje się także do dziennika postojów, na zasadach procedury „Konserwacja zamykarki”.
 
 Zapis i przechowywanie
 
@@ -1022,9 +1106,47 @@ Wynik każdej kontroli wpisuje się do karty kontrolnej zmiany (formularz F-07) 
 
 Karty kontrolne szwu przechowuje dział jakości przez 3 lata. Po tym czasie można je zniszczyć za zgodą kierownika działu jakości.
 
+Karta F-07 w praktyce
+
+Każda zamykarka ma na każdą zmianę własną kartę F-07. Błędny wpis poprawia się przez przekreślenie i parafkę, bez korektora. Kontrolę, której nie dało się wykonać, wpisuje się z godziną i powodem, na przykład postojem linii.
+
+Na koniec zmiany brygadzista podpisuje kartę i przekazuje ją kontrolerowi jakości zmiany. Dział jakości przegląda wyniki co miesiąc i przedstawia je na przeglądzie jakości w pierwszy poniedziałek miesiąca.
+
 Wyjątek: przezbrojenie
 
-Wyjątek: przez pierwszą godzinę po przezbrojeniu zamykarki na inny format szew kontroluje się co 10 minut. Do zwykłego rytmu wraca się po trzech dobrych wynikach z rzędu.`,
+Wyjątek: przez pierwszą godzinę po przezbrojeniu zamykarki na inny format szew kontroluje się co 10 minut. Do zwykłego rytmu wraca się po trzech dobrych wynikach z rzędu.
+
+Rozruch po przezbrojeniu
+
+Przezbrojenie wykonuje mechanik utrzymania ruchu, a operator prowadzi kontrole szwu w częstszym rytmie. Wyniki z tego czasu wpisuje się na kartę F-07 z dopiskiem „przezbrojenie”. Prędkość zamykarki podczas rozruchu podaje instrukcja stanowiskowa.
+
+Wynik poza normą w czasie rozruchu oznacza postępowanie z sekcji „Odchylenie od normy”, tak samo jak w zwykłej pracy.
+
+Szkolenie i uprawnienia
+
+Kontrole szwu wykonuje tylko operator przeszkolony przez dział jakości. Dział jakości prowadzi listę przeszkolonych operatorów, a brygadzista nie przydziela do zamykarki nikogo spoza listy.
+
+Szkolenia z wersji 3 odbyły się od 26 do 29 sierpnia 2026. Nowy operator przechodzi szkolenie, zanim samodzielnie obsłuży zamykarkę.
+
+Dokumenty powiązane
+
+„Wstrzymanie i zwolnienie partii”: co dzieje się z odizolowanymi puszkami, strefa K i decyzja na formularzu F-12.
+
+„Konserwacja zamykarki”: regulacja zamykarki, drgania i dziennik postojów.
+
+„Instrukcja stanowiskowa: operator zamykarki, linia 2”: kroki operatora przy zamykarce Z-2.
+
+„Komunikat 7/2026: zmiana procedury kontroli szwu”: co zmieniła wersja 3.
+
+Zapisy: karta kontrolna zmiany F-07, rejestr przyrządów pomiarowych, lista przeszkolonych operatorów, dziennik postojów.
+
+Historia zmian
+
+Wersja 1, 1 czerwca 2019: pierwsze wydanie. Kontrola szwu co 2 godziny, wyniki w zeszycie brygadzisty.
+
+Wersja 2, 1 marca 2024: kontrola co 60 minut, karta kontrolna zmiany, karty przechowywane przez 2 lata.
+
+Wersja 3, 1 września 2026: kontrola co 30 minut, po jednej puszce z każdej głowicy, węższa tolerancja grubości szwu, rozbiórka co 4 godziny z pomiarem zakładki, izolacja 30 minut i wstrzymanie partii, ponowne uruchomienie po zgodzie działu jakości, karta F-07 przechowywana przez 3 lata w dziale jakości, nowy wyjątek po przezbrojeniu. Powodem były trzy przypadki za niskiego szwu w drugim kwartale 2026.`,
   },
   {
     id: "arch-01",
@@ -1037,11 +1159,73 @@ Wyjątek: przez pierwszą godzinę po przezbrojeniu zamykarki na inny format sze
     summary: "Archiwalna wersja kontroli szwu (do 31.08.2026). Zastąpiona przez wersję 3.",
     content: `Kontrola szwu puszki, wersja 2 (archiwalna)
 
+Metryka dokumentu
+
 WERSJA ARCHIWALNA, NIEOBOWIĄZUJĄCA. Wersja 2 obowiązywała od 1 marca 2024 do 31 sierpnia 2026 i została zastąpiona wersją 3 (procedura „Kontrola szwu puszki”). Dokument zostaje w archiwum tylko do wglądu podczas audytów.
+
+Zatwierdzenie i obieg
+
+Wersja 2 zastępuje wersję 1 z 1 czerwca 2019. Procedurę przygotował dział jakości, a zatwierdził dyrektor zakładu. Część o regulacji zamykarki uzgodniono z utrzymaniem ruchu.
+
+Obowiązuje wersja z systemu dokumentów. Wydruki wiszą przy każdej zamykarce i w biurze brygadzistów.
+
+Cel i zakres
+
+Szew podwójny łączy wieczko z korpusem puszki i decyduje o tym, czy puszka pozostanie szczelna. Przez nieszczelny szew mogą po sterylizacji dostać się do środka drobnoustroje, a skutkiem bywa bombaż albo zepsuty produkt u klienta. Procedura ma zapewnić, że szew poza normą zostanie wykryty, zanim powstanie z niego duża liczba wadliwych puszek.
+
+Procedura obejmuje zamykarki na liniach 1, 2 i 3, wszystkie wyroby i formaty puszek. Nie obejmuje obsługi technicznej zamykarek, którą opisuje procedura „Konserwacja zamykarki”, ani kontroli pustych puszek i wieczek przy przyjęciu, którą opisuje procedura „Przyjęcie surowca i opakowań”.
+
+Definicje
+
+Szew podwójny – połączenie wieczka z korpusem puszki, w którym brzeg wieczka i brzeg korpusu zostają dwukrotnie zawinięte i dociśnięte przez rolki zamykarki.
+
+Wysokość szwu – wymiar szwu mierzony wzdłuż ścianki puszki. Grubość szwu – wymiar mierzony w poprzek szwu, prostopadle do ścianki.
+
+Hak korpusu i hak wieczka – zawinięte brzegi korpusu i wieczka, które w szwie zachodzą na siebie.
+
+Zakładka – długość, na jakiej hak wieczka zachodzi na hak korpusu. Widać ją dopiero po rozbiórce szwu.
+
+Rozbiórka szwu – rozcięcie puszki i rozdzielenie szwu, żeby ocenić jego budowę od środka (sekcja „Pomiar i rozbiórka szwu”).
+
+Głowica zamykająca – stanowisko zamykarki, na którym zamyka się jedna puszka. Zamykarka ma kilka głowic.
+
+Odpowiedzialność
+
+Operator zamykarki wykonuje kontrole i rozbiórki szwu i wpisuje wyniki do karty kontrolnej zmiany.
+
+Brygadzista zatrzymuje linię przy wyniku poza normą, izoluje puszki, organizuje ich przegląd i uruchamia linię po regulacji zamykarki.
+
+Kierownik zmiany odbiera karty kontrolne, przechowuje je i zawiadamia dział jakości o odchyleniach (sekcja „Izolowanie puszek i ponowne uruchomienie”).
+
+Utrzymanie ruchu reguluje zamykarkę.
+
+Dział jakości szkoli operatorów, sprawdza przyrządy pomiarowe i co miesiąc analizuje wyniki kontroli.
+
+Przebieg kontroli krok po kroku
+
+1. Pobranie puszki. Operator bierze jedną puszkę z zamykarki, zaraz za zamykarką, przed załadunkiem do retorty.
+
+2. Oględziny. Operator ogląda szew dookoła puszki i szuka pęknięć, fałd, ostrych krawędzi i zadziorów. Puszka z widoczną wadą szwu to wynik poza normą, nawet gdy wymiary się zgadzają.
+
+3. Pomiar. Operator mierzy wysokość i grubość szwu. Wymiary i przyrząd podaje sekcja „Pomiar i rozbiórka szwu”.
+
+4. Zapis. Wynik wpisuje się do karty kontrolnej zmiany zaraz po pomiarze, nie na koniec zmiany.
+
+5. Puszka po kontroli. Puszki z kontroli nie odstawia się z powrotem na linię, tylko wrzuca do pojemnika na odpad.
 
 Częstotliwość kontroli
 
 Szew puszki kontroluje się co 60 minut na każdej zamykarce. Kontrolę wykonuje operator zamykarki.
+
+Kiedy kontroluje się częściej
+
+Po regulacji zamykarki: pierwsza kontrola zaraz po regulacji, sekcja „Odchylenie od normy”.
+
+Po zacięciu puszki i otwarciu osłony: instrukcja stanowiskowa operatora zamykarki danej linii.
+
+Przy podwyższonych drganiach zamykarki: procedura „Konserwacja zamykarki”.
+
+Poza tymi przypadkami szew kontroluje się w zwykłym rytmie, także po przezbrojeniu na inny format.
 
 Pomiar i rozbiórka szwu
 
@@ -1049,17 +1233,63 @@ Mierzy się wysokość szwu (2,9–3,1 mm) oraz grubość szwu (1,05–1,20 mm).
 
 Rozbiórkę szwu wykonuje się raz na zmianę, na początku pracy. Operator rozcina puszkę i ocenia zakładkę haków na oko, bez pomiaru.
 
+Przyrządy i rozbiórka w praktyce
+
+Suwmiarki do szwów dział jakości sprawdza raz w miesiącu na wzorcu i wpisuje wynik do rejestru przyrządów pomiarowych. Suwmiarki, która nie przeszła sprawdzenia albo spadła na podłogę, nie używa się do czasu ponownego sprawdzenia.
+
+Rozbiórkę wykonuje operator przy zamykarce. Ocenę zakładki, „dobra” albo „zła”, wpisuje do karty kontrolnej zmiany. Zakładka oceniona jako zła to wynik poza normą, tak samo jak zły pomiar z zewnątrz.
+
 Odchylenie od normy
 
 Przy odchyleniu od normy brygadzista zatrzymuje linię i izoluje puszki wyprodukowane w ostatnich 60 minutach. Odizolowane puszki przegląda zmiana, na której wykryto odchylenie.
 
 Po regulacji zamykarki linię uruchamia brygadzista. Zgoda działu jakości nie jest potrzebna, jeśli pierwsza kontrola po regulacji mieści się w normie.
 
+Izolowanie puszek i ponowne uruchomienie
+
+Brygadzista zatrzymuje linię, wpisuje do karty kontrolnej zmiany słowo „STOP” z godziną i wzywa utrzymanie ruchu. Wynik przeglądu odizolowanych puszek również wpisuje do karty.
+
+Po regulacji operator wykonuje kontrolę szwu i wpisuje wynik do karty. Gdy wynik jest w normie, brygadzista uruchamia linię. Gdy nie jest, regulacja trwa dalej.
+
+O każdym odchyleniu kierownik zmiany zawiadamia dział jakości następnego dnia roboczego i przekazuje mu kopię karty kontrolnej.
+
+Zatrzymanie linii wpisuje się także do dziennika postojów, na zasadach procedury „Konserwacja zamykarki”.
+
 Zapis i przechowywanie
 
 Wynik kontroli wpisuje się do karty kontrolnej zmiany i podpisuje. Kartę odbiera kierownik zmiany na koniec dnia.
 
-Karty kontrolne szwu przechowuje się przez 2 lata w biurze kierownika zmiany. Starsze karty wolno zniszczyć bez dodatkowej zgody.`,
+Karty kontrolne szwu przechowuje się przez 2 lata w biurze kierownika zmiany. Starsze karty wolno zniszczyć bez dodatkowej zgody.
+
+Karta kontrolna zmiany w praktyce
+
+Każda zamykarka ma na każdą zmianę własną kartę kontrolną. Wpis zawiera godzinę, numer zamykarki, oba wymiary i kod partii. Błędny wpis poprawia się przez przekreślenie i parafkę, bez korektora. Kontrolę, której nie dało się wykonać, wpisuje się z godziną i powodem, na przykład postojem linii.
+
+Raz w miesiącu kierownicy zmian dają karty do wglądu działowi jakości, który przedstawia wyniki na przeglądzie jakości w pierwszy poniedziałek miesiąca. Karty wracają potem do biura kierownika zmiany.
+
+Szkolenie i uprawnienia
+
+Kontrole szwu wykonuje tylko operator przeszkolony przez dział jakości. Dział jakości prowadzi listę przeszkolonych operatorów, a brygadzista nie przydziela do zamykarki nikogo spoza listy.
+
+Nowy operator przechodzi szkolenie, zanim samodzielnie obsłuży zamykarkę.
+
+Dokumenty powiązane
+
+„Konserwacja zamykarki”: regulacja zamykarki i dziennik postojów.
+
+„Instrukcja stanowiskowa: operator zamykarki, linia 2”: kroki operatora przy zamykarce Z-2.
+
+„Sterylizacja w retorcie”: co dzieje się z puszkami po zamknięciu.
+
+Zapisy: karta kontrolna zmiany, rejestr przyrządów pomiarowych, lista przeszkolonych operatorów, dziennik postojów.
+
+Historia zmian
+
+Wersja 1, 1 czerwca 2019: pierwsze wydanie. Kontrola szwu co 2 godziny, wyniki w zeszycie brygadzisty.
+
+Wersja 2, 1 marca 2024: kontrola co 60 minut zamiast co 2 godziny, karta kontrolna zmiany zamiast zeszytu brygadzisty, karty przechowywane przez 2 lata w biurze kierownika zmiany.
+
+Wersja 2 obowiązywała do 31 sierpnia 2026. Od 1 września 2026 zastąpiła ją wersja 3 procedury „Kontrola szwu puszki”.`,
   },
   {
     id: "notatka-01",
@@ -1074,9 +1304,21 @@ Karty kontrolne szwu przechowuje się przez 2 lata w biurze kierownika zmiany. S
 
 Mirszyce, 25 sierpnia 2026. Od: Piotr Zielak, kierownik działu jakości i bezpieczeństwa żywności. Do: operatorzy zamykarek, brygadziści, kierownicy zmian, utrzymanie ruchu.
 
+Od kiedy
+
 Od 1 września 2026 obowiązuje wersja 3 procedury „Kontrola szwu puszki”. Wersja 2 traci ważność z końcem sierpnia i trafia do archiwum.
 
+Tło zmiany
+
 Powód zmiany: w drugim kwartale trzy razy wykryliśmy za niski szew dopiero po godzinie produkcji. Za każdym razem trzeba było wstrzymać i przejrzeć około 18 000 puszek.
+
+Co pokazały te przypadki
+
+Dwa przypadki zdarzyły się na linii 2, jeden na linii 1. Za każdym razem za niski szew wyszedł dopiero przy kolejnej kontroli, po godzinie. Około 18 000 puszek to tyle, ile zamykarka linii 2 zamyka w godzinę przy zwykłej prędkości 300 puszek na minutę.
+
+Rozbiórka na początku zmiany niczego nie wykazała, bo szew pogorszył się później, w trakcie pracy. Ocena zakładki „na oko” nie pozwalała też porównać wyników z różnych zmian.
+
+Co się zmienia
 
 Najważniejsza zmiana to częstsza kontrola. Szew kontrolujemy teraz co 30 minut, czyli dwa razy częściej niż w wersji 2, i z takiego samego okresu izolujemy puszki po złym wyniku.
 
@@ -1084,9 +1326,57 @@ Rozbiórka szwu przestaje być czynnością „na początek zmiany” i ma teraz
 
 Zmienia się zasada ponownego uruchomienia linii. Brygadzista nie rusza już linii sam: decyduje kierownik zmiany po zgodzie działu jakości.
 
+Co jeszcze się zmienia
+
+Do każdej kontroli bierzemy po jednej puszce z każdej głowicy zamykającej. W wersji 2 była to jedna puszka z zamykarki.
+
+Przy wyniku poza normą linię zatrzymuje od razu operator, a nie brygadzista. Odizolowanych puszek nie przegląda już zmiana: trafiają na paletę z czerwoną etykietą, a dalej postępuje się według procedury „Wstrzymanie i zwolnienie partii”.
+
+Dział jakości dowiaduje się o odchyleniu od razu, od brygadzisty, a nie następnego dnia roboczego od kierownika zmiany.
+
+Wyniki wpisujemy na kartę F-07, także kod partii. Karty przechowuje dział jakości przez 3 lata, a nie biuro kierownika zmiany przez 2 lata.
+
+Zakładkę po rozbiórce mierzymy na projektorze szwów w laboratorium przy linii 2. Operatorzy linii 1 i 3 przynoszą tam rozciętą puszkę.
+
+Nowa jest zasada po przezbrojeniu na inny format: przez pierwszą godzinę szew kontrolujemy co 10 minut, a do zwykłego rytmu wracamy po trzech dobrych wynikach z rzędu.
+
+Co się nie zmienia
+
+Wysokość szwu pozostaje taka sama jak w wersji 2. Bez zmian są też zasady smarowania, drgań i przeglądów z procedury „Konserwacja zamykarki”.
+
+Razem z wersją 3 zaczyna obowiązywać wydanie 4 instrukcji stanowiskowej operatora zamykarki na linii 2.
+
+Termin szkoleń
+
 Szkolenia z wersji 3 prowadzi dział jakości od 26 do 29 sierpnia, przez kwadrans na początku każdej zmiany. Udział potwierdza się podpisem na liście, a operator bez szkolenia nie obsługuje zamykarki samodzielnie.
 
-Stare karty kontrolne z nagłówkiem „wersja 2” należy oddać brygadziście do 31 sierpnia. Pytania proszę kierować do działu jakości, numer wewnętrzny 214.`,
+Kto jest szkolony
+
+Szkolenie obejmuje wszystkich adresatów komunikatu: operatorów zamykarek, brygadzistów, kierowników zmian i utrzymanie ruchu. Listy obecności przechowuje dział jakości.
+
+Kto w tych dniach jest na urlopie albo na zwolnieniu lekarskim, przechodzi szkolenie na pierwszej zmianie po powrocie, zanim samodzielnie obsłuży zamykarkę.
+
+Karty i pytania
+
+Stare karty kontrolne z nagłówkiem „wersja 2” należy oddać brygadziście do 31 sierpnia. Pytania proszę kierować do działu jakości, numer wewnętrzny 214.
+
+Wypełnione karty z wersji 2
+
+Wypełnione karty z wersji 2, które leżą w biurach kierowników zmian, kierownicy zmian przekazują do działu jakości do 30 września 2026. Dział jakości przechowuje je przez 3 lata od daty na karcie.
+
+Nowe karty F-07 dział jakości wydaje brygadzistom 31 sierpnia 2026, przed pierwszą zmianą według wersji 3.
+
+Pytania i odpowiedzi
+
+Czy puszki sprawdzone przy kontroli mogą wrócić na linię? Nie. Trafiają do pojemnika na odpad, tak jak dotąd.
+
+Linia stoi po złym wyniku, a kontroler jakości jest przy innej linii. Czy możemy ruszyć sami? Nie. Bez wpisu zgody działu jakości na karcie F-07 kierownik zmiany nie uruchamia linii.
+
+Czy przejście ze szprota w oleju na szprota w sosie pomidorowym to przezbrojenie? Nie, przezbrojenie to przejście na inny format puszki. Przy zmianie wyrobu obowiązują zasady procedury „Etykietowanie i kod partii”.
+
+Zamykarka ma drgania w stanie ostrzegawczym. Kontrolujemy co 30 minut czy częściej? Częściej, w rytmie z procedury „Konserwacja zamykarki”. Gdy dwie zasady się nakładają, obowiązuje częstsza kontrola.
+
+Kto podpisuje kontrole? Operator podpisuje każdy wpis, a brygadzista podpisuje kartę F-07 raz na zmianę.`,
   },
   {
     id: "instr-01",
@@ -1099,11 +1389,37 @@ Stare karty kontrolne z nagłówkiem „wersja 2” należy oddać brygadziście
     summary: "Instrukcja stanowiskowa operatora zamykarki Z-2: start zmiany, praca, zacięcia, przezbrojenie, koniec zmiany.",
     content: `Instrukcja stanowiskowa: operator zamykarki, linia 2
 
+Metryka dokumentu
+
 Wydanie 4, obowiązuje od 1 września 2026. Instrukcja wisi przy zamykarce Z-2 i dotyczy operatora oraz jego zmiennika. W razie różnic pierwszeństwo mają procedury „Kontrola szwu puszki” i „Konserwacja zamykarki”.
+
+Zatwierdzenie
+
+Wydanie 4 zastępuje wydanie 3 z 1 marca 2026 i odpowiada wersji 3 procedury „Kontrola szwu puszki”. Instrukcję przygotował kierownik zmiany linii 2, a sprawdzili Piotr Zielak i Anna Bór.
+
+Ubiór i osłony
 
 Przed startem załóż czepek, fartuch i ochronniki słuchu, zdejmij zegarek i biżuterię. Sprawdź, czy osłony zamykarki są zamknięte, a wyłącznik awaryjny odblokowany.
 
+Przygotowanie maszyny
+
 Początek zmiany: nasmaruj zamykarkę, sprawdź poziom oleju w dozowniku i liczbę wieczek w magazynku. Przepuść 5 pustych puszek i obejrzyj szew, zanim puścisz produkt.
+
+Start zmiany krok po kroku
+
+1. Przeczytaj uwagi zmiennika w karcie zmiany i w karcie maszyny.
+
+2. Nasmaruj zamykarkę i wpisz smarowanie do karty maszyny.
+
+3. Odczytaj licznik puszek z panelu i wpisz go do karty zmiany.
+
+4. Sprawdź, czy kontroler jakości podpisał kartę zmiany po ustawieniu kodu partii w drukarce. Bez podpisu nie puszczaj produktu.
+
+5. Przepuść puste puszki i obejrzyj szew, jak w sekcji „Przygotowanie maszyny”.
+
+6. Pierwszą kontrolę szwu zrób na pierwszych puszkach z produktem i wpisz ją na kartę F-07.
+
+Praca zamykarki
 
 W czasie pracy patrz na trzy rzeczy: wskaźnik drgań na panelu, równe podawanie wieczek i wycieki oleju pod głowicą. Każdą z nich zgłoś brygadziście, zanim zrobi się z niej postój.
 
@@ -1111,9 +1427,49 @@ Zamykarka pracuje zwykle z prędkością 300 puszek na minutę. Tej nastawy oper
 
 Wieczka dołóż, gdy w magazynku zostanie ich mniej niż jedna czwarta. Pusty magazynek zatrzymuje zamykarkę, a puszki bez wieczka trzeba wyrzucić.
 
+Kontrola szwu w czasie zmiany
+
+1. W rytmie z tabeli nastaw weź po jednej puszce z każdej głowicy, zaraz za zamykarką.
+
+2. Obejrzyj szew dookoła, zmierz suwmiarką wysokość i grubość i od razu wpisz wyniki na kartę F-07.
+
+3. W rytmie z tabeli zrób rozbiórkę szwu i zmierz zakładkę na projektorze w laboratorium obok linii.
+
+4. Puszki z kontroli wrzuć do pojemnika na odpad.
+
+5. Wynik poza normą: wciśnij STOP, wpisz na kartę F-07 „STOP” z godziną i zawołaj brygadzistę. Linii nie uruchamiaj sam.
+
+Tabela nastaw i granic
+
+Prędkość: zwykle 300 puszek na minutę, w rozruchu kontrolowanym najwyżej 120. Nastaw nie zmieniasz sam.
+
+Szew: wysokość 2,9–3,1 mm, grubość 1,05–1,15 mm, zakładka co najmniej 1,0 mm.
+
+Kontrola szwu: co 30 minut. Rozbiórka: co 4 godziny. Po przezbrojeniu: co 10 minut przez pierwszą godzinę.
+
+Drgania na panelu: poniżej 3 mm/s praca normalna. Od 3 do 4 mm/s stan ostrzegawczy, kontrola szwu co 15 minut. Powyżej 4 mm/s STOP i utrzymanie ruchu.
+
+Smarowanie: co 8 godzin pracy, tylko smar klasy H1.
+
+Zacięcia
+
 Zacięcie puszki: zatrzymaj zamykarkę przyciskiem STOP, odczekaj, aż głowice staną, i dopiero wtedy otwórz osłonę. Zaciętą puszkę i dwie sąsiednie wyrzuć do pojemnika na odpad.
 
 Nigdy nie wyjmuj puszki ręką przy pracujących głowicach. Po każdym otwarciu osłony pierwsze 3 puszki odłóż do kontroli szwu.
+
+Usterki i co robić
+
+Wieczka podają się nierówno albo po dwa: zatrzymaj zamykarkę przyciskiem STOP i wezwij brygadzistę. Puszkę bez wieczka albo z dwoma wieczkami wyrzuć do pojemnika na odpad.
+
+Wyciek oleju albo smaru pod głowicą: zgłoś brygadziście i wpisz do karty maszyny. Puszki z widocznym smarem wyrzuć do pojemnika na odpad.
+
+Drgania w stanie ostrzegawczym: zgłoś brygadziście i kontroluj szew częściej, według tabeli nastaw. Drgania powyżej granicy: zatrzymaj zamykarkę i wezwij utrzymanie ruchu.
+
+Puszka bez kodu partii na dnie: zatrzymaj podawanie puszek i wezwij brygadzistę. Puszki bez kodu znakuje się według procedury „Etykietowanie i kod partii”.
+
+Puszka spadła na podłogę: do pojemnika na odpad, nawet gdy wygląda na całą.
+
+Przezbrojenie i rozruch
 
 Przezbrojenie na inny format wykonuje mechanik utrzymania ruchu, nie operator. Twoje zadanie to opróżnić magazynek wieczek i zgłosić brygadziście gotowość.
 
@@ -1121,7 +1477,25 @@ Po przezbrojeniu obowiązuje rozruch kontrolowany, który trwa do trzech dobrych
 
 Zamykarka pracuje w tym czasie z prędkością najwyżej 120 puszek na minutę. Do zwykłej nastawy wraca się dopiero na polecenie brygadzisty.
 
+Zmiana wyrobu
+
+Zmiana wyrobu w tym samym formacie puszki, na przykład z oleju na sos pomidorowy, nie jest przezbrojeniem. Pierwsze puszki po zmianie sprawdza brygadzista według procedury „Etykietowanie i kod partii”.
+
+Przekazanie zmiany
+
 Koniec zmiany: zapisz stan licznika puszek, przekaż zmiennikowi uwagi o pracy maszyny i podpisz kartę zmiany. Niczego nie zostawiaj „na słowo”.
+
+Koniec zmiany krok po kroku
+
+1. Zrób ostatnią kontrolę szwu i oddaj kartę F-07 brygadziście do podpisu.
+
+2. Uwagi o pracy maszyny wpisz także do karty maszyny, żeby zobaczyło je utrzymanie ruchu.
+
+3. Przygotuj zamykarkę do mycia: opróżnij magazynek wieczek i zdejmij puszki z toru. Linię myje się według procedury „Mycie i higiena linii”.
+
+4. Gdy zmiennik nie przyszedł, nie zostawiaj pracującej zamykarki. Zatrzymaj ją i powiedz o tym brygadziście.
+
+Sytuacje awaryjne
 
 Awaria lub wypadek: wciśnij wyłącznik awaryjny i zadzwoń do brygadzisty, numer wewnętrzny 230. Po godzinie 15 dyżur utrzymania ruchu ma numer wewnętrzny 245.`,
   },
@@ -1136,23 +1510,165 @@ Awaria lub wypadek: wciśnij wyłącznik awaryjny i zadzwoń do brygadzisty, num
     summary: "Smarowanie, wymiana rolek, progi drgań, przeglądy i kalibracja zamykarek.",
     content: `Konserwacja zamykarki
 
+Metryka dokumentu
+
 Wersja 3, obowiązuje od 1 marca 2026. Właścicielką procedury jest Anna Bór z utrzymania ruchu. Procedura dotyczy zamykarek Z-1, Z-2 i Z-3.
+
+Zatwierdzenie i obieg
+
+Wersja 3 zastępuje wersję 2 z 1 kwietnia 2022. Procedurę przygotowała Anna Bór, kierownik utrzymania ruchu, a zatwierdził dyrektor zakładu. Części dotyczące kontroli szwu uzgodniono z Piotrem Zielakiem, kierownikiem działu jakości i bezpieczeństwa żywności.
+
+Obowiązuje wersja z systemu dokumentów. Wydruki wiszą przy każdej zamykarce i w warsztacie utrzymania ruchu.
+
+Cel i zakres
+
+Procedura ma utrzymać zamykarki w stanie, w którym zamykają puszki szczelnie i ze szwem w normie, oraz wykryć zużycie i luzy, zanim pogorszą szew.
+
+Obejmuje smarowanie, wymianę rolek, nadzór nad drganiami, przegląd tygodniowy, kalibrację, części zamienne i zapis postojów. Kontrolę szwu na linii opisuje procedura „Kontrola szwu puszki”, a mycie zamykarki procedura „Mycie i higiena linii”.
+
+Definicje
+
+Rolka zamykająca – rolka, która zawija i dociska brzegi wieczka i korpusu. Każda głowica ma rolkę pierwszej i drugiej operacji, a komplet rolek to rolki wszystkich głowic zamykarki.
+
+Szczęka – element głowicy, który podtrzymuje wieczko od góry podczas zamykania.
+
+Karta maszyny – zeszyt przy zamykarce, w którym zapisuje się smarowanie, przeglądy, wymiany części, kalibracje i uwagi o pracy maszyny.
+
+Kalibracja – sprawdzenie i ustawienie położenia rolek i szczęk przyrządami nastawczymi, dla formatu, na który pracuje zamykarka.
+
+Stan ostrzegawczy – drgania w przedziale podanym w sekcji „Drgania”, przy których zamykarka może pracować pod nadzorem.
+
+Dziennik postojów – rejestr postojów zamykarek prowadzony przez utrzymanie ruchu (sekcja „Dziennik postojów i awarie”).
+
+Odpowiedzialność
+
+Operator zamykarki smaruje zamykarkę, obserwuje wskaźnik drgań, zatrzymuje maszynę w przypadkach opisanych w tej procedurze i prowadzi wpisy w karcie maszyny.
+
+Mechanik utrzymania ruchu wymienia rolki, reguluje i kalibruje zamykarkę, wykonuje przegląd tygodniowy i wpisuje postoje do dziennika postojów.
+
+Brygadzista przekazuje utrzymaniu ruchu zgłoszenia operatora i pilnuje częstszej kontroli szwu w stanie ostrzegawczym.
+
+Kierownik utrzymania ruchu planuje przeglądy i kalibracje, przegląda dziennik postojów i decyduje o działaniach naprawczych.
+
+Magazynier pilnuje zapasu krytycznych części zamiennych. Dział jakości wykonuje rozbiórkę szwu po kalibracji.
+
+Smarowanie
 
 Zamykarkę smaruje się co 8 godzin pracy smarem dopuszczonym do kontaktu z żywnością (klasa H1). Smarowanie wykonuje operator na początku zmiany i wpisuje je do karty maszyny.
 
+Smar i zapis smarowania
+
+Godziny pracy liczy się z licznika godzin na panelu zamykarki, a nie z zegara. Jeżeli okres smarowania minie przed końcem zmiany, operator smaruje zamykarkę ponownie i robi drugi wpis.
+
+Używa się tylko smaru klasy H1 wydanego z magazynu utrzymania ruchu, w opisanym pojemniku. Innego smaru, nawet podobnego, nie wolno użyć.
+
+Bez wpisu o smarowaniu w karcie maszyny zamykarka nie zaczyna pracy. Puszki zabrudzone smarem wyrzuca się do pojemnika na odpad.
+
+Wymiana rolek
+
 Rolki zamykające wymienia się co 500 000 puszek. Stan licznika puszek odczytuje się z panelu zamykarki przy każdym przeglądzie tygodniowym.
+
+Jak wymienia się rolki
+
+Rolki wymienia tylko mechanik utrzymania ruchu, zawsze cały komplet naraz. W karcie maszyny wpisuje datę, stan licznika puszek i numer kompletu.
+
+Jeżeli przy przeglądzie tygodniowym licznik pokazuje, że limit zostanie przekroczony przed następnym przeglądem, rolki wymienia się od razu, w czasie przeglądu.
+
+Po wymianie mechanik przepuszcza puste puszki i ustawia rolki. Zanim zamykarka dostanie produkt, operator wykonuje kontrolę szwu i wpisuje ją na kartę F-07 z dopiskiem „wymiana rolek”.
+
+Zużytych rolek nie montuje się ponownie. Mechanik je oznacza i oddaje do magazynu do utylizacji.
+
+Drgania
 
 Wzrost drgań powyżej 4 mm/s oznacza konieczność natychmiastowego przeglądu maszyny. Operator zatrzymuje zamykarkę i wzywa utrzymanie ruchu, nie czeka z tym do końca zmiany.
 
 Drgania między 3 a 4 mm/s to stan ostrzegawczy. Zamykarka może pracować, ale utrzymanie ruchu planuje przegląd w ciągu 48 godzin, a szew kontroluje się w tym czasie co 15 minut.
 
+Pomiar drgań i postępowanie
+
+Drgania pokazuje wskaźnik na panelu zamykarki. Gdy wskaźnik wejdzie w stan ostrzegawczy albo przekroczy górny próg, mechanik potwierdza odczyt przenośnym miernikiem drgań.
+
+Początek stanu ostrzegawczego mechanik wpisuje do karty maszyny z datą i godziną. Brygadzista poleca operatorowi częstszą kontrolę szwu, a operator dopisuje „drgania” przy każdym wpisie na karcie F-07 z tego czasu.
+
+Do zwykłego rytmu kontroli wraca się dopiero wtedy, gdy mechanik wpisze do karty maszyny wykonany przegląd, a wskaźnik pokazuje drgania poniżej stanu ostrzegawczego.
+
+Po zatrzymaniu z powodu drgań powyżej górnego progu zamykarkę uruchamia mechanik, gdy usunie przyczynę. Przed puszczeniem produktu operator wykonuje kontrolę szwu. Jeżeli wynik jest poza normą, obowiązuje procedura „Kontrola szwu puszki”, łącznie z jej zasadą ponownego uruchomienia linii.
+
+Przegląd tygodniowy
+
 Przegląd tygodniowy obejmuje luzy głowic, stan rolek i szczęk oraz szczelność układu smarowania. Zajmuje około 45 minut i wypada w poniedziałek przed pierwszą zmianą.
+
+Przebieg przeglądu tygodniowego
+
+Przegląd wykonuje mechanik utrzymania ruchu według listy kontrolnej w karcie maszyny i zaznacza każdy punkt:
+
+1. Odczyt licznika puszek i porównanie z wpisem o ostatniej wymianie rolek.
+
+2. Luzy głowic, stan rolek i szczęk, szczelność układu smarowania.
+
+3. Stan paska napędowego i osłon, działanie wyłącznika awaryjnego.
+
+4. Wpis do karty maszyny: data, wynik, wymienione części, podpis.
+
+Gdy w poniedziałek nie ma pierwszej zmiany, przegląd wykonuje się przed pierwszą zmianą tygodnia. Usterkę, której nie da się usunąć w czasie przeglądu, mechanik zgłasza kierownikowi utrzymania ruchu, a zamykarka nie rusza bez jego decyzji.
+
+Kalibracja
 
 Kalibrację zamykarki wykonuje się raz na kwartał i dokumentuje w karcie maszyny. Po kalibracji dział jakości robi rozbiórkę szwu na 10 puszkach.
 
+Kalibracja i rozbiórka po kalibracji
+
+Kalibrację wykonuje mechanik utrzymania ruchu przyrządami nastawczymi, według karty nastaw formatu, na który pracuje zamykarka. Terminy kalibracji na cały rok planuje kierownik utrzymania ruchu.
+
+Po kalibracji zamykarka nie dostaje produktu, dopóki dział jakości nie wykona rozbiórki szwu. Wynik wpisuje się na kartę F-07 i do karty maszyny.
+
+Gdy wynik rozbiórki jest poza normą, mechanik powtarza kalibrację, a dział jakości rozbiórkę.
+
+Części zamienne
+
 Krytyczne części zamienne (komplet rolek, szczęki, pasek napędowy) muszą być zawsze w magazynie. Gdy zostaje ostatni komplet, magazynier zamawia następny tego samego dnia.
 
-Każdy postój zamykarki dłuższy niż 15 minut wpisuje się do dziennika postojów z przyczyną i czasem trwania. Dziennik przegląda co tydzień kierownik utrzymania ruchu.`,
+Magazyn części
+
+Listę krytycznych części zamiennych każdej zamykarki prowadzi kierownik utrzymania ruchu. Magazynier zapisuje każde wydanie części z magazynu utrzymania ruchu.
+
+Mechanik zgłasza magazynierowi zużycie części jeszcze tego samego dnia, żeby zamówienie nie czekało.
+
+Postoje
+
+Każdy postój zamykarki dłuższy niż 15 minut wpisuje się do dziennika postojów z przyczyną i czasem trwania. Dziennik przegląda co tydzień kierownik utrzymania ruchu.
+
+Dziennik postojów i awarie
+
+Wpis w dzienniku postojów zawiera datę, numer zamykarki, godzinę początku i końca postoju, przyczynę, wykonane czynności i nazwisko mechanika.
+
+Do 15:00 awarie zamykarki zgłasza się utrzymaniu ruchu przez brygadzistę, a po 15:00 dyżurowi utrzymania ruchu, numer wewnętrzny 245.
+
+Gdy ta sama przyczyna postoju powtórzy się trzy razy w miesiącu na jednej zamykarce, kierownik utrzymania ruchu ustala działanie naprawcze i omawia je z działem jakości na przeglądzie jakości.
+
+Zapisy i okres przechowywania
+
+Kartę maszyny, razem z zapisami kalibracji i wymian rolek, przechowuje utrzymanie ruchu przez cały okres używania zamykarki. Zapełnioną kartę zastępuje się nową, a starą odkłada do archiwum warsztatu.
+
+Dziennik postojów przechowuje się przez 3 lata.
+
+Dokumenty powiązane
+
+„Kontrola szwu puszki”: kontrola szwu, także częstsza przy drganiach, i ponowne uruchomienie linii po wyniku poza normą.
+
+„Instrukcja stanowiskowa: operator zamykarki, linia 2”: smarowanie i drgania z punktu widzenia operatora zamykarki Z-2.
+
+„Mycie i higiena linii”: mycie zamykarki po zmianie.
+
+Zapisy: karta maszyny, dziennik postojów, karta kontrolna zmiany F-07, lista krytycznych części zamiennych.
+
+Historia zmian
+
+Wersja 1, 1 lutego 2019: pierwsze wydanie. Rolki wymieniane według oceny ich stanu, przegląd raz w miesiącu.
+
+Wersja 2, 1 kwietnia 2022: wymiana rolek co 500 000 puszek, przegląd tygodniowy w piątek po ostatniej zmianie, w dzienniku postoje dłuższe niż 30 minut, drgania powyżej 4 mm/s oznaczają zatrzymanie.
+
+Wersja 3, 1 marca 2026: stan ostrzegawczy przy drganiach od 3 do 4 mm/s, z przeglądem w ciągu 48 godzin i kontrolą szwu co 15 minut, przegląd tygodniowy w poniedziałek przed pierwszą zmianą, w dzienniku postoje dłuższe niż 15 minut, stały zapas krytycznych części zamiennych.`,
   },
   {
     id: "proces-07",

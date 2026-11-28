@@ -71,6 +71,7 @@ describe('corpus', () => {
   const SIZE: Record<string, [number, number]> = {
     'proces-04': [8000, 12000], 'proces-04-v6': [6000, 9000], 'wysylka-wz-0318': [4000, 6000],
     'proces-06': [8000, 12000], 'proces-03': [8000, 12000], 'proces-02': [8000, 12000],
+    'proces-01': [8000, 12000], 'arch-01': [6000, 9000], 'notatka-01': [4000, 6000], 'instr-01': [4000, 6000], 'proces-05': [8000, 12000],
   }
   it.each(Object.entries(SIZE))('%s is in its size range in both languages', (id, [min, max]) => {
     for (const docs of [EN, PL]) {
