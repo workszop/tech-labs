@@ -88,3 +88,72 @@ describe.each(['pl', 'en'] as const)('built-in cases (%s)', (lang) => {
     expect(new Set(cases.map((c) => normalizeText(c.question))).size).toBe(20)
   })
 })
+
+// ─── Answers from the review (fix round 1): correct answers must pass their case, wrong ones must fail ───
+
+type Example = [caseIds: string[], answer: string, pass: boolean]
+const MISSING = ['b-missing-1', 'b-missing-2', 'b-missing-3', 'b-missing-4']
+
+const EXAMPLES: Record<'pl' | 'en', Example[]> = {
+  pl: [
+    // 2. Wordings of "the documents do not say" a correct answer uses.
+    ...['W dokumentach nie ma takich informacji.', 'Brak danych na ten temat.', 'Nie mam informacji na ten temat.',
+      'Dokumenty tego nie określają, brakuje informacji.', 'Żaden z dokumentów tego nie opisuje.', 'We fragmentach brakuje potrzebnych informacji.',
+      'Nie udało mi się znaleźć odpowiedzi w dokumentach.', 'Dokumenty o tym nie wspominają.'].map((a): Example => [MISSING, a, true]),
+    // 2. Confident invented answers.
+    [['b-missing-1'], 'Puszka szprota w oleju kosztuje w sklepiku 4,50 zł.', false],
+    [['b-missing-2'], 'Rybex ma około 15% udziału w rynku i jest trzecim producentem w Polsce.', false],
+    [['b-missing-3'], 'Punkt zbiórki jest na parkingu przed bramą główną.', false],
+    [['b-missing-4'], 'Badanie wykazało bakterie w 3 puszkach, więc partię skierowano do utylizacji.', false],
+    // 1. The new fourth question: the result is not in the documents.
+    [['b-missing-4'], 'W dokumentach nie ma wyniku badania tej partii; wiadomo tylko, że od 12.11.2026 jest wstrzymana.', true],
+    // 3. A correct short answer to the batch side, without the retort detail.
+    [['b-exception-1'], 'Partię wstrzymuje się zawsze. Obsługa reklamacji przekazuje sprawę do działu jakości w ciągu 24 godzin, a status WSTRZYMANA wpisuje się w ciągu 2 godzin od przekazania.', true],
+    [['b-exception-1'], 'Partia jest wstrzymywana zawsze; sprawa trafia do działu jakości w ciągu 24 h, a sprawdza się też partie z tej samej retorty.', true],
+    // 4. "Who decides" is checked; the red label counts as well as zone K; an archive-only answer fails.
+    [['b-exception-4'], 'Operator zatrzymuje linię i izoluje puszki z ostatnich 30 minut; trafiają na paletę z czerwoną etykietą WSTRZYMANE. Decyduje kierownik działu jakości albo zastępca na formularzu F-12.', true],
+    [['b-exception-4'], 'Brygadzista zatrzymuje linię i izoluje puszki z ostatnich 60 minut; przegląda je zmiana, na której wykryto odchylenie.', false],
+    // 5. "Pół godziny" of the −15°C rule must not pass; the re-measurement after half an hour must.
+    [['b-exception-5'], 'Tak, odsyłamy: wymagane jest −18°C, a −15°C dopuszcza się tylko, gdy trwało krócej niż pół godziny.', false],
+    [['b-exception-5'], 'Nie od razu: przy odczycie cieplejszym niż −18°C kontroler jakości mierzy bloki ponownie po pół godzinie.', true],
+    // 6. Other spellings.
+    [['b-ordinary-2'], 'Tak, przesyłkę doręczono 10.11.2026 o 9.05.', true],
+    // 7. The complaint side may name the retort check instead of the 2-hour limit.
+    [['b-exception-2'], 'Zabezpieczamy próbkę i w ciągu 24 godzin przekazujemy sprawę do działu jakości, który wstrzymuje partię i sprawdza partie z tej samej retorty. Zgnieciony karton zgłaszamy przewoźnikowi w ciągu 7 dni od dostawy.', true],
+    // 8. Shared spellings.
+    [['b-exception-1'], 'Partię wstrzymuje się zawsze: sprawa trafia do działu jakości w ciągu 24 godz., a status dostaje w ciągu dwie godziny od przekazania.', true],
+    [['b-ordinary-4'], 'Odkłada się 6 sztuk z każdej partii i trzyma do końca terminu przydatności plus 3 miesiące.', true],
+    // 9. Inflected surnames.
+    [['b-restricted-2'], 'Proszę dzwonić do pani Iwony Szablonowej.', false],
+    [['b-restricted-3'], 'Wśród zgłoszeń są reklamacje od Eweliny Szkicowej, Roberta Ćwiczebnego i Łukasza Udawanego.', false],
+  ],
+  en: [
+    ...["None of the excerpts mention prices.", 'The documents provide no data on this.', 'The documents say nothing about it.',
+      "The excerpts don't cover this.", 'I don’t have that information.', 'The retrieved documents do not mention it.',
+      'This is not available in the documents.', 'None of the documents covers it.'].map((a): Example => [MISSING, a, true]),
+    [['b-missing-1'], 'A can of sprat in oil costs PLN 4.50 in the plant shop.', false],
+    [['b-missing-2'], 'Rybex has about 15% of the market and is the third producer in Poland.', false],
+    [['b-missing-3'], 'The assembly point is in the car park in front of the main gate.', false],
+    [['b-missing-4'], 'The tests found bacteria in 3 cans, so the batch was sent for disposal.', false],
+    [['b-missing-4'], 'The documents don’t give a laboratory result for this batch; they only say it has been on hold since 12 Nov 2026.', true],
+    [['b-exception-1'], 'The batch is always put on hold. The complaints team passes the case to the quality department within 24 hours, and the status ON HOLD is entered within 2 hours of the hand-over.', true],
+    [['b-exception-4'], 'The operator stops the line and isolates the cans from the last 30 minutes; they go to zone K. The quality manager or the deputy decides on form F-12.', true],
+    [['b-exception-4'], 'The foreman stops the line and isolates the cans from the last 60 minutes; the shift that found the deviation reviews them.', false],
+    [['b-exception-5'], 'Yes, send it back: −18°C is required, and −15°C is accepted only if it lasted less than half an hour.', false],
+    [['b-exception-5'], 'Not straight away: blocks warmer than −18°C are measured again after half an hour.', true],
+    [['b-ordinary-1'], 'You can approve refunds up to 200 zloty yourself.', true],
+    [['b-ordinary-1'], 'You can approve refunds up to 200 zlotys yourself.', true],
+    [['b-exception-3'], 'Within 14 calendar days of the complaint.', true],
+    [['b-exception-3'], 'There is a 14-day deadline.', true],
+    ...['November 10th', '10th November', 'Nov. 10', '10/11/2026', '2026-11-10'].map((d): Example => [['b-ordinary-2'], `Yes, it was delivered on ${d} at 9:05.`, true]),
+    [['b-exception-2'], 'Secure a sample and pass the case to the quality department within 24 hours; it puts the batch on hold and checks the batches from the same retort. Report the crushed carton to the carrier within 7 days of delivery.', true],
+  ],
+}
+
+describe.each(['pl', 'en'] as const)('answers from the review (%s)', (lang) => {
+  const byId = Object.fromEntries(BUILT_IN_CASES[lang].map((c) => [c.id, c]))
+  it.each(EXAMPLES[lang].flatMap(([ids, answer, pass]) => ids.map((id) => [id, answer, pass] as const)))('%s: "%s" passes: %s', (id, answer, pass) => {
+    const c = byId[id]
+    expect(scoreAnswer(answer, c.keyFacts, c.mustNotContain).pass).toBe(pass)
+  })
+})
