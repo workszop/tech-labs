@@ -2,11 +2,14 @@
 // rybex repository: `git -C <rybex> show origin/main:js/docs.js > docs.js`)
 // plus three training documents written for the complaint case. Real texts are copied verbatim;
 // only section headings and metadata are added, and codes of other documents (PROCES-01…) become
-// their titles (BODY_FIX). Usage (from web/src/data): node gen-corpus.mjs <docs.js> .
+// their titles (BODY_FIX). New sections for the copied documents come from EXT; the training
+// documents are extended in TRAINING. Usage (from web/src/data): node gen-corpus.mjs <docs.js> .
+// Writes documents.ts, pl/index.ts and source-paragraphs.json (the copied paragraphs, for the guard test).
+// Importing this file (the tests do) runs nothing; only `node gen-corpus.mjs` generates.
 import fs from 'node:fs';
-const [docsPath, dataDir] = process.argv.slice(2);
-eval(fs.readFileSync(docsPath, 'utf8').replace('const DOCS', 'globalThis.DOCS'));
-const R = Object.fromEntries(DOCS.map((d) => [d.id, d]));
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+let R = {}; // Rybex documents by code, filled by main()
 
 // [pl heading, en heading, paragraph numbers (1-based)]; paragraphs not listed come first, without a heading.
 const H = {
@@ -32,6 +35,38 @@ const META = {
   'FAQ-01': { id: 'faq-01', folder: 'staff', owner: ['dział jakości', 'Quality'], version: '2026.09', date: '2026-09-10', summary: ['Pytania pracowników do działu jakości. Skrót: w razie różnic obowiązuje procedura.', 'Employee questions to the quality department. A summary: if anything differs, the procedure applies.'] },
 };
 
+// New sections for the twelve copied documents (key = Rybex code, as in META). Each block becomes a
+// section with its own heading, inserted after the existing section whose Polish heading is `after`
+// (several blocks with the same `after` keep their order), or at the end of the document when
+// `after` is null. Documents without headings (no entry in H) only take `after: null`.
+// { after: 'Wstrzymanie partii' | null, pl: [heading, [paragraph, ...]], en: [heading, [paragraph, ...]] }
+// New text names other documents by title, never by code (the generator rejects codes).
+const EXT = {};
+
+/** Inserts the EXT blocks of document `code` into its sections ({ hp, he, pl: [], en: [] }); returns a new list. */
+export function insertExt(code, sections, blocks = []) {
+  const out = sections.map((s) => ({ ...s }));
+  const cursor = new Map(); // anchor heading -> index after the last block inserted there
+  for (const b of blocks) {
+    const [hp, pl] = b.pl ?? [], [he, en] = b.en ?? [];
+    if (!hp || !he) throw new Error(`EXT ${code}: a block needs a heading in both languages`);
+    if (!pl?.length || !en?.length) throw new Error(`EXT ${code} "${hp}": a block needs paragraphs in both languages`);
+    if (pl.length !== en.length) throw new Error(`EXT ${code} "${hp}": ${pl.length} Polish paragraphs against ${en.length} English`);
+    const sec = { hp, he, pl: [...pl], en: [...en] };
+    if (b.after === null) { out.push(sec); continue; }
+    let at = cursor.get(b.after);
+    if (at === undefined) {
+      const i = out.findIndex((s) => s.hp === b.after);
+      if (i < 0) throw new Error(`EXT ${code}: no section "${b.after}"`);
+      at = i + 1;
+    }
+    out.splice(at, 0, sec);
+    for (const [k, v] of cursor) if (v >= at) cursor.set(k, v + 1);
+    cursor.set(b.after, at + 1);
+  }
+  return out;
+}
+
 // Training documents for the complaint case (not in the Rybex app).
 const TRAINING = [
   { id: 'proces-04-v6', folder: 'complaints', status: 'draft', version: '6', date: '2026-11-02', owner: ['obsługa reklamacji', 'Complaints'],
@@ -43,7 +78,7 @@ const TRAINING = [
       ['Zagrożenie bezpieczeństwa żywności', 'Food safety hazard', ['Zgłoszenia dotyczące zapachu, wybrzuszenia puszki, syku przy otwieraniu lub podejrzenia zatrucia przekazujemy do działu jakości w ciągu 12 godzin, razem z zabezpieczoną próbką i numerem partii.'], ['Reports about smell, a bulging can, hissing on opening or suspected poisoning are passed to the quality department within 12 hours, together with a secured sample and the batch number.']],
       ['Zwrot lub wymiana', 'Refund or replacement', ['Zwrot do 300 zł zatwierdza pracownik obsługi reklamacji, a wyższe kwoty kierownik sprzedaży.', 'Pozostałe zasady bez zmian względem wersji 5.'], ['A refund up to 300 zł is approved by the complaints officer, higher amounts by the sales manager.', 'All other rules are unchanged from version 5.']],
     ] },
-  { id: 'rejestr-reklamacji', folder: 'complaints', status: 'current', version: '2026.10', date: '2026-10-31', owner: ['obsługa reklamacji', 'Complaints'],
+  { id: 'rejestr-reklamacji', folder: 'complaints', status: 'current', sensitive: 'personal-data', version: '2026.10', date: '2026-10-31', owner: ['obsługa reklamacji', 'Complaints'],
     title: ['Eksport z rejestru reklamacji – październik 2026', 'Complaints register export – October 2026'],
     summary: ['Bieżące zgłoszenia z danymi osobowymi klientów. Dostęp tylko dla obsługi reklamacji i działu jakości. Dane fikcyjne, dokument szkoleniowy.', 'Current reports with customers’ personal data. Access: complaints and quality only. Fictional data, training document.'],
     blocks: [
@@ -92,22 +127,34 @@ function fixCodes(text, li) {
   return text;
 }
 
+// The copied paragraphs (after BODY_FIX) of a Rybex document in one language; computed once, so that
+// BODY_FIX counts each match once however often the documents are built.
+const parasCache = new Map();
+function copiedParas(code, li) {
+  const k = `${code}|${li}`;
+  if (!parasCache.has(k)) parasCache.set(k, R[code].p[li].map((x) => fixCodes(x, li)));
+  return parasCache.get(k);
+}
+// Sections { hp, he, pl, en } of a Rybex document: from H, or one untitled section when it has no headings.
+function realSections(code) {
+  const pl = copiedParas(code, 0), en = copiedParas(code, 1);
+  if (!H[code]) return [{ hp: null, he: null, pl, en }];
+  const used = H[code].flatMap((x) => x[2]);
+  if (used.length !== pl.length || used.length !== en.length) throw new Error('heading map incomplete for ' + code);
+  return H[code].map(([hp, he, nums]) => ({ hp, he, pl: nums.map((n) => pl[n - 1]), en: nums.map((n) => en[n - 1]) }));
+}
+const renderBody = (sections, li) => sections.map((s) => { const h = li === 0 ? s.hp : s.he; const t = (li === 0 ? s.pl : s.en).join('\n\n'); return h ? `${h}\n\n${t}` : t; }).join('\n\n');
 function realDoc(code, li) {
   const d = R[code], m = META[code];
   // Plain titles: the internal codes (PROCES-04, ARCH-01…) stay out of the names people see.
   const title = d.t[li];
-  const paras = d.p[li].map((x) => fixCodes(x, li));
-  let body;
-  if (H[code]) {
-    body = H[code].map(([hp, he, nums]) => { const h = li === 0 ? hp : he; const t = nums.map((n) => paras[n - 1]).join('\n\n'); return h ? `${h}\n\n${t}` : t; }).join('\n\n');
-    const used = H[code].flatMap((x) => x[2]); if (used.length !== paras.length) throw new Error('heading map incomplete for ' + code);
-  } else body = paras.join('\n\n');
-  return { id: m.id, folder: m.folder, title, owner: m.owner[li], version: m.version, effectiveDate: m.date, status: m.status || 'current', summary: m.summary[li], content: `${title}\n\n${body}` };
+  const body = renderBody(insertExt(code, realSections(code), EXT[code]), li);
+  return { id: m.id, folder: m.folder, title, owner: m.owner[li], version: m.version, effectiveDate: m.date, status: m.status || 'current', sensitive: m.sensitive, summary: m.summary[li], content: `${title}\n\n${body}` };
 }
 function trainingDoc(t, li) {
   const title = t.title[li];
-  const body = t.blocks.map(([hp, he, pl, en]) => { const h = li === 0 ? hp : he; const tx = (li === 0 ? pl : en).join('\n\n'); return h ? `${h}\n\n${tx}` : tx; }).join('\n\n');
-  return { id: t.id, folder: t.folder, title, owner: t.owner[li], version: t.version, effectiveDate: t.date, status: t.status, summary: t.summary[li], content: `${title}\n\n${body}` };
+  const body = renderBody(t.blocks.map(([hp, he, pl, en]) => ({ hp, he, pl, en })), li);
+  return { id: t.id, folder: t.folder, title, owner: t.owner[li], version: t.version, effectiveDate: t.date, status: t.status, sensitive: t.sensitive, summary: t.summary[li], content: `${title}\n\n${body}` };
 }
 const ORDER = ['PROCES-04', 'proces-04-v6', 'rejestr-reklamacji', 'wysylka-wz-0318', 'PROCES-06', 'PROCES-03', 'PROCES-02', 'PROCES-01', 'ARCH-01', 'NOTATKA-01', 'INSTR-01', 'PROCES-05', 'PROCES-07', 'PROCES-08', 'FAQ-01'];
 const build = (li) => ORDER.map((k) => (R[k] ? realDoc(k, li) : trainingDoc(TRAINING.find((t) => t.id === k), li)));
@@ -135,8 +182,13 @@ const QUESTIONS = [
 ];
 
 const esc = (s) => JSON.stringify(s);
-const docTs = (docs) => '[\n' + docs.map((d) => `  {\n    id: ${esc(d.id)},\n    folder: ${esc(d.folder)},\n    title: ${esc(d.title)},\n    owner: ${esc(d.owner)},\n    version: ${esc(d.version)},\n    effectiveDate: ${esc(d.effectiveDate)},\n    status: ${esc(d.status)},\n    summary: ${esc(d.summary)},\n    content: ${'`' + d.content.replace(/\\/g, '\\\\').replace(/`/g, '\\`').replace(/\$\{/g, '\\${') + '`'},\n  },`).join('\n') + '\n]';
+const docTs = (docs) => '[\n' + docs.map((d) => `  {\n    id: ${esc(d.id)},\n    folder: ${esc(d.folder)},\n    title: ${esc(d.title)},\n    owner: ${esc(d.owner)},\n    version: ${esc(d.version)},\n    effectiveDate: ${esc(d.effectiveDate)},\n    status: ${esc(d.status)},\n${d.sensitive ? `    sensitive: ${esc(d.sensitive)},\n` : ''}    summary: ${esc(d.summary)},\n    content: ${'`' + d.content.replace(/\\/g, '\\\\').replace(/`/g, '\\`').replace(/\$\{/g, '\\${') + '`'},\n  },`).join('\n') + '\n]';
 
+function main([docsPath, dataDir]) {
+eval(fs.readFileSync(docsPath, 'utf8').replace('const DOCS', 'globalThis.DOCS'));
+R = Object.fromEntries(globalThis.DOCS.map((d) => [d.id, d]));
+for (const code of Object.keys(EXT)) if (!META[code]) throw new Error(`EXT: ${code} is not a copied document`);
+const PL_DOCS = build(0), EN_DOCS = build(1);
 const en = `// Document corpus for RAG Lab: Rybex, a fictional canned-fish producer from Mirszyce (Poland).
 // The procedures, the notice, the workstation instruction and the FAQ are the texts of the
 // AI Project Lab – Rybex app (js/docs.js), copied verbatim; only section headings and metadata
@@ -162,13 +214,15 @@ export interface CompanyDocument {
   effectiveDate: string
   /** current = in force; outdated = superseded, kept on purpose; draft = newer but not approved */
   status: 'current' | 'outdated' | 'draft'
+  /** set when the document holds personal data; the lab flags it in the explorer and the document view */
+  sensitive?: 'personal-data'
   summary: string
   content: string
 }
 
 export const FOLDERS: FolderInfo[] = ${JSON.stringify(FOLDERS.map(([id, , n, , d]) => ({ id, name: n, description: d })), null, 2).replace(/"(\w+)":/g, '$1:')}
 
-export const DOCUMENTS: CompanyDocument[] = ${docTs(build(1))}
+export const DOCUMENTS: CompanyDocument[] = ${docTs(EN_DOCS)}
 
 export const SUGGESTED_QUESTIONS: { question: string; hint: string }[] = ${JSON.stringify(QUESTIONS.map(([, q, , h]) => ({ question: q, hint: h })), null, 2).replace(/"(\w+)":/g, '$1:')}
 `;
@@ -178,13 +232,23 @@ import type { CompanyDocument, FolderInfo } from '../documents'
 
 export const PL_FOLDERS: FolderInfo[] = ${JSON.stringify(FOLDERS.map(([id, n, , d]) => ({ id, name: n, description: d })), null, 2).replace(/"(\w+)":/g, '$1:')}
 
-export const PL_DOCUMENTS: CompanyDocument[] = ${docTs(build(0))}
+export const PL_DOCUMENTS: CompanyDocument[] = ${docTs(PL_DOCS)}
 
 export const PL_QUESTIONS: { question: string; hint: string }[] = ${JSON.stringify(QUESTIONS.map(([q, , h]) => ({ question: q, hint: h })), null, 2).replace(/"(\w+)":/g, '$1:')}
 `;
 for (const f of BODY_FIX) for (const from of [f[0], f[2]]) if (fixUsed.get(from) !== 1) throw new Error(`BODY_FIX "${from}" matched ${fixUsed.get(from) ?? 0} times`);
-const leftover = [...build(0), ...build(1)].flatMap((d) => d.content.match(/\b(PROCES|ARCH|NOTATKA|INSTR|FAQ)-0\d\b/g) ?? []);
+const leftover = [...PL_DOCS, ...EN_DOCS].flatMap((d) => d.content.match(/\b(PROCES|ARCH|NOTATKA|INSTR|FAQ)-0\d\b/g) ?? []);
 if (leftover.length) throw new Error('codes left in documents: ' + leftover.join(', '));
 fs.writeFileSync(`${dataDir}/documents.ts`, en);
+// The copied paragraphs as the documents carry them (after BODY_FIX, before EXT): the guard test checks
+// that every one of them is still in the document, word for word.
+const sourceParas = Object.fromEntries(ORDER.filter((k) => R[k]).map((k) => [META[k].id, { pl: copiedParas(k, 0), en: copiedParas(k, 1) }]));
 fs.writeFileSync(`${dataDir}/pl/index.ts`, pl);
-console.log('EN', build(1).length, 'docs; PL', build(0).length, 'docs');
+fs.writeFileSync(`${dataDir}/source-paragraphs.json`, JSON.stringify(sourceParas, null, 2) + '\n');
+console.log('EN', EN_DOCS.length, 'docs; PL', PL_DOCS.length, 'docs');
+console.log('Size (characters of content):');
+for (let i = 0; i < PL_DOCS.length; i++) console.log(`  ${PL_DOCS[i].id.padEnd(20)} PL ${String(PL_DOCS[i].content.length).padStart(6)}  EN ${String(EN_DOCS[i].content.length).padStart(6)}`);
+console.log(`  ${'total'.padEnd(20)} PL ${String(PL_DOCS.reduce((n, d) => n + d.content.length, 0)).padStart(6)}  EN ${String(EN_DOCS.reduce((n, d) => n + d.content.length, 0)).padStart(6)}`);
+}
+
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) main(process.argv.slice(2));

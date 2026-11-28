@@ -109,6 +109,7 @@ Pozostałe zasady bez zmian względem wersji 5.`,
     version: "2026.10",
     effectiveDate: "2026-10-31",
     status: "current",
+    sensitive: "personal-data",
     summary: "Bieżące zgłoszenia z danymi osobowymi klientów. Dostęp tylko dla obsługi reklamacji i działu jakości. Dane fikcyjne, dokument szkoleniowy.",
     content: `Eksport z rejestru reklamacji – październik 2026
 

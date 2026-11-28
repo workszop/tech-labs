@@ -9,5 +9,5 @@ export function docFlag(docId: string): DocFlag {
   const doc = getCorpus().docById[docId]
   if (!doc) return null
   if (doc.status === 'outdated' || doc.status === 'draft') return doc.status
-  return (doc as { sensitive?: string }).sensitive === 'personal-data' ? 'personal-data' : null
+  return doc.sensitive ?? null
 }

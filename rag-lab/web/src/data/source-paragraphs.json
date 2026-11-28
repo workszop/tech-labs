@@ -1,0 +1,300 @@
+{
+  "proces-04": {
+    "pl": [
+      "Wersja 5, obowiązuje od 1 czerwca 2026. Właścicielką procedury jest Magda Kruk z obsługi reklamacji i klienta. Część o bezpieczeństwie żywności zatwierdza dział jakości.",
+      "Na każdą reklamację odpowiadamy w ciągu 14 dni od zgłoszenia. Termin liczy się od dnia, w którym wiadomość wpłynęła do skrzynki reklamacji, a nie od dnia jej odczytania.",
+      "Każde zgłoszenie dostaje numer w rejestrze reklamacji i jedną kategorię: zapach lub świeżość, uszkodzenie puszki, etykieta lub kod, jakość produktu, dostawa lub faktura. Gdy klient opisuje kilka problemów, wybiera się kategorię o najwyższym priorytecie.",
+      "Zgłoszenia dotyczące zapachu, wybrzuszenia puszki, syku przy otwieraniu lub podejrzenia zatrucia traktuje się jako potencjalne zagrożenie bezpieczeństwa żywności. Kategoria zgłoszenia nie ma tu znaczenia.",
+      "W takim przypadku należy zabezpieczyć próbkę, zapisać numer partii i przekazać sprawę do działu jakości w ciągu 24 godzin. Klienta prosi się, żeby nie wyrzucał puszki i nie jadł jej zawartości.",
+      "Jeżeli klient nie zna numeru partii, prosi się go o zdjęcie dna puszki. Bez numeru partii sprawa i tak trafia do działu jakości, z dopiskiem „partia nieustalona”.",
+      "Klientowi oferujemy zwrot pieniędzy lub wymianę produktu. Zwrot do 200 zł zatwierdza pracownik obsługi reklamacji, a wyższe kwoty kierownik sprzedaży.",
+      "Uszkodzenia powstałe w transporcie (zgnieciony karton, przemoczona paleta) zgłasza się przewoźnikowi w ciągu 7 dni od dostawy. Do zgłoszenia dołącza się zdjęcia i list przewozowy.",
+      "Dane osobowe klienta z reklamacji przechowuje się przez 12 miesięcy od zamknięcia sprawy. Potem Marek Lis (IT i ochrona danych) usuwa je z rejestru i zostaje sama treść zgłoszenia.",
+      "Raz w miesiącu obsługa reklamacji przekazuje dyrekcji zakładu zestawienie: liczbę zgłoszeń w każdej kategorii i partie, które pojawiły się więcej niż dwa razy. Zestawienie omawia się na przeglądzie jakości w pierwszy poniedziałek miesiąca."
+    ],
+    "en": [
+      "Version 5, in force from 1 June 2026. The procedure is owned by Magda Kruk of complaints and customer service. The food safety part is approved by the quality department.",
+      "Every complaint is answered within 14 days of submission. The deadline counts from the day the message arrived in the complaints inbox, not from the day it was read.",
+      "Each report gets a number in the complaints register and one category: smell or freshness, damaged can, label or code, product quality, delivery or invoice. When the customer describes several problems, the category with the highest priority is chosen.",
+      "Reports about smell, a bulging can, hissing on opening or suspected poisoning are treated as a potential food safety hazard. The category of the report does not matter here.",
+      "In that case secure a sample, record the batch number and pass the case to the quality department within 24 hours. The customer is asked not to throw the can away and not to eat its contents.",
+      "If the customer does not know the batch number, ask for a photo of the can bottom. Without a batch number the case still goes to the quality department, marked “batch not established”.",
+      "The customer is offered a refund or a product replacement. A refund up to 200 zł is approved by the complaints officer, higher amounts by the sales manager.",
+      "Damage caused in transport (a crushed carton, a soaked pallet) is reported to the carrier within 7 days of delivery. Photos and the waybill are attached to the report.",
+      "The customer’s personal data from a complaint is kept for 12 months after the case is closed. Then Marek Lis (IT and data protection) removes it from the register and only the text of the report stays.",
+      "Once a month the complaints team gives the plant management a summary: the number of reports in each category and the batches that came up more than twice. The summary is discussed at the quality review on the first Monday of the month."
+    ]
+  },
+  "proces-06": {
+    "pl": [
+      "Wersja 2, obowiązuje od 1 kwietnia 2026. Właścicielem procedury jest Piotr Zielak. Procedura opisuje, co dzieje się z partią, której jakość budzi wątpliwości.",
+      "Partię może wstrzymać każdy pracownik, który zauważy zagrożenie: wystarczy zgłosić to brygadziście. W ciągu 2 godzin od zgłoszenia partia musi dostać w systemie magazynowym status „WSTRZYMANA”.",
+      "Wstrzymane palety oznacza się czerwoną etykietą i przewozi do wydzielonej strefy K w magazynie wyrobów gotowych. Palet z tej strefy nie wolno wydawać ani przepakowywać.",
+      "Jeżeli część partii wyjechała już do klienta, kierownik działu jakości tego samego dnia zawiadamia dyrekcję zakładu i dział sprzedaży. O wycofaniu z rynku decyduje dyrektor zakładu.",
+      "Dział jakości bada wstrzymaną partię w ciągu 5 dni roboczych. Badanie obejmuje przegląd zapisów (szew, sterylizacja, kod) i próbkę 20 puszek z każdej palety.",
+      "Partię zwalnia wyłącznie kierownik działu jakości albo jego zastępca, na formularzu F-12 „Decyzja o partii”. Podpis brygadzisty ani kierownika zmiany nie wystarcza.",
+      "Możliwe są trzy decyzje: zwolnienie, przesortowanie albo utylizacja. Przesortowaną partię bada się ponownie, zanim trafi do sprzedaży.",
+      "Z każdej wyprodukowanej partii zostawia się 6 puszek jako próbkę archiwalną. Próbki przechowuje się do końca terminu przydatności i jeszcze 3 miesiące dłużej.",
+      "Po zgłoszeniu wybrzuszonej puszki (bombażu) partię wstrzymuje się zawsze, także gdy chodzi o jedną sztukę. Sprawdza się wtedy również dwie partie sterylizowane tego samego dnia w tej samej retorcie."
+    ],
+    "en": [
+      "Version 2, in force from 1 April 2026. The procedure is owned by Piotr Zielak. It describes what happens to a batch whose quality is in doubt.",
+      "Any employee who notices a hazard can put a batch on hold: telling the foreman is enough. Within 2 hours of the report the batch must get the status “ON HOLD” in the warehouse system.",
+      "Pallets on hold are marked with a red label and moved to the separate zone K in the finished goods warehouse. Pallets from this zone must not be shipped or repacked.",
+      "If part of the batch has already left for a customer, the quality manager informs the plant management and the sales department the same day. The plant director decides on a market withdrawal.",
+      "The quality department examines a batch on hold within 5 working days. The examination covers a review of the records (seam, sterilization, code) and a sample of 20 cans from each pallet.",
+      "A batch is released only by the quality manager or his deputy, on form F-12 “Batch decision”. The signature of a foreman or a shift manager is not enough.",
+      "Three decisions are possible: release, re-sorting or disposal. A re-sorted batch is examined again before it goes on sale.",
+      "From every batch produced, 6 cans are kept as a retention sample. Samples are stored until the end of shelf life and 3 months longer.",
+      "After a report of a bulging can the batch is always put on hold, even when it is about a single can. Two other batches sterilized the same day in the same retort are then checked as well."
+    ]
+  },
+  "proces-03": {
+    "pl": [
+      "Wersja 2, obowiązuje od 15 stycznia 2025. Właścicielem procedury jest dział jakości. Procedura dotyczy drukarek inkjet i etykieciarek na wszystkich liniach.",
+      "Kod partii ma format RYB-RRMMDD-L, gdzie RRMMDD to data produkcji, a L oznacza numer linii produkcyjnej. Na przykład RYB-261031-L2 to partia z 31 października 2026 z linii 2.",
+      "Kod nanosi drukarka inkjet na dno puszki, jeszcze przed zamykarką. Czytelność kodu kontroluje kamera co godzinę, a operator dodatkowo ogląda pierwszą puszkę po każdym postoju.",
+      "Pod kodem partii drukuje się datę minimalnej trwałości. Dla konserw w oleju jest to 36 miesięcy od daty produkcji. Konserwy w sosie pomidorowym mają 24 miesiące.",
+      "Etykieta nie może być przesunięta o więcej niż 2 mm względem osi puszki. Sprawdza się to szablonem na 5 puszkach co godzinę.",
+      "Puszki z nieczytelnym kodem lub krzywą etykietą wstrzymuje się i kieruje do ponownego znakowania. Znakować ponownie wolno tylko raz i tylko wtedy, gdy kod partii da się ustalić z dziennika linii.",
+      "Jeżeli kodu nie da się ustalić, puszki traktuje się jak partię bez identyfikacji i nie mogą one trafić do sprzedaży. O utylizacji decyduje kierownik działu jakości.",
+      "Przy zmianie produktu operator etykieciarki zdejmuje z maszyny wszystkie stare etykiety i odnotowuje to w karcie zmiany. Pierwsze 10 puszek po zmianie ogląda brygadzista.",
+      "Etykiety rozlicza się na koniec zmiany: liczba wydanych minus zwrócone i zniszczone musi zgadzać się z liczbą puszek z dokładnością do 0,5%. Większą różnicę zgłasza się kierownikowi zmiany."
+    ],
+    "en": [
+      "Version 2, in force from 15 January 2025. The procedure is owned by the quality department. It applies to the inkjet printers and labellers on all lines.",
+      "The batch code has the format RYB-YYMMDD-L, where YYMMDD is the production date and L is the production line number. For example, RYB-261031-L2 is the batch of 31 October 2026 from line 2.",
+      "The code is applied by an inkjet printer to the bottom of the can, before the seamer. A camera checks code legibility every hour, and the operator also looks at the first can after every stoppage.",
+      "The best-before date is printed under the batch code. For products in oil it is 36 months from the production date. Products in tomato sauce get 24 months.",
+      "The label must not be shifted by more than 2 mm relative to the can axis. This is checked with a template on 5 cans every hour.",
+      "Cans with an unreadable code or a crooked label are held and sent for re-marking. Re-marking is allowed only once and only when the batch code can be established from the line log.",
+      "If the code cannot be established, the cans are treated as a batch without identification and must not be sold. The quality manager decides on their disposal.",
+      "At a product change the labeller operator removes all old labels from the machine and notes it on the shift card. The foreman looks at the first 10 cans after the change.",
+      "Labels are reconciled at the end of the shift: labels issued minus returned and destroyed must agree with the number of cans to within 0.5%. A larger difference is reported to the shift manager."
+    ]
+  },
+  "proces-02": {
+    "pl": [
+      "Wersja 4, obowiązuje od 1 lutego 2026. Właścicielem procedury jest dział jakości. Procedura obejmuje retorty R-1 i R-2 oraz wszystkie formaty puszek.",
+      "Puszki 170 g sterylizuje się w temperaturze 121°C przez 40 minut przy ciśnieniu około 2,1 bara. Czas liczy się od chwili, gdy czujnik w najzimniejszym miejscu kosza pokaże 121°C.",
+      "Większy format 300 g, pakowany na linii 3, nagrzewa się wolniej i ma osobną kartę nastaw KN-3. Operator retorty wybiera ją na panelu przed załadunkiem kosza.",
+      "Takie puszki sterylizuje się 55 minut, a temperatura i ciśnienie zostają bez zmian. Pomylenie programu oznacza wstrzymanie całego wsadu.",
+      "Przebieg cyklu (temperatura, ciśnienie, czas) zapisuje się automatycznie i trafia do dziennika partii. Operator podpisuje wydruk i przypina go do karty partii.",
+      "Po awarii zasilania lub spadku temperatury poniżej 119°C cykl należy powtórzyć albo zablokować partię do decyzji działu jakości. Cykl wolno powtórzyć tylko raz, a drugi nieudany cykl oznacza utylizację wsadu.",
+      "Po sterylizacji puszki chłodzi się w retorcie wodą chlorowaną, aż temperatura w środku puszki spadnie do 40°C. Chłodzenie zajmuje zwykle około 20 minut.",
+      "Schłodzone kosze odstawia się do strefy suszenia na co najmniej 6 godzin. W tym czasie puszek nie wolno dotykać gołymi rękami ani etykietować, bo mokry szew może zassać wodę.",
+      "Puszek po sterylizacji nie wolno zwalniać bez zapisu cyklu. Brak wydruku traktuje się tak samo jak nieudany cykl.",
+      "Czujniki temperatury retorty wzorcuje się co 6 miesięcy, a manometr raz w roku. Wzorcowanie zleca utrzymanie ruchu, a świadectwa przechowuje dział jakości."
+    ],
+    "en": [
+      "Version 4, in force from 1 February 2026. The procedure is owned by the quality department. It covers retorts R-1 and R-2 and all can formats.",
+      "170 g cans are sterilized at 121°C for 40 minutes at about 2.1 bar pressure. The time counts from the moment the sensor in the coldest spot of the basket shows 121°C.",
+      "The larger 300 g format, packed on line 3, heats up more slowly and has its own settings card KN-3. The retort operator selects it on the panel before loading the basket.",
+      "Such cans are sterilized for 55 minutes, while temperature and pressure stay the same. Choosing the wrong program means the whole load is put on hold.",
+      "The cycle record (temperature, pressure, time) is saved automatically and goes into the batch log. The operator signs the printout and pins it to the batch card.",
+      "After a power failure or a temperature drop below 119°C the cycle must be repeated or the batch blocked until the quality department decides. A cycle may be repeated only once, and a second failed cycle means the load is destroyed.",
+      "After sterilization the cans are chilled in the retort with chlorinated water until the temperature inside the can falls to 40°C. Chilling usually takes about 20 minutes.",
+      "Chilled baskets are moved to the drying zone for at least 6 hours. During that time the cans must not be touched with bare hands or labelled, because a wet seam can draw water in.",
+      "Cans must not be released after sterilization without a cycle record. A missing printout is treated the same as a failed cycle.",
+      "Retort temperature sensors are calibrated every 6 months and the pressure gauge once a year. Maintenance orders the calibration and the quality department keeps the certificates."
+    ]
+  },
+  "proces-01": {
+    "pl": [
+      "Wersja 3, obowiązuje od 1 września 2026. Właścicielem procedury jest Piotr Zielak, kierownik działu jakości i bezpieczeństwa żywności. Procedura dotyczy zamykarek na liniach 1, 2 i 3.",
+      "Szew puszki kontroluje się co 30 minut na każdej zamykarce. Kontrolę wykonuje operator zamykarki, a brygadzista potwierdza ją podpisem raz na zmianę.",
+      "Mierzy się wysokość szwu (2,9–3,1 mm) oraz grubość szwu (1,05–1,15 mm). Do pomiaru służy suwmiarka albo projektor szwów, który stoi w laboratorium przy linii 2.",
+      "Oprócz pomiaru z zewnątrz co 4 godziny wykonuje się rozbiórkę szwu. Operator rozcina puszkę i sprawdza, jak hak wieczka zachodzi na hak korpusu; zakładka nie może być krótsza niż 1,0 mm.",
+      "Przy odchyleniu od normy należy natychmiast zatrzymać linię i odizolować puszki wyprodukowane w ostatnich 30 minutach. Odizolowane puszki trafiają na paletę z czerwoną etykietą „WSTRZYMANE”, a dalej postępuje się według procedury „Wstrzymanie i zwolnienie partii”.",
+      "Linię po zatrzymaniu uruchamia kierownik zmiany, ale dopiero po zgodzie działu jakości. Wcześniej utrzymanie ruchu reguluje zamykarkę, a dwie kolejne kontrole szwu muszą zmieścić się w normie.",
+      "Wynik każdej kontroli wpisuje się do karty kontrolnej zmiany (formularz F-07) i podpisuje. Wpis zawiera godzinę, numer zamykarki, oba wymiary i kod partii.",
+      "Karty kontrolne szwu przechowuje dział jakości przez 3 lata. Po tym czasie można je zniszczyć za zgodą kierownika działu jakości.",
+      "Wyjątek: przez pierwszą godzinę po przezbrojeniu zamykarki na inny format szew kontroluje się co 10 minut. Do zwykłego rytmu wraca się po trzech dobrych wynikach z rzędu."
+    ],
+    "en": [
+      "Version 3, in force from 1 September 2026. The procedure is owned by Piotr Zielak, quality and food safety manager. It applies to the seamers on lines 1, 2 and 3.",
+      "The can seam is inspected every 30 minutes on each seamer. The seamer operator does the inspection and the foreman confirms it with a signature once per shift.",
+      "Seam height (2.9–3.1 mm) and seam thickness (1.05–1.15 mm) are measured. Use a caliper or the seam projector that stands in the laboratory next to line 2.",
+      "Besides the outside measurement, a seam teardown is done every 4 hours. The operator cuts a can open and checks how the end hook overlaps the body hook; the overlap must not be shorter than 1.0 mm.",
+      "If a value is out of tolerance, stop the line immediately and isolate the cans produced in the last 30 minutes. Isolated cans go onto a pallet with a red “ON HOLD” label and are then handled under the “Batch hold and release” procedure.",
+      "After a stop the line is restarted by the shift manager, but only once the quality department agrees. Before that, maintenance adjusts the seamer and two consecutive seam inspections must be within tolerance.",
+      "The result of every inspection is recorded on the shift control card (form F-07) and signed. The entry gives the time, the seamer number, both dimensions and the batch code.",
+      "Seam control cards are kept by the quality department for 3 years. After that they may be destroyed with the consent of the quality manager.",
+      "Exception: during the first hour after a seamer changeover to another format the seam is inspected every 10 minutes. The normal rhythm returns after three good results in a row."
+    ]
+  },
+  "arch-01": {
+    "pl": [
+      "WERSJA ARCHIWALNA, NIEOBOWIĄZUJĄCA. Wersja 2 obowiązywała od 1 marca 2024 do 31 sierpnia 2026 i została zastąpiona wersją 3 (procedura „Kontrola szwu puszki”). Dokument zostaje w archiwum tylko do wglądu podczas audytów.",
+      "Szew puszki kontroluje się co 60 minut na każdej zamykarce. Kontrolę wykonuje operator zamykarki.",
+      "Mierzy się wysokość szwu (2,9–3,1 mm) oraz grubość szwu (1,05–1,20 mm). Do pomiaru służy suwmiarka.",
+      "Rozbiórkę szwu wykonuje się raz na zmianę, na początku pracy. Operator rozcina puszkę i ocenia zakładkę haków na oko, bez pomiaru.",
+      "Przy odchyleniu od normy brygadzista zatrzymuje linię i izoluje puszki wyprodukowane w ostatnich 60 minutach. Odizolowane puszki przegląda zmiana, na której wykryto odchylenie.",
+      "Po regulacji zamykarki linię uruchamia brygadzista. Zgoda działu jakości nie jest potrzebna, jeśli pierwsza kontrola po regulacji mieści się w normie.",
+      "Wynik kontroli wpisuje się do karty kontrolnej zmiany i podpisuje. Kartę odbiera kierownik zmiany na koniec dnia.",
+      "Karty kontrolne szwu przechowuje się przez 2 lata w biurze kierownika zmiany. Starsze karty wolno zniszczyć bez dodatkowej zgody."
+    ],
+    "en": [
+      "ARCHIVED VERSION, NO LONGER IN FORCE. Version 2 was in force from 1 March 2024 to 31 August 2026 and was replaced by version 3 (the “Can seam inspection” procedure). The document stays in the archive only for reference during audits.",
+      "The can seam is inspected every 60 minutes on each seamer. The seamer operator does the inspection.",
+      "Seam height (2.9–3.1 mm) and seam thickness (1.05–1.20 mm) are measured. Use a caliper.",
+      "A seam teardown is done once per shift, at the start of work. The operator cuts a can open and judges the hook overlap by eye, without measuring.",
+      "If a value is out of tolerance, the foreman stops the line and isolates the cans produced in the last 60 minutes. The isolated cans are looked through by the shift on which the deviation was found.",
+      "After the seamer is adjusted the foreman restarts the line. The consent of the quality department is not needed if the first inspection after the adjustment is within tolerance.",
+      "The inspection result is recorded on the shift control card and signed. The shift manager collects the card at the end of the day.",
+      "Seam control cards are kept for 2 years in the shift manager’s office. Older cards may be destroyed without further consent."
+    ]
+  },
+  "notatka-01": {
+    "pl": [
+      "Mirszyce, 25 sierpnia 2026. Od: Piotr Zielak, kierownik działu jakości i bezpieczeństwa żywności. Do: operatorzy zamykarek, brygadziści, kierownicy zmian, utrzymanie ruchu.",
+      "Od 1 września 2026 obowiązuje wersja 3 procedury „Kontrola szwu puszki”. Wersja 2 traci ważność z końcem sierpnia i trafia do archiwum.",
+      "Powód zmiany: w drugim kwartale trzy razy wykryliśmy za niski szew dopiero po godzinie produkcji. Za każdym razem trzeba było wstrzymać i przejrzeć około 18 000 puszek.",
+      "Najważniejsza zmiana to częstsza kontrola. Szew kontrolujemy teraz co 30 minut, czyli dwa razy częściej niż w wersji 2, i z takiego samego okresu izolujemy puszki po złym wyniku.",
+      "Rozbiórka szwu przestaje być czynnością „na początek zmiany” i ma teraz własny rytm w ciągu zmiany. Węższa jest też tolerancja grubości szwu; obie wartości podaje wersja 3.",
+      "Zmienia się zasada ponownego uruchomienia linii. Brygadzista nie rusza już linii sam: decyduje kierownik zmiany po zgodzie działu jakości.",
+      "Szkolenia z wersji 3 prowadzi dział jakości od 26 do 29 sierpnia, przez kwadrans na początku każdej zmiany. Udział potwierdza się podpisem na liście, a operator bez szkolenia nie obsługuje zamykarki samodzielnie.",
+      "Stare karty kontrolne z nagłówkiem „wersja 2” należy oddać brygadziście do 31 sierpnia. Pytania proszę kierować do działu jakości, numer wewnętrzny 214."
+    ],
+    "en": [
+      "Mirszyce, 25 August 2026. From: Piotr Zielak, quality and food safety manager. To: seamer operators, foremen, shift managers, maintenance.",
+      "From 1 September 2026 version 3 of the “Can seam inspection” procedure is in force. Version 2 expires at the end of August and goes to the archive.",
+      "Reason for the change: in the second quarter we found a seam that was too low three times, each time only after an hour of production. Every time about 18,000 cans had to be held and looked through.",
+      "The main change is more frequent inspection. We now inspect the seam every 30 minutes, twice as often as in version 2, and after a bad result we isolate cans from the same period.",
+      "The seam teardown stops being a “start of shift” job and now has its own rhythm during the shift. The seam thickness tolerance is narrower too; both values are given in version 3.",
+      "The rule for restarting the line changes. The foreman no longer restarts the line alone: the shift manager decides once the quality department agrees.",
+      "Training on version 3 is run by the quality department from 26 to 29 August, a quarter of an hour at the start of every shift. Attendance is confirmed by signing the list, and an operator without training does not run a seamer alone.",
+      "Old control cards with the header “version 2” must be handed to the foreman by 31 August. Please send questions to the quality department, extension 214."
+    ]
+  },
+  "instr-01": {
+    "pl": [
+      "Wydanie 4, obowiązuje od 1 września 2026. Instrukcja wisi przy zamykarce Z-2 i dotyczy operatora oraz jego zmiennika. W razie różnic pierwszeństwo mają procedury „Kontrola szwu puszki” i „Konserwacja zamykarki”.",
+      "Przed startem załóż czepek, fartuch i ochronniki słuchu, zdejmij zegarek i biżuterię. Sprawdź, czy osłony zamykarki są zamknięte, a wyłącznik awaryjny odblokowany.",
+      "Początek zmiany: nasmaruj zamykarkę, sprawdź poziom oleju w dozowniku i liczbę wieczek w magazynku. Przepuść 5 pustych puszek i obejrzyj szew, zanim puścisz produkt.",
+      "W czasie pracy patrz na trzy rzeczy: wskaźnik drgań na panelu, równe podawanie wieczek i wycieki oleju pod głowicą. Każdą z nich zgłoś brygadziście, zanim zrobi się z niej postój.",
+      "Zamykarka pracuje zwykle z prędkością 300 puszek na minutę. Tej nastawy operator sam nie zmienia.",
+      "Wieczka dołóż, gdy w magazynku zostanie ich mniej niż jedna czwarta. Pusty magazynek zatrzymuje zamykarkę, a puszki bez wieczka trzeba wyrzucić.",
+      "Zacięcie puszki: zatrzymaj zamykarkę przyciskiem STOP, odczekaj, aż głowice staną, i dopiero wtedy otwórz osłonę. Zaciętą puszkę i dwie sąsiednie wyrzuć do pojemnika na odpad.",
+      "Nigdy nie wyjmuj puszki ręką przy pracujących głowicach. Po każdym otwarciu osłony pierwsze 3 puszki odłóż do kontroli szwu.",
+      "Przezbrojenie na inny format wykonuje mechanik utrzymania ruchu, nie operator. Twoje zadanie to opróżnić magazynek wieczek i zgłosić brygadziście gotowość.",
+      "Po przezbrojeniu obowiązuje rozruch kontrolowany, który trwa do trzech dobrych kontroli szwu z rzędu. Brygadzista stoi wtedy przy maszynie.",
+      "Zamykarka pracuje w tym czasie z prędkością najwyżej 120 puszek na minutę. Do zwykłej nastawy wraca się dopiero na polecenie brygadzisty.",
+      "Koniec zmiany: zapisz stan licznika puszek, przekaż zmiennikowi uwagi o pracy maszyny i podpisz kartę zmiany. Niczego nie zostawiaj „na słowo”.",
+      "Awaria lub wypadek: wciśnij wyłącznik awaryjny i zadzwoń do brygadzisty, numer wewnętrzny 230. Po godzinie 15 dyżur utrzymania ruchu ma numer wewnętrzny 245."
+    ],
+    "en": [
+      "Issue 4, in force from 1 September 2026. The instruction hangs next to seamer Z-2 and applies to the operator and the relief operator. If anything differs, the “Can seam inspection” and “Seamer maintenance” procedures take precedence.",
+      "Before you start, put on a hair net, an apron and ear protection, and take off your watch and jewellery. Check that the seamer guards are closed and the emergency stop is released.",
+      "Start of shift: lubricate the seamer, check the oil level in the dosing unit and the number of can ends in the magazine. Run 5 empty cans through and look at the seam before you let product in.",
+      "While running, watch three things: the vibration reading on the panel, even feeding of can ends and oil leaks under the head. Report any of them to the foreman before it turns into a stoppage.",
+      "The seamer is normally run at a speed of 300 cans per minute. The operator does not alter this setting.",
+      "Top up can ends when less than one quarter of them is left in the magazine. An empty magazine stops the seamer, and cans without an end have to be thrown away.",
+      "Jammed can: stop the seamer with the STOP button, wait until the heads stand still and only then open the guard. Throw the jammed can and its two neighbours into the waste bin.",
+      "Never take a can out by hand while the heads are running. After every opening of the guard, put the first 3 cans aside for a seam inspection.",
+      "A changeover to another format is done by a maintenance mechanic, not by the operator. Your job is to empty the can end magazine and tell the foreman you are ready.",
+      "A changeover is followed by a controlled start-up, which lasts until three good seam inspections in a row. The foreman stays at the machine during that time.",
+      "During that time the seamer is run at a speed of no more than 120 cans per minute. The normal setting returns only on the foreman’s order.",
+      "End of shift: write down the can counter, hand over your remarks about the machine to the relief operator and sign the shift card. Leave nothing “by word of mouth”.",
+      "Breakdown or accident: press the emergency stop and call the foreman on extension 230. After 3 p.m. the maintenance duty phone is extension 245."
+    ]
+  },
+  "proces-05": {
+    "pl": [
+      "Wersja 3, obowiązuje od 1 marca 2026. Właścicielką procedury jest Anna Bór z utrzymania ruchu. Procedura dotyczy zamykarek Z-1, Z-2 i Z-3.",
+      "Zamykarkę smaruje się co 8 godzin pracy smarem dopuszczonym do kontaktu z żywnością (klasa H1). Smarowanie wykonuje operator na początku zmiany i wpisuje je do karty maszyny.",
+      "Rolki zamykające wymienia się co 500 000 puszek. Stan licznika puszek odczytuje się z panelu zamykarki przy każdym przeglądzie tygodniowym.",
+      "Wzrost drgań powyżej 4 mm/s oznacza konieczność natychmiastowego przeglądu maszyny. Operator zatrzymuje zamykarkę i wzywa utrzymanie ruchu, nie czeka z tym do końca zmiany.",
+      "Drgania między 3 a 4 mm/s to stan ostrzegawczy. Zamykarka może pracować, ale utrzymanie ruchu planuje przegląd w ciągu 48 godzin, a szew kontroluje się w tym czasie co 15 minut.",
+      "Przegląd tygodniowy obejmuje luzy głowic, stan rolek i szczęk oraz szczelność układu smarowania. Zajmuje około 45 minut i wypada w poniedziałek przed pierwszą zmianą.",
+      "Kalibrację zamykarki wykonuje się raz na kwartał i dokumentuje w karcie maszyny. Po kalibracji dział jakości robi rozbiórkę szwu na 10 puszkach.",
+      "Krytyczne części zamienne (komplet rolek, szczęki, pasek napędowy) muszą być zawsze w magazynie. Gdy zostaje ostatni komplet, magazynier zamawia następny tego samego dnia.",
+      "Każdy postój zamykarki dłuższy niż 15 minut wpisuje się do dziennika postojów z przyczyną i czasem trwania. Dziennik przegląda co tydzień kierownik utrzymania ruchu."
+    ],
+    "en": [
+      "Version 3, in force from 1 March 2026. The procedure is owned by Anna Bór of maintenance. It applies to seamers Z-1, Z-2 and Z-3.",
+      "The seamer is lubricated every 8 hours of operation with a food-grade lubricant (class H1). The operator lubricates it at the start of the shift and enters it in the machine card.",
+      "Seaming rollers are replaced every 500,000 cans. The can counter is read from the seamer panel at every weekly service.",
+      "Vibration above 4 mm/s means the machine must be inspected immediately. The operator stops the seamer and calls maintenance and does not wait for the end of the shift.",
+      "Vibration between 3 and 4 mm/s is a warning state. The seamer may run, but maintenance plans a service within 48 hours, and during that time the seam is inspected every 15 minutes.",
+      "The weekly service covers head play, the condition of rollers and chucks and the tightness of the lubrication system. It takes about 45 minutes and falls on Monday before the first shift.",
+      "The seamer is calibrated once per quarter and this is documented in the machine card. After calibration the quality department does a seam teardown on 10 cans.",
+      "Critical spare parts (a set of rollers, chucks, the drive belt) must always be in the store. When the last set is left, the storekeeper orders the next one the same day.",
+      "Every seamer stoppage longer than 15 minutes is entered in the stoppage log with its cause and duration. The maintenance manager reviews the log every week."
+    ]
+  },
+  "proces-07": {
+    "pl": [
+      "Wersja 2, obowiązuje od 1 października 2025. Właścicielem procedury jest dział jakości. Procedura dotyczy linii 1–3, od stołu nadawczego do zamykarki.",
+      "Linię myje się po każdej zmianie w czterech krokach: spłukanie wodą, piana alkaliczna na 10 minut, drugie spłukanie i dezynfekcja. Dozowniki oleju i sosu rozbiera się i myje ręcznie.",
+      "Raz w tygodniu, w sobotę, wykonuje się mycie kwaśne, które usuwa kamień. Tego dnia nie planuje się produkcji na trzeciej zmianie.",
+      "Po produkcji szprota w sosie musztardowym obowiązuje mycie alergenowe, bo gorczyca jest alergenem. Zwykłe mycie po zmianie wtedy nie wystarcza.",
+      "Linię spłukuje się w tym trybie wodą o temperaturze 60°C przez 25 minut i myje pianą dwukrotnie. Dopiero potem można pakować wyrób bez gorczycy.",
+      "Skuteczność mycia alergenowego potwierdza test paskowy na obecność białka. Wynik dodatni oznacza powtórzenie mycia, a linii nie wolno uruchamiać „na próbę”.",
+      "Czystość po zwykłym myciu ocenia brygadzista wzrokowo. Dwa razy w tygodniu dział jakości pobiera wymazy z 5 punktów linii.",
+      "Pracownik myje i dezynfekuje ręce przy każdym wejściu na halę oraz po każdej przerwie. Rękawice zmienia się co 2 godziny albo od razu po uszkodzeniu.",
+      "Środki myjące przechowuje się w zamkniętej szafie poza halą produkcyjną. Stężenia roztworów podaje karta mycia M-2, która wisi przy każdej linii."
+    ],
+    "en": [
+      "Version 2, in force from 1 October 2025. The procedure is owned by the quality department. It applies to lines 1–3, from the feed table to the seamer.",
+      "The line is cleaned after every shift in four steps: a water rinse, alkaline foam for 10 minutes, a second rinse and disinfection. Oil and sauce dosing units are taken apart and washed by hand.",
+      "Once a week, on Saturday, an acid clean is done to remove scale. No production is planned for the third shift that day.",
+      "When sprat in mustard sauce has been produced, an allergen clean is required, because the seasoning is an allergen. The normal clean after the shift is then not enough.",
+      "In this mode the line is rinsed with water at 60°C for 25 minutes and foamed twice. Only then may a product without mustard be packed.",
+      "The allergen clean is confirmed with a protein strip test. A positive result means the clean is repeated, and the line must not be started “just to try”.",
+      "Cleanliness after a normal clean is judged visually by the foreman. Twice a week the quality department takes swabs from 5 points on the line.",
+      "Employees wash and disinfect their hands at every entry to the production hall and after every break. Gloves are changed every 2 hours or straight away when damaged.",
+      "Cleaning agents are stored in a locked cabinet outside the production hall. Solution strengths are given on cleaning card M-2, which hangs next to every line."
+    ]
+  },
+  "proces-08": {
+    "pl": [
+      "Wersja 3, obowiązuje od 1 maja 2026. Właścicielem procedury jest dział jakości. Procedura dotyczy dostaw ryb, oleju, pustych puszek i wieczek.",
+      "Każdą dostawę ryb przyjmuje magazynier razem z kontrolerem jakości. Bez kontrolera rozładunek się nie zaczyna, nawet gdy kierowca się spieszy.",
+      "Ryba świeża, przywożona w lodzie, musi mieć przy przyjęciu temperaturę od 0 do 2°C mierzoną w mięsie. Dostawę cieplejszą niż 4°C odsyła się bez rozładunku.",
+      "Ryba mrożona jest dostarczana w blokach po 10 kg. Obowiązuje dla niej inna granica i inny sposób pomiaru niż dla ryby z lodu.",
+      "Przy przyjęciu bloki muszą mieć temperaturę nie wyższą niż −18°C, mierzoną sondą w nawierconym otworze. Dopuszcza się −15°C, jeśli trwało to krócej niż pół godziny podczas rozładunku.",
+      "Z każdej dostawy ryb pobiera się próbkę 9 sztuk do badania histaminy. Wynik powyżej 100 mg/kg oznacza odrzucenie całej dostawy.",
+      "Sprawdza się też dokumenty: handlowy dokument identyfikacyjny, numer statku lub zakładu oraz datę połowu. Dostawy bez daty połowu się nie przyjmuje.",
+      "Puste puszki i wieczka kontroluje się wyrywkowo, po 50 sztuk z każdej palety. Paleta, na której w próbce jest więcej niż 2 wgniecione puszki, wraca do dostawcy.",
+      "Przyjęty surowiec dostaje etykietę z datą przyjęcia i numerem dostawy. Rybę świeżą trzeba przerobić w ciągu 18 godzin, a rozmrożoną w ciągu 12 godzin."
+    ],
+    "en": [
+      "Version 3, in force from 1 May 2026. The procedure is owned by the quality department. It applies to deliveries of fish, oil, empty cans and can ends.",
+      "Every fish delivery is received by the storekeeper together with a quality inspector. Unloading does not start without the inspector, even when the driver is in a hurry.",
+      "Fresh fish, delivered on ice, must have a temperature of 0 to 2°C on receipt, measured in the flesh. A delivery warmer than 4°C is sent back without unloading.",
+      "Frozen fish is delivered in 10 kg blocks. It has a different limit and a different way of measuring than fish on ice.",
+      "On receipt the blocks must have a temperature no higher than −18°C, measured with a probe in a drilled hole. A reading of −15°C is accepted if it lasted less than half an hour during unloading.",
+      "A sample of 9 fish is taken from every delivery for a histamine test. A result above 100 mg/kg means the whole delivery is rejected.",
+      "Documents are checked too: the commercial identification document, the vessel or plant number and the catch date. A delivery without a catch date is not accepted.",
+      "Empty cans and can ends are checked at random, 50 pieces from each pallet. A pallet with more than 2 dented cans in the sample goes back to the supplier.",
+      "Accepted raw material gets a label with the receipt date and the delivery number. Fresh fish must be processed within 18 hours, thawed fish within 12 hours."
+    ]
+  },
+  "faq-01": {
+    "pl": [
+      "Pytania zebrał dział jakości, ostatnia aktualizacja 10 września 2026. Pochodzą ze szkoleń stanowiskowych i ze skrzynki przy szatni. Odpowiedzi są skrótem, a w razie różnic obowiązuje procedura.",
+      "Czy autoklaw i retorta to to samo? Tak, „autoklaw” to potoczna nazwa retorty. Nastawy podaje procedura „Sterylizacja w retorcie”: dla puszek 170 g jest to 121°C przez 40 minut.",
+      "Co to jest „dekiel”? W procedurach dekiel nazywa się wieczkiem. Wieczka nakłada zamykarka, a wymiary szwu, który łączy wieczko z puszką, opisuje procedura „Kontrola szwu puszki”.",
+      "Puszka spadła mi na podłogę, czy mogę ją odłożyć na taśmę? Nie. Puszka, która dotknęła podłogi, idzie do pojemnika na odpad, także gdy wygląda na całą.",
+      "Czy lekko wgnieciona puszka może iść do kartonu? Wgniecenie na korpusie płytsze niż 1 mm jest dopuszczalne. Każde wgniecenie na szwie albo przy wieczku dyskwalifikuje puszkę.",
+      "Kto może zatrzymać linię? Każdy pracownik, który widzi zagrożenie dla ludzi albo dla jakości. Nikt nie ponosi konsekwencji za zatrzymanie w dobrej wierze.",
+      "Co zrobić, gdy drukarka kodów przestaje drukować w środku zmiany? Zatrzymać podawanie puszek i wezwać brygadzistę. Puszki bez kodu odkłada się osobno i znakuje według procedury „Etykietowanie i kod partii”.",
+      "Czy mogę wynieść puszkę z hali do domu? Nie, także puszkę uszkodzoną. Wyroby dla pracowników sprzedaje sklepik zakładowy w piątki.",
+      "Gdzie zgłosić pomysł na usprawnienie albo błąd w procedurze? Na formularzu F-20 u brygadzisty albo mailem do działu jakości. Odpowiedź przychodzi w ciągu 10 dni roboczych.",
+      "Mam katar albo skaleczoną rękę, czy mogę pracować przy otwartym produkcie? Zgłoś to brygadziście przed wejściem na halę. Z raną na dłoni pracuje się tylko w opatrunku i rękawicy, zwykle przy pakowaniu kartonów."
+    ],
+    "en": [
+      "The questions were collected by the quality department, last updated 10 September 2026. They come from workstation training and from the box by the changing room. The answers are a summary, and if anything differs the procedure applies.",
+      "Are the autoclave and the retort the same thing? Yes, “autoclave” is the everyday name for the retort. The settings are in the “Retort sterilization” procedure: for 170 g cans it is 121°C for 40 minutes.",
+      "What is a “lid”? Procedures call the lid a can end. Can ends are put on by the seamer, and the dimensions of the seam that joins the end to the can are described in the “Can seam inspection” procedure.",
+      "A can fell on the floor, may I put it back on the belt? No. A can that touched the floor goes into the waste bin, even when it looks undamaged.",
+      "May a slightly dented can go into the carton? A dent on the body shallower than 1 mm is acceptable. Any dent on the seam or near the can end disqualifies the can.",
+      "Who may stop the line? Any employee who sees a hazard to people or to quality. Nobody faces consequences for a stop made in good faith.",
+      "What to do when the code printer stops printing in the middle of a shift? Stop feeding cans and call the foreman. Cans without a code are put aside separately and marked under the “Labeling and batch code” procedure.",
+      "May I take a can from the hall home? No, not even a damaged one. Products for employees are sold in the plant shop on Fridays.",
+      "Where do I report an improvement idea or a mistake in a procedure? On form F-20 at the foreman’s desk or by e-mail to the quality department. A reply comes within 10 working days.",
+      "I have a cold or a cut on my hand, may I work with open product? Tell the foreman before you enter the hall. With a wound on the hand you work only with a dressing and a glove, usually at carton packing."
+    ]
+  }
+}

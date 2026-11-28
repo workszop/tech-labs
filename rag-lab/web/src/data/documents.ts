@@ -23,6 +23,8 @@ export interface CompanyDocument {
   effectiveDate: string
   /** current = in force; outdated = superseded, kept on purpose; draft = newer but not approved */
   status: 'current' | 'outdated' | 'draft'
+  /** set when the document holds personal data; the lab flags it in the explorer and the document view */
+  sensitive?: 'personal-data'
   summary: string
   content: string
 }
@@ -134,6 +136,7 @@ All other rules are unchanged from version 5.`,
     version: "2026.10",
     effectiveDate: "2026-10-31",
     status: "current",
+    sensitive: "personal-data",
     summary: "Current reports with customers’ personal data. Access: complaints and quality only. Fictional data, training document.",
     content: `Complaints register export – October 2026
 
