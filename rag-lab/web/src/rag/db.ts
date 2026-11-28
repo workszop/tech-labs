@@ -9,7 +9,8 @@
  *                models are never mixed.
  *  - embeddingCache: vectors keyed by sha256(model + text), so re-building with unchanged
  *                text never pays for the same embedding twice.
- *  - benchCases: the user's own benchmark cases (version 2); kept when the knowledge base is reset.
+ *  - benchCases: the user's own benchmark cases (version 2); kept when the knowledge base is reset,
+ *                removed by the full "start again" reset (clearBenchCases).
  *  - benchRuns:  benchmark runs with their case results (version 2); cleared with the knowledge base.
  *
  * If IndexedDB is unavailable (private mode in some browsers, blocked storage),
@@ -104,6 +105,8 @@ export interface VectorStore {
   loadBenchmark(): Promise<{ cases: BenchmarkCase[]; runs: BenchmarkRun[] }>
   putBenchCase(c: BenchmarkCase): Promise<void>
   deleteBenchCase(id: string): Promise<void>
+  /** Remove every custom case (every language): the full reset; `clear()` keeps them. */
+  clearBenchCases(): Promise<void>
   putBenchRun(r: BenchmarkRun): Promise<void>
 }
 
@@ -167,6 +170,9 @@ class DexieStore implements VectorStore {
   }
   async deleteBenchCase(id: string) {
     await this.db.benchCases.delete(id)
+  }
+  async clearBenchCases() {
+    await this.db.benchCases.clear()
   }
   putBenchRun(r: BenchmarkRun) {
     return wrapQuota(this.db.benchRuns.put(r).then(() => undefined))
@@ -233,6 +239,9 @@ export class MemoryStore implements VectorStore {
   }
   async deleteBenchCase(id: string) {
     this.benchCases.delete(id)
+  }
+  async clearBenchCases() {
+    this.benchCases.clear()
   }
   async putBenchRun(r: BenchmarkRun) {
     this.benchRuns.set(r.id, structuredClone(r))

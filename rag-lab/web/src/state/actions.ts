@@ -22,8 +22,8 @@ import { currentLocale, uid } from '@/lib/utils'
 import { downloadCsv } from '@/lib/download'
 import { buildTestLogCsv } from './testLog'
 import { initialSelection, planBuild, type BuildPlan } from './membership'
-import { closeBenchRun, getState, loadedSelectionIsMembership, markSelectionIsMembership, setSettings, setState, setUi, updateJob, updateRun, type AppState, type EmbeddingBatch, type IndexJob, type IndexSnapshot, type PlannedChunk, type QueryRun } from './store'
-import { goTo } from './nav'
+import { closeBenchRun, DEFAULT_UI, defaultSettingsKeeping, getState, loadedSelectionIsMembership, markSelectionIsMembership, setSettings, setState, setUi, updateJob, updateRun, type AppState, type EmbeddingBatch, type IndexJob, type IndexSnapshot, type PlannedChunk, type QueryRun } from './store'
+import { goTo, scrollPartToTop } from './nav'
 
 /** A document of the current-language corpus (ids are the same in every language). */
 export function docById(id: string): CompanyDocument | undefined {
@@ -277,11 +277,38 @@ export async function resetKnowledgeBase() {
   // A chat question in flight would otherwise finish against the database that is being deleted.
   queryAbort?.abort()
   // Runs measured a database that no longer exists; the user's own cases stay (store.clear keeps them too).
+  // Taking the running run out of the store is what stops the benchmark loop writing it back (isOurs).
   setState((s) => ({ bench: { ...s.bench, runs: [], currentRunId: null } }))
   if (store) await store.clear()
   jobVectors.clear()
   setState({ job: null, preview: null, runs: {}, chat: [], activeRunId: null })
   await reloadIndex()
+}
+
+/**
+ * "Start the exercise again": the knowledge base reset (which stops a build, a question and a benchmark
+ * run first), plus the ticks, the user's own benchmark cases (every language), the switched-off and
+ * ticked cases, the guide progress, every setting and what is open on screen. The access session, the
+ * usage, the language, the view and the membership marker stay. Throws when the browser database
+ * cannot be cleared; the screen then shows what is really stored.
+ */
+export async function resetApp(): Promise<void> {
+  try {
+    await resetKnowledgeBase()
+    if (store) await store.clearBenchCases()
+  } catch (e) {
+    await reloadIndex()
+    await loadBenchmark()
+    throw e
+  }
+  setState((s) => ({
+    selection: [],
+    bench: { customCases: [], runs: [], currentRunId: null, ticked: [], saveError: null },
+    settings: defaultSettingsKeeping(s.settings),
+    ui: DEFAULT_UI,
+    resetCount: s.resetCount + 1,
+  }))
+  scrollPartToTop()
 }
 
 // ---------------------------------------------------------------- indexing

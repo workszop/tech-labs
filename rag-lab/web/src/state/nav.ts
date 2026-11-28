@@ -16,7 +16,8 @@ export function goTo(part: Part): void {
   scrollPartToTop()
 }
 
-function scrollPartToTop(): void {
+/** Bring the part's scroll container back to the top. */
+export function scrollPartToTop(): void {
   if (typeof document === 'undefined') return
   document.querySelector<HTMLElement>('[data-part-scroll]')?.scrollTo({ top: 0 })
 }

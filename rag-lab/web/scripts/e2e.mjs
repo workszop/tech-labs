@@ -309,6 +309,56 @@ await step('a language switch clears the benchmark runs (they measured the other
   assert((await page.getByTestId('bench-runs').locator('tbody tr').count()) === 0, 'runs should be cleared by the language switch')
 })
 
+await step('R: Reset (header) erases the work and starts the exercise again; a reload brings nothing back', async () => {
+  // Back to English (the switch above cleared everything, so it asks nothing), then work to erase:
+  // ticks, a built database, a finished benchmark run, a changed setting, the Tech face of Case.
+  await page.getByTestId('lang-switch').getByRole('button', { name: 'en', exact: true }).click()
+  await page.waitForFunction(() => document.documentElement.lang === 'en', null, { timeout: 5000 })
+  // The ticks survived the switch; tick() toggles, so only the documents not ticked yet.
+  await tick([])
+  for (const d of ['Complaint handling', 'Batch hold and release', 'Can seam inspection']) {
+    const box = page.getByLabel(`Select ${d}`, { exact: true })
+    if (!(await box.isChecked())) await box.click()
+  }
+  await build()
+  await nav('benchmark')
+  await page.getByTestId('bench-run').click()
+  await page.waitForFunction(() => !document.querySelector('[data-testid=bench-progress]'), null, { timeout: 60000 })
+  await page.getByTestId('mark-benchmark').waitFor()
+  await page.getByTestId('mark-vectors').waitFor()
+  await face('tech')
+  // Cancel keeps everything.
+  await page.getByTestId('reset-app').click()
+  await page.getByTestId('reset-dialog').waitFor()
+  assert((await page.evaluate(() => document.activeElement?.getAttribute('data-testid'))) === 'reset-cancel', 'Cancel should have the focus')
+  await page.keyboard.press('Escape')
+  await page.getByTestId('reset-dialog').waitFor({ state: 'detached' })
+  assert((await page.getByTestId('mark-data').count()) === 1, 'Cancel must not erase anything')
+  await page.getByTestId('reset-app').click()
+  await page.getByTestId('reset-confirm').click()
+  await page.getByTestId('reset-dialog').waitFor({ state: 'detached', timeout: 10000 })
+  const check = async (when) => {
+    assert((await page.getByTestId('nav-case').getAttribute('aria-current')) === 'page', `${when}: the Case part should be open`)
+    for (const p of ['data', 'vectors', 'benchmark']) assert((await page.getByTestId(`mark-${p}`).count()) === 0, `${when}: the ${p} mark should be gone`)
+    // The view is the participant's: still Tech; its Guide tab shows the guide at step 1.
+    assert((await viewOf('case')) === 'tech', `${when}: the view changed`)
+    await page.getByTestId('tab-guide').click()
+    await page.locator('[data-guide-step=sources][data-next=true]').waitFor({ timeout: 5000 })
+    assert((await page.locator('[data-guide-step][data-done=true]').count()) === 0, `${when}: no guide step should be ticked`)
+    await nav('benchmark')
+    assert((await page.getByTestId('bench-runs').locator('tbody tr').count()) === 0, `${when}: benchmark runs should be gone`)
+    await nav('case')
+  }
+  await check('after the reset')
+  assert((await page.getByTestId('account-button').count()) === 1 && (await page.getByTestId('lang-switch').getByRole('button', { name: 'en', exact: true }).getAttribute('aria-pressed')) === 'true', 'the language stays')
+  assert((await page.getByRole('button', { name: 'Activate' }).count()) === 0, 'the session stays active')
+  await shot('09-reset')
+  await page.reload()
+  await activateWith(code)
+  await page.getByTestId('parts-bar').waitFor({ timeout: 5000 })
+  await check('after a reload')
+})
+
 await step('d: at 390 px nothing overflows sideways, in any part or face', async () => {
   await page.setViewportSize({ width: 390, height: 844 })
   const over = []

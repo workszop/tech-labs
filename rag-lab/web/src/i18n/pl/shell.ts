@@ -165,6 +165,17 @@ export const shell = {
     restoreDefaultsHint: 'Wszystkie decyzje i opcje wyświetlania wracają do wartości domyślnych. Język i widok zostają.',
   },
 
+  resetApp: {
+    button: 'Reset',
+    aria: 'Zacznij ćwiczenie od nowa',
+    title: 'Zacząć ćwiczenie od nowa?',
+    body: 'Usuniemy z tej przeglądarki zaznaczone dokumenty, bazę wektorową, rozmowę, wyniki i własne pytania benchmarku, postęp przewodnika oraz wszystkie ustawienia. Kod dostępu, język i widok zostają. Tego nie da się cofnąć.',
+    cancel: 'Anuluj',
+    confirm: 'Usuń i zacznij od nowa',
+    working: 'Usuwam…',
+    failed: (message: string) => `Nie udało się wyczyścić pamięci przeglądarki: ${message}. Ekran pokazuje to, co nadal jest zapisane; spróbuj ponownie.`,
+  },
+
   learn: {
     tokenSample: 'Na każdą reklamację Rybex odpowiada w ciągu 14 dni.',
     tokenInputAria: 'Tekst do podziału na tokeny',

@@ -71,4 +71,11 @@ describe.each([
     await store.deleteBenchCase('u1')
     expect(await store.loadBenchmark()).toMatchObject({ cases: [], runs: [{ id: 'r1' }] })
   })
+  it('clears every custom case at once (the full reset), runs stay for clear()', async () => {
+    const store = await make()
+    for (const id of ['u1', 'u2']) await store.putBenchCase({ id, lang: id === 'u1' ? 'pl' : 'en', kind: 'ordinary', question: 'q', expectedDocIds: [], expectedAnswer: '', keyFacts: [], mustNotContain: [], builtIn: false })
+    await store.putBenchRun({ id: 'r1', createdAt: 1, lang: 'pl', index: { docIds: [], docTitles: [], chunkSize: 400, overlap: 60, labels: 'none', chunks: 0 }, topK: 3, threshold: null, caseIds: [], totalActive: 0, status: 'done', results: [] })
+    await store.clearBenchCases()
+    expect(await store.loadBenchmark()).toMatchObject({ cases: [], runs: [{ id: 'r1' }] })
+  })
 })

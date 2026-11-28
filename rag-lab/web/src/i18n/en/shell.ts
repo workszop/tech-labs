@@ -145,6 +145,17 @@ export const shell = {
     restoreDefaultsHint: 'Every decision and display option goes back to its default. The language and the view stay.',
   },
 
+  resetApp: {
+    button: 'Reset',
+    aria: 'Start the exercise again',
+    title: 'Start the exercise again?',
+    body: 'This browser will lose the ticked documents, the vector database, the conversation, the benchmark results and your own benchmark questions, the guide progress and all settings. The access code, the language and the view stay. This cannot be undone.',
+    cancel: 'Cancel',
+    confirm: 'Erase and start again',
+    working: 'Erasing…',
+    failed: (message: string) => `The browser storage could not be cleared: ${message}. The screen shows what is still stored; try again.`,
+  },
+
   learn: {
     tokenSample: 'Every complaint at Rybex is answered within 14 days.',
     tokenInputAria: 'Text to tokenize',

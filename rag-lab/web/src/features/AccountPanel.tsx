@@ -2,7 +2,7 @@ import { LogOut, RotateCcw } from 'lucide-react'
 import { Dialog, DialogBody, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
-import { DEFAULT_SETTINGS, setState, setUi, useStore } from '@/state/store'
+import { defaultSettingsKeeping, setState, setUi, useStore } from '@/state/store'
 import { logout } from '@/state/actions'
 import { useT } from '@/i18n'
 import { fmtDateTime, fmtNumber, fmtUsd } from './common'
@@ -53,7 +53,7 @@ export function AccountPanel() {
             )}
             <Row label={tx.restoreDefaults} hint={tx.restoreDefaultsHint}>
               {/* Language and view stay: the language switch also clears the index, and only the user flips the view. */}
-              <Button size="xs" variant="outline" onClick={() => setState((s) => ({ settings: { ...DEFAULT_SETTINGS, lang: s.settings.lang, view: s.settings.view } }))} data-testid="restore-defaults">
+              <Button size="xs" variant="outline" onClick={() => setState((s) => ({ settings: defaultSettingsKeeping(s.settings) }))} data-testid="restore-defaults">
                 <RotateCcw /> {tx.restoreDefaults}
               </Button>
             </Row>

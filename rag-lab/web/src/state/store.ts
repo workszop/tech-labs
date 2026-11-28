@@ -190,6 +190,8 @@ export interface AppState {
     saveError?: string | null
   }
   settings: Settings
+  /** How many times "start again" ran: the key that remounts the parts, so no typed draft or local filter survives. */
+  resetCount: number
   ui: {
     part: Part
     pipelineNode: PipelineNodeId | null
@@ -230,6 +232,31 @@ export const DEFAULT_SETTINGS: Settings = {
   showConnections: true,
   showLabels: false,
   benchOff: [],
+}
+
+/**
+ * Settings back to their defaults, keeping the language (switching it also clears the index) and the
+ * view (only the user's click on the switch changes it). Used by "restore defaults" and the full reset.
+ */
+export function defaultSettingsKeeping(current: Settings): Settings {
+  return { ...DEFAULT_SETTINGS, lang: current.lang, view: current.view }
+}
+
+/** What the screen shows on first opening: the Case part, guide at its first step, nothing open. */
+export const DEFAULT_UI: AppState['ui'] = {
+  part: 'case',
+  pipelineNode: null,
+  previewDocId: null,
+  previewHighlight: null,
+  inspectChunkId: null,
+  learnTopic: null,
+  accountOpen: false,
+  caseTechTab: 'retrieval',
+  mapFocusDoc: null,
+  mapFolders: null,
+  openFolders: [],
+  guideDone: [],
+  benchExported: false,
 }
 
 const PREFS_KEY = 'rag-lab-prefs-v1'
@@ -301,21 +328,8 @@ let state: AppState = {
   activeRunId: null,
   bench: { customCases: [], runs: [], currentRunId: null, ticked: [] },
   settings: prefs.settings,
-  ui: {
-    part: 'case',
-    pipelineNode: null,
-    previewDocId: null,
-    previewHighlight: null,
-    inspectChunkId: null,
-    learnTopic: null,
-    accountOpen: false,
-    caseTechTab: 'retrieval',
-    mapFocusDoc: null,
-    mapFolders: null,
-    openFolders: [],
-    guideDone: [],
-    benchExported: false,
-  },
+  resetCount: 0,
+  ui: DEFAULT_UI,
 }
 
 const listeners = new Set<() => void>()

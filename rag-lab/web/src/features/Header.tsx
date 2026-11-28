@@ -11,6 +11,7 @@ import { Logo } from './Logo'
 import { LangSwitch } from './LangSwitch'
 import { ViewSwitch } from './ViewSwitch'
 import { fmtNumber, fmtUsd } from './common'
+import { ResetAppButton } from './ResetApp'
 
 /** edulab top menu, adapted to the workbench: solid white full-bleed bar, ink mark + wordmark, then the app name. */
 export function Header() {
@@ -22,7 +23,8 @@ export function Header() {
   const tokensLeft = usage ? usage.tokenLimit - usage.tokensUsed : 0
   return (
     // Narrow screens give way in this order: tagline, wordmark, product name, usage meter, then smaller logo
-    // and icons. The Students / Tech switch, the language switch and the account button always stay.
+    // and icons, then (below 400 px) the guide button. The Students / Tech switch, the language switch, Reset and
+    // the account button always stay.
     <header className="flex h-[72px] shrink-0 items-center gap-1.5 border-b bg-card pl-1 pr-2 sm:gap-3 sm:pl-3 sm:pr-5">
       {/* Without a session the Activate button needs the room: below 400 px the logo gives way. */}
       <div className={cn('flex shrink-0 items-center', status !== 'active' && 'max-[399px]:hidden')}>
@@ -68,10 +70,12 @@ export function Header() {
         <ViewSwitch />
         <div className="flex items-center">
           <Tooltip content={tx.guideTooltip}>
-            <Button variant="ghost" size="icon" className="size-8 hover:bg-muted sm:size-9" onClick={openGuide} aria-label={tx.guideAria}>
+            {/* Below 400 px the Reset button needs this room; the guide stays at the top of the Case part. */}
+            <Button variant="ghost" size="icon" className="size-8 hover:bg-muted max-[399px]:hidden sm:size-9" onClick={openGuide} aria-label={tx.guideAria}>
               <GraduationCap />
             </Button>
           </Tooltip>
+          <ResetAppButton />
           <Tooltip content={tx.accountTooltip}>
             <Button variant="ghost" size="icon" className="size-8 hover:bg-muted sm:size-9" onClick={() => setUi({ accountOpen: true })} aria-label={tx.accountAria} data-testid="account-button">
               <UserRound />

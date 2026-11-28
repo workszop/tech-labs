@@ -31,6 +31,8 @@ export default function App() {
   const ready = useStore((s) => s.storage.ready)
   const storage = useStore((s) => s.storage)
   const part = useStore((s) => s.ui.part)
+  // A new key after "start again": the parts remount, so no typed draft or local filter survives the reset.
+  const resetCount = useStore((s) => s.resetCount)
   const [narrowNoticeOpen, setNarrowNoticeOpen] = useState(true)
   const lang = useLang()
   const tx = useT().shell.app
@@ -67,7 +69,7 @@ export default function App() {
           )}
           <PartsBar />
           <main className="scroll-thin min-h-0 flex-1 overflow-y-auto bg-background" data-part-scroll>
-            <Current />
+            <Current key={resetCount} />
           </main>
           <DocumentDialog />
           <ChunkInspectDialog />
