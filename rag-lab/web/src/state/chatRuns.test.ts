@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { chatBusy, chatRuns } from './chatRuns'
+import { chatBusy, chatRuns, chatRunsById } from './chatRuns'
 import type { QueryRun } from './store'
 
 function run(id: string, origin: QueryRun['origin'], status: QueryRun['generate']['status']): QueryRun {
@@ -24,5 +24,18 @@ describe('chat runs', () => {
     const baseline = { ...run('a', 'chat', 'completed'), baseline: { status: 'processing' as const, mode: 'no-rag' as const, answer: '' } }
     expect(chatBusy({ a: embedding })).toBe(true)
     expect(chatBusy({ a: baseline })).toBe(true)
+  })
+})
+
+describe('the runs the chat panel reads', () => {
+  const r = (id: string, origin: 'chat' | 'benchmark', answer = '') => ({ id, origin, generate: { status: 'processing', answer } }) as unknown as QueryRun
+  it('stays the same object while a benchmark writes its traces, and changes with a chat token', () => {
+    const c1 = r('c1', 'chat')
+    const first = chatRunsById({ c1, b1: r('b1', 'benchmark') }, null)
+    expect(chatRunsById({ c1, b1: r('b1', 'benchmark', 'token'), b2: r('b2', 'benchmark') }, first)).toBe(first)
+    const next = chatRunsById({ c1: r('c1', 'chat', 'Zwrot'), b1: r('b1', 'benchmark') }, first)
+    expect(next).not.toBe(first)
+    expect(Object.keys(next)).toEqual(['c1'])
+    expect(chatRunsById({}, next)).toEqual({})
   })
 })

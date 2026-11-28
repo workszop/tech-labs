@@ -11,7 +11,7 @@ import { ask, cancelQuery, clearConversation, downloadTestLog, indexCompatibilit
 import { setUi, useStore, type ContextDoc, type GenerationResult, type QueryRun } from '@/state/store'
 import { goTo, showRunDetails } from '@/state/nav'
 import { answerMode } from '@/state/answerMode'
-import { chatBusy } from '@/state/chatRuns'
+import { chatBusy, chatRunsById } from '@/state/chatRuns'
 import { ContextList } from './ContextList'
 import { Alert, Explain, IconBadge, ScoreBar, StatusIcon, docFlag, isOutdatedDoc } from './common'
 
@@ -19,7 +19,9 @@ import { PromptView } from './RetrievalView'
 
 export function ChatPanel() {
   const chat = useStore((s) => s.chat)
-  const runs = useStore((s) => s.runs)
+  // Only the chat's own runs: a benchmark writing its traces meanwhile does not re-render the chat.
+  const runsRef = useRef<Record<string, QueryRun> | null>(null)
+  const runs = useStore((s) => (runsRef.current = chatRunsById(s.runs, runsRef.current)))
   const settings = useStore((s) => s.settings)
   const authStatus = useStore((s) => s.auth.status)
   const caps = useStore((s) => s.auth.session?.capabilities)
