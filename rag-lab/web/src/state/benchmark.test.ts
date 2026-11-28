@@ -75,7 +75,8 @@ beforeEach(async () => {
   vi.mocked(api.embed).mockReset().mockImplementation(embedOk as never)
   vi.mocked(api.chat).mockReset().mockImplementation(chatOk as never)
   vi.mocked(api.usage).mockReset().mockImplementation(async () => usage)
-  await (await openVectorStore()).clearBenchRuns()
+  // Stored runs of earlier tests go (clear() keeps the custom cases; the tests seed the index in memory).
+  await (await openVectorStore()).clear()
   seed()
 })
 
@@ -336,6 +337,50 @@ describe('clearing the conversation', () => {
   })
 })
 
+describe('failures that must not be silent', () => {
+  it('shows a failed save of a run, and clears the message after the next save works', async () => {
+    const { vectorStore } = await import('./actions')
+    const spy = vi.spyOn(vectorStore()!, 'putBenchRun').mockRejectedValue(new Error('QuotaExceededError'))
+    await runBenchmark({ kind: 'restricted' })
+    expect(getState().bench.saveError).toContain('QuotaExceededError')
+    spy.mockRestore()
+    await runBenchmark({ kind: 'restricted' })
+    expect(getState().bench.saveError).toBeNull()
+  })
+  it('shows a failed save of a custom case', async () => {
+    const { vectorStore } = await import('./actions')
+    const spy = vi.spyOn(vectorStore()!, 'putBenchCase').mockRejectedValueOnce(new Error('disk full'))
+    await saveCase({ kind: 'missing', question: 'Q?', expectedDocIds: [], expectedAnswer: '', keyFacts: [], mustNotContain: [] })
+    expect(getState().bench.saveError).toContain('disk full')
+    spy.mockRestore()
+    await deleteCase(getState().bench.customCases[0].id)
+    expect(getState().bench.saveError).toBeNull()
+  })
+  it('a build that only removes documents and fails shows the error on the build card', async () => {
+    const { vectorStore } = await import('./actions')
+    const spy = vi.spyOn(vectorStore()!, 'removeDocuments').mockRejectedValueOnce(new Error('blocked'))
+    toggleSelect(['proces-06'], false)
+    await expect(buildIndex()).resolves.toBeUndefined()
+    expect(getState().job).toMatchObject({ status: 'error' })
+    expect(getState().job?.error).toContain('blocked')
+    spy.mockRestore()
+    setState({ job: null })
+  })
+  it('a reset stops a chat question in flight', async () => {
+    const { ask } = await import('./actions')
+    let seen: AbortSignal | null = null
+    vi.mocked(api.chat).mockImplementation(((_req: unknown, _cb: unknown, signal: AbortSignal) => {
+      seen = signal
+      return new Promise((_, reject) => signal.addEventListener('abort', () => reject(new ApiError('aborted', 'stopped'))))
+    }) as never)
+    const pending = ask('pytanie')
+    await vi.waitFor(() => expect(seen).not.toBeNull())
+    await resetKnowledgeBase()
+    await pending
+    expect(seen!.aborted).toBe(true)
+  })
+})
+
 describe('a full run (guide step 6)', () => {
   it('a run that ended done with one case in error is not full', async () => {
     vi.mocked(api.chat).mockImplementationOnce(chatOk as never).mockRejectedValueOnce(new ApiError('upstream_unavailable', 'Model down.', 502))
@@ -382,7 +427,9 @@ describe('overrides', () => {
     expect(partMark('benchmark', getState())).toBeNull()
     await runBenchmark()
     // Only the restricted case passes on "ok [1]": no forbidden string, no expected document.
-    expect(partMark('benchmark', getState())).toBe(1)
+    expect(partMark('benchmark', getState())).toEqual({ unit: 'passed', n: 1, total: 4, partial: false })
+    await runBenchmark({ kind: 'restricted' })
+    expect(partMark('benchmark', getState())).toEqual({ unit: 'passed', n: 1, total: 4, partial: true })
   })
 })
 

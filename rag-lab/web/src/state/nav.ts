@@ -1,6 +1,7 @@
 /** Navigation between the five parts of the app. */
-import { BUILT_IN_CASES } from '@/data/benchmark'
-import { scoreRun, type CaseKind } from '@/rag/benchmark'
+import type { Dict } from '@/i18n/en'
+import { scoreRun } from '@/rag/benchmark'
+import { kindLookup } from './kinds'
 import { getState, setState, setUi, type AppState, type Part } from './store'
 
 export const PARTS: Part[] = ['case', 'data', 'vectors', 'generator', 'benchmark']
@@ -43,30 +44,36 @@ export function showRunDetails(runId: string): void {
   requestAnimationFrame(() => document.querySelector<HTMLElement>('[data-testid="tab-retrieval"]')?.scrollIntoView({ behavior: 'smooth', block: 'start' }))
 }
 
-/** The small count shown next to a part in the parts bar; `null` when there is nothing to count. */
-export function partMark(part: Part, s: AppState): number | null {
+/** The small state mark next to a part in the parts bar: a count with its unit, or the latest benchmark score. */
+export type PartMark =
+  | { unit: 'documents' | 'fragments' | 'questions'; n: number }
+  | { unit: 'passed'; n: number; total: number; partial: boolean }
+
+/** The mark of a part; `null` when there is nothing to count. */
+export function partMark(part: Part, s: AppState): PartMark | null {
   if (part === 'benchmark') {
-    // The passed count of the latest run, 0 included; null before the first run.
+    // Passed out of the active cases in the latest run, 0 included; null before the first run.
     const run = s.bench.runs.at(-1)
     if (!run) return null
-    const kinds = new Map<string, CaseKind>([...BUILT_IN_CASES[s.settings.lang], ...s.bench.customCases].map((c) => [c.id, c.kind]))
-    return scoreRun(run.results, (id) => kinds.get(id) ?? 'ordinary', run.caseIds.length, run.totalActive).passed
+    const sum = scoreRun(run.results, kindLookup(run, s), run.caseIds.length, run.totalActive)
+    return { unit: 'passed', n: sum.passed, total: sum.totalActive, partial: !sum.full }
   }
-  let n: number | null
+  const count = (unit: 'documents' | 'fragments' | 'questions', n: number): PartMark | null => (n ? { unit, n } : null)
   switch (part) {
     case 'data':
-      n = s.selection.length
-      break
+      return count('documents', s.selection.length)
     case 'vectors':
-      n = s.index.chunks.length
-      break
+      return count('fragments', s.index.chunks.length)
     case 'case':
-      n = s.chat.filter((e) => e.role === 'user').length
-      break
+      return count('questions', s.chat.filter((e) => e.role === 'user').length)
     default:
-      n = null
+      return null
   }
-  return n ? n : null
+}
+
+/** The visible text of a mark and its longer accessible label. */
+export function partMarkText(m: PartMark, tx: Dict['shell']['partMarks']): { short: string; long: string } {
+  return m.unit === 'passed' ? tx.passed(m.n, m.total, m.partial) : tx[m.unit](m.n)
 }
 
 /** Open or close a folder of the Data part (in memory only, not in the stored preferences). */

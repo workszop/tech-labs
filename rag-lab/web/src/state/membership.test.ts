@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { initialSelection, isStale, migrateSelection, planBuild, previewShows } from './membership'
+import { cutDiffers, initialSelection, isStale, migrateSelection, planBuild, previewShows } from './membership'
+import { normalizeConfig } from '@/rag/chunker'
 import { loadPrefsFrom } from './store'
 
 const H = { a: 'h1', b: 'h2', c: 'h3' }
@@ -62,5 +63,22 @@ describe('split preview (guide step "split")', () => {
     expect(previewShows(preview(['proces-04'], false), 'proces-04')).toBe(false)
     expect(previewShows(preview(['regal-01'], true), 'proces-04')).toBe(false)
     expect(previewShows(preview(['proces-04'], true), 'proces-04')).toBe(true)
+  })
+})
+
+describe('cutDiffers', () => {
+  const cut = { config: { chunkSize: 400, overlap: 60 }, labels: { section: false, meta: false } }
+  const settings = { chunkSize: 400, overlap: 60, labelSection: false, labelMeta: false }
+  it('is false while size, overlap and label match the cut on screen', () => {
+    expect(cutDiffers(cut, settings)).toBe(false)
+  })
+  it('notices a changed size, overlap or label', () => {
+    expect(cutDiffers(cut, { ...settings, chunkSize: 200 })).toBe(true)
+    expect(cutDiffers(cut, { ...settings, overlap: 0 })).toBe(true)
+    expect(cutDiffers(cut, { ...settings, labelSection: true })).toBe(true)
+  })
+  it('compares the normalised size and overlap, as the cut used them', () => {
+    const normalised = { ...cut, config: normalizeConfig({ chunkSize: 400, overlap: 9999 }) }
+    expect(cutDiffers(normalised, { ...settings, overlap: 9999 })).toBe(false)
   })
 })

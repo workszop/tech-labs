@@ -1,6 +1,8 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { DEFAULT_SETTINGS, loadPrefsFrom, getState, setSettings, setUi } from './store'
-import { goTo, openGuide, PARTS, partMark, showRunDetails, toggleFolder } from './nav'
+import { goTo, openGuide, PARTS, partMark, partMarkText, showRunDetails, toggleFolder } from './nav'
+import { en } from '@/i18n/en'
+import { pl } from '@/i18n/pl'
 
 describe('stored preferences', () => {
   it('opens with the Students face when the stored prefs come from the old version', () => {
@@ -31,9 +33,15 @@ describe('part marks', () => {
   })
   it('counts ticked documents and stored fragments, and hides zero', () => {
     const s = getState()
-    expect(partMark('data', { ...s, selection: ['a', 'b'] })).toBe(2)
+    expect(partMark('data', { ...s, selection: ['a', 'b'] })).toEqual({ unit: 'documents', n: 2 })
     expect(partMark('data', { ...s, selection: [] })).toBeNull()
     expect(partMark('generator', s)).toBeNull()
+  })
+  it('gives each mark its unit and its text in both languages', () => {
+    expect(partMarkText({ unit: 'documents', n: 4 }, pl.shell.partMarks)).toEqual({ short: '4 dokumenty', long: 'W bazie wiedzy: 4 dokumenty' })
+    expect(partMarkText({ unit: 'fragments', n: 31 }, en.shell.partMarks).short).toBe('31 chunks')
+    expect(partMarkText({ unit: 'passed', n: 17, total: 20, partial: false }, pl.shell.partMarks).short).toBe('17/20')
+    expect(partMarkText({ unit: 'passed', n: 1, total: 4, partial: true }, en.shell.partMarks)).toEqual({ short: '1/4 partial', long: 'Latest benchmark run: 1 of 4 passed, partial run' })
   })
 })
 

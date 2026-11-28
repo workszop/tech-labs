@@ -19,6 +19,7 @@ import { TOKENIZER_NAME } from '@/rag/tokenizer'
 import { buildChatMessages } from '@shared/prompt'
 import type { ContextChunk, Lang, SessionInfo } from '@shared/api-types'
 import { currentLocale, uid } from '@/lib/utils'
+import { downloadCsv } from '@/lib/download'
 import { buildTestLogCsv } from './testLog'
 import { initialSelection, planBuild, type BuildPlan } from './membership'
 import { closeBenchRun, getState, loadedSelectionIsMembership, markSelectionIsMembership, setSettings, setState, setUi, updateJob, updateRun, type AppState, type EmbeddingBatch, type IndexJob, type IndexSnapshot, type PlannedChunk, type QueryRun } from './store'
@@ -265,14 +266,7 @@ export function downloadTestLog() {
   const seen = new Set<string>()
   const runs = s.chat.map((m) => s.runs[m.runId]).filter((r) => r && !seen.has(r.id) && seen.add(r.id))
   const csv = buildTestLogCsv(runs, s.index.chunks, tx.csv, (c) => t().lab.retrieval.chunkNo(c.chunkIndex + 1), (k) => tx.labelNames[k] ?? k, currentLocale())
-  const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }))
-  const a = document.createElement('a')
-  a.href = url
-  a.download = `${tx.logFileName}-${new Date().toISOString().slice(0, 16).replace(/[:T]/g, '-')}.csv`
-  document.body.append(a)
-  a.click()
-  a.remove()
-  setTimeout(() => URL.revokeObjectURL(url), 1000)
+  downloadCsv(csv, tx.logFileName)
 }
 
 async function removeFromIndex(docIds: string[]) {
@@ -284,6 +278,8 @@ async function removeFromIndex(docIds: string[]) {
 export async function resetKnowledgeBase() {
   jobAbort?.abort()
   benchAbort?.abort()
+  // A chat question in flight would otherwise finish against the database that is being deleted.
+  queryAbort?.abort()
   // Runs measured a database that no longer exists; the user's own cases stay (store.clear keeps them too).
   setState((s) => ({ bench: { ...s.bench, runs: [], currentRunId: null } }))
   if (store) await store.clear()
@@ -314,7 +310,13 @@ export async function buildIndex() {
   const plan = currentBuildPlan(s)
   // Unticked documents leave the database first; nothing else is needed when that is all that changed.
   if (plan.remove.length) {
-    await removeFromIndex(plan.remove)
+    try {
+      await removeFromIndex(plan.remove)
+    } catch (e) {
+      // Shown by the build card like any failed build (its error alert), instead of a silent rejection.
+      setState({ job: failedJob(config, labels, t().lab.actions.removeFailed((e as Error).message)) })
+      return
+    }
     if (!plan.add.length && !plan.resplit.length) {
       setState({ job: null })
       return
@@ -371,6 +373,11 @@ export async function buildIndex() {
   }
   if (!caps || signal.aborted) return
   await runEmbedding(signal)
+}
+
+/** A build that failed before it started its steps (nothing was split or embedded). */
+function failedJob(config: IndexJob['config'], labels: ChunkLabelOptions, error: string): IndexJob {
+  return { id: uid('job'), status: 'error', step: 'selection', startedAt: Date.now(), config, labels, fullRebuild: false, notes: [], selection: { docs: [], totalChars: 0, totalTokens: 0 }, error }
 }
 
 /** Step 2: chunk in the Web Worker with the real cl100k tokenizer. */

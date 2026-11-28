@@ -4,7 +4,7 @@
  */
 import { casePassed, type BenchmarkCase, type CaseKind, type CaseResult } from '@/rag/benchmark'
 import { csvField } from './testLog'
-import type { BenchmarkRun } from './store'
+import type { BenchmarkRun } from '@/rag/benchmark'
 
 export interface RunsCsvWords {
   time: string
@@ -23,6 +23,8 @@ export interface RunsCsvWords {
   verdict: string
   overridden: string
   answer: string
+  temperature: string
+  maxTokens: string
   yes: string
   no: string
   pass: string
@@ -46,7 +48,7 @@ function verdict(r: CaseResult, w: RunsCsvWords): string {
 /** `locale` formats the run time in the language of the export (`pl-PL`, `en-US`). */
 export function buildRunsCsv(runs: BenchmarkRun[], cases: BenchmarkCase[], w: RunsCsvWords, labelName: (key: string) => string, locale: string): string {
   const byId = new Map(cases.map((c) => [c.id, c]))
-  const header = [w.time, w.run, w.documents, w.chunkSize, w.overlap, w.labels, w.topK, w.threshold, w.kind, w.question, w.expected, w.retrieval, w.answerCheck, w.verdict, w.overridden, w.answer]
+  const header = [w.time, w.run, w.documents, w.chunkSize, w.overlap, w.labels, w.topK, w.threshold, w.kind, w.question, w.expected, w.retrieval, w.answerCheck, w.verdict, w.overridden, w.answer, w.temperature, w.maxTokens]
   const rows = runs.flatMap((run, i) =>
     run.results.map((r) => {
       // The snapshot taken when the run started first; runs stored without it fall back to the current cases.
@@ -70,6 +72,9 @@ export function buildRunsCsv(runs: BenchmarkRun[], cases: BenchmarkCase[], w: Ru
         verdict(r, w),
         r.override ? w.yes : w.no,
         r.answerText || r.error || '',
+        // Appended last, so the earlier columns keep their order; runs stored before they were recorded leave them empty.
+        run.temperature ?? '',
+        run.maxTokens ?? '',
       ]
     }),
   )

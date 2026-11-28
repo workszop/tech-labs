@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { useCorpus } from '@/data/corpus'
 import { previewChunking } from '@/state/actions'
+import { cutDiffers } from '@/state/membership'
 import { useStore } from '@/state/store'
 import { useT } from '@/i18n'
 import { Alert, ChunkText, SectionCard } from '../common'
@@ -18,6 +19,7 @@ export function SplitPreview() {
   const selection = useStore((s) => s.selection)
   const preview = useStore((s) => s.preview)
   const build = useStore((s) => s.job)
+  const settings = useStore((s) => s.settings)
   const { documents } = useCorpus()
   const tx = useT().lab.vectors
   const tc = useT().lab.indexBuilder.chunking
@@ -36,6 +38,8 @@ export function SplitPreview() {
   const chunking = !!source && !source.chunking && !failed
   const chunks = source?.chunking ? source.chunking.chunks.filter((c) => c.docId === docId) : []
   const shown = showAll ? chunks : chunks.slice(0, FIRST)
+  // The fragments on screen were cut with other settings than the ones now chosen above.
+  const outdated = chunks.length > 0 && !!source && cutDiffers(source, settings)
 
   return (
     <SectionCard icon={<Scissors />} title={tx.previewTitle} explain="chunking" data-testid="split-preview">
@@ -67,6 +71,11 @@ export function SplitPreview() {
             <div className="flex items-center gap-2 text-sm text-muted-foreground"><Loader2 className="size-4 animate-spin" /> {tc.loading}</div>
           )}
           {failed && source === preview && <Alert tone="danger">{preview?.error}</Alert>}
+          {outdated && (
+            <Alert tone="warn" title={tx.previewOutdatedTitle}>
+              <span data-testid="split-preview-outdated">{tx.previewOutdated}</span>
+            </Alert>
+          )}
           {chunks.length > 0 && doc && (
             <div className="space-y-2" data-testid="split-preview-chunks">
               <div className="font-mono text-[11.5px] font-medium">{tx.previewCount(doc.title, chunks.length)}</div>

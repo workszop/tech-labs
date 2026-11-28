@@ -19,6 +19,24 @@ export const shell = {
   },
 
   partsAria: 'App parts',
+  partMarks: {
+    documents: (n: number) => {
+      const short = `${n} ${n === 1 ? 'document' : 'documents'}`
+      return { short, long: `In the knowledge base: ${short}` }
+    },
+    fragments: (n: number) => {
+      const short = `${n} ${n === 1 ? 'chunk' : 'chunks'}`
+      return { short, long: `In the vector database: ${short}` }
+    },
+    questions: (n: number) => {
+      const short = `${n} ${n === 1 ? 'question' : 'questions'}`
+      return { short, long: `In the conversation: ${short}` }
+    },
+    passed: (n: number, total: number, partial: boolean) => ({
+      short: `${n}/${total}${partial ? ' partial' : ''}`,
+      long: `Latest benchmark run: ${n} of ${total} passed${partial ? ', partial run' : ''}`,
+    }),
+  },
   parts: {
     case: 'Case',
     data: 'Data',

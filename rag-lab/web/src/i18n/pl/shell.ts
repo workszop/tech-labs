@@ -36,6 +36,24 @@ export const shell = {
   },
 
   partsAria: 'Części aplikacji',
+  partMarks: {
+    documents: (n: number) => {
+      const short = `${n} ${plural(n, 'dokument', 'dokumenty', 'dokumentów')}`
+      return { short, long: `W bazie wiedzy: ${short}` }
+    },
+    fragments: (n: number) => {
+      const short = `${n} ${fragmenty(n)}`
+      return { short, long: `W bazie wektorowej: ${short}` }
+    },
+    questions: (n: number) => {
+      const short = `${n} ${plural(n, 'pytanie', 'pytania', 'pytań')}`
+      return { short, long: `W rozmowie: ${short}` }
+    },
+    passed: (n: number, total: number, partial: boolean) => ({
+      short: `${n}/${total}${partial ? ' częściowy' : ''}`,
+      long: `Ostatni przebieg testu: przeszło ${n} z ${total}${partial ? ', przebieg częściowy' : ''}`,
+    }),
+  },
   parts: {
     case: 'Przypadek',
     data: 'Dane',

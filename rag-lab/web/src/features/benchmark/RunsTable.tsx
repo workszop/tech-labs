@@ -7,7 +7,7 @@ import { getState, useStore } from '@/state/store'
 import { useT } from '@/i18n'
 import { cn } from '@/lib/utils'
 import { SectionCard, fmtDateTime } from '../common'
-import { kindLookup } from './shared'
+import { kindLookup } from '@/state/kinds'
 import { runSummary } from './verdict'
 
 const TH = 'whitespace-nowrap px-2.5 py-2 text-left font-mono text-[10.5px] font-medium uppercase tracking-[0.08em] text-muted-foreground'
@@ -45,8 +45,8 @@ export function RunsTable({ selectedId, onSelect }: { selectedId: string | null;
           <table className="w-full text-[12.5px]">
             <thead className="border-b border-hairline">
               <tr>
-                {(['time', 'docs', 'chunkSize', 'overlap', 'labels', 'topK', 'threshold', 'score', 'status'] as const).map((k) => (
-                  <th key={k} className={TH}>{tx.runCols[k]}</th>
+                {(['time', 'docs', 'chunkSize', 'overlap', 'labels', 'topK', 'threshold', 'temperature', 'maxTokens', 'score', 'status'] as const).map((k) => (
+                  <th key={k} scope="col" className={TH}>{tx.runCols[k]}</th>
                 ))}
               </tr>
             </thead>
@@ -61,20 +61,33 @@ export function RunsTable({ selectedId, onSelect }: { selectedId: string | null;
                     data-selected={selected}
                     data-status={r.status}
                     data-partial={!sum.full}
-                    tabIndex={0}
-                    aria-label={tx.selectRun(time)}
-                    aria-selected={selected}
                     className={cn('cursor-pointer transition-colors hover:bg-muted', selected && 'bg-[var(--yellow)]/25')}
+                    // A click anywhere on the row picks it; for the keyboard and screen readers the time is the button.
                     onClick={() => onSelect(r.id)}
-                    onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && (e.preventDefault(), onSelect(r.id))}
                   >
-                    <td className={TD}>{time}</td>
+                    <th scope="row" className={cn(TD, 'text-left font-normal')}>
+                      <button
+                        type="button"
+                        className="rounded underline decoration-dotted underline-offset-2 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                        aria-pressed={selected}
+                        aria-label={tx.selectRun(time)}
+                        onClick={(e) => {
+                          e.stopPropagation()
+                          onSelect(r.id)
+                        }}
+                        data-testid="bench-run-select"
+                      >
+                        {time}
+                      </button>
+                    </th>
                     <td className={TD}>{r.index.docIds.length}</td>
                     <td className={TD}>{r.index.chunkSize ?? '–'}</td>
                     <td className={TD}>{r.index.overlap ?? '–'}</td>
                     <td className={TD}>{dict.chat.labelNames[r.index.labels] ?? r.index.labels}</td>
                     <td className={TD}>{r.topK}</td>
                     <td className={TD}>{r.threshold === null ? dict.vectors.thresholdOff : r.threshold.toFixed(2)}</td>
+                    <td className={TD}>{r.temperature ?? '–'}</td>
+                    <td className={TD}>{r.maxTokens ?? '–'}</td>
                     <td className={cn(TD, 'font-semibold')}>
                       {tx.score(sum.passed, sum.done, sum.totalActive)} {!sum.full && r.status !== 'running' && <Badge variant="warn" data-testid="bench-partial">{tx.partialTag}</Badge>}
                     </td>

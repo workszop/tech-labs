@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import type { AnswerScore, CaseKind, CaseResult, RetrievalScore } from '@/rag/benchmark'
 import { caseVerdict, decidedByDocuments, runSummary, verdictLines } from './verdict'
+import { en } from '@/i18n/en'
+import { pl } from '@/i18n/pl'
 
 const retr = (pass: boolean, applicable = true): RetrievalScore => ({ applicable, expected: [], share: pass ? 1 : 0, pass, warnings: [] })
 const ans = (pass: boolean | null): AnswerScore => ({ facts: [], forbidden: [], pass })
@@ -56,16 +58,29 @@ describe('run summary', () => {
   it('a partial run says partial, never good enough', () => {
     const s = runSummary([done('r', true, true)], kindOf, 1, 4)
     expect(s).toMatchObject({ passed: 1, done: 1, totalActive: 4, full: false, goodEnough: false })
-    expect(verdictLines(s)).toEqual([{ key: 'partial' }])
+    expect(verdictLines(s)).toEqual([{ key: 'partial', asked: 1, total: 4, errors: 0, skipped: 0 }])
   })
   it('a partial run also says how many of its cases wait for a verdict', () => {
     const s = runSummary([done('m', true, null), done('r', true, true)], kindOf, 2, 4)
-    expect(verdictLines(s)).toEqual([{ key: 'partial' }, { key: 'waiting', n: 1 }])
+    expect(verdictLines(s)).toEqual([{ key: 'partial', asked: 2, total: 4, errors: 0, skipped: 0 }, { key: 'waiting', n: 1 }])
   })
   it('a full plan cut short by an error is partial', () => {
     const s = runSummary([done('o', true, true), other('e', 'error'), other('m', 'skipped'), other('r', 'skipped')], kindOf, 4, 4)
     expect(s.full).toBe(false)
-    expect(verdictLines(s)).toEqual([{ key: 'partial' }])
+    expect(verdictLines(s)).toEqual([{ key: 'partial', asked: 4, total: 4, errors: 1, skipped: 2 }])
+  })
+  it('a run that asked every question but one errored says so, not that a question was left out', () => {
+    const s = runSummary([done('o', true, true), other('e', 'error'), done('m', true, true), done('r', true, true)], kindOf, 4, 4)
+    const [line] = verdictLines(s)
+    expect(line).toEqual({ key: 'partial', asked: 4, total: 4, errors: 1, skipped: 0 })
+    if (line.key !== 'partial') throw new Error('partial expected')
+    expect(pl.lab.benchmark.partial(line)).toBe('Częściowy przebieg: 1 pytanie zakończyło się błędem, więc nie ma werdyktu.')
+    expect(en.lab.benchmark.partial(line)).toBe('Partial run: 1 question ended in an error, so there is no verdict.')
+  })
+  it('names a subset run and the cases it skipped in both languages', () => {
+    expect(pl.lab.benchmark.partial({ asked: 1, total: 4, errors: 0, skipped: 0 })).toBe('Częściowy przebieg: zadano 1 z 4 włączonych pytań, więc nie ma werdyktu.')
+    expect(en.lab.benchmark.partial({ asked: 4, total: 4, errors: 1, skipped: 2 })).toBe('Partial run: 1 question ended in an error, 2 were not asked, so there is no verdict.')
+    expect(pl.lab.benchmark.partial({ asked: 4, total: 4, errors: 0, skipped: 2 })).toBe('Częściowy przebieg: 2 pytania nie zostały zadane, więc nie ma werdyktu.')
   })
 })
 

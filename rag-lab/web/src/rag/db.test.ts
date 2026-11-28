@@ -64,12 +64,11 @@ describe.each([
     expect(after.runs).toHaveLength(0)
     expect(after.cases.map((c) => c.id)).toEqual(['u1'])
   })
-  it('deletes a case and clears runs on their own', async () => {
+  it('deletes a case on its own', async () => {
     const store = await make()
     await store.putBenchCase({ id: 'u1', lang: 'pl', kind: 'ordinary', question: 'q', expectedDocIds: [], expectedAnswer: '', keyFacts: [], mustNotContain: [], builtIn: false })
     await store.putBenchRun({ id: 'r1', createdAt: 1, lang: 'pl', index: { docIds: [], docTitles: [], chunkSize: 400, overlap: 60, labels: 'none', chunks: 0 }, topK: 3, threshold: null, caseIds: [], totalActive: 0, status: 'done', results: [] })
     await store.deleteBenchCase('u1')
-    await store.clearBenchRuns()
-    expect(await store.loadBenchmark()).toEqual({ cases: [], runs: [] })
+    expect(await store.loadBenchmark()).toMatchObject({ cases: [], runs: [{ id: 'r1' }] })
   })
 })

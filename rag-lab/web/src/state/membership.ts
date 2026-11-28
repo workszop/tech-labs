@@ -1,3 +1,5 @@
+import { normalizeConfig, type ChunkConfig } from '@/rag/chunker'
+import type { ChunkLabelOptions } from '@/rag/chunkHeader'
 /**
  * A ticked document belongs to the knowledge base. Ticking or unticking only changes the decision;
  * one build then brings the vector database in line: it adds, removes and re-splits.
@@ -56,4 +58,21 @@ export function initialSelection(stored: string[], hasMarker: boolean, indexedId
  */
 export function previewShows(preview: { selection: { docs: { id: string }[] }; chunking?: unknown } | null, docId: string): boolean {
   return !!preview?.chunking && preview.selection.docs.some((d) => d.id === docId)
+}
+
+/**
+ * Were the fragments on screen cut with other settings than the current size, overlap and label?
+ * `cut` is a build or a split preview: it keeps the (normalised) config and the label options it used.
+ */
+export function cutDiffers(
+  cut: { config: ChunkConfig; labels: ChunkLabelOptions },
+  settings: { chunkSize: number; overlap: number; labelSection: boolean; labelMeta: boolean },
+): boolean {
+  const cfg = normalizeConfig({ chunkSize: settings.chunkSize, overlap: settings.overlap })
+  return (
+    cut.config.chunkSize !== cfg.chunkSize ||
+    cut.config.overlap !== cfg.overlap ||
+    cut.labels.section !== settings.labelSection ||
+    cut.labels.meta !== settings.labelMeta
+  )
 }

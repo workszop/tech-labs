@@ -172,6 +172,8 @@ export const lab: Dict['lab'] = {
     previewTitle: 'Zobacz, jak zostanie pocięty jeden dokument',
     previewDocAria: 'Dokument do podglądu',
     previewRun: 'Pokaż podział',
+    previewOutdatedTitle: 'Ustawienia się zmieniły',
+    previewOutdated: 'Te fragmenty pocięto z innym rozmiarem, nakładaniem lub etykietą niż wybrane teraz. Kliknij „Pokaż podział” ponownie, aby zobaczyć nowe cięcie.',
     previewNote: 'Działa bez kodu dostępu: nic nie jest zamieniane na wektory ani zapisywane.',
     previewNoTicked: 'Zaznacz dokumenty w części Dane, żeby zobaczyć, jak zostaną pocięte.',
     previewCount: (title, n) => `${title}: ${n} ${fragmenty(n)}`,
@@ -483,14 +485,20 @@ export const lab: Dict['lab'] = {
     scoreLabel: 'Wynik',
     goodEnough: 'Wystarczająco dobrze: każde włączone pytanie przeszło.',
     notYet: (kinds) => `Jeszcze nie. Nie przechodzą pytania: ${kinds.join(', ')}.`,
-    partial: 'Częściowy przebieg: nie wszystkie włączone pytania zostały zadane, więc nie ma werdyktu.',
+    partial: ({ asked, total, errors, skipped }) => {
+      const why: string[] = []
+      if (asked < total) why.push(`zadano ${asked} z ${total} włączonych pytań`)
+      if (errors) why.push(`${errors} ${plural(errors, 'pytanie', 'pytania', 'pytań')} ${plural(errors, 'zakończyło', 'zakończyły', 'zakończyło')} się błędem`)
+      if (skipped) why.push(`${skipped} ${plural(skipped, 'pytanie', 'pytania', 'pytań')} nie ${plural(skipped, 'zostało zadane', 'zostały zadane', 'zostało zadanych')}`)
+      return `Częściowy przebieg: ${why.length ? why.join(', ') : 'nie wszystkie włączone pytania mają wynik'}, więc nie ma werdyktu.`
+    },
     waiting: (n) => `${n} ${plural(n, 'pytanie czeka', 'pytania czekają', 'pytań czeka')} na Waszą ocenę.`,
     noRunYet: 'Jeszcze nie było przebiegu.',
     showingRun: (time) => `Wyniki przebiegu z ${time}`,
     cols: { tick: 'Zaznacz', active: 'Włączone', kind: 'Rodzaj', question: 'Pytanie', retrieval: 'Dokumenty', answer: 'Odpowiedź', verdict: 'Wynik', override: 'Wasza ocena' },
     tickAria: (q) => `Zaznacz pytanie: ${q}`,
     activeAria: (q) => `Włącz pytanie: ${q}`,
-    mark: { pass: 'przeszło', fail: 'nie przeszło', yourVerdict: 'Wasza ocena', byDocuments: 'nie sprawdzono: rozstrzygnęły dokumenty', waiting: 'czeka na Waszą ocenę', notRun: 'nie zadano', error: 'błąd', na: 'nie dotyczy' },
+    mark: { pass: 'przeszło', fail: 'nie przeszło', yourVerdict: 'Wasza ocena', byDocuments: 'nie sprawdzono: rozstrzygnęły dokumenty', waiting: 'czeka na Waszą ocenę', notRun: 'nie zadano', error: 'błąd', na: 'nie dotyczy', warning: (n) => (n === 1 ? 'ostrzeżenie' : `${n} ostrzeżenia`) },
     passBtn: 'Przeszło',
     failBtn: 'Nie przeszło',
     overridden: 'zmienione ręcznie',
@@ -526,7 +534,7 @@ export const lab: Dict['lab'] = {
     // Tabela przebiegów
     runsTitle: 'Przebiegi',
     noRuns: 'Tu pojawi się każdy przebieg z jego ustawieniami i wynikiem.',
-    runCols: { time: 'Czas', docs: 'Dokumenty', chunkSize: 'Fragment', overlap: 'Nakładanie', labels: 'Etykieta', topK: 'Top-k', threshold: 'Próg', score: 'Wynik', status: 'Stan' },
+    runCols: { time: 'Czas', docs: 'Dokumenty', chunkSize: 'Fragment', overlap: 'Nakładanie', labels: 'Etykieta', topK: 'Top-k', threshold: 'Próg', temperature: 'Temp.', maxTokens: 'Limit odp.', score: 'Wynik', status: 'Stan' },
     partialTag: 'częściowy',
     runStatus: { running: 'trwa', done: 'gotowy', cancelled: 'przerwany', error: 'zatrzymany' },
     selectRun: (time) => `Pokaż przebieg z ${time}`,
@@ -552,7 +560,12 @@ export const lab: Dict['lab'] = {
     save: 'Zapisz',
     close: 'Zamknij',
     delete: 'Usuń pytanie',
+    deleteConfirm: 'Usunąć to pytanie? Tego nie da się cofnąć.',
+    deleteYes: 'Tak, usuń',
+    deleteNo: 'Nie',
     fileName: 'rag-lab-benchmark',
+    saveFailedTitle: 'Nie zapisano',
+    saveFailed: (msg) => `Nie udało się zapisać w tej przeglądarce: ${msg}. To, co widać, zniknie po odświeżeniu strony.`,
     unfinished: 'Odpowiedź na to pytanie nie dobiegła końca, więc nie ma czego ocenić.',
     indexChanged: 'Baza wiedzy zmieniła się w trakcie przebiegu. Pozostałe pytania pominięto; uruchom przebieg ponownie.',
     csv: {
@@ -572,6 +585,8 @@ export const lab: Dict['lab'] = {
       verdict: 'Wynik',
       overridden: 'Ocena zmieniona ręcznie',
       answer: 'Odpowiedź',
+      temperature: 'Temperatura',
+      maxTokens: 'Limit długości odpowiedzi (tokeny)',
       yes: 'tak',
       no: 'nie',
       pass: 'przeszło',
@@ -592,6 +607,7 @@ export const lab: Dict['lab'] = {
     previewOnly: 'Tylko podgląd: fragmenty powstały lokalnie, nic nie trafiło do modelu embeddingów.',
     unexpectedModel: (model, dims, gotModel, gotDims) => `Serwer miał użyć modelu ${model} (${dims} wymiarów), a odpowiedział model ${gotModel} (${gotDims} wymiarów).`,
     indexingCancelled: 'Indeksowanie anulowano. Ukończone partie zostają w pamięci podręcznej, więc przy kolejnej budowie nie będą liczone ponownie.',
+    removeFailed: (msg) => `Nie udało się usunąć dokumentów z bazy wektorowej: ${msg}. Spróbuj zbudować ponownie.`,
     batchesFailed: (n) => `Liczba partii, których nie udało się przetworzyć: ${n}. Dokumenty z brakującymi fragmentami nie trafiły do indeksu. Kliknij „Ponów nieudane partie”.`,
     needCodeToAsk: 'Żeby zadawać pytania, aktywuj RAG Lab kodem dostępu.',
     emptyQuestion: 'Pytanie jest puste.',

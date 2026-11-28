@@ -8,7 +8,9 @@ import type { PromptEcho, SessionInfo, ChatUsage, UsageInfo, ChatMode, Lang } fr
 import type { ChunkConfig, TextChunk } from '@/rag/chunker'
 import type { ChunkLabelOptions } from '@/rag/chunkHeader'
 import type { ChunkRecord, IndexMeta, IndexedDocRecord } from '@/rag/db'
-import type { BenchmarkCase, CaseKind, CaseResult } from '@/rag/benchmark'
+import type { BenchmarkCase, BenchmarkRun, CaseResult, IndexSnapshot } from '@/rag/benchmark'
+// The benchmark run types live with the scoring (rag/benchmark.ts, also read by rag/db.ts); re-exported for existing imports.
+export type { BenchCaseInfo, BenchmarkRun, IndexSnapshot } from '@/rag/benchmark'
 
 export type StageStatus = 'waiting' | 'processing' | 'completed' | 'error' | 'skipped'
 
@@ -93,16 +95,6 @@ export interface ContextDoc {
   end: number
 }
 
-/** What the knowledge base looked like when a question was asked (for the test log). */
-export interface IndexSnapshot {
-  docIds: string[]
-  docTitles: string[]
-  chunkSize: number | null
-  overlap: number | null
-  labels: string
-  chunks: number
-}
-
 export interface QueryRun {
   id: string
   /** Asked from the chat, or by a benchmark run (a trace, never shown in the chat). */
@@ -121,31 +113,6 @@ export interface QueryRun {
   context: { status: StageStatus; included: string[]; belowThreshold: number; docs?: ContextDoc[] }
   generate: GenerationResult
   baseline?: GenerationResult
-}
-
-/** One benchmark run: the settings it ran with and one result per planned case (saved after every case). */
-export interface BenchmarkRun {
-  id: string
-  createdAt: number
-  lang: Lang
-  index: IndexSnapshot
-  topK: number
-  threshold: number | null
-  /** The cases planned for this run, in order. */
-  caseIds: string[]
-  /** Active cases when the run started (a run of fewer is not a full run). */
-  totalActive: number
-  status: 'running' | 'done' | 'cancelled' | 'error'
-  results: CaseResult[]
-  error?: string
-  /** What the export needs about each planned case, kept when the run starts (a case may be edited or deleted later). */
-  caseInfo?: Record<string, BenchCaseInfo>
-}
-
-export interface BenchCaseInfo {
-  kind: CaseKind
-  question: string
-  expectedDocTitles: string[]
 }
 
 /** Close a run: every planned case without a result gets a 'skipped' one. */
@@ -217,7 +184,11 @@ export interface AppState {
   chat: ChatEntry[]
   activeRunId: string | null
   /** Benchmark: the user's own cases (every language), runs of the current language oldest first, the running run, ticked cases. */
-  bench: { customCases: BenchmarkCase[]; runs: BenchmarkRun[]; currentRunId: string | null; ticked: string[] }
+  bench: {
+    customCases: BenchmarkCase[]; runs: BenchmarkRun[]; currentRunId: string | null; ticked: string[]
+    /** The last failed save of a run or a case (shown until the next save succeeds). */
+    saveError?: string | null
+  }
   settings: Settings
   ui: {
     part: Part

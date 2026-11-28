@@ -25,6 +25,9 @@ export function decidedByDocuments(r: CaseResult): boolean {
 export interface RunSummary extends RunScore {
   /** Finished cases that wait for the student's verdict. */
   waiting: number
+  /** Planned cases that ended in an error, and those that were not asked (skipped). */
+  errors: number
+  skipped: number
 }
 
 export function runSummary(results: CaseResult[], kindOf: (caseId: string) => CaseKind, planned: number, totalActive: number): RunSummary {
@@ -36,16 +39,21 @@ export function runSummary(results: CaseResult[], kindOf: (caseId: string) => Ca
     if (v === 'waiting') waiting++
     if (v === 'fail' && r.status === 'done') failed.add(kindOf(r.caseId))
   }
-  return { ...score, waiting, failedKinds: CASE_KINDS.filter((k) => failed.has(k)) }
+  const errors = results.filter((r) => r.status === 'error').length
+  const skipped = results.filter((r) => r.status === 'skipped').length
+  return { ...score, waiting, errors, skipped, failedKinds: CASE_KINDS.filter((k) => failed.has(k)) }
 }
 
-export type VerdictLine = { key: 'goodEnough' } | { key: 'partial' } | { key: 'notYet'; kinds: CaseKind[] } | { key: 'waiting'; n: number }
+/** Why a run is partial: fewer questions planned than active, and how many planned ones errored or were not asked. */
+export interface PartialWhy { asked: number; total: number; errors: number; skipped: number }
+
+export type VerdictLine = { key: 'goodEnough' } | ({ key: 'partial' } & PartialWhy) | { key: 'notYet'; kinds: CaseKind[] } | { key: 'waiting'; n: number }
 
 /** The verdict line under the score: good enough only for a full run where every case passed. */
 export function verdictLines(s: RunSummary): VerdictLine[] {
   if (s.goodEnough) return [{ key: 'goodEnough' }]
   const lines: VerdictLine[] = []
-  if (!s.full) lines.push({ key: 'partial' })
+  if (!s.full) lines.push({ key: 'partial', asked: s.planned, total: s.totalActive, errors: s.errors, skipped: s.skipped })
   else if (s.failedKinds.length) lines.push({ key: 'notYet', kinds: s.failedKinds })
   if (s.waiting) lines.push({ key: 'waiting', n: s.waiting })
   return lines

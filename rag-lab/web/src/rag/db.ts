@@ -17,8 +17,7 @@
  * will survive a reload.
  */
 import Dexie, { type Table } from 'dexie'
-import type { BenchmarkCase } from './benchmark'
-import type { BenchmarkRun } from '@/state/store'
+import type { BenchmarkCase, BenchmarkRun } from './benchmark'
 
 export interface ChunkRecord {
   id: string // `${docId}#${chunkIndex}`
@@ -106,7 +105,6 @@ export interface VectorStore {
   putBenchCase(c: BenchmarkCase): Promise<void>
   deleteBenchCase(id: string): Promise<void>
   putBenchRun(r: BenchmarkRun): Promise<void>
-  clearBenchRuns(): Promise<void>
 }
 
 export class StorageFullError extends Error {
@@ -173,9 +171,6 @@ class DexieStore implements VectorStore {
   putBenchRun(r: BenchmarkRun) {
     return wrapQuota(this.db.benchRuns.put(r).then(() => undefined))
   }
-  async clearBenchRuns() {
-    await this.db.benchRuns.clear()
-  }
   getCached(keys: string[]) {
     return this.db.embeddingCache.bulkGet(keys)
   }
@@ -241,9 +236,6 @@ export class MemoryStore implements VectorStore {
   }
   async putBenchRun(r: BenchmarkRun) {
     this.benchRuns.set(r.id, structuredClone(r))
-  }
-  async clearBenchRuns() {
-    this.benchRuns.clear()
   }
   async getCached(keys: string[]) {
     return keys.map((k) => this.cache.get(k))

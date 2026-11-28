@@ -8,6 +8,7 @@ import { CaseEditor } from '../benchmark/CaseEditor'
 import { CaseTable } from '../benchmark/CaseTable'
 import { RunBar } from '../benchmark/RunBar'
 import { RunsTable } from '../benchmark/RunsTable'
+import { Alert } from '../common'
 
 /**
  * Part 5: the benchmark. Both faces: the run bar, the case table (the latest run or the one picked in the
@@ -16,6 +17,7 @@ import { RunsTable } from '../benchmark/RunsTable'
 export function BenchmarkPart() {
   const view = useStore((s) => s.settings.view)
   const runs = useStore((s) => s.bench.runs)
+  const saveError = useStore((s) => s.bench.saveError ?? null)
   const tx = useT().lab.benchmark
   // null: follow the latest run.
   const [picked, setPicked] = useState<string | null>(null)
@@ -24,6 +26,11 @@ export function BenchmarkPart() {
   return (
     <div data-testid="part-benchmark" data-view={view} className="mx-auto max-w-4xl space-y-4 p-4 sm:p-5">
       <p className="text-[14px] leading-relaxed text-[var(--ink-2)]">{tx.intro}</p>
+      {saveError && (
+        <Alert tone="danger" title={tx.saveFailedTitle}>
+          <span data-testid="bench-save-error">{saveError}</span>
+        </Alert>
+      )}
       <RunBar onStart={() => setPicked(null)} />
       <CaseTable run={run} onOpenCase={(c) => setEditing({ c })} />
       <div>

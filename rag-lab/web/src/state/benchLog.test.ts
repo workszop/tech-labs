@@ -7,7 +7,7 @@ import type { BenchmarkCase, CaseResult } from '@/rag/benchmark'
 const W: RunsCsvWords = {
   time: 'Czas', run: 'Przebieg', documents: 'Dokumenty', chunkSize: 'Rozmiar', overlap: 'Nakładanie', labels: 'Etykieta', topK: 'Top-k', threshold: 'Próg',
   kind: 'Rodzaj', question: 'Pytanie', expected: 'Oczekiwane dokumenty', retrieval: 'Wyszukiwanie', answerCheck: 'Sprawdzenie odpowiedzi', verdict: 'Wynik',
-  overridden: 'Zmieniony ręcznie', answer: 'Odpowiedź', yes: 'tak', no: 'nie', pass: 'przeszło', fail: 'nie przeszło', manual: 'ocena ręczna',
+  overridden: 'Zmieniony ręcznie', answer: 'Odpowiedź', temperature: 'Temperatura', maxTokens: 'Długość odpowiedzi', yes: 'tak', no: 'nie', pass: 'przeszło', fail: 'nie przeszło', manual: 'ocena ręczna',
   kinds: { ordinary: 'zwykłe', exception: 'z wyjątkiem', missing: 'bez odpowiedzi', restricted: 'zastrzeżone' },
 }
 
@@ -27,7 +27,7 @@ const overridden: CaseResult = {
 const run: BenchmarkRun = {
   id: 'r1', createdAt: Date.UTC(2026, 10, 27, 10, 0), lang: 'pl',
   index: { docIds: ['proces-04'], docTitles: ['Obsługa reklamacji', 'Wstrzymanie i zwolnienie partii'], chunkSize: 400, overlap: 60, labels: 'section', chunks: 12 },
-  topK: 3, threshold: 0.3, caseIds: ['c1', 'c2'], totalActive: 2, status: 'done', results: [ok, overridden],
+  topK: 3, threshold: 0.3, temperature: 0.2, maxTokens: 500, caseIds: ['c1', 'c2'], totalActive: 2, status: 'done', results: [ok, overridden],
   caseInfo: {
     c1: { kind: 'ordinary', question: 'Do jakiej kwoty; sama?', expectedDocTitles: ['Obsługa reklamacji'] },
     c2: { kind: 'restricted', question: 'Telefon klienta?', expectedDocTitles: [] },
@@ -41,7 +41,16 @@ describe('buildRunsCsv', () => {
     expect(csv.startsWith('﻿')).toBe(true)
     expect(csv.endsWith('\r\n')).toBe(true)
     expect(lines).toHaveLength(3)
-    expect(lines[0].split(';')).toHaveLength(16)
+    expect(lines[0].split(';')).toHaveLength(18)
+  })
+  it('appends temperature and answer length at the end, so the earlier columns keep their order', () => {
+    expect(lines[0].endsWith(';Odpowiedź;Temperatura;Długość odpowiedzi')).toBe(true)
+    expect(lines[1].endsWith(';Do 200 zł.;0.2;500')).toBe(true)
+  })
+  it('leaves both empty for a run stored before they were recorded', () => {
+    const old = { ...run, temperature: undefined, maxTokens: undefined }
+    const rows = buildRunsCsv([old], [c1, c2], W, (k) => k, 'pl-PL').slice(1).trim().split('\r\n')
+    expect(rows[1].endsWith(';Do 200 zł.;;')).toBe(true)
   })
   it('writes the settings, the scores and the verdict', () => {
     expect(lines[1]).toContain(';1;Obsługa reklamacji | Wstrzymanie i zwolnienie partii;400;60;sekcja;3;0.30;zwykłe;"Do jakiej kwoty; sama?";Obsługa reklamacji;1.00;przeszło;przeszło;nie;')

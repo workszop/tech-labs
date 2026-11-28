@@ -9,6 +9,7 @@ import { getCorpus } from '@/data/corpus'
 import { docFlag } from '@/data/docFlag'
 import { t } from '@/i18n'
 import { currentLocale, uid } from '@/lib/utils'
+import { downloadCsv } from '@/lib/download'
 import { scoreAnswer, scoreRetrieval, scoreRun, type BenchmarkCase, type CaseKind, type CaseResult } from '@/rag/benchmark'
 import { abortBenchmark, benchmarkSignal, currentBuildPlan, indexSnapshot, runQuery, vectorStore } from './actions'
 import { buildRunsCsv } from './benchLog'
@@ -82,10 +83,22 @@ function patchRun(runId: string, fn: (r: BenchmarkRun) => BenchmarkRun): Benchma
   return next
 }
 
+/** Run a write to the browser database; a failure is shown in the Benchmark part instead of being lost. */
+async function stored(write: (() => Promise<void>) | undefined): Promise<void> {
+  if (!write) return
+  try {
+    await write()
+    if (getState().bench.saveError) setState((s) => ({ bench: { ...s.bench, saveError: null } }))
+  } catch (e) {
+    setState((s) => ({ bench: { ...s.bench, saveError: t().lab.benchmark.saveFailed((e as Error).message) } }))
+  }
+}
+
 async function save(r: BenchmarkRun | null): Promise<void> {
   // A reset or a language switch removed the run meanwhile: do not write it back.
   if (!r || !isOurs(r.id)) return
-  await vectorStore()?.putBenchRun(r).catch(() => undefined)
+  const db = vectorStore()
+  await stored(db ? () => db.putBenchRun(r) : undefined)
 }
 
 function scoreCase(c: BenchmarkCase, q: QueryRun, runId: string): CaseResult {
@@ -123,6 +136,8 @@ export async function runBenchmark(filter: RunFilter = {}): Promise<void> {
     index: indexSnapshot(s),
     topK: s.settings.topK,
     threshold: s.settings.threshold,
+    temperature: s.settings.temperature,
+    maxTokens: s.settings.maxTokens,
     caseIds: cases.map((c) => c.id),
     totalActive: activeCases(s).length,
     status: 'running',
@@ -197,7 +212,8 @@ export async function saveCase(c: Omit<BenchmarkCase, 'builtIn' | 'lang' | 'id'>
     const customCases = list.some((x) => x.id === saved.id) ? list.map((x) => (x.id === saved.id ? saved : x)) : [...list, saved]
     return { bench: { ...st.bench, customCases } }
   })
-  await vectorStore()?.putBenchCase(saved).catch(() => undefined)
+  const db = vectorStore()
+  await stored(db ? () => db.putBenchCase(saved) : undefined)
 }
 
 /** Delete one of the user's own cases; built-in cases can only be switched off. */
@@ -205,7 +221,8 @@ export async function deleteCase(id: string): Promise<void> {
   if (!getState().bench.customCases.some((c) => c.id === id)) return
   setState((s) => ({ bench: { ...s.bench, customCases: s.bench.customCases.filter((c) => c.id !== id), ticked: s.bench.ticked.filter((x) => x !== id) } }))
   if (getState().settings.benchOff.includes(id)) setSettings({ benchOff: getState().settings.benchOff.filter((x) => x !== id) })
-  await vectorStore()?.deleteBenchCase(id).catch(() => undefined)
+  const db = vectorStore()
+  await stored(db ? () => db.deleteBenchCase(id) : undefined)
 }
 
 /** Tick or untick a case for a run of the ticked cases. */
@@ -233,13 +250,6 @@ export function downloadRunsCsv(): void {
   const s = getState()
   const tx = t().lab.benchmark
   const csv = buildRunsCsv(s.bench.runs, allCases(s), tx.csv, (k) => t().lab.chat.labelNames[k] ?? k, currentLocale())
-  const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }))
-  const a = document.createElement('a')
-  a.href = url
-  a.download = `${tx.fileName}-${new Date().toISOString().slice(0, 16).replace(/[:T]/g, '-')}.csv`
-  document.body.append(a)
-  a.click()
-  a.remove()
-  setTimeout(() => URL.revokeObjectURL(url), 1000)
+  downloadCsv(csv, tx.fileName)
   setUi({ benchExported: true })
 }

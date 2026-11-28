@@ -20,6 +20,7 @@ export function CaseEditor({ c, onClose }: { c?: BenchmarkCase; onClose: () => v
   const readOnly = !!c?.builtIn
   const [d, setD] = useState<CaseDraft>(() => (c ? draftFromCase(c) : emptyDraft()))
   const [tried, setTried] = useState(false)
+  const [confirmDelete, setConfirmDelete] = useState(false)
   const check = validateDraft(d)
   const set = (patch: Partial<CaseDraft>) => setD((x) => ({ ...x, ...patch }))
   const save = async () => {
@@ -84,10 +85,20 @@ export function CaseEditor({ c, onClose }: { c?: BenchmarkCase; onClose: () => v
           {check.studentVerdict && <div data-testid="bench-student-verdict-note"><Alert tone="doc">{tx.studentVerdictNote}</Alert></div>}
         </DialogBody>
         <div className="flex flex-wrap items-center gap-2 border-t border-dashed px-5 py-3">
-          {c && !c.builtIn && (
-            <Button variant="ghost" size="sm" onClick={async () => { await deleteCase(c.id); onClose() }}>
+          {c && !c.builtIn && !confirmDelete && (
+            <Button variant="ghost" size="sm" onClick={() => setConfirmDelete(true)} data-testid="bench-editor-delete">
               <Trash2 /> {tx.delete}
             </Button>
+          )}
+          {c && !c.builtIn && confirmDelete && (
+            // Asked inside the dialog: a delete cannot be undone.
+            <span className="flex flex-wrap items-center gap-1.5" role="group" aria-label={tx.deleteConfirm} data-testid="bench-editor-delete-confirm">
+              <span className="text-[13px] font-medium" aria-live="polite">{tx.deleteConfirm}</span>
+              <Button variant="danger" size="sm" onClick={async () => { await deleteCase(c.id); onClose() }} data-testid="bench-editor-delete-yes">
+                <Trash2 /> {tx.deleteYes}
+              </Button>
+              <Button variant="outline" size="sm" onClick={() => setConfirmDelete(false)} autoFocus data-testid="bench-editor-delete-no">{tx.deleteNo}</Button>
+            </span>
           )}
           <div className="ml-auto flex gap-2">
             <Button variant="outline" size="sm" onClick={onClose}>{tx.close}</Button>

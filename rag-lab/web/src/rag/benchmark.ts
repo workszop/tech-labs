@@ -9,6 +9,44 @@ export interface BenchmarkCase {
   keyFacts: string[][]; mustNotContain: string[]; builtIn: boolean
 }
 
+/** What the knowledge base looked like when a question was asked or a benchmark run started. */
+export interface IndexSnapshot {
+  docIds: string[]
+  docTitles: string[]
+  chunkSize: number | null
+  overlap: number | null
+  labels: string
+  chunks: number
+}
+
+/** One benchmark run: the settings it ran with and one result per planned case (saved after every case). */
+export interface BenchmarkRun {
+  id: string
+  createdAt: number
+  lang: Lang
+  index: IndexSnapshot
+  topK: number
+  threshold: number | null
+  /** Generation settings of the run (runs stored before they were recorded lack them). */
+  temperature?: number
+  maxTokens?: number
+  /** The cases planned for this run, in order. */
+  caseIds: string[]
+  /** Active cases when the run started (a run of fewer is not a full run). */
+  totalActive: number
+  status: 'running' | 'done' | 'cancelled' | 'error'
+  results: CaseResult[]
+  error?: string
+  /** What the export needs about each planned case, kept when the run starts (a case may be edited or deleted later). */
+  caseInfo?: Record<string, BenchCaseInfo>
+}
+
+export interface BenchCaseInfo {
+  kind: CaseKind
+  question: string
+  expectedDocTitles: string[]
+}
+
 export type DocWarning = 'outdated' | 'draft' | 'personal-data'
 
 export interface RetrievalScore {
