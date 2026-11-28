@@ -523,7 +523,61 @@ Powiązane zgłoszenia: reklamacja R-2026-314 (Sklep Pod Żaglami, 12.11.2026) d
     summary: "Kto i kiedy wstrzymuje partię, strefa K, badanie, decyzja o partii na formularzu F-12, próbki archiwalne i zasada dla bombażu.",
     content: `Wstrzymanie i zwolnienie partii
 
+Metryka dokumentu
+
 Wersja 2, obowiązuje od 1 kwietnia 2026. Właścicielem procedury jest Piotr Zielak. Procedura opisuje, co dzieje się z partią, której jakość budzi wątpliwości.
+
+Zatwierdzenie i obieg
+
+Wersja 2 zastępuje wersję 1 z 1 lipca 2023. Procedurę przygotował Piotr Zielak, kierownik działu jakości i bezpieczeństwa żywności, a zatwierdził dyrektor zakładu.
+
+Obowiązuje wersja z systemu dokumentów. Wydruki wiszą w biurze brygadzistów, w magazynie wyrobów gotowych i w laboratorium.
+
+Cel i zakres
+
+Procedura ma zapewnić, że partia, co do której są wątpliwości, nie trafi do sprzedaży, zanim dział jakości jej nie zbada i nie podejmie decyzji.
+
+Procedura dotyczy wyrobów gotowych ze wszystkich linii, od zamknięcia puszek w zamykarce do wydania z magazynu, a także partii, które wyjechały już do klientów. Nie dotyczy surowca i opakowań przy przyjęciu: ich przyjęcie albo odesłanie opisuje procedura „Przyjęcie surowca i opakowań”.
+
+Definicje
+
+Partia – puszki jednego produktu z jednego dnia produkcji i jednej linii, oznaczone tym samym kodem partii. Format kodu podaje procedura „Etykietowanie i kod partii”.
+
+Wstrzymanie – zablokowanie partii albo jej części w systemie magazynowym statusem „WSTRZYMANA”. Wstrzymanej partii nie wolno wydać, przepakować ani wywieźć ze strefy K.
+
+Przesortowanie – obejrzenie każdej puszki wstrzymanej partii i oddzielenie puszek wadliwych od dobrych.
+
+Bombaż – wybrzuszenie wieczka albo dna puszki, zwykle od gazu, który wytwarzają drobnoustroje. Może świadczyć o niedostatecznej sterylizacji albo o nieszczelnym szwie.
+
+Próbka archiwalna – puszki odłożone z każdej partii do porównań przy reklamacjach i badaniach (sekcja „Próbki archiwalne”).
+
+Odpowiedzialność
+
+Każdy pracownik, który zauważy zagrożenie dla jakości albo bezpieczeństwa wyrobu, zgłasza je brygadziście. Nie potrzebuje do tego pewności ani zgody przełożonego.
+
+Brygadzista od razu zawiadamia kontrolera jakości zmiany i wskazuje palety, których dotyczy zgłoszenie.
+
+Kontroler jakości wprowadza status „WSTRZYMANA” w systemie magazynowym, pobiera próbki i prowadzi rejestr wstrzymanych partii. Jeżeli kontroler jakości nie może tego zrobić w terminie, status wprowadza kierownik zmiany.
+
+Magazynier oznacza palety czerwoną etykietą, przewozi je do strefy K i pilnuje, żeby nikt ich stamtąd nie zabrał.
+
+Kierownik działu jakości albo jego zastępca prowadzi badanie, podpisuje decyzję na formularzu F-12 i zawiadamia o niej magazyn, dział sprzedaży oraz, gdy wstrzymanie wynikło z reklamacji, obsługę reklamacji.
+
+Dyrektor zakładu decyduje o wycofaniu partii z rynku. Dział logistyki i dział sprzedaży przygotowują dla niego dane o wydaniach i klientach.
+
+Przebieg wstrzymania i zwolnienia
+
+1. Zgłoszenie. Pracownik zgłasza wątpliwość brygadziście, a brygadzista kontrolerowi jakości. Zgłoszenia klientów przychodzą do działu jakości z obsługi reklamacji (sekcja „Zgłoszenie z obsługi reklamacji”).
+
+2. Status. Kontroler jakości wprowadza status „WSTRZYMANA” w terminie podanym w sekcji „Wstrzymanie partii” i wpisuje partię do rejestru wstrzymanych partii.
+
+3. Oznaczenie. Magazynier oznacza palety czerwoną etykietą i przewozi je do strefy K.
+
+4. Zakres. Dział jakości ustala, ile kartonów partii jest w magazynie, a ile wydano i komu.
+
+5. Badanie i decyzja. Dział jakości bada partię według sekcji „Badanie i decyzja”, a kierownik działu jakości albo zastępca podpisuje decyzję na formularzu F-12.
+
+6. Wykonanie. Decyzję wykonuje się według sekcji „Formularz F-12 i wykonanie decyzji”. Status „WSTRZYMANA” zdejmuje w systemie tylko dział jakości.
 
 Wstrzymanie partii
 
@@ -531,9 +585,35 @@ Partię może wstrzymać każdy pracownik, który zauważy zagrożenie: wystarcz
 
 Wstrzymane palety oznacza się czerwoną etykietą i przewozi do wydzielonej strefy K w magazynie wyrobów gotowych. Palet z tej strefy nie wolno wydawać ani przepakowywać.
 
+Zgłoszenie z obsługi reklamacji
+
+Zgłoszenia klientów o możliwym zagrożeniu bezpieczeństwa żywności, na przykład o wybrzuszonej puszce, przekazuje do działu jakości obsługa reklamacji, w terminie podanym w procedurze „Obsługa reklamacji”. Ta procedura zaczyna działać w chwili, gdy sprawa trafiła do działu jakości.
+
+Termin 2 godzin na wprowadzenie statusu „WSTRZYMANA” liczy się wtedy od przekazania sprawy do działu jakości, a nie od wpływu reklamacji do Rybex. Godzinę przekazania wpisuje się do rejestru wstrzymanych partii.
+
+Kontroler jakości odczytuje kod partii ze zgłoszenia albo ze zdjęcia dna puszki. Gdy sprawa ma dopisek „partia nieustalona”, dział jakości szuka partii w systemie wysyłek po numerze dokumentu WZ albo faktury klienta handlowego. Jeżeli się nie uda, kierownik działu jakości decyduje, czy wstrzymać wszystkie partie tego produktu wydane temu klientowi.
+
+Decyzję z formularza F-12 dział jakości przekazuje obsłudze reklamacji w dniu jej podpisania. Dopiero wtedy obsługa reklamacji podaje klientowi przyczynę wady.
+
+Strefa K i oznaczenie palet
+
+Strefa K to pole w magazynie wyrobów gotowych odgrodzone siatką i oznaczone tablicą „PALETY WSTRZYMANE”. Klucz mają magazynier zmiany i dział jakości.
+
+Czerwona etykieta zawiera kod partii, liczbę kartonów, datę i godzinę wstrzymania, powód i podpis osoby, która ją założyła.
+
+Puszki odizolowane po wyniku kontroli szwu poza normą, według procedury „Kontrola szwu puszki”, są częścią wstrzymanej partii. Po sterylizacji trafiają do strefy K razem z innymi wstrzymanymi paletami.
+
 Partia u klienta
 
 Jeżeli część partii wyjechała już do klienta, kierownik działu jakości tego samego dnia zawiadamia dyrekcję zakładu i dział sprzedaży. O wycofaniu z rynku decyduje dyrektor zakładu.
+
+Wycofanie z rynku
+
+Dane do decyzji o wycofaniu przygotowuje kierownik działu jakości: wynik badania albo jego dotychczasowy stan, liczbę wydanych kartonów i listę klientów. Listę klientów z datami wydań dział logistyki przekazuje w ciągu 4 godzin od prośby.
+
+Po decyzji o wycofaniu dział sprzedaży jeszcze tego samego dnia zawiadamia klientów handlowych telefonicznie i mailem. Klient zdejmuje partię ze sprzedaży i odkłada ją do odbioru. Wycofane kartony wracają do strefy K.
+
+Gdy produkt może zagrażać zdrowiu, dyrektor zakładu zawiadamia o wycofaniu właściwy organ urzędowej kontroli żywności. Jeżeli partia mogła trafić do konsumentów, uzgadnia z tym organem komunikat dla konsumentów.
 
 Badanie i decyzja
 
@@ -543,13 +623,63 @@ Partię zwalnia wyłącznie kierownik działu jakości albo jego zastępca, na f
 
 Możliwe są trzy decyzje: zwolnienie, przesortowanie albo utylizacja. Przesortowaną partię bada się ponownie, zanim trafi do sprzedaży.
 
+Formularz F-12 i wykonanie decyzji
+
+Formularz F-12 „Decyzja o partii” zawiera kod partii, liczbę kartonów w strefie K i wydanych, powód wstrzymania, wynik przeglądu zapisów i badania próbki, decyzję z uzasadnieniem, datę i podpis.
+
+Zwolnienie: dział jakości zdejmuje status w systemie, a magazynier usuwa czerwone etykiety i przewozi palety na zwykłe miejsca składowania.
+
+Przesortowanie prowadzi się w strefie K albo na wydzielonym stanowisku przy linii, pod nadzorem kontrolera jakości. Liczbę puszek dobrych i odrzuconych wpisuje się na formularz F-12. Status „WSTRZYMANA” zostaje do wyniku ponownego badania.
+
+Utylizację dział jakości zleca firmie uprawnionej do odbioru odpadów pochodzenia zwierzęcego. Puszki wyjeżdżają ze strefy K tylko z protokołem przekazania, a protokół utylizacji dołącza się do formularza F-12.
+
+Gdy badanie wymaga laboratorium zewnętrznego i nie da się go zakończyć w terminie z sekcji „Badanie i decyzja”, kierownik działu jakości wpisuje do rejestru wstrzymanych partii nowy termin i jego powód. Partia pozostaje wstrzymana do decyzji.
+
 Próbki archiwalne
 
 Z każdej wyprodukowanej partii zostawia się 6 puszek jako próbkę archiwalną. Próbki przechowuje się do końca terminu przydatności i jeszcze 3 miesiące dłużej.
 
+Przechowywanie próbek archiwalnych
+
+Próbki archiwalne odkłada kontroler jakości z końca produkcji partii, po suszeniu, i opisuje je kodem partii. Przechowuje się je w zamykanym magazynie próbek przy laboratorium.
+
+Przy reklamacji dział jakości otwiera najpierw próbkę archiwalną reklamowanej partii i porównuje ją z puszką od klienta. Wynik porównania wpisuje się na formularz F-12, a gdy partii nie wstrzymano, do rejestru reklamacji.
+
 Bombaż
 
-Po zgłoszeniu wybrzuszonej puszki (bombażu) partię wstrzymuje się zawsze, także gdy chodzi o jedną sztukę. Sprawdza się wtedy również dwie partie sterylizowane tego samego dnia w tej samej retorcie.`,
+Po zgłoszeniu wybrzuszonej puszki (bombażu) partię wstrzymuje się zawsze, także gdy chodzi o jedną sztukę. Sprawdza się wtedy również dwie partie sterylizowane tego samego dnia w tej samej retorcie.
+
+Partie z tej samej retorty
+
+Które partie sterylizowano tego samego dnia w tej samej retorcie, kontroler jakości ustala z dziennika partii, prowadzonego według procedury „Sterylizacja w retorcie”. Sprawdzenie obejmuje wydruki ich cykli i próbkę z każdej palety, tak jak przy badaniu wstrzymanej partii.
+
+Tych partii nie wstrzymuje się od razu. Jeżeli wydruk cyklu pokazuje odchylenie albo w próbce jest wybrzuszona puszka, wstrzymuje się je według tej procedury.
+
+Wybrzuszonej puszki nie otwiera się na hali ani w magazynie. Wkłada się ją do szczelnego worka, opisuje kodem partii i miejscem znalezienia i przekazuje do laboratorium. Tak samo postępuje się z puszką od klienta, której odbiór opisuje procedura „Obsługa reklamacji”.
+
+Zapisy i okres przechowywania
+
+Rejestr wstrzymanych partii prowadzi dział jakości w systemie magazynowym. Każdy wpis zawiera kod partii, datę i godzinę zgłoszenia i wstrzymania, osobę zgłaszającą, powód, liczbę palet i kartonów, numer formularza F-12 i datę zdjęcia statusu.
+
+Formularze F-12 z załącznikami (wyniki badań, protokoły utylizacji, listy klientów przy wycofaniu) przechowuje dział jakości przez 4 lata od decyzji, czyli dłużej niż najdłuższy termin przydatności wyrobów Rybex.
+
+Dokumenty powiązane
+
+„Obsługa reklamacji”: jak i w jakim terminie zgłoszenie klienta o zagrożeniu trafia do działu jakości.
+
+„Kontrola szwu puszki”: izolowanie puszek po wyniku poza normą, karta kontrolna F-07.
+
+„Sterylizacja w retorcie”: wydruki cykli i dziennik partii.
+
+„Etykietowanie i kod partii”: format kodu partii, dziennik linii i postępowanie z puszkami bez identyfikacji.
+
+Zapisy: rejestr wstrzymanych partii, formularz F-12 „Decyzja o partii”, czerwona etykieta palety, protokół przekazania i protokół utylizacji.
+
+Historia zmian
+
+Wersja 1, 1 lipca 2023: pierwsze wydanie. Status „WSTRZYMANA” w ciągu 4 godzin od zgłoszenia, próbka 10 puszek z każdej palety. Partię po przesortowaniu mógł zwolnić kierownik zmiany.
+
+Wersja 2, 1 kwietnia 2026: status w ciągu 2 godzin, próbka 20 puszek z każdej palety, zwolnienie tylko przez kierownika działu jakości albo zastępcę. Przy bombażu sprawdza się także dwie partie z tej samej retorty. Nowe sekcje o partii u klienta i o wycofaniu z rynku.`,
   },
   {
     id: "proces-03",
@@ -562,23 +692,147 @@ Po zgłoszeniu wybrzuszonej puszki (bombażu) partię wstrzymuje się zawsze, ta
     summary: "Format kodu partii, data minimalnej trwałości, kontrola etykiet i ponowne znakowanie.",
     content: `Etykietowanie i kod partii
 
+Metryka dokumentu
+
 Wersja 2, obowiązuje od 15 stycznia 2025. Właścicielem procedury jest dział jakości. Procedura dotyczy drukarek inkjet i etykieciarek na wszystkich liniach.
+
+Zatwierdzenie i obieg
+
+Wersja 2 zastępuje wersję 1 z 1 czerwca 2021. Procedurę przygotował dział jakości, a zatwierdził Piotr Zielak, kierownik działu jakości i bezpieczeństwa żywności. Wydruk wisi przy każdej etykieciarce.
+
+Cel i zakres
+
+Procedura ma zapewnić, że każdą puszkę da się przypisać do partii, a przez partię do surowca, cyklu retorty i klientów, oraz że etykieta podaje konsumentowi prawdziwe i pełne informacje.
+
+Procedura dotyczy kodu na dnie puszki, etykiet na puszkach oraz etykiet na kartonach i paletach z produkcji.
+
+Definicje
+
+Kod partii – oznaczenie partii w formacie podanym w sekcji „Format kodu partii”. Partia to puszki jednego produktu z jednego dnia produkcji i jednej linii.
+
+Dzień produkcji – data rozpoczęcia zmiany. Zmiana nocna, która kończy się po północy, do końca drukuje kod z datą swojego rozpoczęcia.
+
+Data minimalnej trwałości – data poprzedzona napisem „Najlepiej spożyć przed”, do której wyrób zachowuje swoje właściwości.
+
+Wzór etykiety – zatwierdzony przez dział jakości projekt etykiety jednego produktu, z numerem i datą zatwierdzenia.
+
+Dziennik linii – zapis w systemie linii: produkt, kod partii ustawiony w drukarce, godziny pracy i postojów.
+
+Rozliczenie etykiet – porównanie liczby etykiet wydanych, zwróconych i zniszczonych na zmianie z liczbą puszek z licznika linii.
+
+Odpowiedzialność
+
+Brygadzista ustawia kod partii i datę minimalnej trwałości w drukarce na początku zmiany i przy każdej zmianie produktu. Kontroler jakości sprawdza ustawienie z planem produkcji.
+
+Operator etykieciarki zakłada etykiety, sprawdza ich położenie szablonem, rozlicza etykiety na koniec zmiany i prowadzi wpisy w karcie zmiany.
+
+Kierownik zmiany wyjaśnia różnice w rozliczeniu etykiet. Kierownik działu jakości zatwierdza wzory etykiet i decyduje o puszkach bez identyfikacji.
+
+Format kodu partii
 
 Kod partii ma format RYB-RRMMDD-L, gdzie RRMMDD to data produkcji, a L oznacza numer linii produkcyjnej. Na przykład RYB-261031-L2 to partia z 31 października 2026 z linii 2.
 
+Nanoszenie i kontrola kodu
+
 Kod nanosi drukarka inkjet na dno puszki, jeszcze przed zamykarką. Czytelność kodu kontroluje kamera co godzinę, a operator dodatkowo ogląda pierwszą puszkę po każdym postoju.
+
+Ustawienie drukarki i odczyt kamery
+
+Brygadzista przepisuje kod partii i datę minimalnej trwałości z planu produkcji. Kontroler jakości porównuje pierwszą zakodowaną puszkę z planem i podpisuje kartę zmiany; dopiero wtedy linia rusza z produktem.
+
+Gdy kamera wykryje nieczytelny kod, linia zatrzymuje podawanie puszek. Puszki od ostatniego dobrego odczytu odkłada się i przegląda pojedynczo, a nieczytelne kieruje do ponownego znakowania.
+
+Awaria drukarki
+
+Gdy drukarka przestanie drukować, operator zatrzymuje podawanie puszek i wzywa brygadzistę. Puszki bez kodu odkłada się do osobnej skrzyni opisanej numerem linii i godziną zatrzymania.
+
+Kod tych puszek ustala się z dziennika linii, według godziny zatrzymania, i nanosi według sekcji „Ponowne znakowanie”. Linia rusza dopiero po naprawie drukarki i sprawdzeniu pierwszej puszki przez kontrolera jakości.
+
+Data minimalnej trwałości
 
 Pod kodem partii drukuje się datę minimalnej trwałości. Dla konserw w oleju jest to 36 miesięcy od daty produkcji. Konserwy w sosie pomidorowym mają 24 miesiące.
 
+Wyliczanie daty minimalnej trwałości
+
+Datę liczy się od dnia produkcji, z tym samym dniem miesiąca. Na przykład partia RYB-261031-L2, szprot w oleju, ma datę minimalnej trwałości 31.10.2029.
+
+Dla wyrobów w innych zalewach, na przykład w sosie musztardowym, okres trwałości podaje specyfikacja wyrobu zatwierdzona przez dział jakości. Bez specyfikacji brygadzista nie ustawia drukarki, a produkcja tego wyrobu nie rusza.
+
+Kontrola etykiety
+
 Etykieta nie może być przesunięta o więcej niż 2 mm względem osi puszki. Sprawdza się to szablonem na 5 puszkach co godzinę.
+
+Treść etykiety i wzory
+
+Etykieta podaje informacje wymagane przepisami o znakowaniu żywności: nazwę produktu, wykaz składników z wyróżnionymi alergenami, masę netto i masę netto po odsączeniu, warunki przechowywania, nazwę i adres Rybex oraz weterynaryjny znak identyfikacyjny zakładu. Ryba jest alergenem, więc w wykazie składników zawsze się ją wyróżnia.
+
+Kierownik działu jakości zatwierdza wzór etykiety po porównaniu ze specyfikacją wyrobu. Kontroler jakości porównuje każdą nową dostawę etykiet z zatwierdzonym wzorem, zanim trafi ona na linię.
+
+Ponowne znakowanie
 
 Puszki z nieczytelnym kodem lub krzywą etykietą wstrzymuje się i kieruje do ponownego znakowania. Znakować ponownie wolno tylko raz i tylko wtedy, gdy kod partii da się ustalić z dziennika linii.
 
 Jeżeli kodu nie da się ustalić, puszki traktuje się jak partię bez identyfikacji i nie mogą one trafić do sprzedaży. O utylizacji decyduje kierownik działu jakości.
 
+Jak znakuje się ponownie
+
+Ponowne znakowanie prowadzi się poza linią, na stanowisku przy etykieciarce, w obecności kontrolera jakości. Kod drukuje się drukarką ręczną na dnie puszki, w tym samym formacie, a krzywą etykietę zdejmuje się i zakłada nową.
+
+Kontroler jakości wpisuje do karty zmiany liczbę puszek, kod ustalony z dziennika linii i godzinę. Puszki bez identyfikacji trafiają do strefy K według procedury „Wstrzymanie i zwolnienie partii”, z czerwoną etykietą „partia bez identyfikacji”.
+
+Zmiana produktu
+
 Przy zmianie produktu operator etykieciarki zdejmuje z maszyny wszystkie stare etykiety i odnotowuje to w karcie zmiany. Pierwsze 10 puszek po zmianie ogląda brygadzista.
 
-Etykiety rozlicza się na koniec zmiany: liczba wydanych minus zwrócone i zniszczone musi zgadzać się z liczbą puszek z dokładnością do 0,5%. Większą różnicę zgłasza się kierownikowi zmiany.`,
+Wydawanie i zwrot etykiet
+
+Etykiety wydaje z magazynu opakowań magazynier, na jedną zmianę i na produkt z planu produkcji. Liczbę wydanych etykiet wpisuje do karty zmiany.
+
+Etykiety zdjęte z maszyny przy zmianie produktu i niezużyte na koniec zmiany wracają do magazynu w opisanym opakowaniu. Etykiety uszkodzone niszczy operator etykieciarki i wpisuje ich liczbę do karty zmiany. Etykiet bez opisu nie przyjmuje się z powrotem do magazynu, tylko się je niszczy.
+
+Rozliczenie etykiet
+
+Etykiety rozlicza się na koniec zmiany: liczba wydanych minus zwrócone i zniszczone musi zgadzać się z liczbą puszek z dokładnością do 0,5%. Większą różnicę zgłasza się kierownikowi zmiany.
+
+Różnica w rozliczeniu etykiet
+
+Kierownik zmiany szuka przyczyny różnicy na tej samej zmianie: przelicza etykiety w koszu na odpad, sprawdza licznik etykieciarki i ostatnie palety.
+
+Jeżeli nie da się wykluczyć, że na puszki trafiła etykieta innego produktu, palety z tej zmiany wstrzymuje się według procedury „Wstrzymanie i zwolnienie partii”. Wynik wyjaśnień kierownik zmiany wpisuje do karty zmiany.
+
+Kartony i palety
+
+Etykieta kartonu podaje nazwę produktu, kod partii, datę minimalnej trwałości i liczbę puszek. Etykietę palety drukuje system magazynowy, z kodem partii i liczbą kartonów.
+
+Paleta z produkcji zawiera tylko jedną partię. Palety kompletowane do wysyłki mogą łączyć kilka partii, dlatego przy wydaniu magazynier sprawdza kody partii z dokumentem WZ.
+
+Identyfikowalność
+
+Kod partii łączy puszkę z dziennikiem linii, z numerami dostaw surowca i opakowań, z wydrukiem cyklu retorty i z dokumentami wydania.
+
+Dwa razy w roku dział jakości przeprowadza test identyfikowalności: dla wybranej partii ustala dostawy surowca i opakowań oraz wszystkich klientów. Test musi się zakończyć w ciągu 4 godzin, a wynik omawia się na przeglądzie jakości.
+
+Zapisy i okres przechowywania
+
+Karta zmiany zawiera ustawienie drukarki z podpisem kontrolera jakości, zmiany produktu, ponowne znakowanie i rozliczenie etykiet. Karty zmiany i wydruki z dziennika linii przechowuje dział jakości przez 4 lata.
+
+Wzory etykiet przechowuje dział jakości w systemie dokumentów, także wzory wycofane, przez 4 lata od wycofania wzoru.
+
+Dokumenty powiązane
+
+„Wstrzymanie i zwolnienie partii”: puszki bez identyfikacji i palety po niewyjaśnionej różnicy w rozliczeniu etykiet.
+
+„Sterylizacja w retorcie”: puszki trafiają do etykietowania dopiero po suszeniu.
+
+„Przyjęcie surowca i opakowań”: numer dostawy, który łączy surowiec z partią.
+
+„Obsługa reklamacji”: kod partii i data minimalnej trwałości odczytywane ze zdjęcia dna puszki.
+
+Historia zmian
+
+Wersja 1, 1 czerwca 2021: pierwsze wydanie. Czytelność kodu sprawdzał operator, wzrokowo, co 2 godziny. Etykieta mogła być przesunięta najwyżej o 3 mm, a rozliczenie etykiet musiało się zgadzać z dokładnością do 1%.
+
+Wersja 2, 15 stycznia 2025: kamera sprawdza kod co godzinę, tolerancja przesunięcia etykiety 2 mm, rozliczenie z dokładnością do 0,5%. Ponowne znakowanie dozwolone tylko raz.`,
   },
   {
     id: "proces-02",
@@ -591,7 +845,55 @@ Etykiety rozlicza się na koniec zmiany: liczba wydanych minus zwrócone i znisz
     summary: "Nastawy retorty dla puszek 170 g i 300 g, zapis cyklu, chłodzenie, suszenie i wzorcowanie.",
     content: `Sterylizacja w retorcie
 
+Metryka dokumentu
+
 Wersja 4, obowiązuje od 1 lutego 2026. Właścicielem procedury jest dział jakości. Procedura obejmuje retorty R-1 i R-2 oraz wszystkie formaty puszek.
+
+Zatwierdzenie i obieg
+
+Wersja 4 zastępuje wersję 3 z 1 września 2023. Procedurę przygotował dział jakości, a zatwierdził Piotr Zielak, kierownik działu jakości i bezpieczeństwa żywności. Wydruk wisi przy każdej retorcie.
+
+Cel i zakres
+
+Sterylizacja niszczy drobnoustroje w zamkniętej puszce, także przetrwalniki bakterii, które wytwarzają jad kiełbasiany. W planie HACCP Rybex sterylizacja jest krytycznym punktem kontroli: błędu popełnionego na tym etapie nie naprawi żaden późniejszy.
+
+Procedura dotyczy załadunku retorty, cyklu sterylizacji, chłodzenia, suszenia i zapisów cyklu. Zamykanie puszek opisuje procedura „Kontrola szwu puszki”, a znakowanie po suszeniu procedura „Etykietowanie i kod partii”.
+
+Definicje
+
+Retorta – zbiornik ciśnieniowy, w którym sterylizuje się zamknięte puszki; potocznie „autoklaw”.
+
+Kosz – metalowy pojemnik na puszki jednej partii, wkładany do retorty. Wsad – wszystkie kosze sterylizowane razem w jednym cyklu.
+
+Cykl – nagrzewanie, sterylizacja w zadanej temperaturze przez zadany czas i chłodzenie, prowadzone przez program retorty.
+
+Karta nastaw – zatwierdzony program retorty dla jednego formatu puszki: temperatura, czas i ciśnienie.
+
+Dziennik partii – zapis w systemie: retorta, numer cyklu, partie i kosze we wsadzie, wydruk cyklu i odchylenia.
+
+Krytyczny punkt kontroli – etap, na którym kontrola jest niezbędna, żeby zapobiec zagrożeniu dla bezpieczeństwa żywności albo je usunąć.
+
+Odpowiedzialność
+
+Operator retorty ładuje kosze, wybiera program, prowadzi cykl, wpisuje odczyty i podpisuje wydruk. Retortę obsługuje tylko osoba z listy operatorów retorty (sekcja „Szkolenie operatorów”).
+
+Kontroler jakości przegląda wydruki cykli, mierzy chlor w wodzie chłodzącej i decyduje, czy nieudany cykl powtórzyć, czy partię zablokować.
+
+Kierownik działu jakości zatwierdza karty nastaw i decyduje o zablokowanych partiach. Utrzymanie ruchu dba o sprawność retort i zleca wzorcowanie.
+
+Przebieg cyklu
+
+1. Przygotowanie. Operator sprawdza, czy rejestrator działa i czy wydruk poprzedniego cyklu jest podpisany.
+
+2. Załadunek. Każdy kosz dostaje zawieszkę z kodem partii. W jednym wsadzie nie łączy się puszek 170 g i 300 g; wsad mieszany traktuje się jak pomylony program.
+
+3. Program. Operator wybiera na panelu kartę nastaw dla formatu i wpisuje numer cyklu do dziennika partii.
+
+4. Sterylizacja. Retorta prowadzi cykl automatycznie. Na początku i na końcu czasu sterylizacji operator odczytuje termometr kontrolny i manometr i wpisuje odczyty na wydruk.
+
+5. Chłodzenie i suszenie. Po chłodzeniu operator przewozi kosze do strefy suszenia i wpisuje na zawieszce godzinę odstawienia.
+
+6. Przegląd. Operator podpisuje wydruk, a kontroler jakości przegląda go według sekcji „Przegląd zapisów przed zwolnieniem”.
 
 Nastawy sterylizacji
 
@@ -601,11 +903,31 @@ Większy format 300 g, pakowany na linii 3, nagrzewa się wolniej i ma osobną k
 
 Takie puszki sterylizuje się 55 minut, a temperatura i ciśnienie zostają bez zmian. Pomylenie programu oznacza wstrzymanie całego wsadu.
 
+Krytyczny punkt kontroli
+
+Limitami krytycznymi tego punktu są temperatura i czas z sekcji „Nastawy sterylizacji”. Monitorowanie zapewnia rejestrator, który zapisuje cały cykl, oraz odczyty termometru kontrolnego wpisywane przez operatora.
+
+Działania korygujące po przekroczeniu limitu opisuje sekcja „Zapis cyklu i awarie”. Weryfikację stanowią przegląd każdego wydruku przez kontrolera jakości i wzorcowanie czujników.
+
+Walidacja nastaw
+
+Nastawy każdego formatu wynikają z badania penetracji ciepła: czujniki w puszkach w najzimniejszym miejscu kosza pokazują, jak szybko nagrzewa się wnętrze puszki. Badanie powtarza się przy nowym formacie puszki, nowej recepturze zalewy, zmianie sposobu załadunku i po remoncie retorty.
+
+Nową albo zmienioną kartę nastaw wprowadza do panelu utrzymanie ruchu, dopiero po zatwierdzeniu wyników badania przez kierownika działu jakości. Operator retorty nie może zmieniać nastaw.
+
 Zapis cyklu i awarie
 
 Przebieg cyklu (temperatura, ciśnienie, czas) zapisuje się automatycznie i trafia do dziennika partii. Operator podpisuje wydruk i przypina go do karty partii.
 
 Po awarii zasilania lub spadku temperatury poniżej 119°C cykl należy powtórzyć albo zablokować partię do decyzji działu jakości. Cykl wolno powtórzyć tylko raz, a drugi nieudany cykl oznacza utylizację wsadu.
+
+Postępowanie po nieudanym cyklu
+
+Wsad po nieudanym cyklu zostaje przy retorcie, z kartką „CYKL NIEUDANY”, i nie trafia do strefy suszenia razem z innymi koszami. Kontroler jakości decyduje, czy cykl powtórzyć, czy partię zablokować.
+
+Operator wpisuje do dziennika partii godzinę awarii, najniższą temperaturę i decyzję. Wydruk nieudanego cyklu przypina się do karty partii razem z wydrukiem cyklu powtórzonego.
+
+Zablokowaną partię wstrzymuje się według procedury „Wstrzymanie i zwolnienie partii”. Utylizację wsadu po drugim nieudanym cyklu potwierdza kierownik działu jakości na formularzu F-12.
 
 Chłodzenie i suszenie
 
@@ -613,11 +935,57 @@ Po sterylizacji puszki chłodzi się w retorcie wodą chlorowaną, aż temperatu
 
 Schłodzone kosze odstawia się do strefy suszenia na co najmniej 6 godzin. W tym czasie puszek nie wolno dotykać gołymi rękami ani etykietować, bo mokry szew może zassać wodę.
 
+Woda chłodząca
+
+Wodę chłodzącą chloruje się, bo w czasie chłodzenia szew jest jeszcze ciepły i może zassać wodę. Kontroler jakości raz na zmianę mierzy wolny chlor w wodzie na wylocie z retorty i wpisuje wynik do dziennika partii.
+
+Gdy pomiar nie wykaże chloru, wsady chłodzone od ostatniego dobrego pomiaru wstrzymuje się według procedury „Wstrzymanie i zwolnienie partii”, a utrzymanie ruchu sprawdza dozownik chloru.
+
 Zwolnienie i wzorcowanie
 
 Puszek po sterylizacji nie wolno zwalniać bez zapisu cyklu. Brak wydruku traktuje się tak samo jak nieudany cykl.
 
-Czujniki temperatury retorty wzorcuje się co 6 miesięcy, a manometr raz w roku. Wzorcowanie zleca utrzymanie ruchu, a świadectwa przechowuje dział jakości.`,
+Czujniki temperatury retorty wzorcuje się co 6 miesięcy, a manometr raz w roku. Wzorcowanie zleca utrzymanie ruchu, a świadectwa przechowuje dział jakości.
+
+Przegląd zapisów przed zwolnieniem
+
+Kontroler jakości przegląda każdy wydruk cyklu na tej samej zmianie: program zgodny z formatem, temperatura i czas nie niższe niż w nastawach, odczyty termometru kontrolnego i podpis operatora. Po przeglądzie podpisuje kartę partii.
+
+Partia bez podpisu kontrolera jakości na karcie partii nie może trafić do etykietowania ani do magazynu wyrobów gotowych. Tak zwalnia się partię po zwykłym cyklu; partię wstrzymaną zwalnia się tylko według procedury „Wstrzymanie i zwolnienie partii”.
+
+Sprawdzanie czujników między wzorcowaniami
+
+W pierwszym cyklu każdej zmiany operator porównuje wskazanie rejestratora z termometrem kontrolnym i wpisuje oba odczyty do dziennika partii.
+
+Gdy różnica przekracza 0,5°C, operator nie uruchamia kolejnego cyklu i wzywa utrzymanie ruchu. Wsady sterylizowane od ostatniego zgodnego porównania kontroler jakości wstrzymuje według procedury „Wstrzymanie i zwolnienie partii”.
+
+Szkolenie operatorów
+
+Retortę obsługuje tylko operator przeszkolony przez dział jakości i utrzymanie ruchu i wpisany na listę operatorów retorty. Szkolenie powtarza się raz w roku i po każdej nowej wersji procedury; brygadzista nie przydziela do retorty nikogo spoza listy.
+
+Zapisy i okres przechowywania
+
+Dziennik partii, wydruki cykli, karty partii, wyniki pomiaru chloru i świadectwa wzorcowania przechowuje dział jakości przez 4 lata. Badania penetracji ciepła przechowuje się przez cały czas stosowania nastaw i jeszcze 4 lata.
+
+Dokumenty powiązane
+
+„Wstrzymanie i zwolnienie partii”: partie zablokowane po nieudanym cyklu, a przy bombażu sprawdzenie partii sterylizowanych tego samego dnia w tej samej retorcie.
+
+„Kontrola szwu puszki”: szew, od którego zależy, czy puszka pozostanie szczelna po sterylizacji.
+
+„Etykietowanie i kod partii”: kod partii na zawieszce kosza i etykietowanie po suszeniu.
+
+Zapisy: karta nastaw KN-3, dziennik partii, wydruk cyklu, karta partii, lista operatorów retorty.
+
+Historia zmian
+
+Wersja 1, 1 marca 2018: pierwsze wydanie, jedna retorta R-1, zapis temperatury ręcznie co 5 minut.
+
+Wersja 2, 1 czerwca 2020: automatyczny rejestrator cyklu, wydruk przypinany do karty partii.
+
+Wersja 3, 1 września 2023: druga retorta R-2. Wzorcowanie czujników co 6 miesięcy zamiast raz w roku, suszenie co najmniej 6 godzin zamiast 4 godzin.
+
+Wersja 4, 1 lutego 2026: format 300 g z linii 3 z osobną kartą nastaw KN-3; pomylenie programu oznacza wstrzymanie całego wsadu. Nowe sekcje o krytycznym punkcie kontroli i walidacji nastaw.`,
   },
   {
     id: "proces-01",
