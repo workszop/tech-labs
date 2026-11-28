@@ -23,7 +23,7 @@ const H = {
   'INSTR-01': [['Metryka dokumentu', 'Document details', [1]], ['Ubiór i osłony', 'Clothing and guards', [2]], ['Przygotowanie maszyny', 'Preparing the machine', [3]], ['Praca zamykarki', 'Running the seamer', [4, 5, 6]], ['Zacięcia', 'Jams', [7, 8]], ['Przezbrojenie i rozruch', 'Changeover and start-up', [9, 10, 11]], ['Przekazanie zmiany', 'Handing over the shift', [12]], ['Sytuacje awaryjne', 'Emergencies', [13]]],
   'PROCES-05': [['Metryka dokumentu', 'Document details', [1]], ['Smarowanie', 'Lubrication', [2]], ['Wymiana rolek', 'Roller replacement', [3]], ['Drgania', 'Vibration', [4, 5]], ['Przegląd tygodniowy', 'Weekly service', [6]], ['Kalibracja', 'Calibration', [7]], ['Części zamienne', 'Spare parts', [8]], ['Postoje', 'Stoppages', [9]]],
   'PROCES-07': [['Metryka dokumentu', 'Document details', [1]], ['Mycie po zmianie', 'Cleaning after the shift', [2]], ['Mycie kwaśne', 'Acid cleaning', [3]], ['Mycie alergenowe', 'Allergen cleaning', [4, 5, 6]], ['Ocena czystości', 'Checking cleanliness', [7]], ['Higiena rąk', 'Hand hygiene', [8]], ['Środki myjące', 'Cleaning agents', [9]]],
-  'PROCES-08': [['Metryka dokumentu', 'Document details', [1]], ['Przyjęcie ryb', 'Receiving fish', [2]], ['Ryba świeża', 'Fresh fish', [3]], ['Ryba mrożona', 'Frozen fish', [4, 5]], ['Histamina', 'Histamine', [6]], ['Dokumenty dostawy', 'Delivery documents', [7]], ['Puste puszki i wieczka', 'Empty cans and can ends', [8]], ['Oznaczenie i czas przerobu', 'Labelling and processing time', [9]]],
+  'PROCES-08': [['Metryka dokumentu', 'Document details', [1]], ['Przyjęcie ryb', 'Receiving fish', [2]], ['Ryba świeża', 'Fresh fish', [3]], ['Ryba mrożona', 'Frozen fish', [4, 5]], ['Histamina', 'Histamine', [6]], ['Dokumenty dostawy', 'Delivery documents', [7]], ['Puste puszki i wieczka', 'Empty cans and can ends', [8]], ['Oznaczenie i czas przerobu', 'Labels and processing time', [9]]],
   'FAQ-01': [[null, null, [1]], ['Na linii', 'At the line', [2, 3, 4, 5, 6, 7]], ['Sprawy pracownicze', 'Staff matters', [8, 9]], ['Zdrowie i higiena osobista', 'Health and personal hygiene', [10]]],
 };
 
@@ -273,7 +273,7 @@ const EXT = {
         'Etykiety wydaje z magazynu opakowań magazynier, na jedną zmianę i na produkt z planu produkcji. Liczbę wydanych etykiet wpisuje do karty zmiany.',
         'Etykiety zdjęte z maszyny przy zmianie produktu i niezużyte na koniec zmiany wracają do magazynu w opisanym opakowaniu. Etykiety uszkodzone niszczy operator etykieciarki i wpisuje ich liczbę do karty zmiany. Etykiet bez opisu nie przyjmuje się z powrotem do magazynu, tylko się je niszczy.']],
       en: ['Issuing and returning labels', [
-        'Labels are issued from the packaging store by the warehouse operative, for one shift and for a product in the production plan. The operative enters the number of labels issued on the shift card.',
+        'Labels are issued from the packaging store by the storekeeper, for one shift and for a product in the production plan. The storekeeper enters the number of labels issued on the shift card.',
         'Labels removed from the machine at a product change and labels left unused at the end of the shift go back to the store in a marked package. Damaged labels are destroyed by the labeller operator, who enters their number on the shift card. Unmarked labels are not taken back into the store; they are destroyed.']] },
     { after: 'Rozliczenie etykiet',
       pl: ['Różnica w rozliczeniu etykiet', [
@@ -288,7 +288,7 @@ const EXT = {
         'Paleta z produkcji zawiera tylko jedną partię. Palety kompletowane do wysyłki mogą łączyć kilka partii, dlatego przy wydaniu magazynier sprawdza kody partii z dokumentem WZ.']],
       en: ['Cartons and pallets', [
         'The carton label gives the product name, the batch code, the best-before date and the number of cans. The pallet label is printed by the warehouse system, with the batch code and the number of cartons.',
-        'A pallet from production holds only one batch. Pallets picked for dispatch may combine several batches, so at dispatch the warehouse operative checks the batch codes against the WZ dispatch note.']] },
+        'A pallet from production holds only one batch. Pallets picked for dispatch may combine several batches, so at dispatch the storekeeper checks the batch codes against the WZ dispatch note.']] },
     { after: 'Rozliczenie etykiet',
       pl: ['Identyfikowalność', [
         'Kod partii łączy puszkę z dziennikiem linii, z numerami dostaw surowca i opakowań, z wydrukiem cyklu retorty i z dokumentami wydania.',
@@ -486,14 +486,14 @@ const EXT = {
         'Każdy pracownik, który zauważy zagrożenie dla jakości albo bezpieczeństwa wyrobu, zgłasza je brygadziście. Nie potrzebuje do tego pewności ani zgody przełożonego.',
         'Brygadzista od razu zawiadamia kontrolera jakości zmiany i wskazuje palety, których dotyczy zgłoszenie.',
         'Kontroler jakości wprowadza status „WSTRZYMANA” w systemie magazynowym, pobiera próbki i prowadzi rejestr wstrzymanych partii. Jeżeli kontroler jakości nie może tego zrobić w terminie, status wprowadza kierownik zmiany.',
-        'Magazynier oznacza palety czerwoną etykietą, przewozi je do strefy K i pilnuje, żeby nikt ich stamtąd nie zabrał.',
+        'Magazynier oznacza palety czerwoną etykietą, przewozi je do strefy K i pilnuje, żeby nikt ich stamtąd nie zabrał bez decyzji działu jakości.',
         'Kierownik działu jakości albo jego zastępca prowadzi badanie, podpisuje decyzję na formularzu F-12 i zawiadamia o niej magazyn, dział sprzedaży oraz, gdy wstrzymanie wynikło z reklamacji, obsługę reklamacji.',
         'Dyrektor zakładu decyduje o wycofaniu partii z rynku (sekcja „Wycofanie z rynku”).']],
       en: ['Responsibilities', [
         'Any employee who notices a hazard to the quality or safety of a product reports it to the foreman. They do not need to be certain, and they do not need a superior’s permission.',
         'The foreman immediately informs the shift’s quality inspector and points out the pallets the report concerns.',
         'The quality inspector enters the status “ON HOLD” in the warehouse system, takes the samples and keeps the register of batches on hold. If the quality inspector cannot do so in time, the shift manager enters the status.',
-        'The warehouse operative marks the pallets with a red label, moves them to zone K and makes sure nobody takes them away.',
+        'The storekeeper marks the pallets with a red label, moves them to zone K and makes sure nobody takes them away without the quality department’s decision.',
         'The quality manager or his deputy leads the investigation, signs the decision on form F-12 and communicates it to the warehouse, the sales department and, when the hold followed a complaint, the complaints team.',
         'The plant director decides on a market withdrawal (section “Market withdrawal”).']] },
     { after: 'Metryka dokumentu',
@@ -507,7 +507,7 @@ const EXT = {
       en: ['Hold and release step by step', [
         '1. Report. An employee reports a concern to the foreman, and the foreman to the quality inspector. Customer reports reach the quality department from the complaints team (section “Reports from the complaints team”).',
         '2. Status. The quality inspector enters the status “ON HOLD” within the time given in the section “Putting a batch on hold” and enters the batch in the register of batches on hold.',
-        '3. Marking. The warehouse operative marks the pallets with a red label and moves them to zone K.',
+        '3. Marking. The storekeeper marks the pallets with a red label and moves them to zone K.',
         '4. Scope. The quality department establishes how many cartons of the batch are in the warehouse, and how many were shipped and to whom.',
         '5. Investigation and decision. The quality department examines the batch as set out in the section “Investigation and decision”, and the quality manager or the deputy signs the decision on form F-12.',
         '6. Implementation. The decision is carried out as set out in the section “Form F-12 and carrying out the decision”. Only the quality department removes the status “ON HOLD” in the system.']] },
@@ -528,7 +528,7 @@ const EXT = {
         'Czerwona etykieta zawiera kod partii, liczbę kartonów, datę i godzinę wstrzymania, powód i podpis osoby, która ją założyła.',
         'Puszki odizolowane po wyniku kontroli szwu poza normą, według procedury „Kontrola szwu puszki”, traktuje się jak wstrzymaną część partii. Po sterylizacji trafiają do strefy K.']],
       en: ['Zone K and pallet labels', [
-        'Zone K is an area of the finished goods warehouse fenced off with mesh and marked with the sign “PALLETS ON HOLD”. The keys are held by the shift’s warehouse operative and the quality department.',
+        'Zone K is an area of the finished goods warehouse fenced off with mesh and marked with the sign “PALLETS ON HOLD”. The keys are held by the shift’s storekeeper and the quality department.',
         'The red label shows the batch code, the number of cartons, the date and time of the hold, the reason and the signature of the person who attached it.',
         'Cans isolated after an out-of-tolerance seam check under the “Can seam inspection” procedure are treated as the held part of their batch. After sterilization they go to zone K.']] },
     { after: 'Partia u klienta',
@@ -549,7 +549,7 @@ const EXT = {
         'Gdy badanie wymaga laboratorium zewnętrznego i nie da się go zakończyć w terminie z sekcji „Badanie i decyzja”, kierownik działu jakości wpisuje do rejestru wstrzymanych partii nowy termin i jego powód. Partia pozostaje wstrzymana do decyzji.']],
       en: ['Form F-12 and carrying out the decision', [
         'Form F-12 “Batch decision” records the batch code, the number of cartons in zone K and shipped, the reason for the hold, the results of the records review and the sample test, the decision with its justification, the date and the signature.',
-        'Release: the quality department removes the status in the system, and the warehouse operative takes off the red labels and moves the pallets back to their normal storage locations.',
+        'Release: the quality department removes the status in the system, and the storekeeper takes off the red labels and moves the pallets back to their normal storage locations.',
         'Re-sorting is done in zone K or at a separate station by the line, supervised by a quality inspector. The numbers of good and rejected cans are recorded on form F-12. The status “ON HOLD” stays until the result of the repeat examination.',
         'The quality department orders disposal from a contractor authorised to collect waste of animal origin. Cans leave zone K only with a handover note, and the disposal certificate is attached to form F-12.',
         'When the investigation needs an external laboratory and cannot be completed within the time set in the section “Investigation and decision”, the quality manager enters a new deadline and the reason for it in the register of batches on hold. The batch stays on hold until the decision.']] },
@@ -1172,15 +1172,15 @@ const EXT = {
     { after: 'Metryka dokumentu',
       pl: ['Odpowiedzialność', [
         'Zespół mycia myje i dezynfekuje linię według karty mycia M-2, rozbiera i myje dozowniki i wpisuje każde mycie do rejestru mycia linii.',
-        'Operator zamykarki przygotowuje zamykarkę do mycia według instrukcji stanowiskowej.',
+        'Operator zamykarki przed myciem opróżnia magazynek wieczek i zdejmuje puszki z toru.',
         'Brygadzista ocenia czystość po myciu, podpisuje wpis w rejestrze mycia linii i dopiero wtedy oddaje linię do produkcji.',
         'Kontroler jakości wykonuje test paskowy po myciu alergenowym, wpisuje zgodę na uruchomienie linii po takim myciu i raz w tygodniu sprawdza stężenia roztworów.',
         'Dział jakości pobiera wymazy, zatwierdza środki myjące i kartę mycia M-2, prowadzi wykaz alergenów i szkoli zespół mycia. Utrzymanie ruchu dba o sprawność stacji dozowania środków myjących.']],
       en: ['Responsibilities', [
         'The cleaning crew cleans and disinfects the line according to cleaning card M-2, takes apart and washes the dosing units and records every clean in the line cleaning log.',
-        'The seamer operator prepares the seamer for cleaning according to the workstation instruction.',
+        'Before the clean the seamer operator empties the can end magazine and clears the can track.',
         'The foreman checks cleanliness after the clean, signs the entry in the line cleaning log and only then hands the line over to production.',
-        'The quality inspector carries out the strip test after an allergen clean, enters consent to start the line after such a clean and checks the solution strengths once a week.',
+        'The quality inspector carries out the strip test after an allergen clean, signs the line off after such a clean and checks the solution strengths once a week.',
         'The quality department takes the swabs, approves the cleaning agents and cleaning card M-2, keeps the allergen list and trains the cleaning crew. Maintenance keeps the dosing station for cleaning agents in working order.']] },
     { after: 'Mycie po zmianie',
       pl: ['Mycie po zmianie krok po kroku', [
@@ -1198,12 +1198,12 @@ const EXT = {
     { after: 'Mycie kwaśne',
       pl: ['Mycie kwaśne w praktyce', [
         'Mycie kwaśne wykonuje się po zwykłym myciu po drugiej zmianie: środek kwaśny, spłukanie wodą i dezynfekcja.',
-        'Środków kwaśnych nie łączy się ze środkami alkalicznymi ani chlorowymi, bo mogą wydzielić trujący gaz. Między nimi linię zawsze spłukuje się wodą.',
-        'Gdy w sobotę linia w ogóle nie pracuje, mycie kwaśne wykonuje się po ostatniej zmianie tygodnia. W rejestrze mycia linii wpisuje się je jako „mycie kwaśne”.']],
+        'Środków kwaśnych nie łączy się ze środkami chlorowymi, bo wydziela się trujący chlor, ani z alkalicznymi, bo reagują gwałtownie. Między nimi linię zawsze spłukuje się wodą.',
+        'Gdy w sobotę linia w ogóle nie pracuje, mycie kwaśne wykonuje się po ostatniej zmianie tygodnia.']],
       en: ['Acid cleaning in practice', [
         'The acid clean follows the normal clean after the second shift: the acid agent, a water rinse and disinfection.',
-        'Acid agents are never mixed with alkaline or chlorine-based agents, because the mixture can give off a toxic gas. The line is always rinsed with water between them.',
-        'When the line does not run at all on a Saturday, the acid clean is done after the last shift of the week. It is entered in the line cleaning log as “acid clean”.']] },
+        'Acid agents are never mixed with chlorine-based agents, which release toxic chlorine gas, or with alkaline agents, which react violently. The line is always rinsed with water between them.',
+        'When the line does not run at all on a Saturday, the acid clean is done after the last shift of the week.']] },
     { after: 'Mycie alergenowe',
       pl: ['Alergeny w zakładzie', [
         'Wykaz alergenów prowadzi dział jakości na podstawie specyfikacji wyrobów. Ryba jest w każdym wyrobie, więc nie wymaga mycia alergenowego. Jedynym innym alergenem w obecnym wykazie jest gorczyca. Wyrób z nowym alergenem nie rusza, dopóki dział jakości nie dopisze go do wykazu i nie ustali dla niego mycia alergenowego.',
@@ -1223,9 +1223,9 @@ const EXT = {
         '1. The cleaning crew empties the sauce tank and the sauce dosing unit and puts the remaining mustard sauce into the waste bin. The sauce dosing unit is always taken apart, even when it looks clean.',
         '2. The line is rinsed and foamed in the mode described in the section “Allergen cleaning”, then disinfected as after a normal clean.',
         '3. The quality inspector carries out the protein strip test at the points marked on cleaning card M-2, always including the sauce dosing nozzle and the can track in front of the seamer. The result for each point goes into the line cleaning log.',
-        '4. Negative at every point: the quality inspector enters consent to start the line in the log, with the time and a signature. Without this entry the foreman does not hand the line over to production.',
+        '4. Negative at every point: the quality inspector signs the line off in the log, with the time and a signature. Without this entry the foreman does not hand the line over to production.',
         '5. Positive: the clean is repeated as set out in the section “Allergen cleaning”. A second positive result in a row is reported by the quality inspector to the quality manager, who decides on the next steps.',
-        'If a product without mustard has been packed without the quality inspector’s consent in the log, those cans are put on hold under the “Batch hold and release” procedure. The quality manager decides what happens next.']] },
+        'If a product without mustard has been packed without the quality inspector’s sign-off in the log, those cans are put on hold under the “Batch hold and release” procedure. The quality manager decides what happens next.']] },
     { after: 'Ocena czystości',
       pl: ['Ocena wzrokowa w praktyce', [
         'Brygadzista ogląda powierzchnie kontaktu z żywnością. Linia jest czysta, gdy nie ma na niej resztek ryby, oleju ani sosu, śladów piany, osadu ani stojącej wody.',
@@ -1254,7 +1254,7 @@ const EXT = {
         'Na hali nie je się, nie pije i nie żuje gumy. Palić wolno tylko w wyznaczonym miejscu na zewnątrz budynku, po zdjęciu fartucha i czepka.',
         'Z tych zasad dział jakości szkoli każdego pracownika hali przy przyjęciu do pracy, a potem raz w roku.']],
       en: ['Clothing and conduct in the hall', [
-        'The hall is entered only through the hygiene lock, which has wash basins, hand disinfectant dispensers and a boot washer. Gloves are put on only after the hands have been washed and disinfected, and go into the bin in the hygiene lock on leaving the hall.',
+        'The hall is entered only through the hygiene station, which has wash basins, hand disinfectant dispensers and a boot washer. Gloves are put on only after the hands have been washed and disinfected, and go into the bin in the hygiene station on leaving the hall.',
         'In the hall staff wear clean work clothing, issued and laundered by the plant, a cap that covers all the hair and, with a beard, a beard cover. Watches and all jewellery, wedding rings included, stay in the locker. Work clothing is not worn outside the plant.',
         'There is no eating, drinking or chewing gum in the hall. Smoking is allowed only in the designated place outside the building, after taking off the apron and cap.',
         'The quality department trains every hall employee in these rules on joining and then once a year.']] },
@@ -1268,14 +1268,14 @@ const EXT = {
         'Every production employee holds a valid medical certificate for work with food. Without a valid certificate an employee does not enter the hall.',
         'Diarrhoea, vomiting, fever, a skin infection on the hands or forearms and a runny nose are reported to the foreman before entering the hall, or by phone before coming to work if the symptoms started at home. The foreman decides together with the quality inspector whether the employee may work and at which station.',
         'After diarrhoea or vomiting, an employee goes back to work with open product no earlier than 48 hours after the symptoms have stopped.',
-        'A cut is covered with a blue plaster from the first-aid kit in the hygiene lock, with a glove over the hand. An employee with a wound on the hand is sent by the foreman to work without contact with open product, usually to carton packing.']] },
+        'A cut is covered with a blue plaster from the first-aid kit in the hygiene station, with a glove over the hand. An employee with a wound on the hand is sent by the foreman to work without contact with open product, usually to carton packing.']] },
     { after: 'Środki myjące',
       pl: ['Środki myjące w praktyce', [
-        'Na linii używa się tylko środków zatwierdzonych przez dział jakości do powierzchni kontaktu z żywnością. Ich karty charakterystyki leżą przy szafie.',
+        'Na linii używa się tylko środków zatwierdzonych przez dział jakości do powierzchni kontaktu z żywnością.',
         'Klucz do szafy ma brygadzista zmiany. Środki przelewa się tylko do opisanych pojemników z nazwą środka, nigdy do butelek po napojach ani do pojemników na żywność.',
         'Kartę mycia M-2 zmienia tylko dział jakości. Przy linii wisi zawsze wydanie zgodne z systemem dokumentów.']],
       en: ['Cleaning agents in practice', [
-        'Only agents approved by the quality department for food-contact surfaces are used on the line. Their safety data sheets are kept by the cabinet.',
+        'Only agents approved by the quality department for food-contact surfaces are used on the line.',
         'The shift foreman holds the cabinet key. Agents are decanted only into labelled containers that carry the agent’s name, never into drink bottles or food containers.',
         'Only the quality department changes cleaning card M-2. The issue hanging at the line is always the one in the document system.']] },
     { after: 'Środki myjące',
@@ -1288,11 +1288,15 @@ const EXT = {
         '„Wstrzymanie i zwolnienie partii”: puszki zapakowane po myciu alergenowym bez zgody kontrolera jakości.',
         '„Etykietowanie i kod partii”: alergeny na etykiecie i specyfikacja wyrobu.',
         '„Instrukcja stanowiskowa: operator zamykarki, linia 2”: przygotowanie zamykarki do mycia.',
+        '„Sterylizacja w retorcie”: retorty i woda chłodząca.',
+        '„Konserwacja zamykarki”: obsługa techniczna zamykarki.',
         'Zapisy: rejestr mycia linii, karta mycia M-2, plan wymazów, wykaz alergenów, lista zespołu mycia.']],
       en: ['Related documents', [
-        '“Batch hold and release”: cans packed after an allergen clean without the quality inspector’s consent.',
+        '“Batch hold and release”: cans packed after an allergen clean without the quality inspector’s sign-off.',
         '“Labeling and batch code”: allergens on the label and the product specification.',
         '“Workstation instruction: seamer operator, line 2”: preparing the seamer for cleaning.',
+        '“Retort sterilization”: the retorts and the chilling water.',
+        '“Seamer maintenance”: servicing the seamer.',
         'Records: the line cleaning log, cleaning card M-2, the swab plan, the allergen list, the cleaning crew list.']] },
     { after: 'Środki myjące',
       pl: ['Historia zmian', [
@@ -1314,12 +1318,12 @@ const EXT = {
         'The vibration indicator on the seamer shows 3.5 mm/s. Should I stop it? No, that is the warning state. Report it to the foreman and check the seam every 15 minutes, and maintenance will service the seamer within 48 hours. You stop the seamer only above 4 mm/s. The details are in the “Seamer maintenance” procedure.']] },
     { after: 'Na linii',
       pl: ['Partie i sterylizacja', [
-        'Widzę na palecie w magazynie coś podejrzanego. Mogę wstrzymać partię, czy to sprawa kierownika? Możesz. Wystarczy zgłosić to brygadziście, bez pewności i bez zgody przełożonego. W ciągu 2 godzin od zgłoszenia partia dostaje w systemie status „WSTRZYMANA”, a jej palety trafiają do strefy K. Opisuje to procedura „Wstrzymanie i zwolnienie partii”.',
+        'Widzę na palecie w magazynie coś podejrzanego. Mogę wstrzymać partię, czy to sprawa kierownika? Możesz. Wystarczy zgłosić to brygadziście. Nie musisz mieć pewności ani zgody przełożonego. W ciągu 2 godzin od zgłoszenia partia dostaje w systemie status „WSTRZYMANA”, a jej palety trafiają do strefy K. Opisuje to procedura „Wstrzymanie i zwolnienie partii”.',
         'Kto może zwolnić wstrzymaną partię? Tylko kierownik działu jakości albo jego zastępca, na formularzu F-12 „Decyzja o partii”. Podpis brygadzisty ani kierownika zmiany nie wystarcza. Tak mówi procedura „Wstrzymanie i zwolnienie partii”.',
         'Po retorcie widzę wybrzuszoną puszkę. Mogę ją otworzyć i zobaczyć, co jest w środku? Nie. Wybrzuszonej puszki nie otwiera się na hali: włóż ją do szczelnego worka, opisz kodem partii i miejscem znalezienia i oddaj do laboratorium. Przy wybrzuszonej puszce partię wstrzymuje się zawsze, nawet przy jednej sztuce (procedura „Wstrzymanie i zwolnienie partii”).',
         'Puszki po retorcie wyglądają na suche. Możemy je już etykietować? Nie wcześniej niż po 6 godzinach w strefie suszenia i dopiero wtedy, gdy kontroler jakości podpisze kartę partii. Do tego czasu nie dotyka się ich gołymi rękami. Zasady podaje procedura „Sterylizacja w retorcie”.']],
       en: ['Batches and sterilization', [
-        'I can see something suspicious on a pallet in the warehouse. Can I put the batch on hold, or is that up to a manager? You can. It is enough to report it to the foreman, without being sure and without your superior’s consent. Within 2 hours of the report the batch gets the status “ON HOLD” in the system, and its pallets go to zone K. This is set out in the “Batch hold and release” procedure.',
+        'I can see something suspicious on a pallet in the warehouse. Can I put the batch on hold, or is that up to a manager? You can. Just report it to the foreman. You do not have to be certain, and you do not need your manager’s permission. Within 2 hours of the report the batch gets the status “ON HOLD” in the system, and its pallets go to zone K. This is set out in the “Batch hold and release” procedure.',
         'Who can release a batch that is on hold? Only the quality manager or their deputy, on form F-12 “Batch decision”. The signature of a foreman or a shift manager is not enough. That is what the “Batch hold and release” procedure says.',
         'After the retort I can see a bulging can. Can I open it and see what is inside? No. A bulging can is never opened in the hall: put it in a sealed bag, label it with the batch code and where it was found, and take it to the laboratory. With a bulging can the batch is always put on hold, even for a single can (the “Batch hold and release” procedure).',
         'The cans from the retort look dry. Can we label them now? Not before 6 hours in the drying area, and only once the quality inspector has signed the batch card. Until then they are not touched with bare hands. The rules are in the “Retort sterilization” procedure.']] },
@@ -1329,8 +1333,8 @@ const EXT = {
         'Kierowca z rybą się spieszy i chce rozładować, zanim przyjdzie kontroler jakości. Możemy zacząć? Nie. Bez kontrolera jakości rozładunek się nie zaczyna, bo najpierw trzeba zmierzyć temperaturę ryby i sprawdzić dokumenty. Tak mówi procedura „Przyjęcie surowca i opakowań”.',
         'Ile mamy czasu na przerobienie świeżej ryby? 18 godzin od przyjęcia, a ryby rozmrożonej 12 godzin od zakończenia rozmrażania. Ryby, której nie przerobiono w tym czasie, nie używa się do produkcji (procedura „Przyjęcie surowca i opakowań”).']],
       en: ['Line cleaning and raw material', [
-        'After sprat in mustard sauce we are packing sprat in oil. Is the normal clean after the shift enough? No. Mustard is an allergen, so an allergen clean with a protein strip test is required, and the line starts only after the quality inspector’s consent has been entered in the line cleaning log. The water temperature and time are in the “Line cleaning and hygiene” procedure.',
-        'The driver with the fish is in a hurry and wants to unload before the quality inspector arrives. Can we start? No. Unloading does not start without the quality inspector, because the temperature of the fish has to be measured and the documents checked first. That is what the “Receiving raw material and packaging” procedure says.',
+        'After sprat in mustard sauce we are packing sprat in oil. Is the normal clean after the shift enough? No. Mustard is an allergen, so an allergen clean with a protein strip test is required, and the line starts only after the quality inspector has signed it off in the line cleaning log. The water temperature and time are in the “Line cleaning and hygiene” procedure.',
+        'The driver bringing the fish is in a hurry and wants to unload before the quality inspector arrives. Can we start? No. Unloading does not start without the quality inspector, because the temperature of the fish has to be measured and the documents checked first. That is what the “Receiving raw material and packaging” procedure says.',
         'How long do we have to process fresh fish? 18 hours from receipt, and thawed fish 12 hours from the end of thawing. Fish that has not been processed in that time is not used in production (the “Receiving raw material and packaging” procedure).']] },
     { after: 'Sprawy pracownicze',
       pl: ['Szkolenia i wersje procedur', [
@@ -1345,17 +1349,17 @@ const EXT = {
         'Czy obrączkę też muszę zdejmować? Tak. Zegarek i całą biżuterię, także obrączkę, zostawia się w szafce (procedura „Mycie i higiena linii”).',
         'Od wczoraj mam biegunkę, dziś jest już lepiej. Mogę przyjść do pracy przy rybie? Zadzwoń do brygadzisty przed przyjściem. Do pracy przy otwartym produkcie wracasz najwcześniej 48 godzin po ustąpieniu objawów, a o stanowisku decyduje brygadzista z kontrolerem jakości. Zasady podaje procedura „Mycie i higiena linii”.']],
       en: ['Hygiene in the hall', [
-        'How often do gloves have to be changed? Every 2 hours, or straight away when they are damaged. When you leave the hall you throw them away in the hygiene lock, and you put on new ones after washing and disinfecting your hands. The rules are in the “Line cleaning and hygiene” procedure.',
+        'How often do gloves have to be changed? Every 2 hours, or straight away when they are damaged. When you leave the hall you throw them away in the hygiene station, and you put on new ones after washing and disinfecting your hands. The rules are in the “Line cleaning and hygiene” procedure.',
         'Do I have to take off my wedding ring too? Yes. Watches and all jewellery, wedding rings included, stay in the locker (the “Line cleaning and hygiene” procedure).',
         'I have had diarrhoea since yesterday, and today I feel better. Can I come to work with the fish? Call the foreman before you come in. You go back to work with open product no earlier than 48 hours after the symptoms have stopped, and the foreman decides on your station together with the quality inspector. The rules are in the “Line cleaning and hygiene” procedure.']] },
     { after: null,
       pl: ['Reklamacje klientów', [
         'Sąsiad kupił naszego szprota i mówi, że puszka jest wybrzuszona. Co mam mu powiedzieć? Żeby nie wyrzucał puszki i nie jadł zawartości, tylko zgłosił reklamację do obsługi reklamacji: mailem albo telefonicznie w dni robocze w godzinach 8:00–16:00. Wybrzuszonej puszki nie wysyła się kurierem, jej odbiór uzgadnia dział jakości. Zasady są w procedurze „Obsługa reklamacji”.',
-        'Klient handlowy zadzwonił z reklamacją na mój telefon i chce zwrotu pieniędzy. Mogę mu to obiecać? Nie. Klient handlowy nie dostaje zwrotu pieniędzy, tylko notę uznaniową albo fakturę korygującą, i to po rozpatrzeniu reklamacji. Przekaż sprawę obsłudze reklamacji, która rejestruje ją tego samego dnia roboczego (procedura „Obsługa reklamacji”).',
+        'Klient handlowy zadzwonił z reklamacją na mój telefon i chce zwrotu pieniędzy. Mogę mu to obiecać? Nie. Klient handlowy nie dostaje zwrotu pieniędzy, tylko notę uznaniową albo fakturę korygującą, i tylko wtedy, gdy reklamacja zostanie uznana. Przekaż sprawę obsłudze reklamacji, która rejestruje ją tego samego dnia roboczego (procedura „Obsługa reklamacji”).',
         'Czy reklamacja klienta może zatrzymać partię, którą mamy jeszcze w magazynie? Tak. Zgłoszenie o możliwym zagrożeniu, na przykład o wybrzuszonej puszce, obsługa reklamacji przekazuje do działu jakości w ciągu 24 godzin. Dział jakości decyduje, czy partię wstrzymać, a przy wybrzuszonej puszce wstrzymuje ją zawsze. Opisują to procedury „Obsługa reklamacji” i „Wstrzymanie i zwolnienie partii”.']],
       en: ['Customer complaints', [
         'A neighbour bought our sprat and says the can is bulging. What should I tell him? Not to throw the can away or eat what is in it, but to report a complaint to the complaints team: by e-mail, or by phone on working days from 8:00 a.m. to 4:00 p.m. A bulging can is not sent by courier; the quality department arranges its collection. The rules are in the “Complaint handling” procedure.',
-        'A trade customer called my phone with a complaint and wants a refund. Can I promise it? No. A trade customer does not get a cash refund, only a credit note or a corrected invoice, and only once the complaint has been assessed. Pass the case to the complaints team, which registers it on the same working day (the “Complaint handling” procedure).',
+        'A trade customer called me on my own phone with a complaint and wants a refund. Can I promise it? No. A trade customer does not get a cash refund, only a credit note or a corrected invoice, and only if the complaint is upheld. Pass the case to the complaints team, which registers it on the same working day (the “Complaint handling” procedure).',
         'Can a customer complaint stop a batch that we still have in the warehouse? Yes. A report of a possible hazard, for example a bulging can, is handed over by the complaints team to the quality department within 24 hours. The quality department decides whether to put the batch on hold, and for a bulging can it always does. This is set out in the “Complaint handling” and “Batch hold and release” procedures.']] },
   ],
   // Przyjęcie surowca i opakowań, version 3: the document around the copied rules (Task 3 of the content plan, hygiene folder).
@@ -1366,24 +1370,24 @@ const EXT = {
         'Obowiązuje wersja z systemu dokumentów. Wydruki wiszą przy rampie przyjęć surowca i w magazynie opakowań.']],
       en: ['Approval and distribution', [
         'Version 3 replaces version 2 of 1 March 2023. The procedure was prepared by the quality department together with the purchasing department and approved by Piotr Zielak, quality and food safety manager.',
-        'The version in the document system is the one that applies. Printed copies hang at the raw material receiving ramp and in the packaging store.']] },
+        'The version in the document system is the one that applies. Printed copies hang at the intake bay and in the packaging store.']] },
     { after: 'Metryka dokumentu',
       pl: ['Cel i zakres', [
         'Procedura ma zapewnić, że do produkcji trafia tylko surowiec bezpieczny i o znanym pochodzeniu, a każdą dostawę da się powiązać z partiami wyrobu. Sterylizacja nie naprawi złego surowca.',
         'Obejmuje przyjęcie od przyjazdu samochodu do wydania surowca na produkcję. Nie obejmuje składników sosów, takich jak koncentrat pomidorowy, musztarda i przyprawy, które przyjmuje się według specyfikacji zakupowych działu jakości, ani etykiet (procedura „Etykietowanie i kod partii”).']],
       en: ['Purpose and scope', [
-        'The procedure makes sure that only safe raw material of known origin goes into production, and that every delivery can be linked to the batches of finished product. Sterilization cannot put right a poor raw material.',
+        'The procedure makes sure that only safe raw material of known origin goes into production, and that every delivery can be linked to the batches of finished product. Sterilization cannot make up for poor raw material.',
         'It covers receipt from the arrival of the vehicle to the issue of raw material to production. It does not cover sauce ingredients such as tomato concentrate, mustard and spices, which are received under the quality department’s purchasing specifications, or labels (the “Labeling and batch code” procedure).']] },
     { after: 'Metryka dokumentu',
       pl: ['Definicje', [
         'Dostawa – towar jednego dostawcy przywieziony jednym samochodem na jednym dokumencie dostawcy. Numer dostawy – numer dokumentu przyjęcia PZ, który nadaje system magazynowy, w formacie PZ/RRRR/MM/NNNN, na przykład PZ/2026/05/0142.',
-        'Temperatura w mięsie – temperatura mierzona sondą termometru wbitą w grzbiet ryby albo w nawiercony otwór bloku, a nie na powierzchni.',
-        'Histamina – związek, który powstaje w mięsie ryby z rozkładu białka przez bakterie, gdy ryba jest za ciepła. Może wywołać zatrucie i nie rozkłada się podczas sterylizacji.',
+        'Temperatura w mięsie – temperatura mierzona sondą termometru wbitą w grzbiet ryby albo włożoną w nawiercony otwór bloku, a nie na powierzchni.',
+        'Histamina – związek, który powstaje z histydyny, aminokwasu w mięsie ryby, pod działaniem bakterii, gdy ryba jest za ciepła. Może wywołać zatrucie i nie rozkłada się podczas sterylizacji.',
         'Handlowy dokument identyfikacyjny – dokument dostawcy, który podaje gatunek i pochodzenie ryby oraz numer statku albo zakładu.']],
       en: ['Definitions', [
         'Delivery – goods from one supplier brought in one vehicle on one supplier document. Delivery number – the number of the PZ goods received note, given by the warehouse system in the format PZ/YYYY/MM/NNNN, for example PZ/2026/05/0142.',
-        'Temperature in the flesh – the temperature measured with a thermometer probe pushed into the back of a fish or into the drilled hole of a block, not on the surface.',
-        'Histamine – a compound formed in fish flesh when bacteria break down protein in fish that is kept too warm. It can cause poisoning and is not destroyed by sterilization.',
+        'Core temperature – the temperature in the flesh, measured with a thermometer probe pushed into the back of a fish or inserted into the drilled hole of a block, not on the surface.',
+        'Histamine – a compound that bacteria form from histidine, an amino acid in fish flesh, when the fish is kept too warm. It can cause poisoning and is not destroyed by sterilization.',
         'Commercial identification document – the supplier’s document that gives the species and origin of the fish and the vessel or plant number.']] },
     { after: 'Metryka dokumentu',
       pl: ['Odpowiedzialność', [
@@ -1422,25 +1426,25 @@ const EXT = {
         'Gdy najwyższy odczyt jest wyższy niż 2°C, ale nie wyższy niż 4°C, dostawę przyjmuje się warunkowo. Rybę od razu dolodowuje się i przerabia w pierwszej kolejności, w protokole wpisuje się „przyjęcie warunkowe”, a dział zaopatrzenia zgłasza to dostawcy.',
         'Kontroler jakości ocenia też oczy, skrzela, jędrność mięsa i zapach ryby oraz szuka widocznych pasożytów. Zapach rozkładu albo miękkie, rozpadające się mięso oznacza odrzucenie dostawy. W przypadkach wątpliwych decyduje kierownik działu jakości.']],
       en: ['Measuring and assessing fresh fish', [
-        'The quality inspector measures the temperature in the flesh of several fish from crates at the front, the middle and the back of the load. The highest reading goes into the record.',
+        'The quality inspector measures the core temperature of several fish from crates at the front, the middle and the back of the load. The highest reading goes into the record.',
         'When the highest reading is above 2°C but not above 4°C, the delivery is accepted conditionally. The fish is re-iced at once and processed first, “conditional acceptance” is entered in the record, and the purchasing department tells the supplier.',
         'The quality inspector also assesses the eyes, gills, firmness and smell of the fish and looks for visible parasites. A smell of spoilage or soft flesh that falls apart means the delivery is rejected. In doubtful cases the quality manager decides.']] },
     { after: 'Ryba mrożona',
       pl: ['Pomiar ryby mrożonej i rozładunek', [
         'Kontroler jakości mierzy temperaturę bloków z przodu, ze środka i z tyłu ładunku i zapisuje godzinę rozpoczęcia rozładunku. O przyjęciu bloków z oznakami rozmrożenia, na przykład zlepionych, decyduje kierownik działu jakości.',
-        'Odczyt cieplejszy niż −15°C oznacza odrzucenie dostawy. Dostawę odrzuca się też wtedy, gdy odczyt cieplejszy niż −18°C utrzymuje się dłużej niż pół godziny rozładunku.',
+        'Odczyt cieplejszy niż −15°C oznacza odrzucenie dostawy. Bloki z odczytem cieplejszym niż −18°C kontroler jakości mierzy ponownie po 30 minutach; jeżeli nadal są cieplejsze niż −18°C, dostawę się odrzuca.',
         'Rybę mrożoną rozładowuje się bez przerw, prosto do mroźni surowca. Palet nie zostawia się na rampie.']],
       en: ['Measuring frozen fish and unloading', [
         'The quality inspector measures the temperature of blocks from the front, the middle and the back of the load and notes the time unloading started. The quality manager decides whether to accept blocks that show signs of thawing, for example blocks stuck together.',
-        'A reading warmer than −15°C means the delivery is rejected. The delivery is also rejected when a reading warmer than −18°C lasts longer than half an hour of unloading.',
+        'A reading warmer than −15°C means the delivery is rejected. Blocks reading warmer than −18°C are measured again after 30 minutes; if they are still warmer than −18°C, the delivery is rejected.',
         'Frozen fish is unloaded without breaks, straight into the raw material freezer store. Pallets are not left on the ramp.']] },
     { after: 'Histamina',
       pl: ['Pobranie i badanie próbki', [
-        'Kontroler jakości pobiera ryby do próbki z różnych skrzynek albo bloków dostawy, opisuje próbkę numerem dostawy i przekazuje ją do laboratorium Rybex, które bada ją tego samego dnia szybkim testem.',
+        'Kontroler jakości pobiera ryby do próbki z różnych skrzynek albo bloków dostawy, opisuje próbkę numerem dostawy i przekazuje ją do laboratorium Rybex, które tego samego dnia bada szybkim testem każdą rybę z próbki.',
         'Do czasu wyniku dostawa stoi w chłodni albo w mroźni surowca z etykietą „CZEKA NA WYNIK” i nie trafia na produkcję. Wynik w normie kontroler jakości wpisuje do protokołu i zdejmuje etykietę.',
         'Gdy wynik szybkiego testu budzi wątpliwości albo dostawca go kwestionuje, kierownik działu jakości zleca badanie w laboratorium zewnętrznym. Dostawa czeka na jego wynik.']],
       en: ['Taking and testing the sample', [
-        'The quality inspector takes the fish for the sample from different crates or blocks of the delivery, labels the sample with the delivery number and hands it to the Rybex laboratory, which tests it the same day with a rapid test.',
+        'The quality inspector takes the fish for the sample from different crates or blocks of the delivery, labels the sample with the delivery number and hands it to the Rybex laboratory, which tests each fish of the sample the same day with a rapid test.',
         'Until the result is known, the delivery stays in the raw material chill store or freezer store with the label “AWAITING RESULT” and does not go into production. A result within the limit is entered in the record by the quality inspector, who then removes the label.',
         'When a rapid test result is doubtful or the supplier disputes it, the quality manager orders a test from an external laboratory. The delivery waits for its result.']] },
     { after: 'Dokumenty dostawy',
@@ -1496,12 +1500,12 @@ const EXT = {
       pl: ['Dokumenty powiązane', [
         '„Etykietowanie i kod partii”: numer dostawy w identyfikowalności partii, kontrola etykiet.',
         '„Kontrola szwu puszki”: kontrola szwu po zamknięciu puszki.',
-        '„Wstrzymanie i zwolnienie partii”: wyrób gotowy, co do którego są wątpliwości. Surowiec przy przyjęciu czeka na decyzję według tej procedury.',
+        '„Wstrzymanie i zwolnienie partii”: wyrób gotowy, co do którego są wątpliwości. Surowca przy przyjęciu nie wstrzymuje się według tamtej procedury; jego przyjęcie albo odrzucenie opisuje procedura „Przyjęcie surowca i opakowań”.',
         'Zapisy: protokół przyjęcia dostawy, protokół odrzucenia, wyniki badań histaminy, lista zatwierdzonych dostawców.']],
       en: ['Related documents', [
         '“Labeling and batch code”: the delivery number in batch traceability, label checks.',
         '“Can seam inspection”: the seam check after the can is closed.',
-        '“Batch hold and release”: finished product about which there are doubts. Raw material at receipt waits for a decision under this procedure.',
+        '“Batch hold and release”: finished product about which there are doubts. Raw material at receipt is not put on hold under that procedure; its acceptance or rejection is set out in the “Receiving raw material and packaging” procedure.',
         'Records: the delivery receipt record, the rejection record, histamine test results, the list of approved suppliers.']] },
     { after: 'Oznaczenie i czas przerobu',
       pl: ['Historia zmian', [
@@ -1754,7 +1758,7 @@ const TRAINING = [
         '3. Mackerel in oil 300 g, batch RYB-261014-L3, 10 cartons of 12 cans (120 cans), pallet 2. Best before 14 Oct 2029.',
         'Total: 46 cartons, 984 cans, 2 pallets, gross weight about 310 kg.',
         'Pallet specification: pallet 1 holds 24 cartons in 4 layers of 6 cartons, height 1.2 m. Pallet 2 holds 22 cartons, height 1.1 m. Both are EUR pallets, wrapped in film, with a shipping label showing the WZ number.',
-        'At dispatch the warehouse operative checked that the batch codes on the cartons matched the document and checked the stretch film. The cartons were not opened.']],
+        'At dispatch the storekeeper checked that the batch codes on the cartons matched the document and checked the stretch film. The cartons were not opened.']],
       ['Historia statusów', 'Status history', [
         '9.11.2026, 08:12 – dokument utworzony na podstawie zamówienia MS/2026/4471.',
         '9.11.2026, 11:40 – kompletacja zakończona, 2 palety owinięte folią i oznaczone etykietami wysyłkowymi.',
@@ -1767,7 +1771,7 @@ const TRAINING = [
         '12.11.2026, 10:40 – partia RYB-261031-L2 dostała status WSTRZYMANA (strefa K). Status wprowadził dział jakości po zgłoszeniu reklamacji R-2026-314.'], [
         '9 Nov 2026, 08:12 – document created from order MS/2026/4471.',
         '9 Nov 2026, 11:40 – picking finished, 2 pallets wrapped in film and marked with shipping labels.',
-        '9 Nov 2026, 13:55 – loading. The warehouse operative checked the pallets from the outside, no remarks.',
+        '9 Nov 2026, 13:55 – loading. The storekeeper checked the pallets from the outside, no remarks.',
         '9 Nov 2026, 14:20 – dispatched from the warehouse. Carrier TransBałtyk, waybill TB-77120.',
         '9 Nov 2026, 18:40 – shipment received at the carrier’s terminal in Gdańsk.',
         '10 Nov 2026, 06:30 – transshipped to delivery vehicle GD 4518T, left the terminal.',

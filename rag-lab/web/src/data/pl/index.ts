@@ -559,7 +559,7 @@ Brygadzista od razu zawiadamia kontrolera jakości zmiany i wskazuje palety, kt�
 
 Kontroler jakości wprowadza status „WSTRZYMANA” w systemie magazynowym, pobiera próbki i prowadzi rejestr wstrzymanych partii. Jeżeli kontroler jakości nie może tego zrobić w terminie, status wprowadza kierownik zmiany.
 
-Magazynier oznacza palety czerwoną etykietą, przewozi je do strefy K i pilnuje, żeby nikt ich stamtąd nie zabrał.
+Magazynier oznacza palety czerwoną etykietą, przewozi je do strefy K i pilnuje, żeby nikt ich stamtąd nie zabrał bez decyzji działu jakości.
 
 Kierownik działu jakości albo jego zastępca prowadzi badanie, podpisuje decyzję na formularzu F-12 i zawiadamia o niej magazyn, dział sprzedaży oraz, gdy wstrzymanie wynikło z reklamacji, obsługę reklamacji.
 
@@ -1719,7 +1719,7 @@ Odpowiedzialność
 
 Zespół mycia myje i dezynfekuje linię według karty mycia M-2, rozbiera i myje dozowniki i wpisuje każde mycie do rejestru mycia linii.
 
-Operator zamykarki przygotowuje zamykarkę do mycia według instrukcji stanowiskowej.
+Operator zamykarki przed myciem opróżnia magazynek wieczek i zdejmuje puszki z toru.
 
 Brygadzista ocenia czystość po myciu, podpisuje wpis w rejestrze mycia linii i dopiero wtedy oddaje linię do produkcji.
 
@@ -1751,9 +1751,9 @@ Mycie kwaśne w praktyce
 
 Mycie kwaśne wykonuje się po zwykłym myciu po drugiej zmianie: środek kwaśny, spłukanie wodą i dezynfekcja.
 
-Środków kwaśnych nie łączy się ze środkami alkalicznymi ani chlorowymi, bo mogą wydzielić trujący gaz. Między nimi linię zawsze spłukuje się wodą.
+Środków kwaśnych nie łączy się ze środkami chlorowymi, bo wydziela się trujący chlor, ani z alkalicznymi, bo reagują gwałtownie. Między nimi linię zawsze spłukuje się wodą.
 
-Gdy w sobotę linia w ogóle nie pracuje, mycie kwaśne wykonuje się po ostatniej zmianie tygodnia. W rejestrze mycia linii wpisuje się je jako „mycie kwaśne”.
+Gdy w sobotę linia w ogóle nie pracuje, mycie kwaśne wykonuje się po ostatniej zmianie tygodnia.
 
 Mycie alergenowe
 
@@ -1835,7 +1835,7 @@ Skaleczenie zakleja się niebieskim plastrem z apteczki w śluzie, a na dłoń z
 
 Środki myjące w praktyce
 
-Na linii używa się tylko środków zatwierdzonych przez dział jakości do powierzchni kontaktu z żywnością. Ich karty charakterystyki leżą przy szafie.
+Na linii używa się tylko środków zatwierdzonych przez dział jakości do powierzchni kontaktu z żywnością.
 
 Klucz do szafy ma brygadzista zmiany. Środki przelewa się tylko do opisanych pojemników z nazwą środka, nigdy do butelek po napojach ani do pojemników na żywność.
 
@@ -1852,6 +1852,10 @@ Dokumenty powiązane
 „Etykietowanie i kod partii”: alergeny na etykiecie i specyfikacja wyrobu.
 
 „Instrukcja stanowiskowa: operator zamykarki, linia 2”: przygotowanie zamykarki do mycia.
+
+„Sterylizacja w retorcie”: retorty i woda chłodząca.
+
+„Konserwacja zamykarki”: obsługa techniczna zamykarki.
 
 Zapisy: rejestr mycia linii, karta mycia M-2, plan wymazów, wykaz alergenów, lista zespołu mycia.
 
@@ -1892,9 +1896,9 @@ Definicje
 
 Dostawa – towar jednego dostawcy przywieziony jednym samochodem na jednym dokumencie dostawcy. Numer dostawy – numer dokumentu przyjęcia PZ, który nadaje system magazynowy, w formacie PZ/RRRR/MM/NNNN, na przykład PZ/2026/05/0142.
 
-Temperatura w mięsie – temperatura mierzona sondą termometru wbitą w grzbiet ryby albo w nawiercony otwór bloku, a nie na powierzchni.
+Temperatura w mięsie – temperatura mierzona sondą termometru wbitą w grzbiet ryby albo włożoną w nawiercony otwór bloku, a nie na powierzchni.
 
-Histamina – związek, który powstaje w mięsie ryby z rozkładu białka przez bakterie, gdy ryba jest za ciepła. Może wywołać zatrucie i nie rozkłada się podczas sterylizacji.
+Histamina – związek, który powstaje z histydyny, aminokwasu w mięsie ryby, pod działaniem bakterii, gdy ryba jest za ciepła. Może wywołać zatrucie i nie rozkłada się podczas sterylizacji.
 
 Handlowy dokument identyfikacyjny – dokument dostawcy, który podaje gatunek i pochodzenie ryby oraz numer statku albo zakładu.
 
@@ -1952,7 +1956,7 @@ Pomiar ryby mrożonej i rozładunek
 
 Kontroler jakości mierzy temperaturę bloków z przodu, ze środka i z tyłu ładunku i zapisuje godzinę rozpoczęcia rozładunku. O przyjęciu bloków z oznakami rozmrożenia, na przykład zlepionych, decyduje kierownik działu jakości.
 
-Odczyt cieplejszy niż −15°C oznacza odrzucenie dostawy. Dostawę odrzuca się też wtedy, gdy odczyt cieplejszy niż −18°C utrzymuje się dłużej niż pół godziny rozładunku.
+Odczyt cieplejszy niż −15°C oznacza odrzucenie dostawy. Bloki z odczytem cieplejszym niż −18°C kontroler jakości mierzy ponownie po 30 minutach; jeżeli nadal są cieplejsze niż −18°C, dostawę się odrzuca.
 
 Rybę mrożoną rozładowuje się bez przerw, prosto do mroźni surowca. Palet nie zostawia się na rampie.
 
@@ -1962,7 +1966,7 @@ Z każdej dostawy ryb pobiera się próbkę 9 sztuk do badania histaminy. Wynik 
 
 Pobranie i badanie próbki
 
-Kontroler jakości pobiera ryby do próbki z różnych skrzynek albo bloków dostawy, opisuje próbkę numerem dostawy i przekazuje ją do laboratorium Rybex, które bada ją tego samego dnia szybkim testem.
+Kontroler jakości pobiera ryby do próbki z różnych skrzynek albo bloków dostawy, opisuje próbkę numerem dostawy i przekazuje ją do laboratorium Rybex, które tego samego dnia bada szybkim testem każdą rybę z próbki.
 
 Do czasu wyniku dostawa stoi w chłodni albo w mroźni surowca z etykietą „CZEKA NA WYNIK” i nie trafia na produkcję. Wynik w normie kontroler jakości wpisuje do protokołu i zdejmuje etykietę.
 
@@ -2028,7 +2032,7 @@ Dokumenty powiązane
 
 „Kontrola szwu puszki”: kontrola szwu po zamknięciu puszki.
 
-„Wstrzymanie i zwolnienie partii”: wyrób gotowy, co do którego są wątpliwości. Surowiec przy przyjęciu czeka na decyzję według tej procedury.
+„Wstrzymanie i zwolnienie partii”: wyrób gotowy, co do którego są wątpliwości. Surowca przy przyjęciu nie wstrzymuje się według tamtej procedury; jego przyjęcie albo odrzucenie opisuje procedura „Przyjęcie surowca i opakowań”.
 
 Zapisy: protokół przyjęcia dostawy, protokół odrzucenia, wyniki badań histaminy, lista zatwierdzonych dostawców.
 
@@ -2075,7 +2079,7 @@ Wskaźnik drgań na zamykarce pokazuje 3,5 mm/s. Mam ją zatrzymać? Nie, to sta
 
 Partie i sterylizacja
 
-Widzę na palecie w magazynie coś podejrzanego. Mogę wstrzymać partię, czy to sprawa kierownika? Możesz. Wystarczy zgłosić to brygadziście, bez pewności i bez zgody przełożonego. W ciągu 2 godzin od zgłoszenia partia dostaje w systemie status „WSTRZYMANA”, a jej palety trafiają do strefy K. Opisuje to procedura „Wstrzymanie i zwolnienie partii”.
+Widzę na palecie w magazynie coś podejrzanego. Mogę wstrzymać partię, czy to sprawa kierownika? Możesz. Wystarczy zgłosić to brygadziście. Nie musisz mieć pewności ani zgody przełożonego. W ciągu 2 godzin od zgłoszenia partia dostaje w systemie status „WSTRZYMANA”, a jej palety trafiają do strefy K. Opisuje to procedura „Wstrzymanie i zwolnienie partii”.
 
 Kto może zwolnić wstrzymaną partię? Tylko kierownik działu jakości albo jego zastępca, na formularzu F-12 „Decyzja o partii”. Podpis brygadzisty ani kierownika zmiany nie wystarcza. Tak mówi procedura „Wstrzymanie i zwolnienie partii”.
 
@@ -2119,7 +2123,7 @@ Reklamacje klientów
 
 Sąsiad kupił naszego szprota i mówi, że puszka jest wybrzuszona. Co mam mu powiedzieć? Żeby nie wyrzucał puszki i nie jadł zawartości, tylko zgłosił reklamację do obsługi reklamacji: mailem albo telefonicznie w dni robocze w godzinach 8:00–16:00. Wybrzuszonej puszki nie wysyła się kurierem, jej odbiór uzgadnia dział jakości. Zasady są w procedurze „Obsługa reklamacji”.
 
-Klient handlowy zadzwonił z reklamacją na mój telefon i chce zwrotu pieniędzy. Mogę mu to obiecać? Nie. Klient handlowy nie dostaje zwrotu pieniędzy, tylko notę uznaniową albo fakturę korygującą, i to po rozpatrzeniu reklamacji. Przekaż sprawę obsłudze reklamacji, która rejestruje ją tego samego dnia roboczego (procedura „Obsługa reklamacji”).
+Klient handlowy zadzwonił z reklamacją na mój telefon i chce zwrotu pieniędzy. Mogę mu to obiecać? Nie. Klient handlowy nie dostaje zwrotu pieniędzy, tylko notę uznaniową albo fakturę korygującą, i tylko wtedy, gdy reklamacja zostanie uznana. Przekaż sprawę obsłudze reklamacji, która rejestruje ją tego samego dnia roboczego (procedura „Obsługa reklamacji”).
 
 Czy reklamacja klienta może zatrzymać partię, którą mamy jeszcze w magazynie? Tak. Zgłoszenie o możliwym zagrożeniu, na przykład o wybrzuszonej puszce, obsługa reklamacji przekazuje do działu jakości w ciągu 24 godzin. Dział jakości decyduje, czy partię wstrzymać, a przy wybrzuszonej puszce wstrzymuje ją zawsze. Opisują to procedury „Obsługa reklamacji” i „Wstrzymanie i zwolnienie partii”.`,
   },

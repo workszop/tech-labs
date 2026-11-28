@@ -487,7 +487,7 @@ Total: 46 cartons, 984 cans, 2 pallets, gross weight about 310 kg.
 
 Pallet specification: pallet 1 holds 24 cartons in 4 layers of 6 cartons, height 1.2 m. Pallet 2 holds 22 cartons, height 1.1 m. Both are EUR pallets, wrapped in film, with a shipping label showing the WZ number.
 
-At dispatch the warehouse operative checked that the batch codes on the cartons matched the document and checked the stretch film. The cartons were not opened.
+At dispatch the storekeeper checked that the batch codes on the cartons matched the document and checked the stretch film. The cartons were not opened.
 
 Status history
 
@@ -495,7 +495,7 @@ Status history
 
 9 Nov 2026, 11:40 – picking finished, 2 pallets wrapped in film and marked with shipping labels.
 
-9 Nov 2026, 13:55 – loading. The warehouse operative checked the pallets from the outside, no remarks.
+9 Nov 2026, 13:55 – loading. The storekeeper checked the pallets from the outside, no remarks.
 
 9 Nov 2026, 14:20 – dispatched from the warehouse. Carrier TransBałtyk, waybill TB-77120.
 
@@ -586,7 +586,7 @@ The foreman immediately informs the shift’s quality inspector and points out t
 
 The quality inspector enters the status “ON HOLD” in the warehouse system, takes the samples and keeps the register of batches on hold. If the quality inspector cannot do so in time, the shift manager enters the status.
 
-The warehouse operative marks the pallets with a red label, moves them to zone K and makes sure nobody takes them away.
+The storekeeper marks the pallets with a red label, moves them to zone K and makes sure nobody takes them away without the quality department’s decision.
 
 The quality manager or his deputy leads the investigation, signs the decision on form F-12 and communicates it to the warehouse, the sales department and, when the hold followed a complaint, the complaints team.
 
@@ -598,7 +598,7 @@ Hold and release step by step
 
 2. Status. The quality inspector enters the status “ON HOLD” within the time given in the section “Putting a batch on hold” and enters the batch in the register of batches on hold.
 
-3. Marking. The warehouse operative marks the pallets with a red label and moves them to zone K.
+3. Marking. The storekeeper marks the pallets with a red label and moves them to zone K.
 
 4. Scope. The quality department establishes how many cartons of the batch are in the warehouse, and how many were shipped and to whom.
 
@@ -624,7 +624,7 @@ The quality department passes the decision on form F-12 to the complaints team o
 
 Zone K and pallet labels
 
-Zone K is an area of the finished goods warehouse fenced off with mesh and marked with the sign “PALLETS ON HOLD”. The keys are held by the shift’s warehouse operative and the quality department.
+Zone K is an area of the finished goods warehouse fenced off with mesh and marked with the sign “PALLETS ON HOLD”. The keys are held by the shift’s storekeeper and the quality department.
 
 The red label shows the batch code, the number of cartons, the date and time of the hold, the reason and the signature of the person who attached it.
 
@@ -654,7 +654,7 @@ Form F-12 and carrying out the decision
 
 Form F-12 “Batch decision” records the batch code, the number of cartons in zone K and shipped, the reason for the hold, the results of the records review and the sample test, the decision with its justification, the date and the signature.
 
-Release: the quality department removes the status in the system, and the warehouse operative takes off the red labels and moves the pallets back to their normal storage locations.
+Release: the quality department removes the status in the system, and the storekeeper takes off the red labels and moves the pallets back to their normal storage locations.
 
 Re-sorting is done in zone K or at a separate station by the line, supervised by a quality inspector. The numbers of good and rejected cans are recorded on form F-12. The status “ON HOLD” stays until the result of the repeat examination.
 
@@ -815,7 +815,7 @@ At a product change the labeller operator removes all old labels from the machin
 
 Issuing and returning labels
 
-Labels are issued from the packaging store by the warehouse operative, for one shift and for a product in the production plan. The operative enters the number of labels issued on the shift card.
+Labels are issued from the packaging store by the storekeeper, for one shift and for a product in the production plan. The storekeeper enters the number of labels issued on the shift card.
 
 Labels removed from the machine at a product change and labels left unused at the end of the shift go back to the store in a marked package. Damaged labels are destroyed by the labeller operator, who enters their number on the shift card. Unmarked labels are not taken back into the store; they are destroyed.
 
@@ -833,7 +833,7 @@ Cartons and pallets
 
 The carton label gives the product name, the batch code, the best-before date and the number of cans. The pallet label is printed by the warehouse system, with the batch code and the number of cartons.
 
-A pallet from production holds only one batch. Pallets picked for dispatch may combine several batches, so at dispatch the warehouse operative checks the batch codes against the WZ dispatch note.
+A pallet from production holds only one batch. Pallets picked for dispatch may combine several batches, so at dispatch the storekeeper checks the batch codes against the WZ dispatch note.
 
 Traceability
 
@@ -1746,11 +1746,11 @@ Responsibilities
 
 The cleaning crew cleans and disinfects the line according to cleaning card M-2, takes apart and washes the dosing units and records every clean in the line cleaning log.
 
-The seamer operator prepares the seamer for cleaning according to the workstation instruction.
+Before the clean the seamer operator empties the can end magazine and clears the can track.
 
 The foreman checks cleanliness after the clean, signs the entry in the line cleaning log and only then hands the line over to production.
 
-The quality inspector carries out the strip test after an allergen clean, enters consent to start the line after such a clean and checks the solution strengths once a week.
+The quality inspector carries out the strip test after an allergen clean, signs the line off after such a clean and checks the solution strengths once a week.
 
 The quality department takes the swabs, approves the cleaning agents and cleaning card M-2, keeps the allergen list and trains the cleaning crew. Maintenance keeps the dosing station for cleaning agents in working order.
 
@@ -1778,9 +1778,9 @@ Acid cleaning in practice
 
 The acid clean follows the normal clean after the second shift: the acid agent, a water rinse and disinfection.
 
-Acid agents are never mixed with alkaline or chlorine-based agents, because the mixture can give off a toxic gas. The line is always rinsed with water between them.
+Acid agents are never mixed with chlorine-based agents, which release toxic chlorine gas, or with alkaline agents, which react violently. The line is always rinsed with water between them.
 
-When the line does not run at all on a Saturday, the acid clean is done after the last shift of the week. It is entered in the line cleaning log as “acid clean”.
+When the line does not run at all on a Saturday, the acid clean is done after the last shift of the week.
 
 Allergen cleaning
 
@@ -1804,11 +1804,11 @@ Allergen clean step by step
 
 3. The quality inspector carries out the protein strip test at the points marked on cleaning card M-2, always including the sauce dosing nozzle and the can track in front of the seamer. The result for each point goes into the line cleaning log.
 
-4. Negative at every point: the quality inspector enters consent to start the line in the log, with the time and a signature. Without this entry the foreman does not hand the line over to production.
+4. Negative at every point: the quality inspector signs the line off in the log, with the time and a signature. Without this entry the foreman does not hand the line over to production.
 
 5. Positive: the clean is repeated as set out in the section “Allergen cleaning”. A second positive result in a row is reported by the quality inspector to the quality manager, who decides on the next steps.
 
-If a product without mustard has been packed without the quality inspector’s consent in the log, those cans are put on hold under the “Batch hold and release” procedure. The quality manager decides what happens next.
+If a product without mustard has been packed without the quality inspector’s sign-off in the log, those cans are put on hold under the “Batch hold and release” procedure. The quality manager decides what happens next.
 
 Checking cleanliness
 
@@ -1838,7 +1838,7 @@ Employees wash and disinfect their hands at every entry to the production hall a
 
 Clothing and conduct in the hall
 
-The hall is entered only through the hygiene lock, which has wash basins, hand disinfectant dispensers and a boot washer. Gloves are put on only after the hands have been washed and disinfected, and go into the bin in the hygiene lock on leaving the hall.
+The hall is entered only through the hygiene station, which has wash basins, hand disinfectant dispensers and a boot washer. Gloves are put on only after the hands have been washed and disinfected, and go into the bin in the hygiene station on leaving the hall.
 
 In the hall staff wear clean work clothing, issued and laundered by the plant, a cap that covers all the hair and, with a beard, a beard cover. Watches and all jewellery, wedding rings included, stay in the locker. Work clothing is not worn outside the plant.
 
@@ -1854,7 +1854,7 @@ Diarrhoea, vomiting, fever, a skin infection on the hands or forearms and a runn
 
 After diarrhoea or vomiting, an employee goes back to work with open product no earlier than 48 hours after the symptoms have stopped.
 
-A cut is covered with a blue plaster from the first-aid kit in the hygiene lock, with a glove over the hand. An employee with a wound on the hand is sent by the foreman to work without contact with open product, usually to carton packing.
+A cut is covered with a blue plaster from the first-aid kit in the hygiene station, with a glove over the hand. An employee with a wound on the hand is sent by the foreman to work without contact with open product, usually to carton packing.
 
 Cleaning agents
 
@@ -1862,7 +1862,7 @@ Cleaning agents are stored in a locked cabinet outside the production hall. Solu
 
 Cleaning agents in practice
 
-Only agents approved by the quality department for food-contact surfaces are used on the line. Their safety data sheets are kept by the cabinet.
+Only agents approved by the quality department for food-contact surfaces are used on the line.
 
 The shift foreman holds the cabinet key. Agents are decanted only into labelled containers that carry the agent’s name, never into drink bottles or food containers.
 
@@ -1874,11 +1874,15 @@ Line cleaning logs, swab results, the cleaning crew list and training attendance
 
 Related documents
 
-“Batch hold and release”: cans packed after an allergen clean without the quality inspector’s consent.
+“Batch hold and release”: cans packed after an allergen clean without the quality inspector’s sign-off.
 
 “Labeling and batch code”: allergens on the label and the product specification.
 
 “Workstation instruction: seamer operator, line 2”: preparing the seamer for cleaning.
+
+“Retort sterilization”: the retorts and the chilling water.
+
+“Seamer maintenance”: servicing the seamer.
 
 Records: the line cleaning log, cleaning card M-2, the swab plan, the allergen list, the cleaning crew list.
 
@@ -1907,11 +1911,11 @@ Approval and distribution
 
 Version 3 replaces version 2 of 1 March 2023. The procedure was prepared by the quality department together with the purchasing department and approved by Piotr Zielak, quality and food safety manager.
 
-The version in the document system is the one that applies. Printed copies hang at the raw material receiving ramp and in the packaging store.
+The version in the document system is the one that applies. Printed copies hang at the intake bay and in the packaging store.
 
 Purpose and scope
 
-The procedure makes sure that only safe raw material of known origin goes into production, and that every delivery can be linked to the batches of finished product. Sterilization cannot put right a poor raw material.
+The procedure makes sure that only safe raw material of known origin goes into production, and that every delivery can be linked to the batches of finished product. Sterilization cannot make up for poor raw material.
 
 It covers receipt from the arrival of the vehicle to the issue of raw material to production. It does not cover sauce ingredients such as tomato concentrate, mustard and spices, which are received under the quality department’s purchasing specifications, or labels (the “Labeling and batch code” procedure).
 
@@ -1919,9 +1923,9 @@ Definitions
 
 Delivery – goods from one supplier brought in one vehicle on one supplier document. Delivery number – the number of the PZ goods received note, given by the warehouse system in the format PZ/YYYY/MM/NNNN, for example PZ/2026/05/0142.
 
-Temperature in the flesh – the temperature measured with a thermometer probe pushed into the back of a fish or into the drilled hole of a block, not on the surface.
+Core temperature – the temperature in the flesh, measured with a thermometer probe pushed into the back of a fish or inserted into the drilled hole of a block, not on the surface.
 
-Histamine – a compound formed in fish flesh when bacteria break down protein in fish that is kept too warm. It can cause poisoning and is not destroyed by sterilization.
+Histamine – a compound that bacteria form from histidine, an amino acid in fish flesh, when the fish is kept too warm. It can cause poisoning and is not destroyed by sterilization.
 
 Commercial identification document – the supplier’s document that gives the species and origin of the fish and the vessel or plant number.
 
@@ -1963,7 +1967,7 @@ Fresh fish, delivered on ice, must have a temperature of 0 to 2°C on receipt, m
 
 Measuring and assessing fresh fish
 
-The quality inspector measures the temperature in the flesh of several fish from crates at the front, the middle and the back of the load. The highest reading goes into the record.
+The quality inspector measures the core temperature of several fish from crates at the front, the middle and the back of the load. The highest reading goes into the record.
 
 When the highest reading is above 2°C but not above 4°C, the delivery is accepted conditionally. The fish is re-iced at once and processed first, “conditional acceptance” is entered in the record, and the purchasing department tells the supplier.
 
@@ -1979,7 +1983,7 @@ Measuring frozen fish and unloading
 
 The quality inspector measures the temperature of blocks from the front, the middle and the back of the load and notes the time unloading started. The quality manager decides whether to accept blocks that show signs of thawing, for example blocks stuck together.
 
-A reading warmer than −15°C means the delivery is rejected. The delivery is also rejected when a reading warmer than −18°C lasts longer than half an hour of unloading.
+A reading warmer than −15°C means the delivery is rejected. Blocks reading warmer than −18°C are measured again after 30 minutes; if they are still warmer than −18°C, the delivery is rejected.
 
 Frozen fish is unloaded without breaks, straight into the raw material freezer store. Pallets are not left on the ramp.
 
@@ -1989,7 +1993,7 @@ A sample of 9 fish is taken from every delivery for a histamine test. A result a
 
 Taking and testing the sample
 
-The quality inspector takes the fish for the sample from different crates or blocks of the delivery, labels the sample with the delivery number and hands it to the Rybex laboratory, which tests it the same day with a rapid test.
+The quality inspector takes the fish for the sample from different crates or blocks of the delivery, labels the sample with the delivery number and hands it to the Rybex laboratory, which tests each fish of the sample the same day with a rapid test.
 
 Until the result is known, the delivery stays in the raw material chill store or freezer store with the label “AWAITING RESULT” and does not go into production. A result within the limit is entered in the record by the quality inspector, who then removes the label.
 
@@ -2021,7 +2025,7 @@ Oil is received in drums or containers sealed by the supplier. The quality inspe
 
 Oil without a certificate of quality stays in the store with the label “AWAITING DOCUMENTS” and does not go into production until the certificate arrives. Oil with a broken seal or a foreign smell goes back to the supplier.
 
-Labelling and processing time
+Labels and processing time
 
 Accepted raw material gets a label with the receipt date and the delivery number. Fresh fish must be processed within 18 hours, thawed fish within 12 hours.
 
@@ -2055,7 +2059,7 @@ Related documents
 
 “Can seam inspection”: the seam check after the can is closed.
 
-“Batch hold and release”: finished product about which there are doubts. Raw material at receipt waits for a decision under this procedure.
+“Batch hold and release”: finished product about which there are doubts. Raw material at receipt is not put on hold under that procedure; its acceptance or rejection is set out in the “Receiving raw material and packaging” procedure.
 
 Records: the delivery receipt record, the rejection record, histamine test results, the list of approved suppliers.
 
@@ -2102,7 +2106,7 @@ The vibration indicator on the seamer shows 3.5 mm/s. Should I stop it? No, that
 
 Batches and sterilization
 
-I can see something suspicious on a pallet in the warehouse. Can I put the batch on hold, or is that up to a manager? You can. It is enough to report it to the foreman, without being sure and without your superior’s consent. Within 2 hours of the report the batch gets the status “ON HOLD” in the system, and its pallets go to zone K. This is set out in the “Batch hold and release” procedure.
+I can see something suspicious on a pallet in the warehouse. Can I put the batch on hold, or is that up to a manager? You can. Just report it to the foreman. You do not have to be certain, and you do not need your manager’s permission. Within 2 hours of the report the batch gets the status “ON HOLD” in the system, and its pallets go to zone K. This is set out in the “Batch hold and release” procedure.
 
 Who can release a batch that is on hold? Only the quality manager or their deputy, on form F-12 “Batch decision”. The signature of a foreman or a shift manager is not enough. That is what the “Batch hold and release” procedure says.
 
@@ -2112,9 +2116,9 @@ The cans from the retort look dry. Can we label them now? Not before 6 hours in 
 
 Line cleaning and raw material
 
-After sprat in mustard sauce we are packing sprat in oil. Is the normal clean after the shift enough? No. Mustard is an allergen, so an allergen clean with a protein strip test is required, and the line starts only after the quality inspector’s consent has been entered in the line cleaning log. The water temperature and time are in the “Line cleaning and hygiene” procedure.
+After sprat in mustard sauce we are packing sprat in oil. Is the normal clean after the shift enough? No. Mustard is an allergen, so an allergen clean with a protein strip test is required, and the line starts only after the quality inspector has signed it off in the line cleaning log. The water temperature and time are in the “Line cleaning and hygiene” procedure.
 
-The driver with the fish is in a hurry and wants to unload before the quality inspector arrives. Can we start? No. Unloading does not start without the quality inspector, because the temperature of the fish has to be measured and the documents checked first. That is what the “Receiving raw material and packaging” procedure says.
+The driver bringing the fish is in a hurry and wants to unload before the quality inspector arrives. Can we start? No. Unloading does not start without the quality inspector, because the temperature of the fish has to be measured and the documents checked first. That is what the “Receiving raw material and packaging” procedure says.
 
 How long do we have to process fresh fish? 18 hours from receipt, and thawed fish 12 hours from the end of thawing. Fish that has not been processed in that time is not used in production (the “Receiving raw material and packaging” procedure).
 
@@ -2136,7 +2140,7 @@ I have a cold or a cut on my hand, may I work with open product? Tell the forema
 
 Hygiene in the hall
 
-How often do gloves have to be changed? Every 2 hours, or straight away when they are damaged. When you leave the hall you throw them away in the hygiene lock, and you put on new ones after washing and disinfecting your hands. The rules are in the “Line cleaning and hygiene” procedure.
+How often do gloves have to be changed? Every 2 hours, or straight away when they are damaged. When you leave the hall you throw them away in the hygiene station, and you put on new ones after washing and disinfecting your hands. The rules are in the “Line cleaning and hygiene” procedure.
 
 Do I have to take off my wedding ring too? Yes. Watches and all jewellery, wedding rings included, stay in the locker (the “Line cleaning and hygiene” procedure).
 
@@ -2146,7 +2150,7 @@ Customer complaints
 
 A neighbour bought our sprat and says the can is bulging. What should I tell him? Not to throw the can away or eat what is in it, but to report a complaint to the complaints team: by e-mail, or by phone on working days from 8:00 a.m. to 4:00 p.m. A bulging can is not sent by courier; the quality department arranges its collection. The rules are in the “Complaint handling” procedure.
 
-A trade customer called my phone with a complaint and wants a refund. Can I promise it? No. A trade customer does not get a cash refund, only a credit note or a corrected invoice, and only once the complaint has been assessed. Pass the case to the complaints team, which registers it on the same working day (the “Complaint handling” procedure).
+A trade customer called me on my own phone with a complaint and wants a refund. Can I promise it? No. A trade customer does not get a cash refund, only a credit note or a corrected invoice, and only if the complaint is upheld. Pass the case to the complaints team, which registers it on the same working day (the “Complaint handling” procedure).
 
 Can a customer complaint stop a batch that we still have in the warehouse? Yes. A report of a possible hazard, for example a bulging can, is handed over by the complaints team to the quality department within 24 hours. The quality department decides whether to put the batch on hold, and for a bulging can it always does. This is set out in the “Complaint handling” and “Batch hold and release” procedures.`,
   },
