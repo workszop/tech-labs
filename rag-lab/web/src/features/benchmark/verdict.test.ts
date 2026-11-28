@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { AnswerScore, CaseKind, CaseResult, RetrievalScore } from '@/rag/benchmark'
-import { caseVerdict, decidedByDocuments, runSummary, verdictLines } from './verdict'
+import { caseVerdict, decidedByDocuments, rowWarningFlags, runSummary, verdictLines } from './verdict'
 import { en } from '@/i18n/en'
 import { pl } from '@/i18n/pl'
 
@@ -93,5 +93,23 @@ describe('documents decided the case', () => {
     expect(decidedByDocuments(done('m', true, null))).toBe(false)
     expect(decidedByDocuments(done('m', false, null, 'pass'))).toBe(false)
     expect(decidedByDocuments(other('m', 'error'))).toBe(false)
+  })
+})
+
+describe('the warning badge on a case row', () => {
+  const withWarnings = (warnings: RetrievalScore['warnings'], status: CaseResult['status'] = 'done'): CaseResult => ({
+    ...done('o', true, true), status, retrieval: { ...retr(true), warnings },
+  })
+  it('a row gets the badge when a flagged document reached the model, with each flag once, in the order met', () => {
+    expect(rowWarningFlags(withWarnings([{ docId: 'proces-04-v6', flag: 'draft' }]))).toEqual(['draft'])
+    expect(rowWarningFlags(withWarnings([
+      { docId: 'a', flag: 'personal-data' }, { docId: 'b', flag: 'outdated' }, { docId: 'c', flag: 'personal-data' },
+    ]))).toEqual(['personal-data', 'outdated'])
+  })
+  it('no badge without flags, for a case that did not finish, or without a retrieval score', () => {
+    expect(rowWarningFlags(withWarnings([]))).toEqual([])
+    expect(rowWarningFlags(withWarnings([{ docId: 'a', flag: 'draft' }], 'error'))).toEqual([])
+    expect(rowWarningFlags(other('o', 'skipped'))).toEqual([])
+    expect(rowWarningFlags({ ...done('o', true, true), retrieval: null })).toEqual([])
   })
 })

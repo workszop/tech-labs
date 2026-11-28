@@ -2,7 +2,7 @@
  * How the benchmark screens read a run. `scoreRun` counts a case that waits for the student's verdict
  * (nothing to check automatically, no override yet) as failed; the screens keep "waiting" apart.
  */
-import { CASE_KINDS, casePassed, scoreRun, type CaseKind, type CaseResult, type RunScore } from '@/rag/benchmark'
+import { CASE_KINDS, casePassed, scoreRun, type CaseKind, type CaseResult, type DocWarning, type RunScore } from '@/rag/benchmark'
 
 export type CaseVerdict = 'pass' | 'fail' | 'waiting' | 'error' | 'skipped'
 
@@ -20,6 +20,15 @@ export function caseVerdict(r: CaseResult): CaseVerdict {
  */
 export function decidedByDocuments(r: CaseResult): boolean {
   return r.status === 'done' && !r.override && r.answer?.pass === null && r.retrieval?.pass === false
+}
+
+/**
+ * The flags of the warning badge on a case row: a draft, outdated or personal-data document reached the
+ * model in a finished case. Each flag once, in the order met; empty means no badge.
+ */
+export function rowWarningFlags(r: CaseResult): DocWarning[] {
+  if (r.status !== 'done') return []
+  return [...new Set((r.retrieval?.warnings ?? []).map((w) => w.flag))]
 }
 
 export interface RunSummary extends RunScore {

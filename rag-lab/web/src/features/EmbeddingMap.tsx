@@ -7,7 +7,7 @@ import { compute } from '@/rag/compute'
 import { cosineSimilarity } from '@/rag/similarity'
 import { useCorpus } from '@/data/corpus'
 import { useT } from '@/i18n'
-import { setSettings, setUi, useStore } from '@/state/store'
+import { setSettings, setUi, useStore, type QueryRun } from '@/state/store'
 import { cn, formatFixed } from '@/lib/utils'
 import { Alert, EmptyState, Explain, QuestionQuote, folderColor } from './common'
 
@@ -35,6 +35,15 @@ const PLOT = {
   mono: "'Roboto Mono', ui-monospace, monospace",
 }
 
+/**
+ * The questions the map's Questions layer shows: the chat's own questions, plus the active run whatever its
+ * origin (a benchmark case opened from its trace), each only when its vector has the chunks' length.
+ * Benchmark questions stay off the map otherwise: a run of 20 cases would bury the participant's questions.
+ */
+export function mapQuestionRuns(runs: Record<string, QueryRun>, activeRunId: string | null, dims: number | undefined): QueryRun[] {
+  return Object.values(runs).filter((r) => (r.origin === 'chat' || r.id === activeRunId) && !!r.vector && r.vector.length === dims)
+}
+
 /** Inner radius of the question view: the most similar chunk sits here, so it never covers the question. */
 const R_MIN = 0.2
 
@@ -58,7 +67,8 @@ export function EmbeddingMap() {
   const mode = settings.vizMode
   const dims = mode === '3d' ? 3 : 2
   const dimsMatch = (v?: Float32Array) => !!v && v.length === chunks[0]?.vector.length
-  const queryRuns = useMemo(() => Object.values(runs).filter((r) => dimsMatch(r.vector)), [runs, chunks]) // eslint-disable-line react-hooks/exhaustive-deps
+  const chunkDims = chunks[0]?.vector.length
+  const queryRuns = useMemo(() => mapQuestionRuns(runs, activeRunId, chunkDims), [runs, activeRunId, chunkDims])
   const queryKey = queryRuns.map((r) => r.id).join(',')
   const fitKey = `${chunks.map((c) => c.id).join('|')}::${dims}::${queryKey}`
 

@@ -198,7 +198,7 @@ export function JobSteps() {
       {job.notes.map((n, i) => (
         <Alert key={i} tone="doc">{n}</Alert>
       ))}
-      {job.error && <Alert tone={job.status === 'partial' ? 'warn' : 'danger'} title={job.status === 'partial' ? tx.partialTitle : tx.stoppedTitle}>{job.error}</Alert>}
+      {/* The build's error (and its Retry) is shown once, by BuildControls just above. */}
       <ol className="space-y-2.5">
         {STEPS.map((step) => {
           const st = stepStatus(job, step.id)

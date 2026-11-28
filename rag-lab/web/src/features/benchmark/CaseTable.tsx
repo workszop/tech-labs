@@ -13,7 +13,7 @@ import { SectionCard, fmtDateTime } from '../common'
 import { CaseDetail } from './CaseDetail'
 import { KindBadge, VerdictMark } from './shared'
 import { kindLookup } from '@/state/kinds'
-import { caseVerdict, decidedByDocuments, runSummary, verdictLines } from './verdict'
+import { caseVerdict, decidedByDocuments, rowWarningFlags, runSummary, verdictLines } from './verdict'
 
 /** One row per case; the marks come from `run` (the latest run, or the one picked in the runs table). */
 export function CaseTable({ run, onOpenCase }: { run: BenchmarkRun | null; onOpenCase: (c: BenchmarkCase) => void }) {
@@ -108,7 +108,7 @@ function Marks({ r }: { r?: CaseResult }) {
   const v = caseVerdict(r)
   const ret = r.retrieval
   const found = ret ? ret.expected.filter((e) => e.inContext).length : 0
-  const warnings = [...new Set((ret?.warnings ?? []).map((w) => w.flag))]
+  const warnings = rowWarningFlags(r)
   return (
     <div className="flex flex-wrap items-center gap-1.5 self-center" data-testid="bench-marks">
       {r.status === 'done' && (
@@ -131,8 +131,10 @@ function Marks({ r }: { r?: CaseResult }) {
       )}
       {/* A draft, outdated or personal-data document reached the model: visible on the row, details below. */}
       {r.status === 'done' && warnings.length > 0 && (
-        <Badge variant="warn" title={warnings.map((f) => tx.warnings[f]).join('; ')} aria-label={warnings.map((f) => tx.warnings[f]).join('; ')} data-testid="bench-row-warning" data-flags={warnings.join(' ')}>
-          <AlertTriangle /> {tx.mark.warning(warnings.length)}
+        <Badge variant="warn" title={warnings.map((f) => tx.warnings[f]).join('; ')} data-testid="bench-row-warning" data-flags={warnings.join(' ')}>
+          <AlertTriangle aria-hidden /> {tx.mark.warning(warnings.length)}
+          {/* The badge is not a control: the flags are read out as text, not as a label. */}
+          <span className="sr-only">: {warnings.map((f) => tx.warnings[f]).join('; ')}</span>
         </Badge>
       )}
       <span className="flex items-center gap-1 text-[11.5px] text-muted-foreground" data-testid="bench-verdict-mark">
