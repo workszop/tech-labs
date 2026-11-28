@@ -34,6 +34,12 @@ let store: VectorStore | null = null
 let jobAbort: AbortController | null = null
 let queryAbort: AbortController | null = null
 let benchAbort: AbortController | null = null
+/**
+ * Counts knowledge-base resets (also the one inside a language switch and "start again"). Work that awaited
+ * across one compares its own number and drops what it would have written: a build or a preview started
+ * before a reset must not come back after it.
+ */
+let resetGen = 0
 /** Vectors produced during the current job, keyed by planned chunk id (kept out of React state). */
 const jobVectors = new Map<string, Float32Array>()
 
@@ -272,6 +278,7 @@ async function removeFromIndex(docIds: string[]) {
 }
 
 export async function resetKnowledgeBase() {
+  resetGen++
   jobAbort?.abort()
   benchAbort?.abort()
   // A chat question in flight would otherwise finish against the database that is being deleted.
@@ -325,6 +332,8 @@ export function benchmarkRunning(s: AppState): boolean {
 export async function buildIndex() {
   const s = getState()
   if (benchmarkRunning(s)) return
+  // Taken first: a reset during the removal below must stop the rest of the build too.
+  const gen = resetGen
   const caps = s.auth.session?.capabilities
   const config = normalizeConfig({ chunkSize: s.settings.chunkSize, overlap: s.settings.overlap })
   const labels = labelOptions()
@@ -336,10 +345,12 @@ export async function buildIndex() {
     try {
       await removeFromIndex(plan.remove)
     } catch (e) {
+      if (gen !== resetGen) return
       // Shown by the build card like any failed build (its error alert), instead of a silent rejection.
       setState({ job: failedJob(config, labels, t().lab.actions.removeFailed((e as Error).message)) })
       return
     }
+    if (gen !== resetGen) return
     if (!plan.add.length && !plan.resplit.length) {
       setState({ job: null })
       return
@@ -359,6 +370,8 @@ export async function buildIndex() {
 
   const hashes = await Promise.all(docs.map(docHash))
   const tokens = await compute.countTokens(docs.map(docText)).catch(() => docs.map((d) => Math.round(docText(d).length / 4)))
+  // Cancelled, reset or switched language meanwhile: nothing of this build may appear.
+  if (signal.aborted || gen !== resetGen) return
   const job: IndexJob = {
     id: uid('job'),
     status: 'running',
@@ -446,7 +459,10 @@ export async function previewChunking(docIds?: string[]) {
   if (ids.length === 0) return
   const config = normalizeConfig({ chunkSize: s.settings.chunkSize, overlap: s.settings.overlap })
   const docs = getCorpus().documents.filter((d) => ids.includes(d.id))
+  const gen = resetGen
   const tokens = await compute.countTokens(docs.map(docText)).catch(() => docs.map((d) => Math.round(docText(d).length / 4)))
+  // A reset or a language switch came meanwhile: the preview belongs to work that is gone.
+  if (gen !== resetGen) return
   // Kept in `preview`, not `job`: a preview must not replace a failed build's error and Retry.
   const preview: IndexJob = {
     id: uid('preview'),

@@ -14,10 +14,21 @@ vi.mock('@/api/client', async (orig) => {
   }
 })
 
+// The compute worker does not exist in node: token counts and splits are stood in for, and a test can hold one.
+vi.mock('@/rag/compute', () => ({
+  compute: {
+    countTokens: vi.fn(async (texts: string[]) => texts.map((x) => Math.round(x.length / 4))),
+    chunk: vi.fn(async (docs: { id: string; text: string }[]) =>
+      docs.map((d) => ({ docId: d.id, chunks: [{ index: 0, text: d.text.slice(0, 50), start: 0, end: 50, tokens: 12, overlapPrevChars: 0, overlapNextChars: 0 }] })),
+    ),
+  },
+}))
+
 import { api, ApiError } from '@/api/client'
+import { compute } from '@/rag/compute'
 import { getCorpus } from '@/data/corpus'
 import { type ChunkRecord, type IndexedDocRecord, type IndexMeta } from '@/rag/db'
-import { ask, docHash, initApp, resetApp, vectorStore } from './actions'
+import { ask, buildIndex, docHash, initApp, previewChunking, resetApp, setLang, vectorStore } from './actions'
 import { runBenchmark, saveCase, setTicked, toggleCase } from './benchmark'
 import { DEFAULT_SETTINGS, DEFAULT_UI, getState, loadPrefsFrom, setState, type BenchmarkRun, type IndexJob } from './store'
 
@@ -102,6 +113,7 @@ beforeAll(async () => {
 })
 
 beforeEach(() => {
+  vi.mocked(compute.countTokens).mockClear()
   vi.mocked(api.embed).mockReset().mockImplementation(embedOk as never)
   vi.mocked(api.chat).mockReset().mockImplementation(chatOk as never)
   vi.mocked(api.usage).mockReset().mockImplementation(async () => usage)
@@ -197,5 +209,71 @@ describe('resetApp: start the exercise again', () => {
     await resetApp()
     expect(await storedBench()).toEqual({ cases: [], runs: [] })
     expect(getState().bench.customCases).toEqual([])
+  })
+
+  describe('a reset in the early phase of a build or a split preview', () => {
+    /** countTokens that waits until the test lets it go. */
+    function holdCountTokens(): () => void {
+      let release!: () => void
+      const gate = new Promise<void>((r) => (release = r))
+      vi.mocked(compute.countTokens).mockImplementationOnce(async (texts: string[]) => {
+        await gate
+        return texts.map(() => 5)
+      })
+      return release
+    }
+
+    it('a build held at its token count does not come back after the reset', async () => {
+      await seedWork()
+      setState((s) => ({ settings: { ...DEFAULT_SETTINGS, lang: s.settings.lang, view: s.settings.view }, selection: ['proces-04', 'proces-06', 'rejestr-reklamacji'], ui: { ...s.ui, part: 'data' } }))
+      const release = holdCountTokens()
+      const pending = buildIndex()
+      await vi.waitFor(() => expect(vi.mocked(compute.countTokens)).toHaveBeenCalled())
+      await resetApp()
+      release()
+      await pending
+      const s = getState()
+      expect(s.job).toBeNull()
+      expect(s.preview).toBeNull()
+      expect(s.ui.part).toBe('case')
+      expect(s.ui.pipelineNode).toBe(DEFAULT_UI.pipelineNode)
+      expect(s.ui.guideStep).toBe(0)
+    })
+
+    it('a split preview held at its token count does not come back after the reset', async () => {
+      await seedWork()
+      setState((s) => ({ job: null, preview: null, ui: { ...s.ui, part: 'data' } }))
+      const release = holdCountTokens()
+      const pending = previewChunking(['proces-04'])
+      await vi.waitFor(() => expect(vi.mocked(compute.countTokens)).toHaveBeenCalled())
+      await resetApp()
+      release()
+      await pending
+      const s = getState()
+      expect(s.preview).toBeNull()
+      expect(s.job).toBeNull()
+      expect(s.ui.part).toBe('case')
+      expect(s.ui.guideDone).toEqual([])
+    })
+
+    it('a language switch drops a held preview and a held build too', async () => {
+      await seedWork()
+      setState((s) => ({ settings: { ...DEFAULT_SETTINGS, lang: 'pl', view: s.settings.view }, selection: ['proces-04', 'proces-06', 'rejestr-reklamacji'], job: null, preview: null, ui: { ...s.ui, part: 'data' } }))
+      const releaseBuild = holdCountTokens()
+      const build = buildIndex()
+      await vi.waitFor(() => expect(vi.mocked(compute.countTokens)).toHaveBeenCalledTimes(1))
+      const releasePreview = holdCountTokens()
+      const preview = previewChunking(['proces-04'])
+      await vi.waitFor(() => expect(vi.mocked(compute.countTokens)).toHaveBeenCalledTimes(2))
+      await setLang('en')
+      releaseBuild()
+      releasePreview()
+      await Promise.all([build, preview])
+      const s = getState()
+      expect(s.job).toBeNull()
+      expect(s.preview).toBeNull()
+      expect(s.ui.part).toBe('data')
+      await setLang('pl')
+    })
   })
 })
