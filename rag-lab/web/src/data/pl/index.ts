@@ -62,6 +62,10 @@ Definicje
 
 Reklamacja – zgłoszenie klienta, że produkt albo dostawa ma wadę, z żądaniem zwrotu pieniędzy, wymiany albo korekty faktury.
 
+Zgłoszenie – każda sprawa klienta wpisana do rejestru reklamacji. Reklamacja jest jednym z rodzajów zgłoszeń.
+
+Zagrożenie bezpieczeństwa żywności – zgłoszenie, przy którym produkt może zaszkodzić zdrowiu. Które zgłoszenia się do nich zalicza, podaje sekcja „Zagrożenie bezpieczeństwa żywności”.
+
 Partia – puszki jednego produktu wyprodukowane jednego dnia na jednej linii i oznaczone tym samym kodem partii w formacie RYB-RRMMDD-L.
 
 Konsument – osoba prywatna, która kupiła produkt w sklepie. Klient handlowy – sklep, sieć handlowa albo hurtownia, która kupuje od Rybex na podstawie umowy i faktury.
@@ -76,7 +80,7 @@ Magda Kruk, właścicielka procedury, przydziela sprawy, pilnuje terminów i prz
 
 Dział jakości ocenia zgłoszenia o możliwym zagrożeniu bezpieczeństwa żywności, bada próbki i decyduje, czy partię trzeba wstrzymać według procedury „Wstrzymanie i zwolnienie partii”.
 
-Kierownik sprzedaży zatwierdza zwroty powyżej limitu pracownika obsługi reklamacji oraz noty uznaniowe dla klientów handlowych. Dział logistyki podaje dane przesyłki z systemu wysyłek: datę wydania, przewoźnika, numer listu przewozowego i datę doręczenia.
+Kierownik sprzedaży zatwierdza zwroty i noty uznaniowe powyżej limitu pracownika obsługi reklamacji. Dział logistyki podaje dane przesyłki z systemu wysyłek: datę wydania, przewoźnika, numer listu przewozowego i datę doręczenia.
 
 Marek Lis (IT i ochrona danych) nadaje uprawnienia do rejestru reklamacji i usuwa z niego dane osobowe po upływie okresu przechowywania.
 
@@ -84,7 +88,7 @@ Przebieg obsługi reklamacji
 
 1. Przyjęcie. Zgłoszenia przyjmuje się mailem na skrzynkę reklamacji, telefonicznie w dni robocze w godzinach 8:00–16:00, listownie albo od przedstawiciela handlowego. Zgłoszenie telefoniczne pracownik spisuje na formularzu reklamacyjnym.
 
-2. Rejestracja. Tego samego dnia roboczego zgłoszenie trafia do rejestru reklamacji: numer, data wpływu, dane zgłaszającego, kod partii albo dopisek „partia nieustalona”, kategoria i status „otwarta”. Zgłoszenie, które wpłynęło w dzień wolny, rejestruje się w pierwszym dniu roboczym, z prawdziwą datą wpływu.
+2. Rejestracja. Tego samego dnia roboczego zgłoszenie trafia do rejestru reklamacji: numer, data wpływu, dane zgłaszającego, kod partii albo dopisek „partia nieustalona”, kategoria i status „otwarta”. Zgłoszenie, które wpłynęło w dzień wolny, rejestruje się w pierwszym dniu roboczym, z faktyczną datą wpływu.
 
 3. Ocena wstępna. Pracownik sprawdza, czy zgłoszenie dotyczy zapachu, wybrzuszenia puszki, syku przy otwieraniu lub podejrzenia zatrucia. Jeśli tak, postępuje według sekcji „Zagrożenie bezpieczeństwa żywności”, a pozostałe kroki wykonuje równolegle.
 
@@ -104,7 +108,7 @@ Każde zgłoszenie dostaje numer w rejestrze reklamacji i jedną kategorię: zap
 
 Kategorie i priorytety
 
-Kategorie mają priorytet w kolejności, w jakiej wymienia je sekcja „Termin odpowiedzi i kategorie”: zapach lub świeżość najwyższy, dostawa lub faktura najniższy.
+Priorytet kategorii wynika z kolejności w sekcji „Termin odpowiedzi i kategorie”: „zapach lub świeżość” ma najwyższy, „dostawa lub faktura” najniższy.
 
 Zapach lub świeżość: obcy albo nieprzyjemny zapach po otwarciu, zmieniony kolor ryby, mętna albo spieniona zalewa, kwaśny smak.
 
@@ -116,7 +120,7 @@ Jakość produktu: rozpadająca się albo zbyt twarda ryba, ości, za mało ryby
 
 Dostawa lub faktura: zgnieciony albo przemoczony karton, brakujące kartony, pomylony produkt, opóźniona dostawa, błędna cena lub ilość na fakturze.
 
-Przykład: sklep zgłasza zgnieciony karton z dostawy, a w nim wybrzuszoną puszkę. Zgłoszenie dostaje kategorię uszkodzenie puszki, bo ma ona wyższy priorytet niż dostawa lub faktura. Zgnieciony karton opisuje się w treści zgłoszenia.
+Przykład: sklep zgłasza zgnieciony karton z dostawy, a w nim wybrzuszoną puszkę. Zgłoszenie dostaje kategorię „uszkodzenie puszki”, bo ma ona wyższy priorytet niż „dostawa lub faktura”. Zgnieciony karton opisuje się w treści zgłoszenia.
 
 Zagrożenie bezpieczeństwa żywności
 
@@ -231,7 +235,7 @@ Procedura dotyczy reklamacji konsumentów i klientów handlowych, złożonych ma
 
 Definicje
 
-Reklamacja – zgłoszenie klienta, że produkt albo dostawa ma wadę, z żądaniem zwrotu pieniędzy, wymiany albo korekty faktury. Partia – puszki jednego produktu wyprodukowane jednego dnia na jednej linii i oznaczone tym samym kodem partii w formacie RYB-RRMMDD-L.
+Reklamacja – zgłoszenie klienta, że produkt albo dostawa ma wadę, z żądaniem zwrotu pieniędzy, wymiany albo korekty faktury. Zgłoszenie – każda sprawa klienta wpisana do rejestru reklamacji. Zagrożenie bezpieczeństwa żywności – zgłoszenie opisane w sekcji o tej nazwie. Partia – puszki jednego produktu wyprodukowane jednego dnia na jednej linii i oznaczone tym samym kodem partii w formacie RYB-RRMMDD-L.
 
 Konsument – osoba prywatna, która kupiła produkt w sklepie. Klient handlowy – sklep, sieć handlowa albo hurtownia, która kupuje od Rybex na podstawie umowy i faktury.
 
@@ -239,7 +243,7 @@ Odpowiedzialność
 
 Pracownik obsługi reklamacji przyjmuje zgłoszenie, nadaje mu numer i kategorię, zbiera dowody, prowadzi kontakt z klientem i zamyka sprawę w rejestrze. Magda Kruk przydziela sprawy, pilnuje terminów i przygotowuje zestawienie tygodniowe.
 
-Dział jakości ocenia zgłoszenia o możliwym zagrożeniu bezpieczeństwa żywności, bada próbki i decyduje, czy partię trzeba wstrzymać według procedury „Wstrzymanie i zwolnienie partii”. Kierownik sprzedaży zatwierdza zwroty powyżej limitu pracownika obsługi reklamacji oraz noty uznaniowe.
+Dział jakości ocenia zgłoszenia o możliwym zagrożeniu bezpieczeństwa żywności, bada próbki i decyduje, czy partię trzeba wstrzymać według procedury „Wstrzymanie i zwolnienie partii”. Kierownik sprzedaży zatwierdza zwroty i noty uznaniowe powyżej limitu pracownika obsługi reklamacji.
 
 Przebieg obsługi reklamacji
 
@@ -265,9 +269,9 @@ Każde zgłoszenie dostaje numer w rejestrze reklamacji i jedną kategorię: zap
 
 Kategorie i priorytety
 
-Kategorie mają priorytet w kolejności, w jakiej wymienia je sekcja „Termin odpowiedzi i kategorie”: zapach lub świeżość najwyższy, dostawa lub faktura najniższy. Wybrzuszone wieczko, wgniecenie na szwie albo wyciek to uszkodzenie puszki.
+Priorytet kategorii wynika z kolejności w sekcji „Termin odpowiedzi i kategorie”: „zapach lub świeżość” ma najwyższy, „dostawa lub faktura” najniższy. Wybrzuszone wieczko, wgniecenie na szwie albo wyciek to uszkodzenie puszki.
 
-Przykład: sklep zgłasza zgnieciony karton z dostawy, a w nim wybrzuszoną puszkę. Zgłoszenie dostaje kategorię uszkodzenie puszki, bo ma ona wyższy priorytet niż dostawa lub faktura. Zgnieciony karton opisuje się w treści zgłoszenia.
+Przykład: sklep zgłasza zgnieciony karton z dostawy, a w nim wybrzuszoną puszkę. Zgłoszenie dostaje kategorię „uszkodzenie puszki”, bo ma ona wyższy priorytet niż „dostawa lub faktura”. Zgnieciony karton opisuje się w treści zgłoszenia.
 
 Zagrożenie bezpieczeństwa żywności
 
@@ -417,7 +421,7 @@ R-2026-316, 12.11.2026: Łukasz Udawany, tel. 500 000 410, partia RYB-261031-L2,
 
 R-2026-317, 12.11.2026: Paulina Modelowa, tel. 500 000 412, partia RYB-260922-L3, kategoria jakość produktu, status: otwarta.
 
-R-2026-318, 12.11.2026: Adam Fikcyjny, tel. 500 000 333, partia nieustalona, kategoria dostawa lub faktura, status: zamknięta.`,
+R-2026-318, 12.11.2026: Adam Fikcyjny, tel. 500 000 333, partia nieustalona, kategoria dostawa lub faktura, status: otwarta.`,
   },
   {
     id: "wysylka-wz-0318",
@@ -434,7 +438,7 @@ Wydruk z systemu wysyłek, stan na 12 listopada 2026, godzina 10:45. Rekord zmie
 
 Nagłówek dokumentu
 
-Dokument wydania WZ/2026/11/0318 do zamówienia MS/2026/4471 sieci Morskie Smaki. Data wystawienia: 9 listopada 2026. Wystawił magazyn wyrobów gotowych, zmiana pierwsza.
+Dokument wydania WZ/2026/11/0318 do zamówienia MS/2026/4471 sieci Morskie Smaki. Data wystawienia: 9.11.2026. Wystawił magazyn wyrobów gotowych, zmiana pierwsza.
 
 Nadawca: Rybex, Mirszyce, magazyn wyrobów gotowych.
 
@@ -442,15 +446,15 @@ Odbiorca: Sklep Pod Żaglami, Gdynia (sieć Morskie Smaki). Adres dostawy: ul. �
 
 Przewoźnik: TransBałtyk, list przewozowy TB-77120. Sposób przewozu: przesyłka drobnicowa z przeładunkiem w terminalu przewoźnika w Gdańsku. Pojazd doręczający: samochód skrzyniowy z plandeką, numer rejestracyjny GD 4518T. Kierowca: Michał Przewozowy.
 
-Warunki dostawy: transport organizuje i opłaca Rybex. Okno dostawy uzgodnione z odbiorcą: 10 listopada 2026, 08:00–12:00. Do przesyłki dołączono dokument WZ w dwóch egzemplarzach, list przewozowy i specyfikację palet.
+Warunki dostawy: transport organizuje i opłaca Rybex. Okno dostawy uzgodnione z odbiorcą: 10.11.2026, 08:00–12:00. Do przesyłki dołączono dokument WZ w dwóch egzemplarzach, list przewozowy i specyfikację palet.
 
 Pozycje
 
-1. Szprot w oleju 170 g, partia RYB-261031-L2, 24 kartony po 24 puszki (576 puszek), paleta 1. Najlepiej spożyć przed 31 października 2029.
+1. Szprot w oleju 170 g, partia RYB-261031-L2, 24 kartony po 24 puszki (576 puszek), paleta 1. Najlepiej spożyć przed 31.10.2029.
 
-2. Szprot w sosie pomidorowym 170 g, partia RYB-261020-L2, 12 kartonów po 24 puszki (288 puszek), paleta 2. Najlepiej spożyć przed 20 października 2028.
+2. Szprot w sosie pomidorowym 170 g, partia RYB-261020-L2, 12 kartonów po 24 puszki (288 puszek), paleta 2. Najlepiej spożyć przed 20.10.2028.
 
-3. Makrela w oleju 300 g, partia RYB-261014-L3, 10 kartonów po 12 puszek (120 puszek), paleta 2. Najlepiej spożyć przed 14 października 2029.
+3. Makrela w oleju 300 g, partia RYB-261014-L3, 10 kartonów po 12 puszek (120 puszek), paleta 2. Najlepiej spożyć przed 14.10.2029.
 
 Razem: 46 kartonów, 984 puszki, 2 palety, masa brutto około 310 kg.
 
@@ -490,23 +494,23 @@ Uwagi odbiorcy na liście przewozowym: brak. Uwagi kierowcy: brak.
 
 Liczba kartonów zgodna z dokumentem (46). Palety przyjęto w folii, bez sprawdzania kartonów pojedynczo. Protokołu szkody nie sporządzono.
 
-Rozładunek: 09:05–09:25, wózkiem paletowym odbiorcy, przy rampie od zaplecza.
+Rozładunek: 09:05–09:25, wózkiem paletowym odbiorcy, przy rampie od zaplecza. Zdjęć przy rozładunku nie wykonano.
 
 Zwroty i korekty
 
-Zwroty towaru z tej przesyłki: brak. Korekty ilości: brak. Dokument korygujący: nie wystawiono.
+Zwroty towaru z tej przesyłki: brak. Korekty ilości: brak. Dokument korygujący: nie wystawiono. Zgłoszenie szkody do przewoźnika: dotąd brak.
 
 Kontakt w sprawie przesyłki: dział logistyki, numer wewnętrzny 260. Dyspozytor przewoźnika TransBałtyk: tel. 500 000 520.
 
 Partia RYB-261031-L2 w systemie
 
-Data produkcji: 31 października 2026 (z kodu partii), linia 2. Produkt: Szprot w oleju 170 g. Najlepiej spożyć przed: 31 października 2029.
+Data produkcji: 31.10.2026 (z kodu partii), linia 2. Produkt: Szprot w oleju 170 g. Najlepiej spożyć przed: 31.10.2029.
 
-Wydania partii: 11 dokumentów WZ, od 3 listopada 2026 do 9 listopada 2026. Dokument WZ/2026/11/0318 jest ostatnim wydaniem przed wstrzymaniem.
+Wydania partii: 11 dokumentów WZ, od 3.11.2026 do 9.11.2026. Dokument WZ/2026/11/0318 jest ostatnim wydaniem przed wstrzymaniem.
 
-Status partii w magazynie: WSTRZYMANA od 12 listopada 2026, 10:40 (strefa K). Stan: 186 kartonów. Wydanie i przepakowanie zablokowane w systemie.
+Status partii w magazynie: WSTRZYMANA od 12.11.2026, 10:40 (strefa K). Stan: 186 kartonów. Wydanie i przepakowanie zablokowane w systemie.
 
-Powiązane zgłoszenia: reklamacja R-2026-314 (Sklep Pod Żaglami, 12 listopada 2026) dotyczy pozycji 1 tego dokumentu (paleta 1).`,
+Powiązane zgłoszenia: reklamacja R-2026-314 (Sklep Pod Żaglami, 12.11.2026) dotyczy pozycji 1 tego dokumentu (paleta 1).`,
   },
   {
     id: "proces-06",

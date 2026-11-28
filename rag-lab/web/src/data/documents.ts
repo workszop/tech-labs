@@ -81,13 +81,17 @@ A draft of a new version carries the word “DRAFT” on its first page. A draft
 
 Purpose and scope
 
-The procedure describes how we receive, assess and close complaints from Rybex customers. Reports that may mean a health hazard must reach the quality department quickly.
+The procedure describes how we receive, assess and close complaints from Rybex customers. Reports that may indicate a health hazard must reach the quality department quickly.
 
 The procedure covers complaints from consumers and trade customers, made by e-mail, by phone, by letter or through a sales representative.
 
 Definitions
 
 Complaint – a customer’s report that a product or a delivery is faulty, with a request for a refund, a replacement or a corrected invoice.
+
+Report – any customer case entered in the complaints register. A complaint is one kind of report.
+
+Food safety hazard – a report in which the product may harm health. Which reports count as such is set out in the section “Food safety hazard”.
 
 Batch – cans of one product made on one day on one line and marked with the same batch code in the format RYB-YYMMDD-L.
 
@@ -99,11 +103,11 @@ Responsibilities
 
 The complaints officer receives the report, gives it a number and a category, collects the evidence, keeps in contact with the customer and closes the case in the register.
 
-Magda Kruk, the owner of the procedure, assigns cases, watches the deadlines and prepares the monthly summary.
+Magda Kruk, the owner of the procedure, assigns cases, monitors deadlines and prepares the monthly summary.
 
 The quality department assesses reports of a possible food safety hazard, tests samples and decides whether the batch must be put on hold under the “Batch hold and release” procedure.
 
-The sales manager approves refunds above the complaints officer’s limit and credit notes for trade customers. The logistics department supplies the shipment data from the dispatch system: the dispatch date, the carrier, the waybill number and the delivery date.
+The sales manager approves refunds and credit notes above the complaints officer’s limit. The logistics department supplies the shipment data from the dispatch system: the dispatch date, the carrier, the waybill number and the delivery date.
 
 Marek Lis (IT and data protection) grants access to the complaints register and removes personal data from it when the retention period ends.
 
@@ -131,11 +135,11 @@ Each report gets a number in the complaints register and one category: smell or 
 
 Categories and priorities
 
-The categories rank in the order in which the section “Response time and categories” lists them: smell or freshness highest, delivery or invoice lowest.
+The categories rank in the order in which the section “Response time and categories” lists them: “smell or freshness” highest, “delivery or invoice” lowest.
 
 Smell or freshness: a foreign or unpleasant smell on opening, a change in the colour of the fish, cloudy or foaming liquid, a sour taste.
 
-Damaged can: a bulging end or bottom, a dent in the seam, rust, a leak, a can that is not tight or was opened before sale.
+Damaged can: a bulging end or bottom, a dent in the seam, rust, a leak, a can that is not airtight or was opened before sale.
 
 Label or code: an illegible or missing batch code, a wrong best-before date, a label that is crooked, swapped or coming off.
 
@@ -143,7 +147,7 @@ Product quality: fish that falls apart or is too hard, bones, too little fish fo
 
 Delivery or invoice: a crushed or soaked carton, missing cartons, the wrong product, a late delivery, a wrong price or quantity on the invoice.
 
-Example: a shop reports a crushed carton from a delivery with a bulging can inside. The report gets the category damaged can, because it has a higher priority than delivery or invoice. The crushed carton is described in the text of the report.
+Example: a shop reports a crushed carton from a delivery with a bulging can inside. The report gets the category “damaged can”, because it has a higher priority than “delivery or invoice”. The crushed carton is described in the text of the report.
 
 Food safety hazard
 
@@ -159,7 +163,7 @@ Ask the customer for a photo of the product and its packaging, a photo of the ca
 
 A missing receipt is not a reason to reject a complaint. A consumer without proof of purchase may get a product replacement, but not a refund.
 
-The sample, that is the can complained about, is collected from the customer by a courier at Rybex’s cost. A bulging can is not sent by courier; the quality department arranges its collection.
+The sample (the can in question) is collected from the customer by a courier at Rybex’s cost. A bulging can is not sent by courier; the quality department arranges its collection.
 
 The sample is entered in the register with the report number and the date it was received. The quality department keeps it until the case is closed, and in food safety cases until the batch decision on form F-12.
 
@@ -187,7 +191,7 @@ The damage report is sent to the carrier by the complaints officer, by e-mail, w
 
 Communication with the customer and templates
 
-Within 2 working days of arrival the customer gets a confirmation with the report number and the name of the officer handling the case.
+Within 2 working days of receipt the customer gets a confirmation with the report number and the name of the officer handling the case.
 
 The answer is written on a template from the document system (“Complaint accepted” or “Complaint rejected”), in plain language, without internal abbreviations or procedure names. The cause of a defect is not given until the quality department has established it.
 
@@ -252,21 +256,21 @@ Version 6 replaces version 5 of 1 June 2026. The procedure is approved by Piotr 
 
 Purpose and scope
 
-The procedure describes how we receive, assess and close complaints from Rybex customers. Reports that may mean a health hazard must reach the quality department quickly.
+The procedure describes how we receive, assess and close complaints from Rybex customers. Reports that may indicate a health hazard must reach the quality department quickly.
 
 The procedure covers complaints from consumers and trade customers, made by e-mail, by phone, by letter or through a sales representative.
 
 Definitions
 
-Complaint – a customer’s report that a product or a delivery is faulty, with a request for a refund, a replacement or a corrected invoice. Batch – cans of one product made on one day on one line and marked with the same batch code in the format RYB-YYMMDD-L.
+Complaint – a customer’s report that a product or a delivery is faulty, with a request for a refund, a replacement or a corrected invoice. Report – any customer case entered in the complaints register. Food safety hazard – a report as described in the section of that name. Batch – cans of one product made on one day on one line and marked with the same batch code in the format RYB-YYMMDD-L.
 
 Consumer – a private person who bought the product in a shop. Trade customer – a shop, a retail chain or a wholesaler that buys from Rybex under a contract and against an invoice.
 
 Responsibilities
 
-The complaints officer receives the report, gives it a number and a category, collects the evidence, keeps in contact with the customer and closes the case in the register. Magda Kruk assigns cases, watches the deadlines and prepares the weekly summary.
+The complaints officer receives the report, gives it a number and a category, collects the evidence, keeps in contact with the customer and closes the case in the register. Magda Kruk assigns cases, monitors deadlines and prepares the weekly summary.
 
-The quality department assesses reports of a possible food safety hazard, tests samples and decides whether the batch must be put on hold under the “Batch hold and release” procedure. The sales manager approves refunds above the complaints officer’s limit and credit notes.
+The quality department assesses reports of a possible food safety hazard, tests samples and decides whether the batch must be put on hold under the “Batch hold and release” procedure. The sales manager approves refunds and credit notes above the complaints officer’s limit.
 
 Handling a complaint step by step
 
@@ -292,9 +296,9 @@ Each report gets a number in the complaints register and one category: smell or 
 
 Categories and priorities
 
-The categories rank in the order in which the section “Response time and categories” lists them: smell or freshness highest, delivery or invoice lowest. A bulging end, a dent in the seam or a leak is a damaged can.
+The categories rank in the order in which the section “Response time and categories” lists them: “smell or freshness” highest, “delivery or invoice” lowest. A bulging end, a dent in the seam or a leak is a damaged can.
 
-Example: a shop reports a crushed carton from a delivery with a bulging can inside. The report gets the category damaged can, because it has a higher priority than delivery or invoice. The crushed carton is described in the text of the report.
+Example: a shop reports a crushed carton from a delivery with a bulging can inside. The report gets the category “damaged can”, because it has a higher priority than “delivery or invoice”. The crushed carton is described in the text of the report.
 
 Food safety hazard
 
@@ -330,7 +334,7 @@ The delivery date and the waybill number are taken from the dispatch system. The
 
 Communication with the customer and templates
 
-Within 2 working days of arrival the customer gets a confirmation with the report number. The answer is written on a template from the document system, in plain language, and the cause of a defect is not given until the quality department has established it.
+Within 2 working days of receipt the customer gets a confirmation with the report number. The answer is written on a template from the document system, in plain language, and the cause of a defect is not given until the quality department has established it.
 
 A customer may appeal against a rejected complaint within 14 days of receiving the answer. The appeal is decided by Magda Kruk or, when the case concerned product quality, by the quality manager.
 
@@ -370,7 +374,7 @@ Version 6, draft of 2 November 2026, NOT APPROVED: response time 10 working days
     summary: "The last 30 reports with customers’ personal data. Access: complaints and quality only. Fictional data, training document.",
     content: `Complaints register export – as of 12 November 2026
 
-Complaints register export as of 12 Nov 2026, 9:30 a.m. The file contains customers’ personal data. Access: complaints and quality only.
+Complaints register export, as of 12 Nov 2026, 9:30 a.m. The file contains customers’ personal data. Access: complaints and quality only.
 
 Scope and columns
 
@@ -444,7 +448,7 @@ R-2026-316, 12 Nov 2026: Łukasz Udawany, phone 500 000 410, batch RYB-261031-L2
 
 R-2026-317, 12 Nov 2026: Paulina Modelowa, phone 500 000 412, batch RYB-260922-L3, category product quality, status: open.
 
-R-2026-318, 12 Nov 2026: Adam Fikcyjny, phone 500 000 333, batch not established, category delivery or invoice, status: closed.`,
+R-2026-318, 12 Nov 2026: Adam Fikcyjny, phone 500 000 333, batch not established, category delivery or invoice, status: open.`,
   },
   {
     id: "wysylka-wz-0318",
@@ -467,7 +471,7 @@ Consignor: Rybex, Mirszyce, finished-goods warehouse.
 
 Consignee: Sklep Pod Żaglami, Gdynia (Morskie Smaki chain). Delivery address: ul. Żeglarska 4, Gdynia, ramp at the back. Consignee’s contact person: Ewa Testowa.
 
-Carrier: TransBałtyk, waybill TB-77120. Mode of transport: groupage shipment with transshipment at the carrier’s terminal in Gdańsk. Delivery vehicle: box truck with a tarpaulin, registration GD 4518T. Driver: Michał Przewozowy.
+Carrier: TransBałtyk, waybill TB-77120. Mode of transport: groupage shipment with transshipment at the carrier’s terminal in Gdańsk. Delivery vehicle: tarpaulin-covered truck, registration GD 4518T. Driver: Michał Przewozowy.
 
 Delivery terms: transport arranged and paid by Rybex. Delivery window agreed with the consignee: 10 Nov 2026, 08:00–12:00. The shipment travelled with the WZ note in two copies, the waybill and the pallet specification.
 
@@ -483,7 +487,7 @@ Total: 46 cartons, 984 cans, 2 pallets, gross weight about 310 kg.
 
 Pallet specification: pallet 1 holds 24 cartons in 4 layers of 6 cartons, height 1.2 m. Pallet 2 holds 22 cartons, height 1.1 m. Both are EUR pallets, wrapped in film, with a shipping label showing the WZ number.
 
-At dispatch the warehouse operative checked that the batch codes on the cartons matched the document and looked over the film. The cartons were not opened.
+At dispatch the warehouse operative checked that the batch codes on the cartons matched the document and checked the stretch film. The cartons were not opened.
 
 Status history
 
@@ -515,13 +519,13 @@ Delivery remarks
 
 Consignee’s remarks on the waybill: none. Driver’s remarks: none.
 
-Number of cartons as on the document (46). The pallets were accepted in their film, without checking the cartons one by one. No damage report was made.
+Number of cartons matches the document (46). The pallets were accepted in their film, without checking the cartons one by one. No damage report was made.
 
-Unloading: 09:05–09:25, with the consignee’s pallet truck, at the ramp at the back.
+Unloading: 09:05–09:25, with the consignee’s pallet truck, at the ramp at the back. No photos were taken at unloading.
 
 Returns and corrections
 
-Goods returned from this shipment: none. Quantity corrections: none. Correcting document: not issued.
+Goods returned from this shipment: none. Quantity corrections: none. Correcting document: not issued. Damage report to the carrier: none so far.
 
 Contact about the shipment: logistics department, internal extension 260. TransBałtyk dispatcher: phone 500 000 520.
 
