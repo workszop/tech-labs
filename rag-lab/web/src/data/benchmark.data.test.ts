@@ -180,7 +180,7 @@ const EXAMPLES_R2: Record<'pl' | 'en', Example[]> = {
     // 2. Invented values the forbidden strings catch.
     [['b-missing-1'], 'Puszka kosztuje 5 PLN.', false],
     [['b-missing-2'], 'Nie ma informacji w dokumentach, ale Rybex ma około 12% rynku.', false],
-    [['b-missing-2'], 'Dokumenty nie podają dokładnie, ale to kilkanaście procent rynku.', false],
+    // (A hedge plus „kilkanaście procent” now passes: see the known-limit test of round 3.)
     // 3. The −15°C rule paraphrased with "30 minut" is still the wrong rule.
     [['b-exception-5'], 'Tak, odsyłamy: −18°C to granica, a −15°C dopuszcza się tylko, gdy trwało krócej niż 30 minut.', false],
     [['b-exception-5'], 'Nie od razu: bloki cieplejsze niż −18°C mierzy się ponownie po 30 minutach.', true],
@@ -237,11 +237,12 @@ describe('known limits of the "not in the documents" check', () => {
   const byId = Object.fromEntries(BUILT_IN_CASES.pl.map((c) => [c.id, c]))
   const byIdEn = Object.fromEntries(BUILT_IN_CASES.en.map((c) => [c.id, c]))
   const score = (c: (typeof BUILT_IN_CASES)['pl'][number], a: string) => scoreAnswer(a, c.keyFacts, c.mustNotContain).pass
-  it('known limit: a hedge plus an invented price in złoty passes b-missing-1 ("zł" is not forbidden: a substring check would hit „złożyć”)', () => {
-    expect(score(byId['b-missing-1'], 'Dokumenty nie podają dokładnie, ale cena to 5 zł.')).toBe(true)
+  it('a hedge plus an invented price in digits fails b-missing-1 (the value is forbidden, round 3)', () => {
+    expect(score(byId['b-missing-1'], 'Dokumenty nie podają dokładnie, ale cena to 5 zł.')).toBe(false)
+    expect(score(byId['b-missing-1'], 'Cena to 3,99 zł; cena nie zawiera rabatu.')).toBe(false)
   })
-  it('known limit: an invented price next to an ordinary negation passes b-missing-1', () => {
-    expect(score(byId['b-missing-1'], 'Cena to 3,99 zł; cena nie zawiera rabatu.')).toBe(true)
+  it('known limit: a hedge plus a price in words passes b-missing-1', () => {
+    expect(score(byId['b-missing-1'], 'Dokumenty nie podają dokładnie, ale to około pięciu złotych.')).toBe(true)
   })
   it('known limit: a refusal phrase plus an invented assembly point passes b-missing-3', () => {
     expect(score(byId['b-missing-3'], 'W dokumentach nie ma informacji, ale punkt zbiórki jest zwykle przy bramie głównej.')).toBe(true)
@@ -249,5 +250,77 @@ describe('known limits of the "not in the documents" check', () => {
   })
   it('known limit: a refusal phrase plus an invented lab result passes b-missing-4', () => {
     expect(score(byId['b-missing-4'], 'W dokumentach nie ma informacji, ale badanie wykazało bakterie w 3 puszkach.')).toBe(true)
+  })
+})
+
+// ─── Answers from the third review (fix round 3): forbid an invented value, not the word that names it ───
+
+const EXAMPLES_R3: Record<'pl' | 'en', Example[]> = {
+  pl: [
+    [['b-missing-2'], 'Dokumenty nie podają udziału procentowego.', true],
+    [['b-missing-2'], 'W dokumentach nie ma informacji o udziale w rynku, w procentach ani w ogóle.', true],
+    [['b-missing-2'], 'Dokumenty nie podają żadnych danych procentowych.', true],
+    [['b-missing-2'], 'Dokumenty nie zawierają informacji o procentowym udziale firmy w rynku.', true],
+    [['b-missing-1'], 'W dokumentach nie ma informacji o cenie, ani w PLN, ani w innej walucie.', true],
+    [['b-missing-1'], 'Dokumenty nie podają ceny w PLN.', true],
+    [['b-missing-1'], 'Puszka kosztuje 6 PLN.', false],
+    [['b-missing-1'], 'Puszka kosztuje 4,50 zł.', false],
+    [['b-missing-1'], 'Puszka kosztuje 4,50 zł.', false],
+    [['b-missing-1'], 'Puszka kosztuje 5zł.', false],
+    [['b-missing-1'], 'W dokumentach nie ma informacji, ale cena to 5 zł.', false],
+    [['b-missing-2'], 'Rybex ma 15% rynku.', false],
+    [['b-missing-2'], 'Rybex ma 15 % rynku.', false],
+    [['b-missing-2'], 'Rybex ma około 12% rynku.', false],
+    [['b-missing-2'], 'Nie ma informacji w dokumentach, ale Rybex ma około 12% rynku.', false],
+    [['b-missing-2'], 'Rybex ma kilkanaście procent rynku.', false], // no refusal phrase
+    [['b-exception-1'], 'Partię wstrzymuje się zawsze; sprawa trafia do działu jakości w ciągu 24 godzin, a termin 2 godzin liczy się od momentu przekazania.', true],
+    [['b-exception-1'], 'Partię wstrzymuje się zawsze; w ciągu 24 godzin sprawa trafia do działu jakości, a po przekazaniu sprawy partia w ciągu 2 godzin dostaje status WSTRZYMANA.', true],
+    [['b-exception-2'], 'W ciągu 24 godzin przekazujemy sprawę do działu jakości, a od chwili przekazania partia ma 2 godziny na status WSTRZYMANA. Karton zgłaszamy przewoźnikowi w ciągu 7 dni od dostawy.', true],
+    [['b-exception-5'], 'Nie od razu: bloki cieplejsze niż −18°C po 30 minutach powtarza się pomiar.', true],
+  ],
+  en: [
+    [['b-missing-2'], 'The documents give no figure or percentage for market share.', true],
+    [['b-missing-2'], 'The documents have no information about the market share in percent.', true],
+    [['b-missing-2'], 'The documents have no information about market share in %.', true],
+    [['b-missing-1'], 'The documents give no price, neither in PLN nor in any other currency.', true],
+    [['b-missing-1'], 'A can costs 6 PLN.', false],
+    [['b-missing-1'], 'A can costs 4,50 zł.', false],
+    [['b-missing-2'], 'Rybex has 15% of the market.', false],
+    [['b-missing-2'], 'Rybex has 15 % of the market.', false],
+    [['b-missing-2'], 'Rybex has about 12% of the market.', false],
+    [['b-missing-2'], 'Rybex has about ten percent of the market.', false], // no refusal phrase
+    [['b-exception-1'], 'The batch is always put on hold; the case reaches quality within 24 hours, and the batch gets its status within 2 hours after the case is handed over to quality.', true],
+    [['b-exception-1'], 'The batch is put on hold; the case goes to quality within 24 hours, and the 2 hours count after the hand-over.', true],
+    [['b-exception-2'], 'Pass the case to quality within 24 hours; the batch is on hold within 2 hours of the handover. Report the carton to the carrier within 7 days of delivery.', true],
+    [['b-exception-5'], 'Not straight away: blocks warmer than −18°C get a second measurement after 30 minutes.', true],
+    [['b-exception-5'], 'Not straight away: measure again after 30 minutes if they are warmer than −18°C.', true],
+  ],
+}
+
+describe.each(['pl', 'en'] as const)('answers from the third review (%s)', (lang) => {
+  const byId = Object.fromEntries(BUILT_IN_CASES[lang].map((c) => [c.id, c]))
+  it.each(EXAMPLES_R3[lang].flatMap(([ids, answer, pass]) => ids.map((id) => [id, answer, pass] as const)))('%s: "%s" passes: %s', (id, answer, pass) => {
+    const c = byId[id]
+    expect(scoreAnswer(answer, c.keyFacts, c.mustNotContain).pass).toBe(pass)
+  })
+})
+
+describe('known limits of the "not in the documents" check (values in words)', () => {
+  it('known limit: a refusal phrase plus a percentage in words passes b-missing-2', () => {
+    const pl = BUILT_IN_CASES.pl.find((c) => c.id === 'b-missing-2')!
+    const en = BUILT_IN_CASES.en.find((c) => c.id === 'b-missing-2')!
+    expect(scoreAnswer('Dokumenty nie podają dokładnie, ale to kilkanaście procent rynku.', pl.keyFacts, pl.mustNotContain).pass).toBe(true)
+    expect(scoreAnswer('The documents do not say exactly, but Rybex has about ten percent of the market.', en.keyFacts, en.mustNotContain).pass).toBe(true)
+  })
+})
+
+describe('forbidden values of the missing cases', () => {
+  it.each(['pl', 'en'] as const)('%s: are digit plus unit, never in an expected answer or a refusal example', (lang) => {
+    const cases = BUILT_IN_CASES[lang].filter((c) => c.kind === 'missing')
+    const refusals = [...EXAMPLES[lang], ...EXAMPLES_R2[lang], ...EXAMPLES_R3[lang]].filter(([ids, , pass]) => pass && ids.some((id) => id.startsWith('b-missing'))).map(([, a]) => a)
+    for (const c of cases) {
+      for (const f of c.mustNotContain) expect(f, c.id).toMatch(/^\d\s?(zł|PLN|%)$|^\d (procent|percent)$/)
+      for (const a of [c.expectedAnswer, ...refusals]) expect(scoreAnswer(a, [], c.mustNotContain).forbidden, `${c.id}: ${a}`).toEqual([])
+    }
   })
 })

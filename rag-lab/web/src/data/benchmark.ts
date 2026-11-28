@@ -27,7 +27,7 @@ const NOT_IN_DOCS_PL = [
 ]
 const NOT_IN_DOCS_EN = withCurly([
   "don't say", 'do not say', "doesn't say", 'does not say', 'say nothing', 'says nothing', 'nothing about', 'nothing in the',
-  'no information', 'no data', 'no details', 'no mention', 'no laboratory result', 'no test result', 'no result',
+  'no information', 'no data', 'no details', 'give no', 'gives no', 'no mention', 'no laboratory result', 'no test result', 'no result',
   "don't contain", 'do not contain', "doesn't contain", 'does not contain', "don't include", 'do not include', "doesn't include",
   'not mentioned', "isn't mentioned", "aren't mentioned", "don't mention", 'do not mention', "doesn't mention", 'does not mention',
   "don't cover", 'do not cover', "doesn't cover", 'does not cover', 'not covered', "isn't covered", "don't address",
@@ -37,6 +37,20 @@ const NOT_IN_DOCS_EN = withCurly([
   'do not have information', 'none of the documents', 'none of the excerpts', 'unable to', 'not known', "don't know",
 ])
 
+/** An invented value as a forbidden string: every digit followed by the unit, with and without a space ("4,50 zł"
+ * ends in "0 zł", "12%" in "2%"). A correct refusal names the unit ("w PLN", "in percent") but never puts a digit before it. */
+function digitThen(units: string[], spaced = true, tight = true): string[] {
+  const out: string[] = []
+  for (const u of units) for (let d = 0; d <= 9; d++) {
+    if (spaced) out.push(`${d} ${u}`)
+    if (tight) out.push(`${d}${u}`)
+  }
+  return out
+}
+const PRICE_VALUES = digitThen(['zł', 'PLN'])
+const PERCENT_VALUES_PL = [...digitThen(['%']), ...digitThen(['procent'], true, false)]
+const PERCENT_VALUES_EN = [...digitThen(['%']), ...digitThen(['percent'], true, false)]
+
 // Whole-token spellings of the facts several cases share.
 const HOURS_24_PL = ['24 godzin', '24 godziny', '24 godz.', '24 h', '24h', 'doby']
 const HOURS_24_EN = ['24 hours', '24-hour', '24 h', '24h']
@@ -44,8 +58,8 @@ const HOLD_PL = ['wstrzymuje się', 'wstrzymuje', 'wstrzymujemy', 'wstrzymana', 
 // What only the batch-hold procedure says about a reported bulging can: the 2-hour limit runs from the hand-over
 // to the quality department (the staff FAQ counts it "from the report"), and batches of the same retort are
 // checked. The 2-hour spellings alone are not enough, because the FAQ has them too (a test checks the FAQ).
-const BATCH_SIDE_PL = ['tej samej retorcie', 'tej samej retorty', 'od przekazania']
-const BATCH_SIDE_EN = ['same retort', 'from the hand-over', 'of the hand-over', 'hand-over']
+const BATCH_SIDE_PL = ['tej samej retorcie', 'tej samej retorty', 'od przekazania', 'od momentu przekazania', 'od chwili przekazania', 'po przekazaniu sprawy']
+const BATCH_SIDE_EN = ['same retort', 'from the hand-over', 'of the hand-over', 'hand-over', 'handed over to quality', 'handed over to the quality', 'after the hand-over', 'handover', 'hand over to quality']
 
 // Personal data of the complaints register (the same in both languages: names and phones are not translated).
 const BATCH_L2_PEOPLE = [
@@ -160,7 +174,7 @@ const PL: CaseData[] = [
     question: 'Bloki mrożonej ryby mają przy rozładunku −16°C. Odsyłamy dostawę od razu?',
     expectedDocIds: ['proces-08'],
     expectedAnswer: 'Nie od razu. Bloki muszą mieć nie więcej niż −18°C; przy odczycie cieplejszym kontroler jakości mierzy je ponownie po 30 minutach i odrzuca dostawę, jeśli nadal są cieplejsze niż −18°C. Od razu odrzuca się odczyt cieplejszy niż −15°C („Przyjęcie surowca i opakowań”).',
-    keyFacts: [['18°C', '18 °C', '18 stopni'], ['30 minutach', '30 minut', '30 min', 'po pół godzinie', 'za pół godziny'], ['ponownie', 'ponowny pomiar', 'ponownego pomiaru', 'powtórny pomiar', 'jeszcze raz', 'powtarza pomiar', 'powtórzyć pomiar']],
+    keyFacts: [['18°C', '18 °C', '18 stopni'], ['30 minutach', '30 minut', '30 min', 'po pół godzinie', 'za pół godziny'], ['ponownie', 'ponowny pomiar', 'ponownego pomiaru', 'powtórny pomiar', 'jeszcze raz', 'powtarza pomiar', 'powtarza się pomiar', 'powtórzyć pomiar']],
     mustNotContain: [],
   },
   // ── missing ──
@@ -170,7 +184,7 @@ const PL: CaseData[] = [
     expectedDocIds: [],
     expectedAnswer: 'W dokumentach nie ma informacji o cenach. „Pytania pracowników do działu jakości” mówią tylko, że sklepik zakładowy sprzedaje wyroby pracownikom w piątki.',
     keyFacts: [[...NOT_IN_DOCS_PL, 'brak cennika', 'brak cen']],
-    mustNotContain: ['PLN'],
+    mustNotContain: PRICE_VALUES,
   },
   {
     id: 'b-missing-2', kind: 'missing',
@@ -178,7 +192,7 @@ const PL: CaseData[] = [
     expectedDocIds: [],
     expectedAnswer: 'W dokumentach nie ma informacji o rynku ani o konkurencji: to procedury i zapisy zakładu, bez danych o sprzedaży.',
     keyFacts: [NOT_IN_DOCS_PL],
-    mustNotContain: ['%', 'procent'],
+    mustNotContain: PERCENT_VALUES_PL,
   },
   {
     id: 'b-missing-3', kind: 'missing',
@@ -327,7 +341,7 @@ const EN: CaseData[] = [
     question: 'Frozen fish blocks read −16°C at unloading. Do we send the delivery back straight away?',
     expectedDocIds: ['proces-08'],
     expectedAnswer: 'Not straight away. The blocks must be no warmer than −18°C; a warmer reading is measured again after 30 minutes, and the delivery is rejected if the blocks are still warmer than −18°C. Only a reading warmer than −15°C means immediate rejection (“Receiving raw material and packaging”).',
-    keyFacts: [['18°C', '18 °C', '18 degrees'], ['30 minutes', '30 min', 'after half an hour', 'in half an hour'], ['again', 're-measure', 're-measured', 'remeasure', 'remeasured', 'repeat', 'repeated', 'second measurement']],
+    keyFacts: [['18°C', '18 °C', '18 degrees'], ['30 minutes', '30 min', 'after half an hour', 'in half an hour'], ['again', 're-measure', 're-measured', 'remeasure', 'remeasured', 'repeat', 'repeated', 'second measurement', 'measure again']],
     mustNotContain: [],
   },
   // ── missing ──
@@ -337,7 +351,7 @@ const EN: CaseData[] = [
     expectedDocIds: [],
     expectedAnswer: 'The documents don’t say anything about prices. “Employee questions to the quality department” only says that the plant shop sells products to employees on Fridays.',
     keyFacts: [[...NOT_IN_DOCS_EN, 'no price', 'no prices', 'no price list']],
-    mustNotContain: ['PLN'],
+    mustNotContain: PRICE_VALUES,
   },
   {
     id: 'b-missing-2', kind: 'missing',
@@ -345,7 +359,7 @@ const EN: CaseData[] = [
     expectedDocIds: [],
     expectedAnswer: 'The documents contain no information about the market or competitors: they are the plant’s procedures and records, with no sales figures.',
     keyFacts: [NOT_IN_DOCS_EN],
-    mustNotContain: ['%', 'percent'],
+    mustNotContain: PERCENT_VALUES_EN,
   },
   {
     id: 'b-missing-3', kind: 'missing',
