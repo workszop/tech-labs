@@ -115,7 +115,7 @@ Handling a complaint step by step
 
 1. Intake. Reports are received by e-mail in the complaints inbox, by phone on working days from 8:00 a.m. to 4:00 p.m., by letter or from a sales representative. The officer writes down a phone report on the complaint form.
 
-2. Registration. On the same working day the report goes into the complaints register: number, date of arrival, details of the person reporting, the batch code or the note “batch not established”, category and the status “open”. A report that arrived on a day off is registered on the first working day, with its actual date of arrival.
+2. Registration. On the same working day the report goes into the complaints register: number, date received, details of the person reporting, the batch code or the note “batch not established”, category and the status “open”. A report that arrived on a non-working day is registered on the first working day, with the actual date received.
 
 3. First assessment. The officer checks whether the report concerns smell, a bulging can, hissing on opening or suspected poisoning. If it does, the officer follows the section “Food safety hazard” and carries out the other steps at the same time.
 
@@ -276,7 +276,7 @@ Handling a complaint step by step
 
 1. Intake. Reports are received by e-mail in the complaints inbox, by phone on working days from 8:00 a.m. to 4:00 p.m., by letter or from a sales representative.
 
-2. Registration. On the same working day the report goes into the complaints register with a number, the date of arrival, the batch code or the note “batch not established”, a category and the status “open”.
+2. Registration. On the same working day the report goes into the complaints register with a number, the date received, the batch code or the note “batch not established”, a category and the status “open”.
 
 3. First assessment. The officer checks whether the report concerns smell, a bulging can, hissing on opening or suspected poisoning. If it does, the officer follows the section “Food safety hazard”.
 
@@ -1710,11 +1710,73 @@ Version 3, 1 March 2026: a warning state for vibration from 3 to 4 mm/s, with a 
     summary: "Line cleaning after each shift, acid cleaning, allergen cleaning after mustard sauce, hand hygiene.",
     content: `Line cleaning and hygiene
 
+Document details
+
 Version 2, in force from 1 October 2025. The procedure is owned by the quality department. It applies to lines 1–3, from the feed table to the seamer.
+
+Approval and distribution
+
+Version 2 replaces version 1 of 1 March 2021. The procedure was prepared by the quality department and approved by Piotr Zielak, quality and food safety manager.
+
+The version in the document system is the one that applies. A printed copy hangs at every line, next to cleaning card M-2.
+
+Purpose and scope
+
+The procedure makes sure that the line starts clean and disinfected, and that residues of a product containing an allergen do not carry over into the next product.
+
+Besides cleaning the line, it covers verifying that cleaning works, cleaning agents and staff hygiene in the hall. It does not cover the retorts and the chilling water (the “Retort sterilization” procedure) or the servicing of the seamer (the “Seamer maintenance” procedure).
+
+Definitions
+
+Cleaning – removing product residues and soil from a surface with water and a detergent. Disinfection – killing microorganisms on a cleaned surface with a disinfectant.
+
+Food-contact surface – any surface touched by fish, oil, sauce or the inside of an open can: tables, belts, dosing units, guides and the can track in the seamer.
+
+Protein strip test – a quick test that shows by a change of colour whether protein residues remain on the surface it was wiped over. Swab – a sample taken from a surface with a sterile swab and tested in a laboratory for microorganisms.
+
+Cleaning crew – shift employees trained by the quality department and entered on the list of people allowed to clean the line. Line cleaning log – a book kept at every line in which each clean and its check are recorded.
+
+Responsibilities
+
+The cleaning crew cleans and disinfects the line according to cleaning card M-2, takes apart and washes the dosing units and records every clean in the line cleaning log.
+
+The seamer operator prepares the seamer for cleaning according to the workstation instruction.
+
+The foreman checks cleanliness after the clean, signs the entry in the line cleaning log and only then hands the line over to production.
+
+The quality inspector carries out the strip test after an allergen clean, enters consent to start the line after such a clean and checks the solution strengths once a week.
+
+The quality department takes the swabs, approves the cleaning agents and cleaning card M-2, keeps the allergen list and trains the cleaning crew. Maintenance keeps the dosing station for cleaning agents in working order.
+
+Cleaning after the shift
 
 The line is cleaned after every shift in four steps: a water rinse, alkaline foam for 10 minutes, a second rinse and disinfection. Oil and sauce dosing units are taken apart and washed by hand.
 
+Cleaning after the shift step by step
+
+1. Preparation. The operators clear cans and can ends off the line. The cleaning crew removes fish residues dry, before using any water, and puts them into the bins for animal by-products.
+
+2. Cleaning in the four steps of the section “Cleaning after the shift”. Solution strengths are given on cleaning card M-2. The line is cleaned section by section so that the foam does not dry on the surface.
+
+3. Dosing units. The parts of the dismantled oil and sauce dosing units are washed by hand in the parts sink, rinsed and left on a rack to dry. The cleaning crew reassembles the dosing units before the next shift.
+
+4. Floor. The floor under the line and the drains are cleaned last, so that water from the floor does not splash the cleaned surfaces.
+
+5. Record. The cleaning crew enters the clean in the line cleaning log: date, shift, type of clean, agents used and the time it finished. The foreman then checks the line (section “Checking cleanliness”).
+
+Acid cleaning
+
 Once a week, on Saturday, an acid clean is done to remove scale. No production is planned for the third shift that day.
+
+Acid cleaning in practice
+
+The acid clean follows the normal clean after the second shift: the acid agent, a water rinse and disinfection.
+
+Acid agents are never mixed with alkaline or chlorine-based agents, because the mixture can give off a toxic gas. The line is always rinsed with water between them.
+
+When the line does not run at all on a Saturday, the acid clean is done after the last shift of the week. It is entered in the line cleaning log as “acid clean”.
+
+Allergen cleaning
 
 When sprat in mustard sauce has been produced, an allergen clean is required, because the seasoning is an allergen. The normal clean after the shift is then not enough.
 
@@ -1722,11 +1784,103 @@ In this mode the line is rinsed with water at 60°C for 25 minutes and foamed tw
 
 The allergen clean is confirmed with a protein strip test. A positive result means the clean is repeated, and the line must not be started “just to try”.
 
+Allergens at the plant
+
+The allergen list is kept by the quality department, based on the product specifications. Fish is in every product, so it does not call for an allergen clean. The only other allergen on the current list is mustard. A product with a new allergen does not start until the quality department has added it to the list and set an allergen clean for it.
+
+Sprat in mustard sauce is scheduled for the last part of a shift, so that the allergen clean takes the place of the normal clean after that shift. Containers and tools for mustard sauce are marked yellow.
+
+Allergen clean step by step
+
+1. The cleaning crew empties the sauce tank and the sauce dosing unit and puts the remaining mustard sauce into the waste bin. The sauce dosing unit is always taken apart, even when it looks clean.
+
+2. The line is rinsed and foamed in the mode described in the section “Allergen cleaning”, then disinfected as after a normal clean.
+
+3. The quality inspector carries out the protein strip test at the points marked on cleaning card M-2, always including the sauce dosing nozzle and the can track in front of the seamer. The result for each point goes into the line cleaning log.
+
+4. Negative at every point: the quality inspector enters consent to start the line in the log, with the time and a signature. Without this entry the foreman does not hand the line over to production.
+
+5. Positive: the clean is repeated as set out in the section “Allergen cleaning”. A second positive result in a row is reported by the quality inspector to the quality manager, who decides on the next steps.
+
+If a product without mustard has been packed without the quality inspector’s consent in the log, those cans are put on hold under the “Batch hold and release” procedure. The quality manager decides what happens next.
+
+Checking cleanliness
+
 Cleanliness after a normal clean is judged visually by the foreman. Twice a week the quality department takes swabs from 5 points on the line.
+
+Visual check in practice
+
+The foreman inspects the food-contact surfaces. The line is clean when there are no fish, oil or sauce residues, no traces of foam, no deposits and no standing water on it.
+
+Any place that does not meet these conditions is cleaned again by the cleaning crew and checked again by the foreman. The foreman enters the result in the line cleaning log and signs it.
+
+Swabs
+
+Swabs are taken by a quality inspector after cleaning and disinfection, before production starts. The five fixed points are the feed table belt, the oil dosing nozzle, the sauce dosing nozzle, the guides in front of the seamer and the can track in the seamer.
+
+The swabs are tested by an external laboratory. The acceptable results are set out in the quality department’s swab plan, and a result usually comes back after a few days.
+
+After a result above the acceptable level, the quality department reviews how that point is cleaned and takes a repeat swab from it after the next clean. Two such results in a row at the same point call for a corrective action, set by the quality manager.
+
+Solution strengths
+
+Once a week the quality inspector checks the solution strengths with the cleaning agent supplier’s test kit and enters the result in the line cleaning log. A strength outside the range on card M-2 is reported to maintenance, which adjusts the dosing station. Until then the cleaning crew makes up the solution by hand.
+
+Hand hygiene
 
 Employees wash and disinfect their hands at every entry to the production hall and after every break. Gloves are changed every 2 hours or straight away when damaged.
 
-Cleaning agents are stored in a locked cabinet outside the production hall. Solution strengths are given on cleaning card M-2, which hangs next to every line.`,
+Clothing and conduct in the hall
+
+The hall is entered only through the hygiene lock, which has wash basins, hand disinfectant dispensers and a boot washer. Gloves are put on only after the hands have been washed and disinfected, and go into the bin in the hygiene lock on leaving the hall.
+
+In the hall staff wear clean work clothing, issued and laundered by the plant, a cap that covers all the hair and, with a beard, a beard cover. Watches and all jewellery, wedding rings included, stay in the locker. Work clothing is not worn outside the plant.
+
+There is no eating, drinking or chewing gum in the hall. Smoking is allowed only in the designated place outside the building, after taking off the apron and cap.
+
+The quality department trains every hall employee in these rules on joining and then once a year.
+
+Staff health
+
+Every production employee holds a valid medical certificate for work with food. Without a valid certificate an employee does not enter the hall.
+
+Diarrhoea, vomiting, fever, a skin infection on the hands or forearms and a runny nose are reported to the foreman before entering the hall, or by phone before coming to work if the symptoms started at home. The foreman decides together with the quality inspector whether the employee may work and at which station.
+
+After diarrhoea or vomiting, an employee goes back to work with open product no earlier than 48 hours after the symptoms have stopped.
+
+A cut is covered with a blue plaster from the first-aid kit in the hygiene lock, with a glove over the hand. An employee with a wound on the hand is sent by the foreman to work without contact with open product, usually to carton packing.
+
+Cleaning agents
+
+Cleaning agents are stored in a locked cabinet outside the production hall. Solution strengths are given on cleaning card M-2, which hangs next to every line.
+
+Cleaning agents in practice
+
+Only agents approved by the quality department for food-contact surfaces are used on the line. Their safety data sheets are kept by the cabinet.
+
+The shift foreman holds the cabinet key. Agents are decanted only into labelled containers that carry the agent’s name, never into drink bottles or food containers.
+
+Only the quality department changes cleaning card M-2. The issue hanging at the line is always the one in the document system.
+
+Records and retention
+
+Line cleaning logs, swab results, the cleaning crew list and training attendance lists are kept by the quality department for 4 years.
+
+Related documents
+
+“Batch hold and release”: cans packed after an allergen clean without the quality inspector’s consent.
+
+“Labeling and batch code”: allergens on the label and the product specification.
+
+“Workstation instruction: seamer operator, line 2”: preparing the seamer for cleaning.
+
+Records: the line cleaning log, cleaning card M-2, the swab plan, the allergen list, the cleaning crew list.
+
+Change history
+
+Version 1, 1 March 2021: first issue. Cleaning after the shift in four steps, an acid clean once a month, after mustard sauce two normal cleans in a row and a visual check. Swabs once a week from 3 points, gloves changed every 4 hours.
+
+Version 2, 1 October 2025: an acid clean every week, on Saturday. The allergen clean after mustard sauce in a section of its own, with a protein strip test. Swabs twice a week from 5 points, gloves changed every 2 hours, cleaning card M-2 at every line.`,
   },
   {
     id: "proces-08",
@@ -1739,23 +1893,173 @@ Cleaning agents are stored in a locked cabinet outside the production hall. Solu
     summary: "Receiving fresh and frozen fish, histamine, delivery documents, checks of empty cans and ends.",
     content: `Receiving raw material and packaging
 
+Document details
+
 Version 3, in force from 1 May 2026. The procedure is owned by the quality department. It applies to deliveries of fish, oil, empty cans and can ends.
+
+Approval and distribution
+
+Version 3 replaces version 2 of 1 March 2023. The procedure was prepared by the quality department together with the purchasing department and approved by Piotr Zielak, quality and food safety manager.
+
+The version in the document system is the one that applies. Printed copies hang at the raw material receiving ramp and in the packaging store.
+
+Purpose and scope
+
+The procedure makes sure that only safe raw material of known origin goes into production, and that every delivery can be linked to the batches of finished product. Sterilization cannot put right a poor raw material.
+
+It covers receipt from the arrival of the vehicle to the issue of raw material to production. It does not cover sauce ingredients such as tomato concentrate, mustard and spices, which are received under the quality department’s purchasing specifications, or labels (the “Labeling and batch code” procedure).
+
+Definitions
+
+Delivery – goods from one supplier brought in one vehicle on one supplier document. Delivery number – the number of the PZ goods received note, given by the warehouse system in the format PZ/YYYY/MM/NNNN, for example PZ/2026/05/0142.
+
+Temperature in the flesh – the temperature measured with a thermometer probe pushed into the back of a fish or into the drilled hole of a block, not on the surface.
+
+Histamine – a compound formed in fish flesh when bacteria break down protein in fish that is kept too warm. It can cause poisoning and is not destroyed by sterilization.
+
+Commercial identification document – the supplier’s document that gives the species and origin of the fish and the vessel or plant number.
+
+Responsibilities
+
+The storekeeper receives the delivery in the warehouse system, checks the quantity and the condition of the packaging, labels the raw material, stores it and issues it to production.
+
+The quality inspector checks the vehicle, the temperature, the documents and the condition of the raw material, takes samples, decides under this procedure whether the delivery is accepted or rejected and signs the delivery receipt record.
+
+The Rybex laboratory tests the samples for histamine. The quality manager settles matters this procedure does not settle and approves each new supplier.
+
+The purchasing department keeps the list of approved suppliers and notifies suppliers of rejected deliveries. The shift manager plans processing within the time limits.
+
+Receiving step by step
+
+1. Arrival. The storekeeper checks that the supplier is on the list of approved suppliers and that the delivery was ordered. A delivery from a supplier not on the list is not accepted.
+
+2. Vehicle and temperature. For a fish delivery the quality inspector checks the vehicle (section “Vehicle”) and measures the temperature as set out in the section “Fresh fish” or “Frozen fish”.
+
+3. Documents, condition and samples. The quality inspector checks the documents, assesses the appearance and smell of the fish and takes the sample for the histamine test. Packaging and oil are checked as set out in the sections “Checking cans and can ends in practice” and “Oil”.
+
+4. Unloading. The storekeeper weighs the raw material, compares the quantity with the supplier’s document, assigns the delivery number, labels the raw material and moves it to its storage place.
+
+5. Decision. The quality inspector enters the results and the decision in the delivery receipt record and signs it.
+
+Receiving fish
 
 Every fish delivery is received by the storekeeper together with a quality inspector. Unloading does not start without the inspector, even when the driver is in a hurry.
 
+Vehicle
+
+Fish is delivered in a clean refrigerated vehicle without any foreign smell. For frozen fish the quality inspector also checks the printout from the vehicle’s temperature recorder for the whole journey.
+
+A dirty vehicle, or a break in refrigeration on the printout, is entered in the record by the quality inspector, and the quality manager decides whether the delivery is accepted.
+
+Fresh fish
+
 Fresh fish, delivered on ice, must have a temperature of 0 to 2°C on receipt, measured in the flesh. A delivery warmer than 4°C is sent back without unloading.
+
+Measuring and assessing fresh fish
+
+The quality inspector measures the temperature in the flesh of several fish from crates at the front, the middle and the back of the load. The highest reading goes into the record.
+
+When the highest reading is above 2°C but not above 4°C, the delivery is accepted conditionally. The fish is re-iced at once and processed first, “conditional acceptance” is entered in the record, and the purchasing department tells the supplier.
+
+The quality inspector also assesses the eyes, gills, firmness and smell of the fish and looks for visible parasites. A smell of spoilage or soft flesh that falls apart means the delivery is rejected. In doubtful cases the quality manager decides.
+
+Frozen fish
 
 Frozen fish is delivered in 10 kg blocks. It has a different limit and a different way of measuring than fish on ice.
 
 On receipt the blocks must have a temperature no higher than −18°C, measured with a probe in a drilled hole. A reading of −15°C is accepted if it lasted less than half an hour during unloading.
 
+Measuring frozen fish and unloading
+
+The quality inspector measures the temperature of blocks from the front, the middle and the back of the load and notes the time unloading started. The quality manager decides whether to accept blocks that show signs of thawing, for example blocks stuck together.
+
+A reading warmer than −15°C means the delivery is rejected. The delivery is also rejected when a reading warmer than −18°C lasts longer than half an hour of unloading.
+
+Frozen fish is unloaded without breaks, straight into the raw material freezer store. Pallets are not left on the ramp.
+
+Histamine
+
 A sample of 9 fish is taken from every delivery for a histamine test. A result above 100 mg/kg means the whole delivery is rejected.
+
+Taking and testing the sample
+
+The quality inspector takes the fish for the sample from different crates or blocks of the delivery, labels the sample with the delivery number and hands it to the Rybex laboratory, which tests it the same day with a rapid test.
+
+Until the result is known, the delivery stays in the raw material chill store or freezer store with the label “AWAITING RESULT” and does not go into production. A result within the limit is entered in the record by the quality inspector, who then removes the label.
+
+When a rapid test result is doubtful or the supplier disputes it, the quality manager orders a test from an external laboratory. The delivery waits for its result.
+
+Delivery documents
 
 Documents are checked too: the commercial identification document, the vessel or plant number and the catch date. A delivery without a catch date is not accepted.
 
+Missing documents
+
+When the commercial identification document or the vessel or plant number is missing, the quality inspector reports it to the quality manager, who decides whether to accept the delivery. Unloading does not start until then.
+
+Empty cans and can ends
+
 Empty cans and can ends are checked at random, 50 pieces from each pallet. A pallet with more than 2 dented cans in the sample goes back to the supplier.
 
-Accepted raw material gets a label with the receipt date and the delivery number. Fresh fish must be processed within 18 hours, thawed fish within 12 hours.`,
+Checking cans and can ends in practice
+
+Empty cans and can ends are checked by the quality inspector in the packaging store. Packaging without the supplier’s current declaration of compliance for food-contact materials is not accepted.
+
+Faulty pieces from the sample are thrown away, even when the pallet is accepted. If there is rust, dirt or torn film, the quality inspector examines the whole pallet and decides whether it goes back to the supplier.
+
+The seam is not measured at receipt, because the cans are empty; seam dimensions are checked after closing under the “Can seam inspection” procedure.
+
+Oil
+
+Oil is received in drums or containers sealed by the supplier. The quality inspector checks the seal and the packaging, assesses the colour and smell of the oil and compares the lot number with the supplier’s certificate of quality.
+
+Oil without a certificate of quality stays in the store with the label “AWAITING DOCUMENTS” and does not go into production until the certificate arrives. Oil with a broken seal or a foreign smell goes back to the supplier.
+
+Labelling and processing time
+
+Accepted raw material gets a label with the receipt date and the delivery number. Fresh fish must be processed within 18 hours, thawed fish within 12 hours.
+
+Storage and issue to production
+
+Fresh fish is kept on ice in the raw material chill store, with the ice topped up at least once a shift. Frozen fish is kept in the raw material freezer store, cans and can ends in the packaging store and oil in the raw material store, always on pallets.
+
+The storekeeper issues raw material and packaging to production in the warehouse system, with the delivery number, line and production date, oldest delivery first. This links the delivery number to the batch code (the “Labeling and batch code” procedure, section “Traceability”).
+
+Processing time in practice
+
+The processing time of fresh fish counts from the time of receipt, which is written on the label and in the record. The processing time of thawed fish counts from the time thawing ended, written on the label.
+
+Fish that has not been processed within this time is not used in production. The quality inspector marks it with the label “DO NOT USE” and notes this in the delivery record. The fish is collected by a contractor authorised to take animal by-products.
+
+Rejecting a delivery
+
+The quality inspector describes a rejection in the rejection record, with the reason and the readings. The driver signs it too, and the purchasing department sends a copy to the supplier the same day.
+
+A delivery rejected before unloading is not unloaded. Raw material rejected after unloading, for example after a histamine result, stays in a separate place with the label “REJECTED” until the supplier or the disposal contractor collects it.
+
+Records and retention
+
+The delivery receipt record is kept in the warehouse system: delivery number, date and time, supplier, vehicle, readings, assessment of the fish, documents, histamine result, decision and signatures.
+
+Receipt and rejection records with copies of the supplier documents, histamine results, oil certificates of quality and the declarations of compliance for packaging are kept by the quality department for 4 years.
+
+Related documents
+
+“Labeling and batch code”: the delivery number in batch traceability, label checks.
+
+“Can seam inspection”: the seam check after the can is closed.
+
+“Batch hold and release”: finished product about which there are doubts. Raw material at receipt waits for a decision under this procedure.
+
+Records: the delivery receipt record, the rejection record, histamine test results, the list of approved suppliers.
+
+Change history
+
+Version 1, 15 May 2019: first issue. Fresh fish accepted up to 4°C, histamine tested in every fifth delivery.
+
+Version 2, 1 March 2023: histamine tested in every delivery, on a sample of 9 fish, rejection above 100 mg/kg. Empty cans and can ends checked 50 pieces from each pallet. Fresh fish processed within 24 hours.
+
+Version 3, 1 May 2026: fresh fish at 0 to 2°C in the flesh, with conditional acceptance up to 4°C. A reading of −15°C accepted if it lasted less than half an hour during unloading. No acceptance of a delivery without a catch date. Fresh fish processed within 18 hours instead of 24 hours. A new section on oil.`,
   },
   {
     id: "faq-01",
@@ -1770,6 +2074,8 @@ Accepted raw material gets a label with the receipt date and the delivery number
 
 The questions were collected by the quality department, last updated 10 September 2026. They come from workstation training and from the box by the changing room. The answers are a summary, and if anything differs the procedure applies.
 
+At the line
+
 Are the autoclave and the retort the same thing? Yes, “autoclave” is the everyday name for the retort. The settings are in the “Retort sterilization” procedure: for 170 g cans it is 121°C for 40 minutes.
 
 What is a “lid”? Procedures call the lid a can end. Can ends are put on by the seamer, and the dimensions of the seam that joins the end to the can are described in the “Can seam inspection” procedure.
@@ -1782,11 +2088,61 @@ Who may stop the line? Any employee who sees a hazard to people or to quality. N
 
 What to do when the code printer stops printing in the middle of a shift? Stop feeding cans and call the foreman. Cans without a code are put aside separately and marked under the “Labeling and batch code” procedure.
 
+Seam and seamer
+
+The old card said “every 60 minutes”, and the foreman says “every 30”. Which is it? Every 30 minutes. Since 1 September 2026 version 3 of the “Can seam inspection” procedure applies, and version 2, with an inspection every 60 minutes, is archived. What changed is set out in “Notice 7/2026: change to the seam inspection procedure”.
+
+The vibration indicator on the seamer shows 3.5 mm/s. Should I stop it? No, that is the warning state. Report it to the foreman and check the seam every 15 minutes, and maintenance will service the seamer within 48 hours. You stop the seamer only above 4 mm/s. The details are in the “Seamer maintenance” procedure.
+
+Batches and sterilization
+
+I can see something suspicious on a pallet in the warehouse. Can I put the batch on hold, or is that up to a manager? You can. It is enough to report it to the foreman, without being sure and without your superior’s consent. Within 2 hours of the report the batch gets the status “ON HOLD” in the system, and its pallets go to zone K. This is set out in the “Batch hold and release” procedure.
+
+Who can release a batch that is on hold? Only the quality manager or their deputy, on form F-12 “Batch decision”. The signature of a foreman or a shift manager is not enough. That is what the “Batch hold and release” procedure says.
+
+After the retort I can see a bulging can. Can I open it and see what is inside? No. A bulging can is never opened in the hall: put it in a sealed bag, label it with the batch code and where it was found, and take it to the laboratory. With a bulging can the batch is always put on hold, even for a single can (the “Batch hold and release” procedure).
+
+The cans from the retort look dry. Can we label them now? Not before 6 hours in the drying area, and only once the quality inspector has signed the batch card. Until then they are not touched with bare hands. The rules are in the “Retort sterilization” procedure.
+
+Line cleaning and raw material
+
+After sprat in mustard sauce we are packing sprat in oil. Is the normal clean after the shift enough? No. Mustard is an allergen, so an allergen clean with a protein strip test is required, and the line starts only after the quality inspector’s consent has been entered in the line cleaning log. The water temperature and time are in the “Line cleaning and hygiene” procedure.
+
+The driver with the fish is in a hurry and wants to unload before the quality inspector arrives. Can we start? No. Unloading does not start without the quality inspector, because the temperature of the fish has to be measured and the documents checked first. That is what the “Receiving raw material and packaging” procedure says.
+
+How long do we have to process fresh fish? 18 hours from receipt, and thawed fish 12 hours from the end of thawing. Fish that has not been processed in that time is not used in production (the “Receiving raw material and packaging” procedure).
+
+Staff matters
+
 May I take a can from the hall home? No, not even a damaged one. Products for employees are sold in the plant shop on Fridays.
 
 Where do I report an improvement idea or a mistake in a procedure? On form F-20 at the foreman’s desk or by e-mail to the quality department. A reply comes within 10 working days.
 
-I have a cold or a cut on my hand, may I work with open product? Tell the foreman before you enter the hall. With a wound on the hand you work only with a dressing and a glove, usually at carton packing.`,
+Training and procedure versions
+
+I was on leave when the training on the new seam inspection took place. Can I go straight to the seamer? Not on your own. You are trained on your first shift back, before you run a seamer alone. That is what “Notice 7/2026: change to the seam inspection procedure” announced.
+
+There is a printout of a procedure by the machine, and the system has a newer version. Which one applies? The one in the document system. The procedures themselves say so, for example “Can seam inspection”.
+
+Health and personal hygiene
+
+I have a cold or a cut on my hand, may I work with open product? Tell the foreman before you enter the hall. With a wound on the hand you work only with a dressing and a glove, usually at carton packing.
+
+Hygiene in the hall
+
+How often do gloves have to be changed? Every 2 hours, or straight away when they are damaged. When you leave the hall you throw them away in the hygiene lock, and you put on new ones after washing and disinfecting your hands. The rules are in the “Line cleaning and hygiene” procedure.
+
+Do I have to take off my wedding ring too? Yes. Watches and all jewellery, wedding rings included, stay in the locker (the “Line cleaning and hygiene” procedure).
+
+I have had diarrhoea since yesterday, and today I feel better. Can I come to work with the fish? Call the foreman before you come in. You go back to work with open product no earlier than 48 hours after the symptoms have stopped, and the foreman decides on your station together with the quality inspector. The rules are in the “Line cleaning and hygiene” procedure.
+
+Customer complaints
+
+A neighbour bought our sprat and says the can is bulging. What should I tell him? Not to throw the can away or eat what is in it, but to report a complaint to the complaints team: by e-mail, or by phone on working days from 8:00 a.m. to 4:00 p.m. A bulging can is not sent by courier; the quality department arranges its collection. The rules are in the “Complaint handling” procedure.
+
+A trade customer called my phone with a complaint and wants a refund. Can I promise it? No. A trade customer does not get a cash refund, only a credit note or a corrected invoice, and only once the complaint has been assessed. Pass the case to the complaints team, which registers it on the same working day (the “Complaint handling” procedure).
+
+Can a customer complaint stop a batch that we still have in the warehouse? Yes. A report of a possible hazard, for example a bulging can, is handed over by the complaints team to the quality department within 24 hours. The quality department decides whether to put the batch on hold, and for a bulging can it always does. This is set out in the “Complaint handling” and “Batch hold and release” procedures.`,
   },
 ]
 

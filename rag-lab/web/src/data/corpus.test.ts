@@ -72,12 +72,28 @@ describe('corpus', () => {
     'proces-04': [8000, 12000], 'proces-04-v6': [6000, 9000], 'wysylka-wz-0318': [4000, 6000],
     'proces-06': [8000, 12000], 'proces-03': [8000, 12000], 'proces-02': [8000, 12000],
     'proces-01': [8000, 12000], 'arch-01': [6000, 9000], 'notatka-01': [4000, 6000], 'instr-01': [4000, 6000], 'proces-05': [8000, 12000],
+    'proces-07': [8000, 12000], 'proces-08': [8000, 12000],
   }
   it.each(Object.entries(SIZE))('%s is in its size range in both languages', (id, [min, max]) => {
     for (const docs of [EN, PL]) {
       const n = byId(docs)[id].content.length
       expect(n, id).toBeGreaterThanOrEqual(min)
       expect(n, id).toBeLessThanOrEqual(max)
+    }
+  })
+  // A question paragraph of the FAQ: a question mark followed by its answer in the same paragraph.
+  const faqQuestions = (content: string) => content.split('\n\n').filter((b) => /\?\s+\S/.test(b)).length
+  it('holds about 25 questions in the FAQ, the same number in both languages', () => {
+    const [en, pl] = [EN, PL].map((docs) => faqQuestions(byId(docs)['faq-01'].content))
+    expect(pl).toBe(en)
+    expect(en).toBeGreaterThanOrEqual(23)
+    expect(en).toBeLessThanOrEqual(27)
+  })
+  it('totals about 130,000 characters per language', () => {
+    for (const docs of [EN, PL]) {
+      const total = docs.reduce((n, d) => n + d.content.length, 0)
+      expect(total).toBeGreaterThanOrEqual(110_000)
+      expect(total).toBeLessThanOrEqual(150_000)
     }
   })
   it('lists about 30 complaints in the register', () => {

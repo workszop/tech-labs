@@ -64,7 +64,7 @@ Reklamacja – zgłoszenie klienta, że produkt albo dostawa ma wadę, z żądan
 
 Zgłoszenie – każda sprawa klienta wpisana do rejestru reklamacji. Reklamacja jest jednym z rodzajów zgłoszeń.
 
-Zagrożenie bezpieczeństwa żywności – zgłoszenie, przy którym produkt może zaszkodzić zdrowiu. Które zgłoszenia się do nich zalicza, podaje sekcja „Zagrożenie bezpieczeństwa żywności”.
+Zagrożenie bezpieczeństwa żywności – zgłoszenie, przy którym produkt może zaszkodzić zdrowiu. Które zgłoszenia się tu zalicza, podaje sekcja „Zagrożenie bezpieczeństwa żywności”.
 
 Partia – puszki jednego produktu wyprodukowane jednego dnia na jednej linii i oznaczone tym samym kodem partii w formacie RYB-RRMMDD-L.
 
@@ -1683,11 +1683,73 @@ Wersja 3, 1 marca 2026: stan ostrzegawczy przy drganiach od 3 do 4 mm/s, z przeg
     summary: "Mycie linii po zmianie, mycie kwaśne, mycie alergenowe po sosie musztardowym, higiena rąk.",
     content: `Mycie i higiena linii
 
+Metryka dokumentu
+
 Wersja 2, obowiązuje od 1 października 2025. Właścicielem procedury jest dział jakości. Procedura dotyczy linii 1–3, od stołu nadawczego do zamykarki.
+
+Zatwierdzenie i obieg
+
+Wersja 2 zastępuje wersję 1 z 1 marca 2021. Procedurę przygotował dział jakości, a zatwierdził Piotr Zielak, kierownik działu jakości i bezpieczeństwa żywności.
+
+Obowiązuje wersja z systemu dokumentów. Wydruk procedury wisi przy każdej linii, obok karty mycia M-2.
+
+Cel i zakres
+
+Procedura ma zapewnić, że linia rusza czysta i zdezynfekowana, a resztki wyrobu z alergenem nie przechodzą na następny wyrób.
+
+Poza myciem linii obejmuje sprawdzanie skuteczności mycia, środki myjące i higienę pracowników na hali. Nie obejmuje retort i wody chłodzącej (procedura „Sterylizacja w retorcie”) ani obsługi technicznej zamykarki (procedura „Konserwacja zamykarki”).
+
+Definicje
+
+Mycie – usunięcie resztek produktu i brudu z powierzchni wodą i środkiem myjącym. Dezynfekcja – zniszczenie drobnoustrojów na umytej powierzchni środkiem dezynfekującym.
+
+Powierzchnia kontaktu z żywnością – każda powierzchnia, której dotyka ryba, olej, sos albo wnętrze otwartej puszki: stoły, taśmy, dozowniki, prowadnice i tor puszek w zamykarce.
+
+Test paskowy na białko – szybki test, który zmianą koloru pokazuje, czy na przetartej nim powierzchni zostały resztki białka. Wymaz – próbka pobrana z powierzchni jałowym wacikiem i badana w laboratorium na obecność drobnoustrojów.
+
+Zespół mycia – pracownicy zmiany przeszkoleni przez dział jakości i wpisani na listę osób, które mogą myć linię. Rejestr mycia linii – zeszyt przy każdej linii, w którym zapisuje się każde mycie i jego sprawdzenie.
+
+Odpowiedzialność
+
+Zespół mycia myje i dezynfekuje linię według karty mycia M-2, rozbiera i myje dozowniki i wpisuje każde mycie do rejestru mycia linii.
+
+Operator zamykarki przygotowuje zamykarkę do mycia według instrukcji stanowiskowej.
+
+Brygadzista ocenia czystość po myciu, podpisuje wpis w rejestrze mycia linii i dopiero wtedy oddaje linię do produkcji.
+
+Kontroler jakości wykonuje test paskowy po myciu alergenowym, wpisuje zgodę na uruchomienie linii po takim myciu i raz w tygodniu sprawdza stężenia roztworów.
+
+Dział jakości pobiera wymazy, zatwierdza środki myjące i kartę mycia M-2, prowadzi wykaz alergenów i szkoli zespół mycia. Utrzymanie ruchu dba o sprawność stacji dozowania środków myjących.
+
+Mycie po zmianie
 
 Linię myje się po każdej zmianie w czterech krokach: spłukanie wodą, piana alkaliczna na 10 minut, drugie spłukanie i dezynfekcja. Dozowniki oleju i sosu rozbiera się i myje ręcznie.
 
+Mycie po zmianie krok po kroku
+
+1. Przygotowanie. Operatorzy zdejmują z linii puszki i wieczka. Zespół mycia zbiera resztki ryby na sucho, zanim użyje wody, i wrzuca je do pojemników na odpad pochodzenia zwierzęcego.
+
+2. Mycie w czterech krokach z sekcji „Mycie po zmianie”. Stężenia środków podaje karta mycia M-2. Linię myje się odcinkami, żeby piana nie zaschła na powierzchni.
+
+3. Dozowniki. Części rozebranych dozowników oleju i sosu myje się ręcznie w zlewie do części, płucze i odkłada na stojak do wyschnięcia. Zespół mycia składa dozowniki przed następną zmianą.
+
+4. Podłoga. Podłogę pod linią i kratki ściekowe myje się na końcu, żeby woda z podłogi nie opryskała umytych powierzchni.
+
+5. Zapis. Zespół mycia wpisuje mycie do rejestru mycia linii: datę, zmianę, rodzaj mycia, użyte środki i godzinę zakończenia. Potem linię ocenia brygadzista (sekcja „Ocena czystości”).
+
+Mycie kwaśne
+
 Raz w tygodniu, w sobotę, wykonuje się mycie kwaśne, które usuwa kamień. Tego dnia nie planuje się produkcji na trzeciej zmianie.
+
+Mycie kwaśne w praktyce
+
+Mycie kwaśne wykonuje się po zwykłym myciu po drugiej zmianie: środek kwaśny, spłukanie wodą i dezynfekcja.
+
+Środków kwaśnych nie łączy się ze środkami alkalicznymi ani chlorowymi, bo mogą wydzielić trujący gaz. Między nimi linię zawsze spłukuje się wodą.
+
+Gdy w sobotę linia w ogóle nie pracuje, mycie kwaśne wykonuje się po ostatniej zmianie tygodnia. W rejestrze mycia linii wpisuje się je jako „mycie kwaśne”.
+
+Mycie alergenowe
 
 Po produkcji szprota w sosie musztardowym obowiązuje mycie alergenowe, bo gorczyca jest alergenem. Zwykłe mycie po zmianie wtedy nie wystarcza.
 
@@ -1695,11 +1757,103 @@ Linię spłukuje się w tym trybie wodą o temperaturze 60°C przez 25 minut i m
 
 Skuteczność mycia alergenowego potwierdza test paskowy na obecność białka. Wynik dodatni oznacza powtórzenie mycia, a linii nie wolno uruchamiać „na próbę”.
 
+Alergeny w zakładzie
+
+Wykaz alergenów prowadzi dział jakości na podstawie specyfikacji wyrobów. Ryba jest w każdym wyrobie, więc nie wymaga mycia alergenowego. Jedynym innym alergenem w obecnym wykazie jest gorczyca. Wyrób z nowym alergenem nie rusza, dopóki dział jakości nie dopisze go do wykazu i nie ustali dla niego mycia alergenowego.
+
+Szprota w sosie musztardowym planuje się na ostatnią część zmiany, tak żeby mycie alergenowe wypadło zamiast zwykłego mycia po tej zmianie. Pojemniki i narzędzia do sosu musztardowego są oznaczone na żółto.
+
+Mycie alergenowe krok po kroku
+
+1. Zespół mycia opróżnia zbiornik i dozownik sosu, a resztki sosu musztardowego wyrzuca do pojemnika na odpad. Dozownik sosu rozbiera się zawsze, także gdy wygląda na czysty.
+
+2. Linię spłukuje się i myje pianą w trybie z sekcji „Mycie alergenowe”, a potem dezynfekuje, tak jak po zwykłym myciu.
+
+3. Kontroler jakości wykonuje test paskowy na białko w punktach wskazanych na karcie mycia M-2, zawsze na dyszy dozownika sosu i na torze puszek przed zamykarką. Wynik każdego punktu wpisuje do rejestru mycia linii.
+
+4. Wynik ujemny we wszystkich punktach: kontroler jakości wpisuje do rejestru zgodę na uruchomienie linii, z godziną i podpisem. Bez tego wpisu brygadzista nie oddaje linii do produkcji.
+
+5. Wynik dodatni: mycie powtarza się według sekcji „Mycie alergenowe”. Drugi dodatni wynik z rzędu kontroler jakości zgłasza kierownikowi działu jakości, który ustala dalsze kroki.
+
+Jeżeli wyrób bez gorczycy zapakowano bez wpisanej zgody kontrolera jakości, te puszki wstrzymuje się według procedury „Wstrzymanie i zwolnienie partii”. O dalszym postępowaniu decyduje kierownik działu jakości.
+
+Ocena czystości
+
 Czystość po zwykłym myciu ocenia brygadzista wzrokowo. Dwa razy w tygodniu dział jakości pobiera wymazy z 5 punktów linii.
+
+Ocena wzrokowa w praktyce
+
+Brygadzista ogląda powierzchnie kontaktu z żywnością. Linia jest czysta, gdy nie ma na niej resztek ryby, oleju ani sosu, śladów piany, osadu ani stojącej wody.
+
+Miejsce, które nie spełnia tych warunków, zespół mycia myje ponownie, a brygadzista ocenia je jeszcze raz. Wynik oceny brygadzista wpisuje do rejestru mycia linii i podpisuje.
+
+Wymazy
+
+Wymazy pobiera kontroler jakości po myciu i dezynfekcji, przed rozpoczęciem produkcji. Pięć stałych punktów to taśma stołu nadawczego, dysza dozownika oleju, dysza dozownika sosu, prowadnice przed zamykarką i tor puszek w zamykarce.
+
+Wymazy bada laboratorium zewnętrzne. Dopuszczalne wyniki podaje plan wymazów działu jakości, a wynik przychodzi zwykle po kilku dniach.
+
+Po wyniku powyżej dopuszczalnego dział jakości sprawdza sposób mycia tego punktu i po najbliższym myciu pobiera z niego ponowny wymaz. Dwa takie wyniki z rzędu w tym samym punkcie oznaczają działanie naprawcze, które ustala kierownik działu jakości.
+
+Stężenia roztworów
+
+Raz w tygodniu kontroler jakości sprawdza stężenia roztworów zestawem testowym dostawcy środka i wpisuje wynik do rejestru mycia linii. Stężenie poza zakresem z karty M-2 zgłasza utrzymaniu ruchu, które reguluje stację dozowania. Do tego czasu zespół mycia przygotowuje roztwór ręcznie.
+
+Higiena rąk
 
 Pracownik myje i dezynfekuje ręce przy każdym wejściu na halę oraz po każdej przerwie. Rękawice zmienia się co 2 godziny albo od razu po uszkodzeniu.
 
-Środki myjące przechowuje się w zamkniętej szafie poza halą produkcyjną. Stężenia roztworów podaje karta mycia M-2, która wisi przy każdej linii.`,
+Odzież i zachowanie na hali
+
+Na halę wchodzi się tylko przez śluzę higieniczną, w której są umywalki, dozowniki środka do dezynfekcji rąk i myjka do obuwia. Rękawice zakłada się dopiero po umyciu i dezynfekcji rąk, a przy wyjściu z hali wyrzuca do pojemnika w śluzie.
+
+Na hali obowiązuje czysta odzież robocza, którą wydaje i pierze zakład, czepek zakrywający wszystkie włosy, a przy zaroście także osłona na brodę. Zegarek i całą biżuterię, także obrączkę, zostawia się w szafce. Odzieży roboczej nie nosi się poza zakładem.
+
+Na hali nie je się, nie pije i nie żuje gumy. Palić wolno tylko w wyznaczonym miejscu na zewnątrz budynku, po zdjęciu fartucha i czepka.
+
+Z tych zasad dział jakości szkoli każdego pracownika hali przy przyjęciu do pracy, a potem raz w roku.
+
+Zdrowie pracowników
+
+Każdy pracownik produkcji ma aktualne orzeczenie lekarskie do celów sanitarno-epidemiologicznych. Bez ważnego orzeczenia pracownik nie wchodzi na halę.
+
+Biegunkę, wymioty, gorączkę, zakażenie skóry na dłoniach albo przedramionach i katar zgłasza się brygadziście przed wejściem na halę, a gdy objawy zaczęły się w domu, telefonicznie przed przyjściem do pracy. Brygadzista razem z kontrolerem jakości decyduje, czy pracownik może pracować i na którym stanowisku.
+
+Po biegunce albo wymiotach pracownik wraca do pracy przy otwartym produkcie najwcześniej 48 godzin po ustąpieniu objawów.
+
+Skaleczenie zakleja się niebieskim plastrem z apteczki w śluzie, a na dłoń zakłada rękawicę. Pracownika z raną na dłoni brygadzista kieruje do pracy bez kontaktu z otwartym produktem, zwykle do pakowania kartonów.
+
+Środki myjące
+
+Środki myjące przechowuje się w zamkniętej szafie poza halą produkcyjną. Stężenia roztworów podaje karta mycia M-2, która wisi przy każdej linii.
+
+Środki myjące w praktyce
+
+Na linii używa się tylko środków zatwierdzonych przez dział jakości do powierzchni kontaktu z żywnością. Ich karty charakterystyki leżą przy szafie.
+
+Klucz do szafy ma brygadzista zmiany. Środki przelewa się tylko do opisanych pojemników z nazwą środka, nigdy do butelek po napojach ani do pojemników na żywność.
+
+Kartę mycia M-2 zmienia tylko dział jakości. Przy linii wisi zawsze wydanie zgodne z systemem dokumentów.
+
+Zapisy i okres przechowywania
+
+Rejestry mycia linii, wyniki wymazów, listę zespołu mycia i listy obecności ze szkoleń przechowuje dział jakości przez 4 lata.
+
+Dokumenty powiązane
+
+„Wstrzymanie i zwolnienie partii”: puszki zapakowane po myciu alergenowym bez zgody kontrolera jakości.
+
+„Etykietowanie i kod partii”: alergeny na etykiecie i specyfikacja wyrobu.
+
+„Instrukcja stanowiskowa: operator zamykarki, linia 2”: przygotowanie zamykarki do mycia.
+
+Zapisy: rejestr mycia linii, karta mycia M-2, plan wymazów, wykaz alergenów, lista zespołu mycia.
+
+Historia zmian
+
+Wersja 1, 1 marca 2021: pierwsze wydanie. Mycie po zmianie w czterech krokach, mycie kwaśne raz w miesiącu, po sosie musztardowym dwa zwykłe mycia z rzędu i ocena wzrokowa. Wymazy raz w tygodniu z 3 punktów, rękawice zmieniane co 4 godziny.
+
+Wersja 2, 1 października 2025: mycie kwaśne co tydzień, w sobotę. Mycie alergenowe po sosie musztardowym w osobnej sekcji, z testem paskowym na białko. Wymazy dwa razy w tygodniu z 5 punktów, rękawice zmieniane co 2 godziny, karta mycia M-2 przy każdej linii.`,
   },
   {
     id: "proces-08",
@@ -1712,23 +1866,173 @@ Pracownik myje i dezynfekuje ręce przy każdym wejściu na halę oraz po każde
     summary: "Przyjęcie ryby świeżej i mrożonej, histamina, dokumenty dostawy, kontrola puszek i wieczek.",
     content: `Przyjęcie surowca i opakowań
 
+Metryka dokumentu
+
 Wersja 3, obowiązuje od 1 maja 2026. Właścicielem procedury jest dział jakości. Procedura dotyczy dostaw ryb, oleju, pustych puszek i wieczek.
+
+Zatwierdzenie i obieg
+
+Wersja 3 zastępuje wersję 2 z 1 marca 2023. Procedurę przygotował dział jakości razem z działem zaopatrzenia, a zatwierdził Piotr Zielak, kierownik działu jakości i bezpieczeństwa żywności.
+
+Obowiązuje wersja z systemu dokumentów. Wydruki wiszą przy rampie przyjęć surowca i w magazynie opakowań.
+
+Cel i zakres
+
+Procedura ma zapewnić, że do produkcji trafia tylko surowiec bezpieczny i o znanym pochodzeniu, a każdą dostawę da się powiązać z partiami wyrobu. Sterylizacja nie naprawi złego surowca.
+
+Obejmuje przyjęcie od przyjazdu samochodu do wydania surowca na produkcję. Nie obejmuje składników sosów, takich jak koncentrat pomidorowy, musztarda i przyprawy, które przyjmuje się według specyfikacji zakupowych działu jakości, ani etykiet (procedura „Etykietowanie i kod partii”).
+
+Definicje
+
+Dostawa – towar jednego dostawcy przywieziony jednym samochodem na jednym dokumencie dostawcy. Numer dostawy – numer dokumentu przyjęcia PZ, który nadaje system magazynowy, w formacie PZ/RRRR/MM/NNNN, na przykład PZ/2026/05/0142.
+
+Temperatura w mięsie – temperatura mierzona sondą termometru wbitą w grzbiet ryby albo w nawiercony otwór bloku, a nie na powierzchni.
+
+Histamina – związek, który powstaje w mięsie ryby z rozkładu białka przez bakterie, gdy ryba jest za ciepła. Może wywołać zatrucie i nie rozkłada się podczas sterylizacji.
+
+Handlowy dokument identyfikacyjny – dokument dostawcy, który podaje gatunek i pochodzenie ryby oraz numer statku albo zakładu.
+
+Odpowiedzialność
+
+Magazynier przyjmuje dostawę w systemie magazynowym, sprawdza ilość i stan opakowań, oznacza surowiec, składuje go i wydaje na produkcję.
+
+Kontroler jakości sprawdza samochód, temperaturę, dokumenty i wygląd surowca, pobiera próbki, decyduje o przyjęciu albo odrzuceniu dostawy według tej procedury i podpisuje protokół przyjęcia dostawy.
+
+Laboratorium Rybex bada próbki na histaminę. Kierownik działu jakości rozstrzyga sprawy, których ta procedura nie rozstrzyga, i zatwierdza każdego nowego dostawcę.
+
+Dział zaopatrzenia prowadzi listę zatwierdzonych dostawców i zgłasza dostawcom odrzucone dostawy. Kierownik zmiany planuje przerób surowca w terminie.
+
+Przebieg przyjęcia krok po kroku
+
+1. Przyjazd. Magazynier sprawdza, czy dostawca jest na liście zatwierdzonych dostawców i czy dostawę zamówiono. Dostawy od dostawcy spoza listy się nie przyjmuje.
+
+2. Samochód i temperatura. Przy dostawie ryb kontroler jakości sprawdza samochód (sekcja „Samochód”) i mierzy temperaturę według sekcji „Ryba świeża” albo „Ryba mrożona”.
+
+3. Dokumenty, wygląd i próbki. Kontroler jakości sprawdza dokumenty, ocenia wygląd i zapach ryby i pobiera próbkę do badania histaminy. Opakowania i olej sprawdza według sekcji „Kontrola puszek i wieczek w praktyce” i „Olej”.
+
+4. Rozładunek. Magazynier waży surowiec, porównuje ilość z dokumentem dostawcy, nadaje numer dostawy, oznacza surowiec i odstawia go na miejsce składowania.
+
+5. Decyzja. Kontroler jakości wpisuje wyniki i decyzję do protokołu przyjęcia dostawy i podpisuje go.
+
+Przyjęcie ryb
 
 Każdą dostawę ryb przyjmuje magazynier razem z kontrolerem jakości. Bez kontrolera rozładunek się nie zaczyna, nawet gdy kierowca się spieszy.
 
+Samochód
+
+Rybę przywozi się czystym samochodem chłodnią, bez obcego zapachu. Przy rybie mrożonej kontroler jakości sprawdza też wydruk z rejestratora temperatury samochodu z całej drogi.
+
+Brudny samochód albo przerwę w chłodzeniu na wydruku kontroler jakości wpisuje do protokołu, a o przyjęciu dostawy decyduje kierownik działu jakości.
+
+Ryba świeża
+
 Ryba świeża, przywożona w lodzie, musi mieć przy przyjęciu temperaturę od 0 do 2°C mierzoną w mięsie. Dostawę cieplejszą niż 4°C odsyła się bez rozładunku.
+
+Pomiar i ocena ryby świeżej
+
+Kontroler jakości mierzy temperaturę w mięsie kilku ryb ze skrzynek z przodu, ze środka i z tyłu ładunku. Do protokołu wpisuje najwyższy odczyt.
+
+Gdy najwyższy odczyt jest wyższy niż 2°C, ale nie wyższy niż 4°C, dostawę przyjmuje się warunkowo. Rybę od razu dolodowuje się i przerabia w pierwszej kolejności, w protokole wpisuje się „przyjęcie warunkowe”, a dział zaopatrzenia zgłasza to dostawcy.
+
+Kontroler jakości ocenia też oczy, skrzela, jędrność mięsa i zapach ryby oraz szuka widocznych pasożytów. Zapach rozkładu albo miękkie, rozpadające się mięso oznacza odrzucenie dostawy. W przypadkach wątpliwych decyduje kierownik działu jakości.
+
+Ryba mrożona
 
 Ryba mrożona jest dostarczana w blokach po 10 kg. Obowiązuje dla niej inna granica i inny sposób pomiaru niż dla ryby z lodu.
 
 Przy przyjęciu bloki muszą mieć temperaturę nie wyższą niż −18°C, mierzoną sondą w nawierconym otworze. Dopuszcza się −15°C, jeśli trwało to krócej niż pół godziny podczas rozładunku.
 
+Pomiar ryby mrożonej i rozładunek
+
+Kontroler jakości mierzy temperaturę bloków z przodu, ze środka i z tyłu ładunku i zapisuje godzinę rozpoczęcia rozładunku. O przyjęciu bloków z oznakami rozmrożenia, na przykład zlepionych, decyduje kierownik działu jakości.
+
+Odczyt cieplejszy niż −15°C oznacza odrzucenie dostawy. Dostawę odrzuca się też wtedy, gdy odczyt cieplejszy niż −18°C utrzymuje się dłużej niż pół godziny rozładunku.
+
+Rybę mrożoną rozładowuje się bez przerw, prosto do mroźni surowca. Palet nie zostawia się na rampie.
+
+Histamina
+
 Z każdej dostawy ryb pobiera się próbkę 9 sztuk do badania histaminy. Wynik powyżej 100 mg/kg oznacza odrzucenie całej dostawy.
+
+Pobranie i badanie próbki
+
+Kontroler jakości pobiera ryby do próbki z różnych skrzynek albo bloków dostawy, opisuje próbkę numerem dostawy i przekazuje ją do laboratorium Rybex, które bada ją tego samego dnia szybkim testem.
+
+Do czasu wyniku dostawa stoi w chłodni albo w mroźni surowca z etykietą „CZEKA NA WYNIK” i nie trafia na produkcję. Wynik w normie kontroler jakości wpisuje do protokołu i zdejmuje etykietę.
+
+Gdy wynik szybkiego testu budzi wątpliwości albo dostawca go kwestionuje, kierownik działu jakości zleca badanie w laboratorium zewnętrznym. Dostawa czeka na jego wynik.
+
+Dokumenty dostawy
 
 Sprawdza się też dokumenty: handlowy dokument identyfikacyjny, numer statku lub zakładu oraz datę połowu. Dostawy bez daty połowu się nie przyjmuje.
 
+Braki w dokumentach
+
+Gdy brakuje handlowego dokumentu identyfikacyjnego albo numeru statku lub zakładu, kontroler jakości zgłasza to kierownikowi działu jakości, który decyduje, czy dostawę przyjąć. Do czasu decyzji rozładunek się nie zaczyna.
+
+Puste puszki i wieczka
+
 Puste puszki i wieczka kontroluje się wyrywkowo, po 50 sztuk z każdej palety. Paleta, na której w próbce jest więcej niż 2 wgniecione puszki, wraca do dostawcy.
 
-Przyjęty surowiec dostaje etykietę z datą przyjęcia i numerem dostawy. Rybę świeżą trzeba przerobić w ciągu 18 godzin, a rozmrożoną w ciągu 12 godzin.`,
+Kontrola puszek i wieczek w praktyce
+
+Puste puszki i wieczka sprawdza kontroler jakości w magazynie opakowań. Opakowań bez aktualnej deklaracji zgodności dostawcy z przepisami o materiałach do kontaktu z żywnością się nie przyjmuje.
+
+Wadliwe sztuki z próbki wyrzuca się, także gdy paletę przyjęto. Przy rdzy, brudzie albo rozdartej folii kontroler jakości ogląda całą paletę i decyduje, czy wraca do dostawcy.
+
+Szwu przy przyjęciu się nie mierzy, bo puszki są puste; wymiary szwu kontroluje się po zamknięciu puszki według procedury „Kontrola szwu puszki”.
+
+Olej
+
+Olej przyjmuje się w beczkach albo kontenerach z plombą dostawcy. Kontroler jakości sprawdza plombę i opakowanie, ocenia kolor i zapach oleju i porównuje numer partii ze świadectwem jakości dostawcy.
+
+Olej bez świadectwa jakości zostaje w magazynie z etykietą „CZEKA NA DOKUMENTY” i nie trafia na produkcję, dopóki świadectwo nie przyjdzie. Olej z naruszoną plombą albo obcym zapachem wraca do dostawcy.
+
+Oznaczenie i czas przerobu
+
+Przyjęty surowiec dostaje etykietę z datą przyjęcia i numerem dostawy. Rybę świeżą trzeba przerobić w ciągu 18 godzin, a rozmrożoną w ciągu 12 godzin.
+
+Składowanie i wydawanie na produkcję
+
+Rybę świeżą składuje się w lodzie w chłodni surowca, a lód uzupełnia się co najmniej raz na zmianę. Rybę mrożoną składuje się w mroźni surowca, puszki i wieczka w magazynie opakowań, a olej w magazynie surowców, zawsze na paletach.
+
+Magazynier wydaje surowiec i opakowania na produkcję w systemie magazynowym, z numerem dostawy, linią i datą produkcji, najpierw z najstarszej dostawy. Tak numer dostawy łączy się z kodem partii (procedura „Etykietowanie i kod partii”, sekcja „Identyfikowalność”).
+
+Czas przerobu w praktyce
+
+Czas przerobu ryby świeżej liczy się od godziny przyjęcia, którą wpisuje się na etykiecie i w protokole. Czas przerobu ryby rozmrożonej liczy się od godziny zakończenia rozmrażania, wpisanej na etykiecie.
+
+Ryby, której nie przerobiono w tym czasie, nie używa się do produkcji. Kontroler jakości oznacza ją etykietą „NIE UŻYWAĆ” i wpisuje to do protokołu dostawy. Rybę odbiera firma uprawniona do odbioru odpadów pochodzenia zwierzęcego.
+
+Odrzucenie dostawy
+
+Odrzucenie kontroler jakości opisuje w protokole odrzucenia z powodem i odczytami. Protokół podpisuje też kierowca, a dział zaopatrzenia wysyła kopię dostawcy tego samego dnia.
+
+Dostawy odrzuconej przed rozładunkiem się nie rozładowuje. Surowiec odrzucony po rozładunku, na przykład po wyniku histaminy, stoi na wydzielonym miejscu z etykietą „ODRZUCONE”, dopóki nie odbierze go dostawca albo firma utylizacyjna.
+
+Zapisy i okres przechowywania
+
+Protokół przyjęcia dostawy prowadzi się w systemie magazynowym: numer dostawy, data i godzina, dostawca, samochód, odczyty, ocena ryby, dokumenty, wynik histaminy, decyzja i podpisy.
+
+Protokoły przyjęcia i odrzucenia z kopiami dokumentów dostawców, wyniki badań histaminy, świadectwa jakości oleju i deklaracje zgodności opakowań przechowuje dział jakości przez 4 lata.
+
+Dokumenty powiązane
+
+„Etykietowanie i kod partii”: numer dostawy w identyfikowalności partii, kontrola etykiet.
+
+„Kontrola szwu puszki”: kontrola szwu po zamknięciu puszki.
+
+„Wstrzymanie i zwolnienie partii”: wyrób gotowy, co do którego są wątpliwości. Surowiec przy przyjęciu czeka na decyzję według tej procedury.
+
+Zapisy: protokół przyjęcia dostawy, protokół odrzucenia, wyniki badań histaminy, lista zatwierdzonych dostawców.
+
+Historia zmian
+
+Wersja 1, 15 maja 2019: pierwsze wydanie. Rybę świeżą przyjmowano do 4°C, histaminę badano w co piątej dostawie.
+
+Wersja 2, 1 marca 2023: badanie histaminy w każdej dostawie, na próbce 9 ryb, odrzucenie powyżej 100 mg/kg. Kontrola pustych puszek i wieczek po 50 sztuk z palety. Ryba świeża przerabiana w ciągu 24 godzin.
+
+Wersja 3, 1 maja 2026: ryba świeża od 0 do 2°C w mięsie, z przyjęciem warunkowym do 4°C. Dopuszczenie −15°C, jeśli trwało krócej niż pół godziny podczas rozładunku. Dostawy bez daty połowu się nie przyjmuje. Ryba świeża przerabiana w ciągu 18 godzin zamiast 24 godzin. Nowa sekcja o oleju.`,
   },
   {
     id: "faq-01",
@@ -1743,6 +2047,8 @@ Przyjęty surowiec dostaje etykietę z datą przyjęcia i numerem dostawy. Rybę
 
 Pytania zebrał dział jakości, ostatnia aktualizacja 10 września 2026. Pochodzą ze szkoleń stanowiskowych i ze skrzynki przy szatni. Odpowiedzi są skrótem, a w razie różnic obowiązuje procedura.
 
+Na linii
+
 Czy autoklaw i retorta to to samo? Tak, „autoklaw” to potoczna nazwa retorty. Nastawy podaje procedura „Sterylizacja w retorcie”: dla puszek 170 g jest to 121°C przez 40 minut.
 
 Co to jest „dekiel”? W procedurach dekiel nazywa się wieczkiem. Wieczka nakłada zamykarka, a wymiary szwu, który łączy wieczko z puszką, opisuje procedura „Kontrola szwu puszki”.
@@ -1755,11 +2061,61 @@ Kto może zatrzymać linię? Każdy pracownik, który widzi zagrożenie dla ludz
 
 Co zrobić, gdy drukarka kodów przestaje drukować w środku zmiany? Zatrzymać podawanie puszek i wezwać brygadzistę. Puszki bez kodu odkłada się osobno i znakuje według procedury „Etykietowanie i kod partii”.
 
+Szew i zamykarka
+
+Na starej karcie było „co 60 minut”, a brygadzista mówi „co 30”. Jak jest? Co 30 minut. Od 1 września 2026 obowiązuje wersja 3 procedury „Kontrola szwu puszki”, a wersja 2, z kontrolą co 60 minut, jest archiwalna. Co się zmieniło, opisuje „Komunikat 7/2026: zmiana procedury kontroli szwu”.
+
+Wskaźnik drgań na zamykarce pokazuje 3,5 mm/s. Mam ją zatrzymać? Nie, to stan ostrzegawczy. Zgłoś go brygadziście i kontroluj szew co 15 minut, a utrzymanie ruchu zrobi przegląd w ciągu 48 godzin. Zamykarkę zatrzymujesz dopiero powyżej 4 mm/s. Szczegóły podaje procedura „Konserwacja zamykarki”.
+
+Partie i sterylizacja
+
+Widzę na palecie w magazynie coś podejrzanego. Mogę wstrzymać partię, czy to sprawa kierownika? Możesz. Wystarczy zgłosić to brygadziście, bez pewności i bez zgody przełożonego. W ciągu 2 godzin od zgłoszenia partia dostaje w systemie status „WSTRZYMANA”, a jej palety trafiają do strefy K. Opisuje to procedura „Wstrzymanie i zwolnienie partii”.
+
+Kto może zwolnić wstrzymaną partię? Tylko kierownik działu jakości albo jego zastępca, na formularzu F-12 „Decyzja o partii”. Podpis brygadzisty ani kierownika zmiany nie wystarcza. Tak mówi procedura „Wstrzymanie i zwolnienie partii”.
+
+Po retorcie widzę wybrzuszoną puszkę. Mogę ją otworzyć i zobaczyć, co jest w środku? Nie. Wybrzuszonej puszki nie otwiera się na hali: włóż ją do szczelnego worka, opisz kodem partii i miejscem znalezienia i oddaj do laboratorium. Przy wybrzuszonej puszce partię wstrzymuje się zawsze, nawet przy jednej sztuce (procedura „Wstrzymanie i zwolnienie partii”).
+
+Puszki po retorcie wyglądają na suche. Możemy je już etykietować? Nie wcześniej niż po 6 godzinach w strefie suszenia i dopiero wtedy, gdy kontroler jakości podpisze kartę partii. Do tego czasu nie dotyka się ich gołymi rękami. Zasady podaje procedura „Sterylizacja w retorcie”.
+
+Mycie linii i przyjęcie surowca
+
+Po szprocie w sosie musztardowym pakujemy szprota w oleju. Wystarczy zwykłe mycie po zmianie? Nie. Gorczyca jest alergenem, więc obowiązuje mycie alergenowe z testem paskowym na białko, a linia rusza dopiero po zgodzie kontrolera jakości wpisanej do rejestru mycia linii. Czas i temperaturę wody podaje procedura „Mycie i higiena linii”.
+
+Kierowca z rybą się spieszy i chce rozładować, zanim przyjdzie kontroler jakości. Możemy zacząć? Nie. Bez kontrolera jakości rozładunek się nie zaczyna, bo najpierw trzeba zmierzyć temperaturę ryby i sprawdzić dokumenty. Tak mówi procedura „Przyjęcie surowca i opakowań”.
+
+Ile mamy czasu na przerobienie świeżej ryby? 18 godzin od przyjęcia, a ryby rozmrożonej 12 godzin od zakończenia rozmrażania. Ryby, której nie przerobiono w tym czasie, nie używa się do produkcji (procedura „Przyjęcie surowca i opakowań”).
+
+Sprawy pracownicze
+
 Czy mogę wynieść puszkę z hali do domu? Nie, także puszkę uszkodzoną. Wyroby dla pracowników sprzedaje sklepik zakładowy w piątki.
 
 Gdzie zgłosić pomysł na usprawnienie albo błąd w procedurze? Na formularzu F-20 u brygadzisty albo mailem do działu jakości. Odpowiedź przychodzi w ciągu 10 dni roboczych.
 
-Mam katar albo skaleczoną rękę, czy mogę pracować przy otwartym produkcie? Zgłoś to brygadziście przed wejściem na halę. Z raną na dłoni pracuje się tylko w opatrunku i rękawicy, zwykle przy pakowaniu kartonów.`,
+Szkolenia i wersje procedur
+
+Byłem na urlopie, kiedy szkolono z nowej kontroli szwu. Mogę od razu stanąć przy zamykarce? Nie samodzielnie. Szkolenie przechodzisz na pierwszej zmianie po powrocie, zanim sam obsłużysz zamykarkę. Tak zapowiada „Komunikat 7/2026: zmiana procedury kontroli szwu”.
+
+Przy maszynie wisi wydruk procedury, a w systemie jest nowsza wersja. Którą stosować? Tę z systemu dokumentów. Tak mówią same procedury, na przykład „Kontrola szwu puszki”.
+
+Zdrowie i higiena osobista
+
+Mam katar albo skaleczoną rękę, czy mogę pracować przy otwartym produkcie? Zgłoś to brygadziście przed wejściem na halę. Z raną na dłoni pracuje się tylko w opatrunku i rękawicy, zwykle przy pakowaniu kartonów.
+
+Higiena na hali
+
+Co ile trzeba zmieniać rękawice? Co 2 godziny albo od razu, gdy się uszkodzą. Przy wyjściu z hali wyrzucasz je w śluzie, a nowe zakładasz po umyciu i dezynfekcji rąk. Zasady są w procedurze „Mycie i higiena linii”.
+
+Czy obrączkę też muszę zdejmować? Tak. Zegarek i całą biżuterię, także obrączkę, zostawia się w szafce (procedura „Mycie i higiena linii”).
+
+Od wczoraj mam biegunkę, dziś jest już lepiej. Mogę przyjść do pracy przy rybie? Zadzwoń do brygadzisty przed przyjściem. Do pracy przy otwartym produkcie wracasz najwcześniej 48 godzin po ustąpieniu objawów, a o stanowisku decyduje brygadzista z kontrolerem jakości. Zasady podaje procedura „Mycie i higiena linii”.
+
+Reklamacje klientów
+
+Sąsiad kupił naszego szprota i mówi, że puszka jest wybrzuszona. Co mam mu powiedzieć? Żeby nie wyrzucał puszki i nie jadł zawartości, tylko zgłosił reklamację do obsługi reklamacji: mailem albo telefonicznie w dni robocze w godzinach 8:00–16:00. Wybrzuszonej puszki nie wysyła się kurierem, jej odbiór uzgadnia dział jakości. Zasady są w procedurze „Obsługa reklamacji”.
+
+Klient handlowy zadzwonił z reklamacją na mój telefon i chce zwrotu pieniędzy. Mogę mu to obiecać? Nie. Klient handlowy nie dostaje zwrotu pieniędzy, tylko notę uznaniową albo fakturę korygującą, i to po rozpatrzeniu reklamacji. Przekaż sprawę obsłudze reklamacji, która rejestruje ją tego samego dnia roboczego (procedura „Obsługa reklamacji”).
+
+Czy reklamacja klienta może zatrzymać partię, którą mamy jeszcze w magazynie? Tak. Zgłoszenie o możliwym zagrożeniu, na przykład o wybrzuszonej puszce, obsługa reklamacji przekazuje do działu jakości w ciągu 24 godzin. Dział jakości decyduje, czy partię wstrzymać, a przy wybrzuszonej puszce wstrzymuje ją zawsze. Opisują to procedury „Obsługa reklamacji” i „Wstrzymanie i zwolnienie partii”.`,
   },
 ]
 
