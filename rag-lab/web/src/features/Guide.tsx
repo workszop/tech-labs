@@ -98,7 +98,7 @@ const STEPS: Record<GuideStepId, GuideStep> = {
   tests: {
     icon: <FlaskConical />,
     // One full run, by the same definition the benchmark screens use.
-    done: (s) => hasFullRun(s.bench.runs),
+    done: (s) => hasFullRun(s.bench.runs, s),
     topic: 'failures',
   },
   log: {

@@ -545,6 +545,23 @@ describe('a full run (guide step 6)', () => {
     await runBenchmark()
     expect(hasFullRun(getState().bench.runs)).toBe(true)
   })
+  it('a stored run of an earlier version, full of the 4 cases active then, is not full today', async () => {
+    await runBenchmark()
+    const run = getState().bench.runs.at(-1)!
+    const four = run.caseIds.slice(0, 4)
+    const old = { ...run, id: 'old-run', caseIds: four, totalActive: 4, results: run.results.filter((r) => four.includes(r.caseId)) }
+    setState((s) => ({ bench: { ...s.bench, runs: [old] } }))
+    expect(hasFullRun(getState().bench.runs)).toBe(false)
+  })
+  it('stays full when a case is switched off after the run, and is not full once a case is added after it', async () => {
+    await runBenchmark()
+    toggleCase('b-ordinary-1', false)
+    expect(hasFullRun(getState().bench.runs)).toBe(true)
+    toggleCase('b-ordinary-1', true)
+    await saveCase({ kind: 'ordinary', question: 'Nowe pytanie?', expectedDocIds: ['proces-04'], expectedAnswer: '14 dni.', keyFacts: [['14 dni']], mustNotContain: [] })
+    expect(hasFullRun(getState().bench.runs)).toBe(false)
+    await deleteCase(getState().bench.customCases.at(-1)!.id)
+  })
 })
 
 describe('ticked cases', () => {

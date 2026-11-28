@@ -317,11 +317,19 @@ export function setTicked(id: string, on: boolean): void {
 }
 
 /**
- * Has any run asked every active case to the end? The same "full" the screens use (scoreRun): every
- * active case planned and finished; a case in error makes the run partial even when it ended 'done'.
+ * Has any run asked every case active now to the end (guide step 6)? A run counts when it is full by the
+ * rule the screens use (scoreRun: every case active at its start planned and finished; a case in error makes
+ * it partial even when it ended 'done') and it finished every case that is active now. So switching a case
+ * off after a full run keeps it full, while a stored run of an earlier version (4 cases) or a run from before
+ * a case was added or switched back on does not count.
  */
-export function hasFullRun(runs: BenchmarkRun[]): boolean {
-  return runs.some((r) => r.status === 'done' && scoreRun(r.results, () => 'ordinary', r.caseIds.length, r.totalActive).full)
+export function hasFullRun(runs: BenchmarkRun[], s: AppState = getState()): boolean {
+  const active = activeCases(s).map((c) => c.id)
+  return runs.some((r) => {
+    if (r.status !== 'done' || !scoreRun(r.results, () => 'ordinary', r.caseIds.length, r.totalActive).full) return false
+    const finished = new Set(r.results.filter((x) => x.status === 'done').map((x) => x.caseId))
+    return active.every((id) => finished.has(id))
+  })
 }
 
 export function toggleCase(id: string, active: boolean): void {
