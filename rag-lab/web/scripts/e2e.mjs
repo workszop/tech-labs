@@ -2,7 +2,8 @@
 // Students / Tech switch, against a running stack:
 //   worker:  cd rag-lab/worker && npm run dev            (PROVIDER=mock, http://localhost:8787)
 // Step c asks all 20 built-in cases (40 requests), above the Worker's default 30 requests per minute per
-// session: the run pauses for the limit (its countdown is checked) and goes on, so the script takes 1-3 minutes.
+// session: the run usually pauses for the limit and goes on, so the script takes 1-3 minutes. The Worker's
+// window is minute-aligned, so a pause is not certain; when the Worker refuses a request, the countdown is checked.
 //   web:     cd rag-lab/web && npm run build && npm run preview   (http://localhost:4173)
 // Usage: node scripts/e2e.mjs [--shots <dir>]
 // Playwright is resolved with require(), so a globally installed one (NODE_PATH) works; it is not a
@@ -293,11 +294,37 @@ await step('c: a benchmark run gives every built-in case a verdict mark (pass, f
     await page.unroute('**/api/chat', slow)
   }
   await nav('benchmark')
-  // 40 requests in a minute is above the Worker's limit: the run says in advance it will pause, then
-  // pauses with a countdown and goes on.
-  await page.getByTestId('bench-rate-wait').filter({ hasText: /Requests-per-minute limit: waiting \d+ s/ }).waitFor({ timeout: 60000 })
-  await page.waitForFunction(() => !document.querySelector('[data-testid=bench-progress]'), null, { timeout: 200000 })
-  assert((await page.getByTestId('bench-runs').locator('tbody tr').first().getAttribute('data-status')) === 'done', 'the full run should finish done after its pauses')
+  // 40 requests are above the Worker's 30 per minute, but its window is aligned to the wall-clock minute
+  // (worker/src/db.ts, hitCounter): a burst that straddles a minute boundary can stay under the limit in
+  // both windows. So the check is conditional and deterministic: the run ends done with every case, and IF
+  // the Worker refused a request for the limit (a 429), THEN the run showed its countdown, with a number
+  // the Worker's window allows (1 to 60 s).
+  const refusals = []
+  const on429 = (res) => {
+    if (res.status() === 429 && /\/api\/(chat|embeddings)/.test(res.url())) refusals.push(res.url())
+  }
+  page.on('response', on429)
+  const countdowns = []
+  try {
+    const deadline = Date.now() + 240000
+    while ((await page.getByTestId('bench-progress').count()) > 0) {
+      assert(Date.now() < deadline, 'the full run did not finish within 4 minutes')
+      const wait = page.getByTestId('bench-rate-wait')
+      if (await wait.count()) {
+        const m = /Requests-per-minute limit: waiting (\d+) s/.exec(await wait.innerText().catch(() => ''))
+        if (m) countdowns.push(Number(m[1]))
+      }
+      await page.waitForTimeout(250)
+    }
+  } finally {
+    page.off('response', on429)
+  }
+  assert((await page.getByTestId('bench-runs').locator('tbody tr').first().getAttribute('data-status')) === 'done', 'the full run should finish done (after its pauses, if any)')
+  if (refusals.length) {
+    assert(countdowns.length > 0, `the Worker refused ${refusals.length} request(s) for the limit, but no countdown was shown`)
+    assert(countdowns.every((n) => n >= 1 && n <= 60), `countdown outside 1-60 s: ${[...new Set(countdowns)].join(', ')}`)
+  }
+  console.log(`    (rate limit: ${refusals.length} refusal(s), countdown seen: ${countdowns.length ? Math.max(...countdowns) + ' s at most' : 'no'})`)
   const verdicts = await page.locator('[data-testid=bench-cases] [data-case]').evaluateAll((rows) => rows.map((r) => r.getAttribute('data-verdict')))
   assert(verdicts.length >= 20, `expected the 20 built-in cases, got ${verdicts.length}`)
   // 'waiting' is a verdict mark too: the case waits for the participant's own verdict.
@@ -348,6 +375,9 @@ await step('I: no provider secrets in the bundle or browser storage', async () =
 // Before the language switch, which clears the work: the sweep must see ticked documents, a built
 // database, chat answers and a benchmark run, not an empty app.
 await step('d: at 390 px nothing overflows sideways, in any part or face, with the work on screen', async () => {
+  // The reload in G emptied the chat: one answer puts its fragment list back on the Case part.
+  await ask('Up to what amount can I approve a refund myself?')
+  await page.locator('[data-panel=chat] [data-testid=context-list]').last().waitFor()
   await nav('benchmark')
   assert((await page.getByTestId('bench-runs').locator('tbody tr').count()) > 0 && (await page.getByTestId('mark-vectors').count()) === 1, 'the sweep needs a run and a database to look at')
   await page.setViewportSize({ width: 390, height: 844 })
