@@ -1033,13 +1033,13 @@ Version 3, in force from 1 September 2026. The procedure is owned by Piotr Ziela
 
 Approval and distribution
 
-Version 3 replaces version 2, which was in force from 1 March 2024 to 31 August 2026. The procedure was prepared by Piotr Zielak with the quality department and approved by the plant director. The part on adjusting the seamer was agreed with maintenance.
+Version 3 supersedes version 2, which was in force from 1 March 2024 to 31 August 2026. The procedure was prepared by Piotr Zielak with the quality department and approved by the plant director. The part on adjusting the seamer was agreed with maintenance.
 
 The change was announced in “Notice 7/2026: change to the seam inspection procedure”. The version in the document system is the one that applies. Printed copies hang at every seamer and in the foremen’s office.
 
 Purpose and scope
 
-The double seam joins the can end to the can body and decides whether the can stays airtight. Through a seam that is not airtight, microorganisms can get in after sterilization, and the result may be a bulging can or spoiled product at the customer. The procedure ensures that a seam out of tolerance is found before it turns into a large number of defective cans.
+The double seam joins the can end to the can body and determines whether the can stays hermetically sealed. Through a seam that is not airtight, microorganisms can get in after sterilization, and the result may be a bulging can or spoiled product at the customer. The procedure ensures that a seam out of tolerance is caught before the seamer has closed many defective cans.
 
 It covers all products and can formats, including the start-up after a changeover. It does not cover the servicing of the seamers, which is set out in the “Seamer maintenance” procedure, or the checks of empty cans and can ends at receipt, which are set out in the “Receiving raw material and packaging” procedure.
 
@@ -1067,7 +1067,7 @@ The foreman makes sure the inspections are done on time and signs form F-07. Aft
 
 The shift’s quality inspector reviews the inspection results after the seamer has been adjusted and, on behalf of the quality department, gives or refuses consent to restart the line.
 
-The shift manager restarts the line after a stop. Maintenance adjusts the seamer.
+The shift manager restarts the line after a stop for an out-of-tolerance result. Maintenance adjusts the seamer.
 
 The quality department trains the operators, checks the measuring instruments, keeps the F-07 forms and analyses the inspection results every month.
 
@@ -1095,7 +1095,7 @@ When the seamer’s vibration is in the warning state: the “Seamer maintenance
 
 After a jammed can and opening of the guard: the workstation instruction for the seamer operator of the line.
 
-After the line has been stopped for an out-of-tolerance result: section “Out-of-tolerance result”.
+After the line has been stopped for an out-of-tolerance result: two consecutive inspections after the adjustment, before the line restarts (section “Out-of-tolerance result”).
 
 When two of these cases overlap, the more frequent inspection applies.
 
@@ -1109,7 +1109,7 @@ Instruments and teardown in practice
 
 The quality department checks the seam calipers once a month against a reference gauge and records the result in the register of measuring instruments. A caliper that has failed the check or has been dropped on the floor is not used until it has been checked again.
 
-The overlap is measured on the seam projector. Operators of lines 1 and 3 take the cut-open can to the laboratory next to line 2.
+The teardown is done on the cans of the inspection that falls due at that time, one from each head. The overlap is measured on the seam projector. Operators of lines 1 and 3 take the cut-open cans to the laboratory next to line 2.
 
 The teardown result, that is the length of the overlap and any remarks on how the seam is built, goes on form F-07 in a separate column. An overlap that is too short is an out-of-tolerance result, just like a bad outside measurement.
 
@@ -1194,13 +1194,13 @@ ARCHIVED VERSION, NO LONGER IN FORCE. Version 2 was in force from 1 March 2024 t
 
 Approval and distribution
 
-Version 2 replaces version 1 of 1 June 2019. The procedure was prepared by the quality department and approved by the plant director. The part on adjusting the seamer was agreed with maintenance.
+Version 2 supersedes version 1, dated 1 June 2019. The procedure was prepared by the quality department and approved by the plant director. The part on adjusting the seamer was agreed with maintenance.
 
 The version in the document system is the one that applies. Printed copies hang at every seamer and in the foremen’s office.
 
 Purpose and scope
 
-The double seam joins the can end to the can body and decides whether the can stays airtight. Through a seam that is not airtight, microorganisms can get in after sterilization, and the result may be a bulging can or spoiled product at the customer. The procedure ensures that a seam out of tolerance is found before it turns into a large number of defective cans.
+The double seam joins the can end to the can body and determines whether the can stays hermetically sealed. Through a seam that is not airtight, microorganisms can get in after sterilization, and the result may be a bulging can or spoiled product at the customer. The procedure ensures that a seam out of tolerance is caught before the seamer has closed many defective cans.
 
 It covers the seamers on lines 1, 2 and 3, all products and can formats. It does not cover the servicing of the seamers, which is set out in the “Seamer maintenance” procedure, or the checks of empty cans and can ends at receipt, which are set out in the “Receiving raw material and packaging” procedure.
 
@@ -1232,7 +1232,7 @@ The quality department trains the operators, checks the measuring instruments an
 
 Inspection step by step
 
-1. Taking the can. The operator takes one can from the seamer, straight after the seamer and before the cans are loaded into the retort.
+1. Taking the can. The operator takes one can straight after the seamer, before the cans are loaded into the retort.
 
 2. Visual check. The operator looks at the seam all round the can for cracks, folds, sharp edges and burrs. A can with a visible seam defect is an out-of-tolerance result, even if the dimensions are right.
 
@@ -1252,7 +1252,7 @@ After the seamer has been adjusted: the first inspection straight after the adju
 
 After a jammed can and opening of the guard: the workstation instruction for the seamer operator of the line.
 
-When the seamer’s vibration is raised: the “Seamer maintenance” procedure.
+When the seamer’s vibration is elevated: the “Seamer maintenance” procedure.
 
 Apart from these cases the seam is inspected at the normal rhythm, including after a changeover to another format.
 
@@ -1266,7 +1266,7 @@ Instruments and teardown in practice
 
 The quality department checks the seam calipers once a month against a reference gauge and records the result in the register of measuring instruments. A caliper that has failed the check or has been dropped on the floor is not used until it has been checked again.
 
-The teardown is done by the operator at the seamer. The operator enters the assessment of the overlap, “good” or “bad”, on the shift control card. An overlap assessed as bad is an out-of-tolerance result, just like a bad outside measurement.
+The teardown is done by the operator at the seamer, on the can from the first inspection of the shift. The operator enters the assessment of the overlap, “good” or “bad”, on the shift control card. An overlap assessed as bad is an out-of-tolerance result, just like a bad outside measurement.
 
 Out-of-tolerance result
 
@@ -1391,6 +1391,8 @@ Old control cards with the header “version 2” must be handed to the foreman 
 
 Filled-in version 2 cards
 
+The 31 August 2026 deadline applies to blank cards.
+
 Shift managers pass the filled-in version 2 cards kept in their offices to the quality department by 30 September 2026. The quality department keeps them for 3 years from the date on the card.
 
 The quality department issues the new F-07 forms to the foremen on 31 August 2026, before the first shift under version 3.
@@ -1424,7 +1426,7 @@ Issue 4, in force from 1 September 2026. The instruction hangs next to seamer Z-
 
 Approval
 
-Issue 4 replaces issue 3 of 1 March 2026 and follows version 3 of the “Can seam inspection” procedure. It was prepared by the shift manager of line 2 and checked by Piotr Zielak and Anna Bór.
+Issue 4 supersedes issue 3, dated 1 March 2026, and follows version 3 of the “Can seam inspection” procedure. It was prepared by the shift manager of line 2 and checked by Piotr Zielak and Anna Bór.
 
 Clothing and guards
 
@@ -1440,7 +1442,7 @@ Start of shift step by step
 
 2. Lubricate the seamer and enter the lubrication in the machine card.
 
-3. Read the can counter on the panel and write it in the shift card.
+3. Read the can counter on the panel and write it in the shift card. The foreman schedules the roller replacement from it.
 
 4. Check that the quality inspector has signed the shift card after the batch code was set in the printer. Without the signature, do not let product in.
 
@@ -1474,7 +1476,7 @@ Speed: normally 300 cans per minute, during a controlled start-up no more than 1
 
 Seam: height 2.9–3.1 mm, thickness 1.05–1.15 mm, overlap at least 1.0 mm.
 
-Seam inspection: every 30 minutes. Teardown: every 4 hours. After a changeover: every 10 minutes for the first hour.
+Seam inspection: every 30 minutes. Teardown: every 4 hours. After a changeover: every 10 minutes for the first hour, and the controlled start-up lasts until three good inspections in a row.
 
 Vibration on the panel: below 3 mm/s normal running. From 3 to 4 mm/s warning state, seam inspection every 15 minutes. Above 4 mm/s STOP and call maintenance.
 
@@ -1522,7 +1524,7 @@ End of shift step by step
 
 3. Get the seamer ready for cleaning: empty the can end magazine and take the cans off the track. The line is cleaned under the “Line cleaning and hygiene” procedure.
 
-4. If the relief operator has not arrived, do not leave the seamer running. Stop it and tell the foreman.
+4. Hand the cleaned seamer to the relief operator in person. If the relief has not arrived, do not leave the workstation; tell the foreman.
 
 Emergencies
 
@@ -1545,7 +1547,7 @@ Version 3, in force from 1 March 2026. The procedure is owned by Anna Bór of ma
 
 Approval and distribution
 
-Version 3 replaces version 2 of 1 April 2022. The procedure was prepared by Anna Bór, maintenance manager, and approved by the plant director. The parts that concern seam inspection were agreed with Piotr Zielak, quality and food safety manager.
+Version 3 supersedes version 2, dated 1 April 2022. The procedure was prepared by Anna Bór, maintenance manager, and approved by the plant director. The parts that concern seam inspection were agreed with Piotr Zielak, quality and food safety manager.
 
 The version in the document system is the one that applies. Printed copies hang at every seamer and in the maintenance workshop.
 
@@ -1601,9 +1603,9 @@ How rollers are replaced
 
 Rollers are replaced only by a maintenance mechanic, always as a complete set. The mechanic records the date, the can counter reading and the set number in the machine card.
 
-If the counter at the weekly service shows that the limit will be passed before the next service, the rollers are replaced straight away, during the service.
+The replacement is driven by the can counter, which the operator writes in the shift card at the start and at the end of every shift. The foreman compares that reading with the last replacement entry in the machine card and asks maintenance for a replacement when less than one shift’s production is left before the limit. The reading at the weekly service is a cross-check of these entries.
 
-After the replacement the mechanic runs empty cans through and sets the rollers. Before the seamer gets product, the operator carries out a seam inspection and enters it on form F-07 marked “roller replacement”.
+After the replacement the mechanic runs empty cans through and sets the rollers. Before the seamer gets product, the operator carries out a seam inspection with a seam teardown and enters both on form F-07 marked “roller replacement”.
 
 Worn rollers are never refitted. The mechanic marks them and returns them to the store for disposal.
 
@@ -1631,7 +1633,7 @@ The weekly service step by step
 
 The service is carried out by a maintenance mechanic from the checklist in the machine card, ticking off each item:
 
-1. Reading the can counter and comparing it with the entry for the last roller replacement.
+1. Reading the can counter and comparing it with the entry for the last roller replacement and with the shift card entries.
 
 2. Head play, the condition of rollers and chucks, the tightness of the lubrication system.
 
@@ -1671,7 +1673,7 @@ Stoppage log and breakdowns
 
 An entry in the stoppage log gives the date, the seamer number, the start and end time of the stoppage, the cause, what was done and the mechanic’s name.
 
-Until 3:00 p.m. seamer breakdowns are reported to maintenance through the foreman, and after 3:00 p.m. to the maintenance duty, extension 245.
+On working days from 7:00 a.m. to 3:00 p.m. seamer breakdowns are reported to maintenance through the foreman. From 3:00 p.m. to 7:00 a.m. and on non-working days they are reported to the maintenance duty, extension 245.
 
 When the same cause of a stoppage occurs three times in a month on one seamer, the maintenance manager decides on corrective action and discusses it with the quality department at the quality review.
 
@@ -1683,7 +1685,7 @@ The stoppage log is kept for 3 years.
 
 Related documents
 
-“Can seam inspection”: seam inspection, including more frequent inspection when vibration is raised, and restarting the line after an out-of-tolerance result.
+“Can seam inspection”: seam inspection, including more frequent inspection when vibration is elevated, and restarting the line after an out-of-tolerance result.
 
 “Workstation instruction: seamer operator, line 2”: lubrication and vibration from the point of view of the seamer Z-2 operator.
 
