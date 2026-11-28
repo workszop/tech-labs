@@ -84,6 +84,8 @@ export interface GenerationResult {
   error?: string
   /** The API error code behind `error` (absent when the failure was not an API error). */
   errorCode?: string
+  /** With a `rate_limited` error: the seconds the Worker asked to wait, when it said. */
+  retryAfterSeconds?: number
 }
 
 export interface ContextDoc {
@@ -188,6 +190,8 @@ export interface AppState {
     customCases: BenchmarkCase[]; runs: BenchmarkRun[]; currentRunId: string | null; ticked: string[]
     /** The last failed save of a run or a case (shown until the next save succeeds). */
     saveError?: string | null
+    /** The running run waits out the Worker's requests-per-minute limit until this time (ms since epoch). */
+    rateWait?: { runId: string; until: number } | null
   }
   settings: Settings
   /** How many times "start again" ran: the key that remounts the parts, so no typed draft or local filter survives. */

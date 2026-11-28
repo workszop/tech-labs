@@ -195,10 +195,7 @@ export function JobSteps() {
   return (
     <div className="space-y-3" data-testid="job-steps">
       <h3 className="font-display text-[15px] font-bold">{tv.lastJobTitle}</h3>
-      {job.notes.map((n, i) => (
-        <Alert key={i} tone="doc">{n}</Alert>
-      ))}
-      {/* The build's error (and its Retry) is shown once, by BuildControls just above. */}
+      {/* The build's notes and its error (with Retry) are shown once, by BuildControls just above. */}
       <ol className="space-y-2.5">
         {STEPS.map((step) => {
           const st = stepStatus(job, step.id)

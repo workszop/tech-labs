@@ -64,6 +64,57 @@ export function canRun(
 
 // ---------------------------------------------------------------- run loop
 
+/**
+ * The Worker allows a fixed number of requests per minute per session (30 by default) and a full run is
+ * two per case. A case refused with `rate_limited` (its query embedding or its answer) is not an error:
+ * the run waits the time the Worker gives, then asks the same case again, at most this many times.
+ */
+export const RATE_WAITS_PER_CASE = 3
+/** The wait when the Worker gives no usable time. */
+export const RATE_WAIT_DEFAULT_S = 15
+/**
+ * Will the run pause for the limit? The session does not tell the app the per-minute limit, so no
+ * number is promised: more than 15 cases (30 requests, the Worker's default) is announced.
+ */
+export function pausesForRateLimit(cases: number): boolean {
+  return cases > 15
+}
+
+function waitSeconds(q: QueryRun): number {
+  const s = q.generate.retryAfterSeconds
+  return typeof s === 'number' && Number.isFinite(s) && s > 0 ? Math.ceil(s) : RATE_WAIT_DEFAULT_S
+}
+
+/** Real elapsed time; resolves false at once when the run is cancelled. */
+function pause(ms: number, signal: AbortSignal): Promise<boolean> {
+  return new Promise((resolve) => {
+    if (signal.aborted) return resolve(false)
+    const onAbort = () => {
+      clearTimeout(timer)
+      resolve(false)
+    }
+    const timer = setTimeout(() => {
+      signal.removeEventListener('abort', onAbort)
+      resolve(true)
+    }, ms)
+    signal.addEventListener('abort', onAbort, { once: true })
+  })
+}
+
+/** A refused attempt is not counted anywhere: its query trace goes. */
+function dropTrace(id: string) {
+  setState((s) => {
+    if (!(id in s.runs)) return {}
+    const runs = { ...s.runs }
+    delete runs[id]
+    return { runs }
+  })
+}
+
+function setRateWait(w: { runId: string; until: number } | null) {
+  setState((s) => ({ bench: { ...s.bench, rateWait: w } }))
+}
+
 /** Errors after which further cases would fail the same way (a rate limit would turn the rest into noise). */
 function stopsTheRun(code: string | undefined): boolean {
   if (!code) return false
@@ -164,8 +215,36 @@ export async function runBenchmark(filter: RunFilter = {}): Promise<void> {
       end = { status: 'error', error: t().lab.benchmark.indexChanged }
       break
     }
-    const q = await runQuery(c.question, { ragEnabled: true, compare: false, topK: run.topK, threshold: run.threshold, ...gen, toChat: false, signal })
+    let q = await runQuery(c.question, { ragEnabled: true, compare: false, topK: run.topK, threshold: run.threshold, ...gen, toChat: false, signal })
     if (!isOurs(run.id)) return
+    // Refused by the requests-per-minute limit: wait it out and ask the same case again.
+    let waits = 0
+    let stop: typeof end | null = null
+    while (q.generate.errorCode === 'rate_limited' && !signal.aborted && waits < RATE_WAITS_PER_CASE) {
+      waits++
+      dropTrace(q.id)
+      setRateWait({ runId: run.id, until: Date.now() + waitSeconds(q) * 1000 })
+      const waited = await pause(waitSeconds(q) * 1000, signal)
+      if (getState().bench.rateWait?.runId === run.id) setRateWait(null)
+      if (!isOurs(run.id)) return
+      if (!waited) {
+        stop = { status: 'cancelled' }
+        break
+      }
+      if (!sameIndex(run, getState())) {
+        stop = { status: 'error', error: t().lab.benchmark.indexChanged }
+        break
+      }
+      q = await runQuery(c.question, { ragEnabled: true, compare: false, topK: run.topK, threshold: run.threshold, ...gen, toChat: false, signal })
+      if (!isOurs(run.id)) return
+    }
+    if (stop) {
+      end = stop
+      break
+    }
+    // Still refused after the waits: the case and the run end with a message that says so.
+    const gaveUp = q.generate.errorCode === 'rate_limited' && waits >= RATE_WAITS_PER_CASE
+    if (gaveUp) q = { ...q, generate: { ...q.generate, error: t().lab.benchmark.rateLimitGaveUp(RATE_WAITS_PER_CASE) } }
     // A run that did not finish (its trace vanished mid-answer) has nothing to score: an errored case.
     const unfinished = q.generate.status !== 'completed' && q.generate.status !== 'error'
     const failed = unfinished || q.generate.status === 'error'

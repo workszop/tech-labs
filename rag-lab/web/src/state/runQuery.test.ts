@@ -71,6 +71,13 @@ describe('runQuery', () => {
     await ask('q')
     expect(vi.mocked(api.chat).mock.calls.at(-1)![0]).toMatchObject({ temperature: 0.7, maxTokens: 321 })
   })
+  it('a chat question refused by the rate limit shows its error, as before (no waiting in the chat)', async () => {
+    const { api, ApiError } = await import('@/api/client')
+    vi.mocked(api.chat).mockRejectedValueOnce(new ApiError('rate_limited', 'Too many requests.', 429, 30))
+    await ask('q')
+    const run = getState().runs[getState().activeRunId!]
+    expect(run.generate).toMatchObject({ status: 'error', error: 'Too many requests.', errorCode: 'rate_limited' })
+  })
   it('resolves with an error run for an empty question without calling the API', async () => {
     const { api } = await import('@/api/client')
     vi.mocked(api.embed).mockClear()

@@ -1,8 +1,8 @@
 // End-to-end check of the five-part app (Case, Data, Vector database, Generator, Benchmark) and its
 // Students / Tech switch, against a running stack:
-//   worker:  cd rag-lab/worker && npm run dev -- --var RATE_LIMIT_PER_MINUTE:300   (PROVIDER=mock, http://localhost:8787)
-// The raised limit matters: step c asks all 20 built-in cases (40 requests within seconds against the
-// mock), above the default 30 requests per minute per session.
+//   worker:  cd rag-lab/worker && npm run dev            (PROVIDER=mock, http://localhost:8787)
+// Step c asks all 20 built-in cases (40 requests), above the Worker's default 30 requests per minute per
+// session: the run pauses for the limit (its countdown is checked) and goes on, so the script takes 1-3 minutes.
 //   web:     cd rag-lab/web && npm run build && npm run preview   (http://localhost:4173)
 // Usage: node scripts/e2e.mjs [--shots <dir>]
 // Playwright is resolved with require(), so a globally installed one (NODE_PATH) works; it is not a
@@ -276,6 +276,7 @@ await step('c: a benchmark run gives every built-in case a verdict mark (pass, f
   const slow = (route) => setTimeout(() => route.continue().catch(() => {}), 2500)
   await page.route('**/api/chat', slow)
   try {
+    assert(/pause for the requests-per-minute limit/.test(await page.getByTestId('bench-rate-note').innerText()), 'the cost line should say a full run will pause')
     await page.getByTestId('bench-run').click()
     await page.getByTestId('bench-progress').waitFor()
     // The build is held back, with its reason, while the run lasts. (Changing a decision now would end the
@@ -292,9 +293,11 @@ await step('c: a benchmark run gives every built-in case a verdict mark (pass, f
     await page.unroute('**/api/chat', slow)
   }
   await nav('benchmark')
-  await page.waitForFunction(() => !document.querySelector('[data-testid=bench-progress]'), null, { timeout: 60000 })
-  const runError = await page.getByTestId('bench-run-row-error').first().innerText({ timeout: 500 }).catch(() => '')
-  assert(!/too many requests/i.test(runError), `the run hit the Worker's rate limit; start the worker with --var RATE_LIMIT_PER_MINUTE:300 (${runError})`)
+  // 40 requests in a minute is above the Worker's limit: the run says in advance it will pause, then
+  // pauses with a countdown and goes on.
+  await page.getByTestId('bench-rate-wait').filter({ hasText: /Requests-per-minute limit: waiting \d+ s/ }).waitFor({ timeout: 60000 })
+  await page.waitForFunction(() => !document.querySelector('[data-testid=bench-progress]'), null, { timeout: 200000 })
+  assert((await page.getByTestId('bench-runs').locator('tbody tr').first().getAttribute('data-status')) === 'done', 'the full run should finish done after its pauses')
   const verdicts = await page.locator('[data-testid=bench-cases] [data-case]').evaluateAll((rows) => rows.map((r) => r.getAttribute('data-verdict')))
   assert(verdicts.length >= 20, `expected the 20 built-in cases, got ${verdicts.length}`)
   // 'waiting' is a verdict mark too: the case waits for the participant's own verdict.
@@ -394,7 +397,7 @@ await step('R: Reset (header) erases the work and starts the exercise again; a r
   await page.locator('[data-scope-option=kind]').click()
   await page.locator('[data-kind-option=ordinary]').click()
   await page.getByTestId('bench-run').click()
-  await page.waitForFunction(() => !document.querySelector('[data-testid=bench-progress]'), null, { timeout: 60000 })
+  await page.waitForFunction(() => !document.querySelector('[data-testid=bench-progress]'), null, { timeout: 200000 })
   await page.getByTestId('mark-benchmark').waitFor()
   await page.getByTestId('mark-vectors').waitFor()
   // The run's row records the temperature and answer length it asked with (the defaults, untouched here).

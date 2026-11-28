@@ -285,7 +285,7 @@ export async function resetKnowledgeBase() {
   queryAbort?.abort()
   // Runs measured a database that no longer exists; the user's own cases stay (store.clear keeps them too).
   // Taking the running run out of the store is what stops the benchmark loop writing it back (isOurs).
-  setState((s) => ({ bench: { ...s.bench, runs: [], currentRunId: null } }))
+  setState((s) => ({ bench: { ...s.bench, runs: [], currentRunId: null, rateWait: null } }))
   if (store) await store.clear()
   jobVectors.clear()
   setState({ job: null, preview: null, runs: {}, chat: [], activeRunId: null })
@@ -873,14 +873,14 @@ async function generate(
     patch((g) => ({ ...g, status: 'completed', answer: res.answer, prompt: res.prompt, usage: res.usage, finishReason: res.finishReason, ms: performance.now() - t0 }))
   } catch (e) {
     const err = e instanceof ApiError ? e : new ApiError('internal', (e as Error).message)
-    patch((g) => ({ ...g, status: 'error', error: err.code === 'aborted' ? t().lab.actions.stopped : err.message, errorCode: err.code, ms: performance.now() - t0 }))
+    patch((g) => ({ ...g, status: 'error', error: err.code === 'aborted' ? t().lab.actions.stopped : err.message, errorCode: err.code, retryAfterSeconds: err.retryAfterSeconds, ms: performance.now() - t0 }))
   }
 }
 
 function failRun(runId: string, stage: 'embed', e: unknown) {
   const err = e instanceof ApiError ? e : new ApiError('internal', (e as Error).message)
   const msg = err.code === 'aborted' ? t().lab.actions.stopped : err.message
-  updateRun(runId, (r) => ({ ...r, [stage]: { ...r[stage], status: 'error', error: msg }, generate: { ...r.generate, status: 'error', error: msg, errorCode: err.code } }))
+  updateRun(runId, (r) => ({ ...r, [stage]: { ...r[stage], status: 'error', error: msg }, generate: { ...r.generate, status: 'error', error: msg, errorCode: err.code, retryAfterSeconds: err.retryAfterSeconds } }))
 }
 
 /** Empty the chat. Only the runs the chat shows go: benchmark traces (also one still being answered) stay. */

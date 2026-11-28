@@ -1,8 +1,8 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { ArrowRight, Loader2, Play, Square } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { CASE_KINDS, type CaseKind } from '@/rag/benchmark'
-import { canRun, cancelBenchmark, plannedCases, runBenchmark, type RunFilter } from '@/state/benchmark'
+import { canRun, cancelBenchmark, pausesForRateLimit, plannedCases, runBenchmark, type RunFilter } from '@/state/benchmark'
 import { goTo } from '@/state/nav'
 import { useStore, type AppState } from '@/state/store'
 import { useT } from '@/i18n'
@@ -12,6 +12,18 @@ const runningRun = (st: AppState) => (st.bench.currentRunId ? st.bench.runs.find
 
 type Scope = 'all' | 'kind' | 'ticked'
 const SCOPES: Scope[] = ['all', 'kind', 'ticked']
+
+/** Whole seconds left until `until`, re-rendered every second from the real clock; null without a wait. */
+function useSecondsLeft(until: number | null): number | null {
+  const [now, setNow] = useState(() => Date.now())
+  useEffect(() => {
+    if (until === null) return
+    setNow(Date.now())
+    const id = setInterval(() => setNow(Date.now()), 1000)
+    return () => clearInterval(id)
+  }, [until])
+  return until === null ? null : Math.max(0, Math.ceil((until - now) / 1000))
+}
 
 /** Scope, cost and the run button; while a run is in progress, its progress and a stop button. */
 export function RunBar({ onStart }: { onStart: () => void }) {
@@ -30,6 +42,8 @@ export function RunBar({ onStart }: { onStart: () => void }) {
   const done = useStore((st) => runningRun(st)?.results.length ?? null)
   const total = useStore((st) => runningRun(st)?.caseIds.length ?? null)
   const current = done !== null && total !== null ? { done, total } : null
+  const waitUntil = useStore((st) => (st.bench.rateWait && st.bench.rateWait.runId === st.bench.currentRunId ? st.bench.rateWait.until : null))
+  const waitLeft = useSecondsLeft(waitUntil)
   return (
     <SectionCard as="h2" icon={<Play />} title={tx.runBarTitle} data-testid="bench-runbar" data-scope={scope}>
       <div className="space-y-3">
@@ -59,6 +73,11 @@ export function RunBar({ onStart }: { onStart: () => void }) {
             <Button variant="outline" size="sm" onClick={cancelBenchmark} data-testid="bench-cancel">
               <Square /> {tx.cancel}
             </Button>
+            {waitLeft !== null && (
+              <p className="basis-full text-[12.5px] text-[var(--ink-2)]" data-testid="bench-rate-wait">
+                {tx.rateWait(waitLeft)}
+              </p>
+            )}
           </div>
         ) : (
           <div className="space-y-2">
@@ -76,6 +95,7 @@ export function RunBar({ onStart }: { onStart: () => void }) {
                 <Play /> {tx.run}
               </Button>
               <span className="font-mono text-[12px] text-[var(--ink-2)]" data-testid="bench-cost">{tx.cost(cases, check.requests, check.left)}</span>
+              {pausesForRateLimit(cases) && <span className="text-[12px] text-muted-foreground" data-testid="bench-rate-note">{tx.ratePause}</span>}
             </div>
             {!check.ok && check.reason && (
               <div className="flex flex-wrap items-center gap-2" data-testid="bench-reason" data-reason={check.reason}>

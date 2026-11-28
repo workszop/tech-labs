@@ -572,6 +572,9 @@ export const lab: Dict['lab'] = {
     saveFailed: (msg) => `Nie udało się zapisać w tej przeglądarce: ${msg}. To, co widać, zniknie po odświeżeniu strony.`,
     unfinished: 'Odpowiedź na to pytanie nie dobiegła końca, więc nie ma czego ocenić.',
     indexChanged: 'Baza wiedzy zmieniła się w trakcie przebiegu. Pozostałe pytania pominięto; uruchom przebieg ponownie.',
+    rateWait: (n) => `Limit zapytań na minutę: czekam ${n} s, potem pytam dalej.`,
+    rateLimitGaveUp: (n) => `Limit zapytań na minutę odmawiał dalej, także po ${n} przerwach. Pozostałe pytania pominięto; uruchom przebieg ponownie za minutę.`,
+    ratePause: 'Przebieg zrobi przerwy na limit zapytań na minutę.',
     csv: {
       time: 'Czas przebiegu',
       run: 'Nr przebiegu',

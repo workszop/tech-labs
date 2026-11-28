@@ -1,5 +1,5 @@
 import 'fake-indexeddb/auto'
-import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
 vi.mock('@/api/client', async (orig) => {
   const real = await orig<typeof import('@/api/client')>()
@@ -20,7 +20,8 @@ import { getCorpus } from '@/data/corpus'
 import { CASE_KINDS, containsTerm, type BenchmarkCase } from '@/rag/benchmark'
 import { openVectorStore, type ChunkRecord, type IndexedDocRecord } from '@/rag/db'
 import { benchmarkRunning, buildIndex, docHash, docText, initApp, resetKnowledgeBase, setLang, toggleSelect } from './actions'
-import { activeCases, allCases, canRun, cancelBenchmark, deleteCase, hasFullRun, plannedCases, runBenchmark, runCost, saveCase, setOverride, setTicked, toggleCase } from './benchmark'
+import { activeCases, allCases, canRun, cancelBenchmark, deleteCase, hasFullRun, pausesForRateLimit, plannedCases, RATE_WAIT_DEFAULT_S, RATE_WAITS_PER_CASE, runBenchmark, runCost, saveCase, setOverride, setTicked, toggleCase } from './benchmark'
+import { pl } from '@/i18n/pl'
 import { partMark } from './nav'
 import { DEFAULT_SETTINGS, getState, setState, type BenchmarkRun } from './store'
 
@@ -230,13 +231,7 @@ describe('the run loop', () => {
     expect(run.results.map((r) => r.status)).toEqual(statuses(['done'], 'skipped'))
     expect((await storedRuns())[0].status).toBe('cancelled')
   })
-  it('stops on a rate limit and skips the rest', async () => {
-    vi.mocked(api.chat).mockImplementationOnce(chatOk as never).mockRejectedValue(new ApiError('rate_limited', 'Too many requests.', 429))
-    await runBenchmark()
-    const run = getState().bench.runs.at(-1)!
-    expect(run.status).toBe('error')
-    expect(run.results.map((r) => r.status)).toEqual(statuses(['done', 'error'], 'skipped'))
-  })
+  // A rate limit no longer stops the run at once: see 'the requests-per-minute limit (a run waits it out)'.
   it('stops when the knowledge base changes between cases', async () => {
     vi.mocked(api.chat).mockImplementation((async () => {
       if (vi.mocked(api.chat).mock.calls.length === 2) setState({ index: { ...getState().index, chunks: getState().index.chunks.slice(0, 1) } })
@@ -399,6 +394,119 @@ describe('failures that must not be silent', () => {
     await resetKnowledgeBase()
     await pending
     expect(seen!.aborted).toBe(true)
+  })
+})
+
+describe('the requests-per-minute limit (a run waits it out)', () => {
+  // Only the timers of the wait are fake: the browser database and the promises keep running for real.
+  beforeEach(() => vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'Date'] }))
+  afterEach(() => vi.useRealTimers())
+  const refused = (retryAfter?: number) => new ApiError('rate_limited', 'Too many requests (limit 30 per minute). Please wait a moment.', 429, retryAfter)
+  /** Let the run reach its next await on real ticks (setImmediate is not faked). */
+  async function until(cond: () => boolean) {
+    for (let i = 0; i < 500 && !cond(); i++) await new Promise((r) => setImmediate(r))
+    expect(cond()).toBe(true)
+  }
+  const waiting = () => !!getState().bench.rateWait
+  const rateLimitedTraces = () => Object.values(getState().runs).filter((r) => r.generate.errorCode === 'rate_limited')
+
+  it('a refused answer waits the time the Worker gives, asks the same case again and the run finishes done', async () => {
+    vi.mocked(api.chat).mockRejectedValueOnce(refused(7)).mockImplementation(chatOk as never)
+    const pending = runBenchmark()
+    await until(waiting)
+    const run = getState().bench.runs.at(-1)!
+    expect(getState().bench.rateWait).toMatchObject({ runId: run.id, until: Date.now() + 7000 })
+    // The refused attempt leaves no trace and no result.
+    expect(rateLimitedTraces()).toEqual([])
+    expect(getState().bench.runs.at(-1)!.results).toEqual([])
+    await vi.advanceTimersByTimeAsync(6999)
+    expect(waiting()).toBe(true)
+    await vi.advanceTimersByTimeAsync(1)
+    await pending
+    const done = getState().bench.runs.at(-1)!
+    expect(done.status).toBe('done')
+    expect(done.results.map((r) => r.status)).toEqual(statuses([], 'done'))
+    expect(done.results[0].caseId).toBe(done.caseIds[0])
+    expect(vi.mocked(api.chat)).toHaveBeenCalledTimes(N + 1)
+    expect(getState().bench.rateWait ?? null).toBeNull()
+    expect(rateLimitedTraces()).toEqual([])
+    expect(hasFullRun(getState().bench.runs)).toBe(true)
+  })
+
+  it('a refused query embedding is waited out too', async () => {
+    vi.mocked(api.embed).mockRejectedValueOnce(refused(3)).mockImplementation(embedOk as never)
+    const pending = runBenchmark({ kind: 'restricted' })
+    await until(waiting)
+    await vi.advanceTimersByTimeAsync(3000)
+    await pending
+    const run = getState().bench.runs.at(-1)!
+    expect(run.status).toBe('done')
+    expect(run.results.every((r) => r.status === 'done')).toBe(true)
+    expect(rateLimitedTraces()).toEqual([])
+  })
+
+  it('without a usable wait time from the Worker it waits 15 seconds', async () => {
+    expect(RATE_WAIT_DEFAULT_S).toBe(15)
+    vi.mocked(api.chat).mockRejectedValueOnce(refused(undefined)).mockImplementation(chatOk as never)
+    const pending = runBenchmark({ kind: 'restricted' })
+    await until(waiting)
+    expect(getState().bench.rateWait!.until - Date.now()).toBe(15000)
+    await vi.advanceTimersByTimeAsync(15000)
+    await pending
+    expect(getState().bench.runs.at(-1)!.status).toBe('done')
+  })
+
+  it('a case still refused after three waits ends the run as error, the rest skipped', async () => {
+    expect(RATE_WAITS_PER_CASE).toBe(3)
+    vi.mocked(api.chat).mockRejectedValue(refused(5))
+    const pending = runBenchmark()
+    for (let w = 0; w < RATE_WAITS_PER_CASE; w++) {
+      await until(waiting)
+      await vi.advanceTimersByTimeAsync(5000)
+    }
+    await pending
+    const run = getState().bench.runs.at(-1)!
+    expect(run.status).toBe('error')
+    expect(run.error).toMatch(/limit/i)
+    expect(run.error).not.toBe('Too many requests (limit 30 per minute). Please wait a moment.')
+    expect(run.results.map((r) => r.status)).toEqual(statuses(['error'], 'skipped'))
+    expect(vi.mocked(api.chat)).toHaveBeenCalledTimes(RATE_WAITS_PER_CASE + 1)
+    // Only the last refused attempt stays, as the case's trace.
+    expect(rateLimitedTraces()).toHaveLength(1)
+    expect(getState().bench.rateWait ?? null).toBeNull()
+  })
+
+  it('Cancel during a wait ends the run as cancelled at once', async () => {
+    vi.mocked(api.chat).mockRejectedValueOnce(refused(50)).mockImplementation(chatOk as never)
+    const pending = runBenchmark()
+    await until(waiting)
+    cancelBenchmark()
+    await pending // no timer advanced: the wait ended on the cancel
+    const run = getState().bench.runs.at(-1)!
+    expect(run.status).toBe('cancelled')
+    expect(run.results.map((r) => r.status)).toEqual(statuses([], 'skipped'))
+    expect(getState().bench.rateWait ?? null).toBeNull()
+    expect(getState().bench.currentRunId).toBeNull()
+  })
+
+  it('the knowledge-base check still applies after a wait', async () => {
+    vi.mocked(api.chat).mockRejectedValueOnce(refused(4)).mockImplementation(chatOk as never)
+    const pending = runBenchmark()
+    await until(waiting)
+    // The knowledge base changes during the wait (only possible behind the build guard, e.g. another tab).
+    setState((s) => ({ index: { ...s.index, chunks: s.index.chunks.slice(0, 1) } }))
+    await vi.advanceTimersByTimeAsync(4000)
+    await pending
+    const run = getState().bench.runs.at(-1)!
+    expect(run.status).toBe('error')
+    expect(run.error).toBe(pl.lab.benchmark.indexChanged)
+    expect(vi.mocked(api.chat)).toHaveBeenCalledTimes(1)
+  })
+
+  it('says in advance that a large run will pause, without a number the app does not know', () => {
+    expect(pausesForRateLimit(15)).toBe(false)
+    expect(pausesForRateLimit(16)).toBe(true)
+    expect(pausesForRateLimit(N)).toBe(true)
   })
 })
 

@@ -570,6 +570,9 @@ export const lab = {
     saveFailed: (msg: string) => `Could not save in this browser: ${msg}. What you see will be gone after a reload.`,
     unfinished: 'The question did not get a complete answer, so there is nothing to score.',
     indexChanged: 'The knowledge base changed during the run. The remaining questions were skipped; run the benchmark again.',
+    rateWait: (n: number) => `Requests-per-minute limit: waiting ${n} s, then continuing.`,
+    rateLimitGaveUp: (n: number) => `The requests-per-minute limit kept refusing, also after ${n} pauses. The remaining questions were skipped; run the benchmark again in a minute.`,
+    ratePause: 'The run will pause for the requests-per-minute limit.',
     csv: {
       time: 'Run time',
       run: 'Run no.',
