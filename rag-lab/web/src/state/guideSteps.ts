@@ -3,7 +3,7 @@
  * moving between them. No React here; the step definitions (`done`, `run`, icons) live in
  * features/Guide.tsx, the texts in the dictionaries (`shell.guide.steps[id]`).
  *
- * `ui.guideStep` is an index into STEP_IDS (the seven workshop steps, then the two extras) or
+ * `ui.guideStep` is an index into STEP_IDS (the eleven workshop steps, then the three extras) or
  * GUIDE_CLOSING, the short closing card after the last workshop step.
  */
 import { goTo } from './nav'
@@ -18,14 +18,19 @@ const FIRST_EXTRA = WORKSHOP_IDS.length
 /** Where the work of each step happens: choosing the step opens this part. */
 const STEP_PART: Record<GuideStepId, Part> = {
   sources: 'data',
+  refund: 'vectors',
   outdated: 'data',
+  personal: 'data',
   split: 'vectors',
   size: 'vectors',
   label: 'vectors',
+  diagnose: 'data',
+  fixes: 'vectors',
   tests: 'benchmark',
   log: 'benchmark',
   map: 'vectors',
   compare: 'generator',
+  threshold: 'vectors',
 }
 
 export function stepPart(id: GuideStepId): Part {

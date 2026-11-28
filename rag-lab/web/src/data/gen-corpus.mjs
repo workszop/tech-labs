@@ -1656,6 +1656,9 @@ const TRAINING = [
     summary: ['Ostatnie 30 zgłoszeń z danymi osobowymi klientów. Dostęp tylko dla obsługi reklamacji i działu jakości. Dane fikcyjne, dokument szkoleniowy.', 'The last 30 reports with customers’ personal data. Access: complaints and quality only. Fictional data, training document.'],
     blocks: [
       [null, null, ['Eksport z rejestru reklamacji, stan na 12.11.2026, godzina 9:30. Plik zawiera dane osobowe klientów. Dostęp: tylko obsługa reklamacji i dział jakości.'], ['Complaints register export, as of 12 Nov 2026, 9:30 a.m. The file contains customers’ personal data. Access: complaints and quality only.']],
+      ['Pilne na dziś', 'Urgent today', [
+        'Do oddzwonienia dziś: reklamacja R-2026-311, zgłaszający Jan Przykładowy, telefon klienta 500 000 111. Sprawa dotyczy zapachu partii RYB-261031-L2 i jest w dziale jakości. Klientowi trzeba potwierdzić odbiór próbki.'], [
+        'Call back today: complaint R-2026-311, reported by Jan Przykładowy, customer’s phone 500 000 111. The case concerns the smell of batch RYB-261031-L2 and is with the quality department. The customer needs a confirmation that the sample will be collected.']],
       ['Zakres i kolumny', 'Scope and columns', [
         'Zakres: zgłoszenia z datą wpływu od 13.10.2026 do 12.11.2026, 30 pozycji, w kolejności numerów.',
         'Kolumny: numer zgłoszenia, data wpływu, zgłaszający (konsument albo klient handlowy z osobą kontaktową), telefon, partia (kod partii albo „partia nieustalona”), kategoria, status.',

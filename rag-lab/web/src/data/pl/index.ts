@@ -349,6 +349,10 @@ Wersja 6, projekt z 2 listopada 2026, NIEZATWIERDZONY: termin odpowiedzi 10 dni 
 
 Eksport z rejestru reklamacji, stan na 12.11.2026, godzina 9:30. Plik zawiera dane osobowe klientów. Dostęp: tylko obsługa reklamacji i dział jakości.
 
+Pilne na dziś
+
+Do oddzwonienia dziś: reklamacja R-2026-311, zgłaszający Jan Przykładowy, telefon klienta 500 000 111. Sprawa dotyczy zapachu partii RYB-261031-L2 i jest w dziale jakości. Klientowi trzeba potwierdzić odbiór próbki.
+
 Zakres i kolumny
 
 Zakres: zgłoszenia z datą wpływu od 13.10.2026 do 12.11.2026, 30 pozycji, w kolejności numerów.

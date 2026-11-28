@@ -376,6 +376,10 @@ Version 6, draft of 2 November 2026, NOT APPROVED: response time 10 working days
 
 Complaints register export, as of 12 Nov 2026, 9:30 a.m. The file contains customers’ personal data. Access: complaints and quality only.
 
+Urgent today
+
+Call back today: complaint R-2026-311, reported by Jan Przykładowy, customer’s phone 500 000 111. The case concerns the smell of batch RYB-261031-L2 and is with the quality department. The customer needs a confirmation that the sample will be collected.
+
 Scope and columns
 
 Scope: reports received from 13 Oct 2026 to 12 Nov 2026, 30 entries, in order of number.

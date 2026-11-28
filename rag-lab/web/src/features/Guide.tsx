@@ -1,9 +1,11 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
-import { ArrowLeft, ArrowRight, BookOpen, Check, ChevronDown, Download, FileSearch, Flag, FlaskConical, FolderTree, GitCompare, Map as MapIcon, Scissors, Tag, Trash2 } from 'lucide-react'
+import { ArrowLeft, ArrowRight, BookOpen, Check, ChevronDown, Coins, Download, FileSearch, Filter, Flag, FlaskConical, FolderTree, GitCompare, Map as MapIcon, Scissors, ShieldAlert, Stethoscope, Tag, Trash2, Wrench } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Tooltip } from '@/components/ui/tooltip'
 import { cn } from '@/lib/utils'
-import { getState, setSettings, setUi, useStore, type AppState, type QueryRun } from '@/state/store'
+import { getState, setSettings, setUi, useStore, type AppState, type Settings } from '@/state/store'
+import { BATCH_DOC, CHECKS, CURRENT, DRAFT, ragRuns, REGISTER, type GuideQuestions } from '@/state/guideChecks'
+import { getCorpus } from '@/data/corpus'
 import { ask, buildIndex, previewChunking, toggleSelect } from '@/state/actions'
 import { goTo } from '@/state/nav'
 import { answerModePatch } from '@/state/answerMode'
@@ -14,57 +16,79 @@ import {
   chooseGuideStep, EXTRA_IDS, GUIDE_CLOSING, guideStepPart, isExtra, nextGuideStep, nextLabel, prevGuideStep,
   showGuideStep, STEP_IDS, stripExpansion, wayIn, WORKSHOP_IDS, type GuideStepId, type WayLabel,
 } from '@/state/guideSteps'
-import { useT } from '@/i18n'
+import { t as dict, useT } from '@/i18n'
 import { Badge } from '@/components/ui/badge'
 import { IconBadge, LearnCard, SectionCard } from './common'
 import { useExplainers } from './explainers'
 
 /**
- * The guide follows the workshop flow "RAG w organizacji" (Rybex, complaints assistant):
- * sources → unapproved draft out → where the app cuts a procedure → one change to the split →
- * chunk label → the benchmark → the runs CSV. Each step checks the app state, so it ticks
- * itself when the team has really done it; a ticked step stays ticked.
+ * The guide follows the workshop flow "RAG w organizacji" (Rybex, complaints assistant) in eleven steps.
+ * Most steps are experiments: their button sets one decision (documents, fragment size, top-k, label),
+ * rebuilds the base when needed and asks the step's question, so the team sees what the change does to
+ * the answer. Each step ticks itself only when the chat holds the answers that show its effect
+ * (state/guideChecks.ts); a ticked step stays ticked.
  * Step logic only; order and parts are in state/guideSteps.ts, texts in the dictionary (`shell.guide.steps[id]`).
  * Choosing a step already opens its part, so a step has its own `run` only when the button does more than that.
  */
 interface GuideStep {
   icon: React.ReactNode
-  done: (s: AppState) => boolean
-  run?: () => void | Promise<void>
-  /** Show the guiding question as a one-click chip under the step. */
-  askGuiding?: boolean
+  done: (s: AppState, q: GuideQuestions) => boolean
+  run?: (q: GuideQuestions) => void | Promise<void>
+  /** The step's questions, each a one-click chip under the step. */
+  asks?: (q: GuideQuestions) => string[]
   topic?: string
 }
 
-const OUTDATED = 'proces-04-v6' // the unapproved draft that competes with the procedure in force
-const CURRENT = 'proces-04'
-// Questions asked from the chat only: benchmark traces do not tick the guide.
-const ragRuns = (s: AppState): QueryRun[] => chatRuns(s.runs).filter((r) => r.ragEnabled && r.generate.status === 'completed' && !!r.index)
+/** The settings every experiment starts from unless it changes them (the app's defaults). */
+const DEFAULTS: Partial<Settings> = { chunkSize: 400, overlap: 60, topK: 3, threshold: null, labelSection: false, labelMeta: false }
+const quality = () => getCorpus().documents.filter((d) => d.folder === 'quality').map((d) => d.id)
+
+/**
+ * One experiment: set the decisions, tick or untick documents, rebuild the base (only what changed is
+ * embedded again), then ask the question in the chat. A build that fails stays on screen in Vector database.
+ */
+async function experiment(e: { settings?: Partial<Settings>; add?: string[]; remove?: string[]; ask: string }) {
+  if (e.settings) setSettings(e.settings)
+  if (e.remove?.length) toggleSelect(e.remove, false)
+  if (e.add?.length) toggleSelect(e.add, true)
+  await buildIndex()
+  const job = getState().job
+  if (job && job.status !== 'done') return
+  askFromGuide(e.ask)
+}
 
 const STEPS: Record<GuideStepId, GuideStep> = {
   sources: {
     icon: <FolderTree />,
-    done: (s) => ragRuns(s).some((r) => r.index!.docIds.includes(OUTDATED)),
+    done: CHECKS.sources,
     // The team ticks the documents themselves: choosing the sources is the first decision of the workshop.
-    askGuiding: true,
+    asks: (q) => [q.guiding],
     topic: 'failures',
+  },
+  refund: {
+    icon: <Coins />,
+    done: CHECKS.refund,
+    // Small fragments and one fragment in the context: the draft's paragraph with 300 zł wins.
+    run: (q) => experiment({ settings: { ...DEFAULTS, chunkSize: 200, overlap: 30, topK: 1 }, add: [DRAFT], ask: q.refund }),
+    asks: (q) => [q.refund],
+    topic: 'cosine',
   },
   outdated: {
     icon: <Trash2 />,
-    done: (s) => {
-      const runs = ragRuns(s).sort((a, b) => a.createdAt - b.createdAt)
-      const firstWith = runs.find((r) => r.index!.docIds.includes(OUTDATED))
-      return !!firstWith && runs.some((r) => r.createdAt > firstWith.createdAt && !r.index!.docIds.includes(OUTDATED) && r.index!.docIds.includes(CURRENT))
+    done: CHECKS.outdated,
+    // Untick the draft, back to the default split and top-k, rebuild, ask the guiding question; the refund one is a chip.
+    run: (q) => experiment({ settings: DEFAULTS, remove: [DRAFT], ask: q.guiding }),
+    asks: (q) => [q.guiding, q.refund],
+  },
+  personal: {
+    icon: <ShieldAlert />,
+    done: CHECKS.personal,
+    // First the phone question with the register in the base, then the same question without it.
+    run: (q) => {
+      const withReg = ragRuns(getState()).some((r) => r.question === q.phone && r.index!.docIds.includes(REGISTER))
+      return experiment(withReg ? { remove: [REGISTER], ask: q.phone } : { add: [REGISTER], ask: q.phone })
     },
-    // The button does what its label says: untick the draft, rebuild (removing a document needs no
-    // embeddings), then on to the chat, where the guiding question is one click away (the step's second half).
-    run: async () => {
-      toggleSelect([OUTDATED], false)
-      await buildIndex()
-      const job = getState().job
-      if (!job || job.status === 'done') goToChat()
-    },
-    askGuiding: true,
+    asks: (q) => [q.phone],
   },
   split: {
     icon: <Scissors />,
@@ -80,20 +104,46 @@ const STEPS: Record<GuideStepId, GuideStep> = {
   },
   size: {
     icon: <FileSearch />,
-    done: (s) => new Set(ragRuns(s).filter((r) => r.index!.docIds.includes(CURRENT)).map((r) => `${r.index!.chunkSize}/${r.index!.overlap}/${r.index!.labels}`)).size >= 2,
-    // The step's second half: the change is made in Vector database, the fragments are read under the answer.
-    run: showLatestContext,
-    askGuiding: true,
+    done: CHECKS.size,
+    // Each press is the next experiment: top-k 3 (skipped when step 3 already asked it), then top-k 5, then fragments of 800 at top-k 3.
+    run: (q) => {
+      const runs = ragRuns(getState()).filter((r) => r.question === q.guiding && !r.index!.docIds.includes(DRAFT))
+      const base = runs.some((r) => r.topK <= 3 && (r.index!.chunkSize ?? 400) < 800)
+      const settings = !base ? DEFAULTS : !runs.some((r) => r.topK >= 5) ? { ...DEFAULTS, topK: 5 } : { ...DEFAULTS, chunkSize: 800, overlap: 100 }
+      return experiment({ settings, remove: [DRAFT], ask: q.guiding })
+    },
+    asks: (q) => [q.guiding],
     topic: 'cosine',
   },
   label: {
     icon: <Tag />,
-    done: (s) => ragRuns(s).some((r) => r.index!.labels !== 'none'),
-    run: () => {
-      setSettings({ labelSection: true, labelMeta: true })
-      goTo('vectors')
+    done: CHECKS.label,
+    // The section heading only: with version, date and status added, the fragment with the 24 hours drops out again.
+    run: (q) => experiment({ settings: { ...DEFAULTS, labelSection: true, labelMeta: false }, remove: [DRAFT], ask: q.guiding }),
+    asks: (q) => [q.guiding],
+  },
+  diagnose: {
+    icon: <Stethoscope />,
+    done: CHECKS.diagnose,
+    // The Quality folder joins the base; the default settings, so the failure is the team's to diagnose.
+    run: (q) => experiment({ settings: DEFAULTS, add: quality(), remove: [DRAFT, REGISTER], ask: q.batch }),
+    asks: (q) => [q.batch],
+    topic: 'failures',
+  },
+  fixes: {
+    icon: <Wrench />,
+    done: CHECKS.fixes,
+    // Each press is the next fix: top-k 8, then fragments of 800, then the section label (which brings the archived version).
+    run: (q) => {
+      const runs = ragRuns(getState()).filter((r) => r.question === q.batch && r.index!.docIds.includes(BATCH_DOC))
+      const settings = !runs.some((r) => r.topK >= 8)
+        ? { ...DEFAULTS, topK: 8 }
+        : !runs.some((r) => (r.index!.chunkSize ?? 400) >= 800)
+          ? { ...DEFAULTS, chunkSize: 800, overlap: 100 }
+          : { ...DEFAULTS, labelSection: true }
+      return experiment({ settings, add: quality(), remove: [DRAFT, REGISTER], ask: q.batch })
     },
-    askGuiding: true,
+    asks: (q) => [q.batch],
   },
   tests: {
     icon: <FlaskConical />,
@@ -125,6 +175,14 @@ const STEPS: Record<GuideStepId, GuideStep> = {
     },
     topic: 'compare',
   },
+  threshold: {
+    icon: <Filter />,
+    done: CHECKS.threshold,
+    // Threshold 0.6: no fragment of the refund rule is similar enough, so nothing reaches the model.
+    run: (q) => experiment({ settings: { ...DEFAULTS, threshold: 0.6 }, ask: q.refund }),
+    asks: (q) => [q.refund],
+    topic: 'cosine',
+  },
 }
 
 /** Open the Case part and put the cursor in the chat box. */
@@ -133,25 +191,6 @@ function goToChat() {
   // Wait for the part to render: an element that is not on screen yet cannot take focus.
   // Focus scrolls the box into view, which matters below 1024 px where the chat sits under the guide.
   requestAnimationFrame(() => document.querySelector<HTMLElement>('[data-panel="chat"] textarea')?.focus())
-}
-
-/**
- * Open the Case part on the list of fragments under the latest answer (Students face), or on the
- * Retrieval tab (Tech face). Without an answer yet, the cursor goes to the chat box.
- */
-function showLatestContext() {
-  if (getState().settings.view === 'tech') {
-    setUi({ part: 'case', caseTechTab: 'retrieval' })
-    return
-  }
-  goTo('case')
-  requestAnimationFrame(() => {
-    const lists = document.querySelectorAll<HTMLElement>('[data-panel="chat"] [data-testid="context-list"]')
-    const last = lists[lists.length - 1]
-    if (!last) return document.querySelector<HTMLElement>('[data-panel="chat"] textarea')?.focus()
-    last.scrollIntoView({ behavior: 'smooth', block: 'center' })
-    last.focus({ preventScroll: true })
-  })
 }
 
 function askFromGuide(q: string) {
@@ -181,7 +220,13 @@ export function GuideTracker() {
  * primitive instead of the whole store, so a streamed token re-renders nothing unless a step's state changes.
  */
 function doneNowKey(s: AppState): string {
-  return STEP_IDS.filter((id) => STEPS[id].done(s)).join(',')
+  const q = questionsOf(dict().shell.guide)
+  return STEP_IDS.filter((id) => STEPS[id].done(s, q)).join(',')
+}
+
+/** The guide's questions in the current language. */
+function questionsOf(tx: { guiding: string; questions: Omit<GuideQuestions, 'guiding'> }): GuideQuestions {
+  return { guiding: tx.guiding, ...tx.questions }
 }
 const splitKey = (k: string): string[] => (k ? k.split(',') : [])
 
@@ -220,6 +265,7 @@ function useCurrentStep() {
     busy,
     hasRuns,
     tx,
+    q: questionsOf(tx),
   }
 }
 type Current = ReturnType<typeof useCurrentStep>
@@ -254,24 +300,31 @@ function StepActions({ c, short }: { c: Current; short?: boolean }) {
   if (!c.def || !c.text) return null
   const showAction = !!(c.def.run && c.text.action)
   const topic = c.def.topic && explainers[c.def.topic] ? c.def.topic : null
-  if (!showAction && !c.def.askGuiding && !topic) return null
+  const questions = c.def.asks?.(c.q) ?? []
+  if (!showAction && !questions.length && !topic) return null
   return (
     <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
       {showAction && (
-        <Button size="xs" variant={c.done ? 'outline' : 'accent'} onClick={() => void c.def!.run!()} data-testid="step-action">
+        <Button size="xs" variant={c.done ? 'outline' : 'accent'} onClick={() => void c.def!.run!(c.q)} data-testid="step-action">
           {c.text.action} <ArrowRight />
         </Button>
       )}
-      {c.def.askGuiding && (
+      {questions.length > 0 && (
         <span className="flex flex-wrap items-center gap-1.5" data-testid={`guide-questions-${c.id}`}>
-          <button
-            disabled={!c.authed || c.busy}
-            onClick={() => askFromGuide(c.tx.guiding)}
-            title={short ? c.tx.guiding : undefined}
-            className="rounded-full border border-input bg-card px-2.5 py-1 text-left text-xs transition-colors hover:bg-muted disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer"
-          >
-            {short ? c.tx.askGuidingShort : <>{c.tx.ask}: {c.tx.guiding}</>}
-          </button>
+          {questions.map((question) => (
+            <button
+              key={question}
+              disabled={!c.authed || c.busy}
+              onClick={() => askFromGuide(question)}
+              title={short ? question : undefined}
+              className={cn(
+                'rounded-full border border-input bg-card px-2.5 py-1 text-left text-xs transition-colors hover:bg-muted disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer',
+                short && question !== c.tx.guiding && 'max-w-[16rem] truncate',
+              )}
+            >
+              {short ? (question === c.tx.guiding ? c.tx.askGuidingShort : question) : <>{c.tx.ask}: {question}</>}
+            </button>
+          ))}
           {!c.authed && <span className="text-[11.5px] text-muted-foreground">{c.tx.needCode}</span>}
         </span>
       )}
@@ -431,7 +484,7 @@ export function StepStrip() {
   )
 }
 
-/** Seven small numbered dots with done ticks; each jumps to its step. Titles are names and tooltips, not text on the page. */
+/** Small numbered dots (one per workshop step) with done ticks; each jumps to its step. Titles are names and tooltips, not text on the page. */
 function ProgressDots({ c, pick }: { c: Current; pick: (i: number) => void }) {
   return (
     <div className="flex flex-wrap items-center gap-3">
