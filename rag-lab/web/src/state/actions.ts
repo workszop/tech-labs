@@ -707,6 +707,7 @@ export async function runQuery(question: string, opts: QueryOptions): Promise<Qu
   const { ragEnabled, signal } = opts
   const run: QueryRun = {
     id: uid('run'),
+    origin: opts.toChat ? 'chat' : 'benchmark',
     question: q,
     createdAt: Date.now(),
     index: indexSnapshot(s),
@@ -822,9 +823,14 @@ function failRun(runId: string, stage: 'embed', e: unknown) {
   updateRun(runId, (r) => ({ ...r, [stage]: { ...r[stage], status: 'error', error: msg }, generate: { ...r.generate, status: 'error', error: msg, errorCode: err.code } }))
 }
 
+/** Empty the chat. Only the runs the chat shows go: benchmark traces (also one still being answered) stay. */
 export function clearConversation() {
   queryAbort?.abort()
-  setState({ chat: [], runs: {}, activeRunId: null })
+  setState((s) => {
+    const gone = new Set(s.chat.map((m) => m.runId))
+    const runs = Object.fromEntries(Object.entries(s.runs).filter(([id]) => !gone.has(id)))
+    return { chat: [], runs, activeRunId: s.activeRunId && !gone.has(s.activeRunId) ? s.activeRunId : null }
+  })
 }
 
 /** Preview the exact messages the Worker will build (same shared template). */

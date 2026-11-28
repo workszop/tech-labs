@@ -554,6 +554,7 @@ export const lab: Dict['lab'] = {
     close: 'Zamknij',
     delete: 'Usuń pytanie',
     fileName: 'rag-lab-benchmark',
+    unfinished: 'Odpowiedź na to pytanie nie dobiegła końca, więc nie ma czego ocenić.',
     indexChanged: 'Baza wiedzy zmieniła się w trakcie przebiegu. Pozostałe pytania pominięto; uruchom przebieg ponownie.',
     csv: {
       time: 'Czas przebiegu',

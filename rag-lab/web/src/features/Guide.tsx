@@ -8,6 +8,7 @@ import { goTo } from '@/state/nav'
 import { answerModePatch } from '@/state/answerMode'
 import { previewShows } from '@/state/membership'
 import { hasFullRun } from '@/state/benchmark'
+import { chatBusy, chatRuns } from '@/state/chatRuns'
 import { useT, type Dict } from '@/i18n'
 import { Badge } from '@/components/ui/badge'
 import { IconBadge, LearnCard, SectionCard } from './common'
@@ -34,7 +35,8 @@ interface GuideStep {
 
 const OUTDATED = 'proces-04-v6' // the unapproved draft that competes with the procedure in force
 const CURRENT = 'proces-04'
-const ragRuns = (s: AppState): QueryRun[] => Object.values(s.runs).filter((r) => r.ragEnabled && r.generate.status === 'completed' && !!r.index)
+// Questions asked from the chat only: benchmark traces do not tick the guide.
+const ragRuns = (s: AppState): QueryRun[] => chatRuns(s.runs).filter((r) => r.ragEnabled && r.generate.status === 'completed' && !!r.index)
 
 const STEPS: GuideStep[] = [
   {
@@ -129,7 +131,7 @@ const EXTRAS: GuideStep[] = [
   {
     id: 'compare',
     icon: <GitCompare />,
-    done: (s) => Object.values(s.runs).some((r) => r.baseline?.status === 'completed'),
+    done: (s) => chatRuns(s.runs).some((r) => r.baseline?.status === 'completed'),
     run: () => {
       // The decision lives in Generator; the step sets it there and opens the chat to ask again.
       setSettings(answerModePatch('both'))
@@ -189,7 +191,7 @@ export function GuideTracker() {
 export function Guide() {
   const state = useStore((s) => s)
   const authed = state.auth.status === 'active'
-  const busy = Object.values(state.runs).some((r) => r.generate.status === 'processing' || r.embed.status === 'processing')
+  const busy = chatBusy(state.runs)
   const tx = useT().shell.guide
   const explainers = useExplainers()
   const sticky = state.ui.guideDone

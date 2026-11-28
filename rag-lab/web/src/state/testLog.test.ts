@@ -9,6 +9,7 @@ const chunk = { id: 'hr-remote-work#19', docId: 'hr-remote-work', docTitle: 'Zas
 
 const run: QueryRun = {
   id: 'r1',
+  origin: 'chat',
   question: 'Ile wynosi dodatek na biuro domowe?',
   createdAt: Date.UTC(2026, 10, 26, 10, 0),
   index: { docIds: ['hr-remote-work', 'hr-leave-policy'], docTitles: ['Zasady pracy zdalnej', 'Zasady urlopowe'], chunkSize: 120, overlap: 60, labels: 'section', chunks: 80 },

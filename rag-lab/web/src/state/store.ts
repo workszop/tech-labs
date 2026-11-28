@@ -105,6 +105,8 @@ export interface IndexSnapshot {
 
 export interface QueryRun {
   id: string
+  /** Asked from the chat, or by a benchmark run (a trace, never shown in the chat). */
+  origin: 'chat' | 'benchmark'
   question: string
   createdAt: number
   index?: IndexSnapshot

@@ -290,6 +290,52 @@ describe('benchmark traces', () => {
   })
 })
 
+describe('clearing the conversation', () => {
+  it('keeps the traces of a finished benchmark run and removes only the chat runs', async () => {
+    const { ask, clearConversation } = await import('./actions')
+    await ask('pytanie z czatu')
+    const chatRun = getState().chat[0].runId
+    await runBenchmark()
+    const traces = getState().bench.runs.at(-1)!.results.map((r) => r.queryRunId!)
+    clearConversation()
+    expect(getState().chat).toEqual([])
+    expect(getState().runs[chatRun]).toBeUndefined()
+    expect(traces.every((id) => getState().runs[id])).toBe(true)
+  })
+  it('during a run keeps the question in flight, which is then scored as usual', async () => {
+    const { clearConversation } = await import('./actions')
+    vi.mocked(api.chat).mockImplementation((async () => {
+      if (vi.mocked(api.chat).mock.calls.length === 1) clearConversation()
+      return chatOk()
+    }) as never)
+    await runBenchmark()
+    const run = getState().bench.runs.at(-1)!
+    expect(run.results.map((r) => r.status)).toEqual(['done', 'done', 'done', 'done'])
+    expect(run.results[0].answerText).toBe('ok [1]')
+    expect(getState().runs[run.results[0].queryRunId!]).toBeDefined()
+  })
+  it('records a question whose run vanished unfinished as an error, never as a scored failure', async () => {
+    vi.mocked(api.chat).mockImplementation((async () => {
+      // Something removed the run while it was being answered: runQuery resolves with its unfinished start.
+      if (vi.mocked(api.chat).mock.calls.length === 1) setState({ runs: {} })
+      return chatOk()
+    }) as never)
+    await runBenchmark()
+    const run = getState().bench.runs.at(-1)!
+    expect(run.results.map((r) => r.status)).toEqual(['error', 'done', 'done', 'done'])
+    expect(run.results[0]).toMatchObject({ retrieval: null, answer: null })
+    expect(run.results[0].error).toBeTruthy()
+  })
+  it('tags benchmark questions with their origin, so the chat does not count them', async () => {
+    const { ask } = await import('./actions')
+    await ask('pytanie z czatu')
+    await runBenchmark()
+    const runs = Object.values(getState().runs)
+    expect(runs.filter((r) => r.origin === 'chat')).toHaveLength(1)
+    expect(runs.filter((r) => r.origin === 'benchmark')).toHaveLength(4)
+  })
+})
+
 describe('a full run (guide step 6)', () => {
   it('a run that ended done with one case in error is not full', async () => {
     vi.mocked(api.chat).mockImplementationOnce(chatOk as never).mockRejectedValueOnce(new ApiError('upstream_unavailable', 'Model down.', 502))

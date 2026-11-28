@@ -552,6 +552,7 @@ export const lab = {
     close: 'Close',
     delete: 'Delete question',
     fileName: 'rag-lab-benchmark',
+    unfinished: 'The question did not get a complete answer, so there is nothing to score.',
     indexChanged: 'The knowledge base changed during the run. The remaining questions were skipped; run the benchmark again.',
     csv: {
       time: 'Run time',

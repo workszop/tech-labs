@@ -11,6 +11,7 @@ import { ask, cancelQuery, clearConversation, downloadTestLog, indexCompatibilit
 import { setUi, useStore, type ContextDoc, type GenerationResult, type QueryRun } from '@/state/store'
 import { goTo, showRunDetails } from '@/state/nav'
 import { answerMode } from '@/state/answerMode'
+import { chatBusy } from '@/state/chatRuns'
 import { ContextList } from './ContextList'
 import { Alert, Explain, IconBadge, ScoreBar, StatusIcon, docFlag, isOutdatedDoc } from './common'
 
@@ -31,7 +32,8 @@ export function ChatPanel() {
   const { suggestedQuestions } = useCorpus()
   const [text, setText] = useState('')
   const scrollRef = useRef<HTMLDivElement>(null)
-  const busy = Object.values(runs).some((r) => r.generate.status === 'processing' || r.embed.status === 'processing' || r.baseline?.status === 'processing')
+  // Only the chat's own questions: a benchmark running meanwhile does not block or stop the chat.
+  const busy = chatBusy(runs)
   const lastRun = chat.length ? runs[chat[chat.length - 1].runId] : null
   const compat = indexCompatibility()
 

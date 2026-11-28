@@ -150,14 +150,16 @@ export async function runBenchmark(filter: RunFilter = {}): Promise<void> {
     }
     const q = await runQuery(c.question, { ragEnabled: true, compare: false, topK: run.topK, threshold: run.threshold, toChat: false, signal })
     if (!isOurs(run.id)) return
-    const failed = q.generate.status === 'error'
+    // A run that did not finish (its trace vanished mid-answer) has nothing to score: an errored case.
+    const unfinished = q.generate.status !== 'completed' && q.generate.status !== 'error'
+    const failed = unfinished || q.generate.status === 'error'
     if (signal.aborted && failed) {
       // The case was cut off by the cancel: it is skipped, not failed. (One that finished first keeps its result.)
       end = { status: 'cancelled' }
       break
     }
     const result: CaseResult = failed
-      ? { caseId: c.id, runId: run.id, status: 'error', retrieval: null, answer: null, answerText: '', error: q.generate.error, override: null, queryRunId: q.id }
+      ? { caseId: c.id, runId: run.id, status: 'error', retrieval: null, answer: null, answerText: '', error: unfinished ? t().lab.benchmark.unfinished : q.generate.error, override: null, queryRunId: q.id }
       : scoreCase(c, q, run.id)
     await save(patchRun(run.id, (r) => ({ ...r, results: [...r.results, result] })))
     if (failed && stopsTheRun(q.generate.errorCode)) {
