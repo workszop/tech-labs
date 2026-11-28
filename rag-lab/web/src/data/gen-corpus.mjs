@@ -928,14 +928,14 @@ const EXT = {
       pl: ['Start zmiany krok po kroku', [
         '1. Przeczytaj uwagi zmiennika w karcie zmiany i w karcie maszyny.',
         '2. Nasmaruj zamykarkę i wpisz smarowanie do karty maszyny.',
-        '3. Odczytaj licznik puszek z panelu i wpisz go do karty zmiany. Z tego wpisu brygadzista wyznacza termin wymiany rolek.',
+        '3. Odczytaj licznik puszek z panelu i wpisz go do karty zmiany. Na tej podstawie brygadzista zgłasza utrzymaniu ruchu wymianę rolek.',
         '4. Sprawdź, czy kontroler jakości podpisał kartę zmiany po ustawieniu kodu partii w drukarce. Bez podpisu nie puszczaj produktu.',
         '5. Przepuść puste puszki i obejrzyj szew, jak w sekcji „Przygotowanie maszyny”.',
         '6. Pierwszą kontrolę szwu zrób na pierwszych puszkach z produktem i wpisz ją na kartę F-07.']],
       en: ['Start of shift step by step', [
         '1. Read the relief operator’s remarks in the shift card and in the machine card.',
         '2. Lubricate the seamer and enter the lubrication in the machine card.',
-        '3. Read the can counter on the panel and write it in the shift card. The foreman schedules the roller replacement from it.',
+        '3. Read the can counter on the panel and write it in the shift card. From it the foreman asks maintenance for roller replacement.',
         '4. Check that the quality inspector has signed the shift card after the batch code was set in the printer. Without the signature, do not let product in.',
         '5. Run empty cans through and look at the seam, as in the section “Preparing the machine”.',
         '6. Do the first seam inspection on the first cans with product and enter it on form F-07.']] },
@@ -988,12 +988,12 @@ const EXT = {
         '1. Zrób ostatnią kontrolę szwu i oddaj kartę F-07 brygadziście do podpisu.',
         '2. Uwagi o pracy maszyny wpisz także do karty maszyny, żeby zobaczyło je utrzymanie ruchu.',
         '3. Przygotuj zamykarkę do mycia: opróżnij magazynek wieczek i zdejmij puszki z toru. Linię myje się według procedury „Mycie i higiena linii”.',
-        '4. Zamykarkę po myciu przekaż zmiennikowi osobiście. Gdy zmiennik nie przyszedł, nie odchodź od stanowiska i powiedz o tym brygadziście.']],
+        '4. Uwagi i kartę zmiany przekaż zmiennikowi osobiście; linię po myciu oddaje do produkcji brygadzista. Gdy zmiennik nie przyszedł, nie odchodź od stanowiska i powiedz o tym brygadziście.']],
       en: ['End of shift step by step', [
         '1. Do the last seam inspection and hand form F-07 to the foreman for signature.',
         '2. Write your remarks about the machine in the machine card as well, so that maintenance sees them.',
         '3. Get the seamer ready for cleaning: empty the can end magazine and take the cans off the track. The line is cleaned under the “Line cleaning and hygiene” procedure.',
-        '4. Hand the cleaned seamer to the relief operator in person. If the relief has not arrived, do not leave the workstation; tell the foreman.']] },
+        '4. Give the relief your remarks and the shift card in person; the foreman releases the line after cleaning. No relief yet: stay and tell the foreman.']] },
   ],
   // Konserwacja zamykarki, version 3.
   'PROCES-05': [
@@ -1030,13 +1030,13 @@ const EXT = {
       pl: ['Odpowiedzialność', [
         'Operator zamykarki smaruje zamykarkę, obserwuje wskaźnik drgań, zatrzymuje maszynę w przypadkach opisanych w tej procedurze i prowadzi wpisy w karcie maszyny.',
         'Mechanik utrzymania ruchu wymienia rolki, reguluje i kalibruje zamykarkę, wykonuje przegląd tygodniowy i wpisuje postoje do dziennika postojów.',
-        'Brygadzista przekazuje utrzymaniu ruchu zgłoszenia operatora i pilnuje częstszej kontroli szwu w stanie ostrzegawczym.',
+        'Brygadzista przekazuje utrzymaniu ruchu zgłoszenia operatora i pilnuje częstszej kontroli szwu w stanie ostrzegawczym. Porównuje też stan licznika puszek z ostatnią wymianą rolek i zgłasza utrzymaniu ruchu wymianę.',
         'Kierownik utrzymania ruchu planuje przeglądy i kalibracje, przegląda dziennik postojów i decyduje o działaniach naprawczych.',
         'Magazynier pilnuje zapasu krytycznych części zamiennych. Dział jakości wykonuje rozbiórkę szwu po kalibracji.']],
       en: ['Responsibilities', [
         'The seamer operator lubricates the seamer, watches the vibration reading, stops the machine in the cases described in this procedure and makes the entries in the machine card.',
         'The maintenance mechanic replaces the rollers, adjusts and calibrates the seamer, carries out the weekly service and enters stoppages in the stoppage log.',
-        'The foreman passes the operator’s reports on to maintenance and makes sure the seam is inspected more often in the warning state.',
+        'The foreman passes the operator’s reports on to maintenance and makes sure the seam is inspected more often in the warning state. The foreman also compares the can counter with the last roller replacement and asks maintenance for the replacement.',
         'The maintenance manager plans services and calibrations, reviews the stoppage log and decides on corrective action.',
         'The storekeeper looks after the stock of critical spare parts. The quality department does the seam teardown after calibration.']] },
     { after: 'Smarowanie',
@@ -1052,11 +1052,15 @@ const EXT = {
       pl: ['Jak wymienia się rolki', [
         'Rolki wymienia tylko mechanik utrzymania ruchu, zawsze cały komplet naraz. W karcie maszyny wpisuje datę, stan licznika puszek i numer kompletu.',
         'Termin wymiany wyznacza licznik puszek, który operator wpisuje do karty zmiany na początku i na końcu każdej zmiany. Brygadzista porównuje ten stan z wpisem o ostatniej wymianie w karcie maszyny i zgłasza utrzymaniu ruchu wymianę, gdy do limitu zostaje mniej niż jedna zmiana pracy. Odczyt przy przeglądzie tygodniowym służy do sprawdzenia tych wpisów.',
+        'Zgłoszoną wymianę mechanik wykonuje przed rozpoczęciem następnej zmiany. W godzinach pracy warsztatu brygadzista zgłasza ją utrzymaniu ruchu bezpośrednio, a poza nimi dyżurowi utrzymania ruchu, tak jak awarię (sekcja „Dziennik postojów i awarie”). Komplet rolek bierze się z zapasu krytycznych części (sekcja „Części zamienne”).',
+        'Gdy limit miałby zostać przekroczony w trakcie zmiany, brygadzista zatrzymuje zamykarkę i wzywa utrzymanie ruchu. Zamykarka nigdy nie pracuje na rolkach po limicie.',
         'Po wymianie mechanik przepuszcza puste puszki i ustawia rolki. Zanim zamykarka dostanie produkt, operator wykonuje kontrolę szwu razem z rozbiórką szwu i wpisuje obie na kartę F-07 z dopiskiem „wymiana rolek”.',
         'Zużytych rolek nie montuje się ponownie. Mechanik je oznacza i oddaje do magazynu do utylizacji.']],
       en: ['How rollers are replaced', [
         'Rollers are replaced only by a maintenance mechanic, always as a complete set. The mechanic records the date, the can counter reading and the set number in the machine card.',
         'The replacement is driven by the can counter, which the operator writes in the shift card at the start and at the end of every shift. The foreman compares that reading with the last replacement entry in the machine card and asks maintenance for a replacement when less than one shift’s production is left before the limit. The reading at the weekly service is a cross-check of these entries.',
+        'The mechanic carries out a requested replacement before the next shift starts. During the workshop’s hours the foreman asks maintenance directly, and outside them the maintenance duty, as for a breakdown (section “Stoppage log and breakdowns”). The set of rollers comes from the stock of critical spare parts (section “Spare parts”).',
+        'If the limit would be reached during a shift, the foreman stops the seamer and calls maintenance. The seamer never runs on rollers past the limit.',
         'After the replacement the mechanic runs empty cans through and sets the rollers. Before the seamer gets product, the operator carries out a seam inspection with a seam teardown and enters both on form F-07 marked “roller replacement”.',
         'Worn rollers are never refitted. The mechanic marks them and returns them to the store for disposal.']] },
     { after: 'Drgania',

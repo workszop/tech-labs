@@ -1442,7 +1442,7 @@ Start of shift step by step
 
 2. Lubricate the seamer and enter the lubrication in the machine card.
 
-3. Read the can counter on the panel and write it in the shift card. The foreman schedules the roller replacement from it.
+3. Read the can counter on the panel and write it in the shift card. From it the foreman asks maintenance for roller replacement.
 
 4. Check that the quality inspector has signed the shift card after the batch code was set in the printer. Without the signature, do not let product in.
 
@@ -1524,7 +1524,7 @@ End of shift step by step
 
 3. Get the seamer ready for cleaning: empty the can end magazine and take the cans off the track. The line is cleaned under the “Line cleaning and hygiene” procedure.
 
-4. Hand the cleaned seamer to the relief operator in person. If the relief has not arrived, do not leave the workstation; tell the foreman.
+4. Give the relief your remarks and the shift card in person; the foreman releases the line after cleaning. No relief yet: stay and tell the foreman.
 
 Emergencies
 
@@ -1577,7 +1577,7 @@ The seamer operator lubricates the seamer, watches the vibration reading, stops 
 
 The maintenance mechanic replaces the rollers, adjusts and calibrates the seamer, carries out the weekly service and enters stoppages in the stoppage log.
 
-The foreman passes the operator’s reports on to maintenance and makes sure the seam is inspected more often in the warning state.
+The foreman passes the operator’s reports on to maintenance and makes sure the seam is inspected more often in the warning state. The foreman also compares the can counter with the last roller replacement and asks maintenance for the replacement.
 
 The maintenance manager plans services and calibrations, reviews the stoppage log and decides on corrective action.
 
@@ -1604,6 +1604,10 @@ How rollers are replaced
 Rollers are replaced only by a maintenance mechanic, always as a complete set. The mechanic records the date, the can counter reading and the set number in the machine card.
 
 The replacement is driven by the can counter, which the operator writes in the shift card at the start and at the end of every shift. The foreman compares that reading with the last replacement entry in the machine card and asks maintenance for a replacement when less than one shift’s production is left before the limit. The reading at the weekly service is a cross-check of these entries.
+
+The mechanic carries out a requested replacement before the next shift starts. During the workshop’s hours the foreman asks maintenance directly, and outside them the maintenance duty, as for a breakdown (section “Stoppage log and breakdowns”). The set of rollers comes from the stock of critical spare parts (section “Spare parts”).
+
+If the limit would be reached during a shift, the foreman stops the seamer and calls maintenance. The seamer never runs on rollers past the limit.
 
 After the replacement the mechanic runs empty cans through and sets the rollers. Before the seamer gets product, the operator carries out a seam inspection with a seam teardown and enters both on form F-07 marked “roller replacement”.
 

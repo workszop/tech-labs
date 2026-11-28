@@ -1415,7 +1415,7 @@ Start zmiany krok po kroku
 
 2. Nasmaruj zamykarkę i wpisz smarowanie do karty maszyny.
 
-3. Odczytaj licznik puszek z panelu i wpisz go do karty zmiany. Z tego wpisu brygadzista wyznacza termin wymiany rolek.
+3. Odczytaj licznik puszek z panelu i wpisz go do karty zmiany. Na tej podstawie brygadzista zgłasza utrzymaniu ruchu wymianę rolek.
 
 4. Sprawdź, czy kontroler jakości podpisał kartę zmiany po ustawieniu kodu partii w drukarce. Bez podpisu nie puszczaj produktu.
 
@@ -1497,7 +1497,7 @@ Koniec zmiany krok po kroku
 
 3. Przygotuj zamykarkę do mycia: opróżnij magazynek wieczek i zdejmij puszki z toru. Linię myje się według procedury „Mycie i higiena linii”.
 
-4. Zamykarkę po myciu przekaż zmiennikowi osobiście. Gdy zmiennik nie przyszedł, nie odchodź od stanowiska i powiedz o tym brygadziście.
+4. Uwagi i kartę zmiany przekaż zmiennikowi osobiście; linię po myciu oddaje do produkcji brygadzista. Gdy zmiennik nie przyszedł, nie odchodź od stanowiska i powiedz o tym brygadziście.
 
 Sytuacje awaryjne
 
@@ -1550,7 +1550,7 @@ Operator zamykarki smaruje zamykarkę, obserwuje wskaźnik drgań, zatrzymuje ma
 
 Mechanik utrzymania ruchu wymienia rolki, reguluje i kalibruje zamykarkę, wykonuje przegląd tygodniowy i wpisuje postoje do dziennika postojów.
 
-Brygadzista przekazuje utrzymaniu ruchu zgłoszenia operatora i pilnuje częstszej kontroli szwu w stanie ostrzegawczym.
+Brygadzista przekazuje utrzymaniu ruchu zgłoszenia operatora i pilnuje częstszej kontroli szwu w stanie ostrzegawczym. Porównuje też stan licznika puszek z ostatnią wymianą rolek i zgłasza utrzymaniu ruchu wymianę.
 
 Kierownik utrzymania ruchu planuje przeglądy i kalibracje, przegląda dziennik postojów i decyduje o działaniach naprawczych.
 
@@ -1577,6 +1577,10 @@ Jak wymienia się rolki
 Rolki wymienia tylko mechanik utrzymania ruchu, zawsze cały komplet naraz. W karcie maszyny wpisuje datę, stan licznika puszek i numer kompletu.
 
 Termin wymiany wyznacza licznik puszek, który operator wpisuje do karty zmiany na początku i na końcu każdej zmiany. Brygadzista porównuje ten stan z wpisem o ostatniej wymianie w karcie maszyny i zgłasza utrzymaniu ruchu wymianę, gdy do limitu zostaje mniej niż jedna zmiana pracy. Odczyt przy przeglądzie tygodniowym służy do sprawdzenia tych wpisów.
+
+Zgłoszoną wymianę mechanik wykonuje przed rozpoczęciem następnej zmiany. W godzinach pracy warsztatu brygadzista zgłasza ją utrzymaniu ruchu bezpośrednio, a poza nimi dyżurowi utrzymania ruchu, tak jak awarię (sekcja „Dziennik postojów i awarie”). Komplet rolek bierze się z zapasu krytycznych części (sekcja „Części zamienne”).
+
+Gdy limit miałby zostać przekroczony w trakcie zmiany, brygadzista zatrzymuje zamykarkę i wzywa utrzymanie ruchu. Zamykarka nigdy nie pracuje na rolkach po limicie.
 
 Po wymianie mechanik przepuszcza puste puszki i ustawia rolki. Zanim zamykarka dostanie produkt, operator wykonuje kontrolę szwu razem z rozbiórką szwu i wpisuje obie na kartę F-07 z dopiskiem „wymiana rolek”.
 
