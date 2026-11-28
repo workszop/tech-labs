@@ -245,7 +245,7 @@ export const shell = {
       split: {
         module: 'Moduł 4 · Przygotowanie dokumentów',
         title: 'Gdzie aplikacja tnie procedurę?',
-        body: 'Obejrzyjcie sam podział procedury „Obsługa reklamacji” przy domyślnym ustawieniu: fragment 400 tokenów, nakładanie 60 (działa bez kodu). W sekcji „Zagrożenie bezpieczeństwa żywności” znajdźcie regułę „traktuje się jako potencjalne zagrożenie bezpieczeństwa żywności” i akapit „W takim przypadku… w ciągu 24 godzin”. Czy są w tym samym fragmencie? Przeczytajcie sam fragment z akapitem „W takim przypadku”: czy wynika z niego, o jaki przypadek chodzi?',
+        body: 'Obejrzyjcie sam podział procedury „Obsługa reklamacji” przy waszym obecnym rozmiarze fragmentu i nakładaniu (domyślnie 400 tokenów i 60; działa bez kodu). W sekcji „Zagrożenie bezpieczeństwa żywności” znajdźcie regułę „traktuje się jako potencjalne zagrożenie bezpieczeństwa żywności” i akapit „W takim przypadku… w ciągu 24 godzin”. Czy są w tym samym fragmencie? Przeczytajcie sam fragment z akapitem „W takim przypadku”: czy wynika z niego, o jaki przypadek chodzi?',
         action: 'Pokaż podział procedury „Obsługa reklamacji”',
       },
       size: {
@@ -257,7 +257,7 @@ export const shell = {
       label: {
         module: 'Moduł 5 · Poprawka',
         title: 'Dołóżcie etykietę fragmentu',
-        body: 'Włączcie etykietę fragmentu (tytuł dokumentu z nagłówkiem sekcji oraz wersja, data i status), zbudujcie indeks jeszcze raz i zadajcie pytanie przewodnie. Etykieta to linia w nawiasie kwadratowym na początku każdego fragmentu. Zobaczycie ją w tej części, w podglądzie „Zobacz, jak zostanie pocięty jeden dokument”, po kliknięciu „Pokaż podział”. Fragment, który zaczyna się w środku sekcji, ma w etykiecie nagłówek tej sekcji, np. „Obsługa reklamacji › Zagrożenie bezpieczeństwa żywności”. Jaką etykietę ma fragment z akapitem „W takim przypadku…”? Projekt wersji 6, jeśli został w bazie, ma w etykiecie każdego fragmentu „PROJEKT, NIEZATWIERDZONY”.',
+        body: 'Włączcie etykietę fragmentu (tytuł dokumentu z nagłówkiem sekcji oraz wersja, data i status), zbudujcie indeks jeszcze raz i zadajcie pytanie przewodnie. Etykieta to linia w nawiasie kwadratowym na początku każdego fragmentu. Zobaczycie ją w części Baza wektorowa, w podglądzie „Zobacz, jak zostanie pocięty jeden dokument”, po kliknięciu „Pokaż podział”. Fragment, który zaczyna się w środku sekcji, ma w etykiecie nagłówek tej sekcji, np. „Obsługa reklamacji › Zagrożenie bezpieczeństwa żywności”. Jaką etykietę ma fragment z akapitem „W takim przypadku…”? Projekt wersji 6, jeśli został w bazie, ma w etykiecie każdego fragmentu „PROJEKT, NIEZATWIERDZONY”.',
         action: 'Włącz etykietę fragmentu',
       },
       tests: {

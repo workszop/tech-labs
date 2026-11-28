@@ -224,7 +224,7 @@ export const shell = {
       split: {
         module: 'Module 4 · Preparing documents',
         title: 'Where does the app cut the procedure?',
-        body: 'Look at the split of “Complaint handling” at the default settings: chunk size 400 tokens, overlap 60 (works without a code). In the section “Food safety hazard”, find the rule “treated as a potential food safety hazard” and the paragraph “In that case… within 24 hours”. Are they in the same chunk? Read the chunk with the paragraph “In that case” on its own: does it tell you which case is meant?',
+        body: 'Look at the split of “Complaint handling” at your current chunk size and overlap (400 tokens and 60 by default; works without a code). In the section “Food safety hazard”, find the rule “treated as a potential food safety hazard” and the paragraph “In that case… within 24 hours”. Are they in the same chunk? Read the chunk with the paragraph “In that case” on its own: does it tell you which case is meant?',
         action: 'Show the split of “Complaint handling”',
       },
       size: {
@@ -236,7 +236,7 @@ export const shell = {
       label: {
         module: 'Module 5 · The fix',
         title: 'Add a chunk label',
-        body: 'Turn on the chunk label (document title with the section heading, plus version, date and status), build the index again and ask the guiding question. The label is a line in square brackets at the start of every chunk. You can see it in this part, in the preview “See how one document is cut”, after clicking “Show the split”. A chunk that starts in the middle of a section carries that section’s heading in its label, for example “Complaint handling › Food safety hazard”. Which label does the chunk with the paragraph “In that case…” have? Draft version 6, if it is still indexed, says “DRAFT, NOT APPROVED” in the label of every chunk.',
+        body: 'Turn on the chunk label (document title with the section heading, plus version, date and status), build the index again and ask the guiding question. The label is a line in square brackets at the start of every chunk. You can see it in the Vector database part, in the preview “See how one document is cut”, after clicking “Show the split”. A chunk that starts in the middle of a section carries that section’s heading in its label, for example “Complaint handling › Food safety hazard”. Which label does the chunk with the paragraph “In that case…” have? Draft version 6, if it is still indexed, says “DRAFT, NOT APPROVED” in the label of every chunk.',
         action: 'Turn on the chunk label',
       },
       tests: {

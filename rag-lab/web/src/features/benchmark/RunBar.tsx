@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { ArrowRight, Loader2, Play, Square } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { CASE_KINDS, type CaseKind } from '@/rag/benchmark'
@@ -47,8 +47,12 @@ export function RunBar({ onStart }: { onStart: () => void }) {
   const current = done !== null && total !== null ? { done, total } : null
   const waitUntil = useStore((st) => (st.bench.rateWait && st.bench.rateWait.runId === st.bench.currentRunId ? st.bench.rateWait.until : null))
   const waitLeft = useSecondsLeft(waitUntil)
+  // For screen readers: one line when a pause starts, with its rough length, not the ticking number.
+  // The region is always in the page, so a change of its text is announced.
+  const pauseNote = useMemo(() => (waitUntil === null ? '' : tx.ratePauseStarted(secondsLeft(waitUntil, Date.now()) ?? 0)), [waitUntil, tx])
   return (
     <SectionCard as="h2" icon={<Play />} title={tx.runBarTitle} data-testid="bench-runbar" data-scope={scope}>
+      <div className="sr-only" role="status" data-testid="bench-rate-status">{pauseNote}</div>
       <div className="space-y-3">
         <div className="flex flex-wrap items-center gap-2">
           <div className={SEG} role="group" aria-label={tx.scopeAria}>

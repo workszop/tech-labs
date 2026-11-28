@@ -573,6 +573,8 @@ export const lab = {
     unfinished: 'The question did not get a complete answer, so there is nothing to score.',
     indexChanged: 'The knowledge base changed during the run. The remaining questions were skipped; run the benchmark again.',
     rateWait: (n: number) => `Requests-per-minute limit: waiting ${n} s, then continuing.`,
+    /** Read out once when a pause starts (the visible countdown is not). */
+    ratePauseStarted: (n: number) => `The run paused for the requests-per-minute limit, for about ${n} s; then it continues by itself.`,
     rateLimitGaveUp: (n: number) => `The requests-per-minute limit kept refusing, also after ${n} pauses. The remaining questions were skipped; run the benchmark again in a minute.`,
     ratePause: 'The run will pause for the requests-per-minute limit. Waiting uses no requests from the code’s allowance.',
     csv: {

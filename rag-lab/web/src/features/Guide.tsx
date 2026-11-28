@@ -71,9 +71,9 @@ const STEPS: Record<GuideStepId, GuideStep> = {
     // Only the split preview counts (building the index also chunks, but into `job`).
     done: (s) => previewShows(s.preview, CURRENT),
     run: async () => {
-      setSettings({ chunkSize: 400, overlap: 60 })
       goTo('vectors')
-      // Preview the procedure alone; the tick (membership) stays the team's decision.
+      // Preview the procedure alone at the team's current split settings: a team that comes back to this
+      // step after choosing another size keeps its decision. The tick (membership) stays the team's too.
       await previewChunking([CURRENT])
     },
     topic: 'chunking',
@@ -109,8 +109,10 @@ const STEPS: Record<GuideStepId, GuideStep> = {
   // Extra explorations outside the workshop flow.
   map: {
     icon: <MapIcon />,
-    // The map lives only in the Tech face of Vector database; only the user flips the switch.
-    done: (s) => s.ui.part === 'vectors' && s.settings.view === 'tech' && s.index.chunks.length > 0,
+    // The map lives only in the Tech face of Vector database; only the user flips the switch. It ticks when
+    // the map is really drawn there: it needs at least 3 chunks (MAP_MIN_CHUNKS in EmbeddingMap.tsx), fewer
+    // show an empty state. Whether the participant scrolled down to it is not observed.
+    done: (s) => s.ui.part === 'vectors' && s.settings.view === 'tech' && s.index.chunks.length >= 3,
     topic: 'embedding',
   },
   compare: {

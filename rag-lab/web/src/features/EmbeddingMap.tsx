@@ -80,6 +80,9 @@ export function mapRunsView(runs: Record<string, QueryRun>, activeRunId: string 
   return { runs: list, activeId }
 }
 
+/** Below this many chunks the map shows an empty state instead of a plot (guide step "map" uses the same number). */
+export const MAP_MIN_CHUNKS = 3
+
 /** Inner radius of the question view: the most similar chunk sits here, so it never covers the question. */
 const R_MIN = 0.2
 
@@ -122,7 +125,7 @@ export function EmbeddingMap() {
   }, [activeRun, chunks])
 
   useEffect(() => {
-    if (chunks.length < 3) return
+    if (chunks.length < MAP_MIN_CHUNKS) return
     let alive = true
     setBusy(true)
     compute
@@ -331,7 +334,7 @@ export function EmbeddingMap() {
     }
   }, [canDraw, proj, scores, questionView, mode, settings.colorBy, settings.showLabels, settings.showConnections, focusDoc, folderFilter, activeRun, activeIdx, chunks, queryRuns, dims, revision, corpus, tx])
 
-  if (chunks.length < 3)
+  if (chunks.length < MAP_MIN_CHUNKS)
     return (
       <EmptyState icon={<MapIcon />} title={tx.emptyTitle}>
         {tx.emptyBody}

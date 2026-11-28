@@ -575,6 +575,7 @@ export const lab: Dict['lab'] = {
     unfinished: 'Odpowiedź na to pytanie nie dobiegła końca, więc nie ma czego ocenić.',
     indexChanged: 'Baza wiedzy zmieniła się w trakcie przebiegu. Pozostałe pytania pominięto; uruchom przebieg ponownie.',
     rateWait: (n) => `Limit zapytań na minutę: czekam ${n} s, potem pytam dalej.`,
+    ratePauseStarted: (n) => `Bieg zatrzymał się na limit zapytań na minutę, na około ${n} s; potem sam pójdzie dalej.`,
     rateLimitGaveUp: (n) => `Limit zapytań na minutę odmawiał dalej, także po ${n} przerwach. Pozostałe pytania pominięto; uruchom przebieg ponownie za minutę.`,
     ratePause: 'Przebieg zrobi przerwy na limit zapytań na minutę. Czekanie nie zużywa zapytań z limitu kodu.',
     csv: {
