@@ -702,6 +702,9 @@ export interface QueryOptions {
   compare: boolean
   topK: number
   threshold: number | null
+  /** Sent with the answer request: a benchmark run keeps the values it recorded, a chat question takes the sliders. */
+  temperature: number
+  maxTokens: number
   /** true: the question and answer appear in the Case chat and become the active run. */
   toChat: boolean
   signal: AbortSignal
@@ -722,6 +725,8 @@ export async function ask(question: string) {
     compare: ragEnabled && s.settings.compareMode,
     topK: s.settings.topK,
     threshold: s.settings.threshold,
+    temperature: s.settings.temperature,
+    maxTokens: s.settings.maxTokens,
     toChat: true,
     // Without a session runQuery fails before using the signal; a fresh one keeps the call total.
     signal: (queryAbort ?? new AbortController()).signal,
@@ -834,21 +839,30 @@ export async function runQuery(question: string, opts: QueryOptions): Promise<Qu
   }
 
   // Stage 5 – generation (and optional no-RAG baseline in parallel)
-  const gens: Promise<void>[] = [generate(run.id, 'generate', ragEnabled ? 'rag' : 'no-rag', q, context, signal)]
-  if (run.compare) gens.push(generate(run.id, 'baseline', 'no-rag', q, [], signal))
+  const gen = { temperature: opts.temperature, maxTokens: opts.maxTokens }
+  const gens: Promise<void>[] = [generate(run.id, 'generate', ragEnabled ? 'rag' : 'no-rag', q, context, gen, signal)]
+  if (run.compare) gens.push(generate(run.id, 'baseline', 'no-rag', q, [], gen, signal))
   await Promise.all(gens)
   void refreshUsage()
   return getState().runs[run.id] ?? run
 }
 
-async function generate(runId: string, slot: 'generate' | 'baseline', mode: 'rag' | 'no-rag', question: string, context: ContextChunk[], signal: AbortSignal) {
+async function generate(
+  runId: string,
+  slot: 'generate' | 'baseline',
+  mode: 'rag' | 'no-rag',
+  question: string,
+  context: ContextChunk[],
+  gen: { temperature: number; maxTokens: number },
+  signal: AbortSignal,
+) {
   const s = getState()
   const t0 = performance.now()
   const patch = (fn: (g: NonNullable<QueryRun['generate']>) => NonNullable<QueryRun['generate']>) => updateRun(runId, (r) => ({ ...r, [slot]: fn(r[slot]!) }))
   patch((g) => ({ ...g, status: 'processing' }))
   try {
     const res = await api.chat(
-      { lang: getLang(), question, context, mode, temperature: s.settings.temperature, maxTokens: s.settings.maxTokens, stream: s.settings.streaming },
+      { lang: getLang(), question, context, mode, temperature: gen.temperature, maxTokens: gen.maxTokens, stream: s.settings.streaming },
       {
         onPrompt: (prompt) => patch((g) => ({ ...g, prompt })),
         onDelta: (text) => patch((g) => ({ ...g, answer: g.answer + text })),

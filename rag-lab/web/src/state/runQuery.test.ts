@@ -24,7 +24,7 @@ function chunk(docId: string, vector: number[], start: number, end: number): Chu
   }
 }
 
-const opts = () => ({ ragEnabled: true, compare: false, topK: 1, threshold: null, toChat: false, signal: new AbortController().signal })
+const opts = () => ({ ragEnabled: true, compare: false, topK: 1, threshold: null, temperature: 0.2, maxTokens: 500, toChat: false, signal: new AbortController().signal })
 
 beforeEach(() => {
   setState({
@@ -63,6 +63,13 @@ describe('runQuery', () => {
     const before = getState().chat.length
     await ask('q')
     expect(getState().chat.length).toBe(before + 2)
+  })
+  it('a chat question sends the temperature and answer length on the sliders now', async () => {
+    const { api } = await import('@/api/client')
+    vi.mocked(api.chat).mockClear()
+    setState((s) => ({ settings: { ...s.settings, temperature: 0.7, maxTokens: 321 } }))
+    await ask('q')
+    expect(vi.mocked(api.chat).mock.calls.at(-1)![0]).toMatchObject({ temperature: 0.7, maxTokens: 321 })
   })
   it('resolves with an error run for an empty question without calling the API', async () => {
     const { api } = await import('@/api/client')

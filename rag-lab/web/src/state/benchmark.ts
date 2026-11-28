@@ -129,6 +129,8 @@ export async function runBenchmark(filter: RunFilter = {}): Promise<void> {
   if (!canRun(filter, s).ok) return
   const cases = plannedCases(filter, s)
   const signal = benchmarkSignal()
+  // Recorded with the run and sent with every case: the Generator sliders are not locked during a run.
+  const gen = { temperature: s.settings.temperature, maxTokens: s.settings.maxTokens }
   const run: BenchmarkRun = {
     id: uid('bench'),
     createdAt: Date.now(),
@@ -136,8 +138,7 @@ export async function runBenchmark(filter: RunFilter = {}): Promise<void> {
     index: indexSnapshot(s),
     topK: s.settings.topK,
     threshold: s.settings.threshold,
-    temperature: s.settings.temperature,
-    maxTokens: s.settings.maxTokens,
+    ...gen,
     caseIds: cases.map((c) => c.id),
     totalActive: activeCases(s).length,
     status: 'running',
@@ -163,7 +164,7 @@ export async function runBenchmark(filter: RunFilter = {}): Promise<void> {
       end = { status: 'error', error: t().lab.benchmark.indexChanged }
       break
     }
-    const q = await runQuery(c.question, { ragEnabled: true, compare: false, topK: run.topK, threshold: run.threshold, toChat: false, signal })
+    const q = await runQuery(c.question, { ragEnabled: true, compare: false, topK: run.topK, threshold: run.threshold, ...gen, toChat: false, signal })
     if (!isOurs(run.id)) return
     // A run that did not finish (its trace vanished mid-answer) has nothing to score: an errored case.
     const unfinished = q.generate.status !== 'completed' && q.generate.status !== 'error'

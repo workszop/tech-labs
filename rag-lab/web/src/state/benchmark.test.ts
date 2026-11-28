@@ -179,6 +179,21 @@ describe('the run loop', () => {
     await runBenchmark()
     expect(seen).toEqual(Array.from({ length: N }, (_, i) => i))
   })
+  it('every case is asked with the temperature and answer length the run recorded, even after the sliders move', async () => {
+    setState((s) => ({ settings: { ...s.settings, temperature: 0.3, maxTokens: 400 } }))
+    let calls = 0
+    vi.mocked(api.chat).mockImplementation((async () => {
+      // The participant moves the Generator sliders while the run is going.
+      if (++calls === 1) setState((s) => ({ settings: { ...s.settings, temperature: 0.9, maxTokens: 900 } }))
+      return chatOk()
+    }) as never)
+    await runBenchmark({ kind: 'ordinary' })
+    const run = getState().bench.runs.at(-1)!
+    expect(run).toMatchObject({ temperature: 0.3, maxTokens: 400 })
+    const sent = vi.mocked(api.chat).mock.calls.map(([req]) => ({ temperature: req.temperature, maxTokens: req.maxTokens }))
+    expect(sent.length).toBeGreaterThan(1)
+    expect(sent.every((r) => r.temperature === 0.3 && r.maxTokens === 400)).toBe(true)
+  })
   it('narrows a run to one kind and marks it as not full', async () => {
     await runBenchmark({ kind: 'restricted' })
     const run = getState().bench.runs.at(-1)!
