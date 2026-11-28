@@ -1,6 +1,8 @@
 // End-to-end check of the five-part app (Case, Data, Vector database, Generator, Benchmark) and its
 // Students / Tech switch, against a running stack:
-//   worker:  cd rag-lab/worker && npm run dev            (PROVIDER=mock, http://localhost:8787)
+//   worker:  cd rag-lab/worker && npm run dev -- --var RATE_LIMIT_PER_MINUTE:300   (PROVIDER=mock, http://localhost:8787)
+// The raised limit matters: step c asks all 20 built-in cases (40 requests within seconds against the
+// mock), above the default 30 requests per minute per session.
 //   web:     cd rag-lab/web && npm run build && npm run preview   (http://localhost:4173)
 // Usage: node scripts/e2e.mjs [--shots <dir>]
 // Playwright is resolved with require(), so a globally installed one (NODE_PATH) works; it is not a
@@ -140,6 +142,8 @@ await step('guide: one step at a time, leading into its part; parts bar without 
   assert((await page.getByTestId('nav-data').getAttribute('aria-current')) === 'page', 'Start should open Data')
   const strip = page.getByTestId('step-strip')
   assert(/Step 1 of 7/i.test(await strip.getByTestId('step-count').innerText()), 'the strip shows step 1 of 7 on Data')
+  // On a wide screen the strip opens by itself the first time a step reaches its part (on a phone it does not: see below).
+  assert((await strip.getAttribute('data-expanded')) === 'true', 'the strip should arrive open at 1440 px')
   assert((await strip.getAttribute('data-guide-step')) === 'sources', 'step 1 is "sources"')
   await strip.getByTestId('step-next').click()
   assert((await strip.getAttribute('data-guide-step')) === 'outdated', 'Next moves to step 2')
@@ -289,8 +293,10 @@ await step('c: a benchmark run gives every built-in case a verdict mark (pass, f
   }
   await nav('benchmark')
   await page.waitForFunction(() => !document.querySelector('[data-testid=bench-progress]'), null, { timeout: 60000 })
+  const runError = await page.getByTestId('bench-run-row-error').first().innerText({ timeout: 500 }).catch(() => '')
+  assert(!/too many requests/i.test(runError), `the run hit the Worker's rate limit; start the worker with --var RATE_LIMIT_PER_MINUTE:300 (${runError})`)
   const verdicts = await page.locator('[data-testid=bench-cases] [data-case]').evaluateAll((rows) => rows.map((r) => r.getAttribute('data-verdict')))
-  assert(verdicts.length >= 4, `expected the 4 built-in cases, got ${verdicts.length}`)
+  assert(verdicts.length >= 20, `expected the 20 built-in cases, got ${verdicts.length}`)
   // 'waiting' is a verdict mark too: the case waits for the participant's own verdict.
   assert(verdicts.every((v) => v === 'pass' || v === 'fail' || v === 'waiting'), `every case needs a verdict mark: ${verdicts.join(',')}`)
   await nav('vectors')
@@ -336,6 +342,30 @@ await step('I: no provider secrets in the bundle or browser storage', async () =
   assert(!/token|RAG-[0-9A-Z]{4}/.test(ls.replace(/"rag-lab-(theme|prefs-v1)"/g, '')), 'session token or code found in web storage')
 })
 
+// Before the language switch, which clears the work: the sweep must see ticked documents, a built
+// database, chat answers and a benchmark run, not an empty app.
+await step('d: at 390 px nothing overflows sideways, in any part or face, with the work on screen', async () => {
+  await nav('benchmark')
+  assert((await page.getByTestId('bench-runs').locator('tbody tr').count()) > 0 && (await page.getByTestId('mark-vectors').count()) === 1, 'the sweep needs a run and a database to look at')
+  await page.setViewportSize({ width: 390, height: 844 })
+  const over = []
+  for (const v of ['students', 'tech']) {
+    await face(v)
+    for (const p of PARTS) {
+      await nav(p)
+      await page.getByTestId(`part-${p}`).waitFor()
+      await page.waitForTimeout(p === 'vectors' && v === 'tech' ? 1500 : 200)
+      const { sw, iw } = await page.evaluate(() => ({ sw: document.documentElement.scrollWidth, iw: innerWidth }))
+      if (sw > iw) over.push(`${v}/${p}: ${sw} > ${iw}`)
+    }
+  }
+  await face('students')
+  await nav('benchmark')
+  await shot('09-mobile-benchmark')
+  await page.setViewportSize({ width: 1440, height: 900 })
+  assert(over.length === 0, over.join('; '))
+})
+
 await step('a language switch clears the benchmark runs (they measured the other language)', async () => {
   await nav('benchmark')
   assert((await page.getByTestId('bench-runs').locator('tbody tr').count()) > 0, 'a run to clear')
@@ -353,17 +383,34 @@ await step('R: Reset (header) erases the work and starts the exercise again; a r
   await page.waitForFunction(() => document.documentElement.lang === 'en', null, { timeout: 5000 })
   // The ticks survived the switch; tick() toggles, so only the documents not ticked yet.
   await tick([])
-  for (const d of ['Complaint handling', 'Batch hold and release', 'Can seam inspection']) {
+  // With the unapproved draft too, so the benchmark rows can show the warning badge.
+  for (const d of ['Complaint handling', 'Batch hold and release', 'Can seam inspection', 'Complaint handling – draft version 6']) {
     const box = page.getByLabel(`Select ${d}`, { exact: true })
     if (!(await box.isChecked())) await box.click()
   }
   await build()
   await nav('benchmark')
+  // One kind is enough to have a run to erase (a full run is checked in step c).
+  await page.locator('[data-scope-option=kind]').click()
+  await page.locator('[data-kind-option=ordinary]').click()
   await page.getByTestId('bench-run').click()
   await page.waitForFunction(() => !document.querySelector('[data-testid=bench-progress]'), null, { timeout: 60000 })
   await page.getByTestId('mark-benchmark').waitFor()
   await page.getByTestId('mark-vectors').waitFor()
+  // The run's row records the temperature and answer length it asked with (the defaults, untouched here).
+  const cells = await page.getByTestId('bench-runs').locator('tbody tr').first().locator('td').allInnerTexts()
+  assert(cells.includes('0.2') && cells.includes('500'), `the run row should show temperature 0.2 and answer length 500: ${cells.join(' | ')}`)
+  // The draft reached the model in at least one case: that row carries the warning badge, naming the flag.
+  const badges = page.locator('[data-testid=bench-cases] [data-testid=bench-row-warning]')
+  assert((await badges.count()) > 0, 'a row with the draft in its context should carry the warning badge')
+  assert(/draft/.test((await badges.first().getAttribute('data-flags')) ?? ''), 'the badge names the draft flag')
+  assert(/draft/i.test(await badges.first().innerText()), 'the badge says which flag, as text')
   await face('tech')
+  // The guide is moved off step 1, so "back at the first step" below can fail.
+  await nav('case')
+  await page.getByTestId('tab-guide').click()
+  await page.locator('[data-dot=outdated]').click()
+  await page.locator('[data-testid=guide-step-card][data-guide-step=outdated]').waitFor({ timeout: 3000 })
   // Cancel keeps everything.
   await page.getByTestId('reset-app').click()
   await page.getByTestId('reset-dialog').waitFor()
@@ -397,23 +444,23 @@ await step('R: Reset (header) erases the work and starts the exercise again; a r
   await check('after a reload')
 })
 
-await step('d: at 390 px nothing overflows sideways, in any part or face', async () => {
+await step('A2: at 390 px the strip arrives closed and the part\'s main control is in view', async () => {
   await page.setViewportSize({ width: 390, height: 844 })
-  const over = []
-  for (const v of ['students', 'tech']) {
-    await face(v)
-    for (const p of PARTS) {
-      await nav(p)
-      await page.getByTestId(`part-${p}`).waitFor()
-      await page.waitForTimeout(p === 'vectors' && v === 'tech' ? 1500 : 200)
-      const { sw, iw } = await page.evaluate(() => ({ sw: document.documentElement.scrollWidth, iw: innerWidth }))
-      if (sw > iw) over.push(`${v}/${p}: ${sw} > ${iw}`)
-    }
+  try {
+    // After the reset the strip starts fresh: step 1 has not been shown on its part yet.
+    await face('students')
+    await nav('case')
+    await page.getByTestId('step-go').click()
+    assert((await page.getByTestId('nav-data').getAttribute('aria-current')) === 'page', 'Start should open Data')
+    const strip = page.getByTestId('step-strip')
+    assert((await strip.getAttribute('data-guide-step')) === 'sources', 'step 1 in the strip')
+    assert((await strip.getAttribute('data-expanded')) === 'false', 'the strip should arrive closed on a phone')
+    const box = await page.locator('[data-folder-toggle=complaints]').boundingBox()
+    assert(box && box.y >= 0 && box.y + box.height <= 844, `the first folder should be in view, at ${box && Math.round(box.y)}`)
+    await shot('10-mobile-strip')
+  } finally {
+    await page.setViewportSize({ width: 1440, height: 900 })
   }
-  await face('students')
-  await nav('benchmark')
-  await shot('09-mobile-benchmark')
-  assert(over.length === 0, over.join('; '))
 })
 
 await step('no uncaught page errors', async () => assert(errors.length === 0, errors.join('\n')))
