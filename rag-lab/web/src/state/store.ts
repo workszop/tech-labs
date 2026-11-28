@@ -209,6 +209,11 @@ export interface AppState {
     openFolders: string[]
     /** Guide steps that were completed at least once (they stay ticked). */
     guideDone: string[]
+    /**
+     * The one guide step on screen: an index into the seven workshop steps, then the two extras, or the
+     * closing card after them (see state/guideSteps.ts). In memory only; a reset brings it back to 0.
+     */
+    guideStep: number
     benchExported: boolean
   }
 }
@@ -256,6 +261,7 @@ export const DEFAULT_UI: AppState['ui'] = {
   mapFolders: null,
   openFolders: [],
   guideDone: [],
+  guideStep: 0,
   benchExported: false,
 }
 

@@ -81,7 +81,7 @@ async function seedWork() {
   setTicked(getState().bench.customCases[0].id, true)
   setState((s) => ({
     settings: { ...s.settings, chunkSize: 800, overlap: 120, labelSection: true, labelMeta: true, topK: 5, threshold: 0.4, temperature: 0.9, maxTokens: 900, streaming: false, ragEnabled: false, compareMode: true, colorBy: 'document', showConnections: false, showLabels: true },
-    ui: { ...s.ui, part: 'benchmark', caseTechTab: 'guide', openFolders: ['procesy'], mapFocusDoc: 'proces-04', mapFolders: ['procesy'], guideDone: ['sources', 'split'], benchExported: true, learnTopic: 'chunking', accountOpen: true, inspectChunkId: 'proces-04#0', previewDocId: 'proces-04', pipelineNode: 'llm' },
+    ui: { ...s.ui, part: 'benchmark', caseTechTab: 'guide', openFolders: ['procesy'], mapFocusDoc: 'proces-04', mapFolders: ['procesy'], guideDone: ['sources', 'split'], guideStep: 4, benchExported: true, learnTopic: 'chunking', accountOpen: true, inspectChunkId: 'proces-04#0', previewDocId: 'proces-04', pipelineNode: 'llm' },
   }))
   // The seed really reached both stores.
   expect(getState().bench.runs).toHaveLength(1)
@@ -124,6 +124,8 @@ describe('resetApp: start the exercise again', () => {
     expect(s.settings).toEqual({ ...DEFAULT_SETTINGS, lang: 'pl', view: 'tech' })
     expect(s.settings.benchOff).toEqual([])
     expect(s.ui).toEqual(DEFAULT_UI)
+    // The guide is back at its first step.
+    expect(s.ui.guideStep).toBe(0)
     expect(s.ui).toMatchObject({ part: 'case', guideDone: [], caseTechTab: 'retrieval', openFolders: [], mapFocusDoc: null, mapFolders: null, accountOpen: false, benchExported: false })
     // Kept
     expect(s.auth).toMatchObject({ status: 'active', session })
