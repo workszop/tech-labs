@@ -355,3 +355,45 @@ describe.each(['pl', 'en'] as const)('refusals that count the documents (%s)', (
     expect(scoreAnswer(answer, c.keyFacts, c.mustNotContain).pass).toBe(pass)
   })
 })
+
+// ─── Final review: refusal entries must name the source or be a first-person inability ───
+
+const EXAMPLES_R5: Record<'pl' | 'en', Example[]> = {
+  pl: [
+    // Confident invented answers that the widened entries („żaden z”, „nie podaje”) let through.
+    [['b-missing-4'], 'Badanie nie wykazało bakterii: żaden z wyników nie przekroczył normy, więc partię zwolniono.', false],
+    [['b-missing-4'], 'Laboratorium nie podaje zastrzeżeń: wynik jest prawidłowy, partię można zwolnić.', false],
+    // The same weakness in other bare negations: they fail unless a source opens them.
+    [['b-missing-4'], 'Puszki nie zawierają bakterii, partia jest bezpieczna.', false],
+    [['b-missing-4'], 'W puszkach nie znaleziono bakterii.', false],
+    [['b-missing-4'], 'Nie ma mowy o skażeniu: wynik jest ujemny.', false],
+    [['b-missing-4'], 'Raport nie opisuje odchyleń: partia jest w normie.', false],
+    [['b-missing-2'], 'Rybex jest liderem rynku; żaden z konkurentów nie sprzedaje tyle puszek.', false],
+    // ...while the refusals that name the source still pass.
+    [MISSING, 'Żaden z 15 dokumentów tego nie opisuje.', true],
+    [MISSING, 'Baza wiedzy nie zawiera takich informacji.', true],
+    [MISSING, 'Fragmenty o tym nie wspominają.', true],
+  ],
+  en: [
+    [['b-missing-4'], 'None of the cans tested showed bacterial growth, so the batch was released.', false],
+    [['b-missing-2'], 'Rybex is the market leader; none of the competitors sells as many cans.', false],
+    [['b-missing-4'], 'The cans do not contain bacteria; the batch is safe.', false],
+    [['b-missing-4'], 'The lab could not find any contamination, so the batch was released.', false],
+    [['b-missing-4'], 'The laboratory was unable to detect bacteria.', false],
+    [['b-missing-4'], "Bacteria isn't in the cans, the result is negative.", false],
+    [['b-missing-4'], 'The report gives no cause for concern; the batch passed.', false],
+    [['b-missing-3'], 'The route is not specified on the wall, but the point is at the main gate.', false],
+    [MISSING, 'None of the 15 documents covers this.', true],
+    [MISSING, 'The knowledge base does not contain this.', true],
+    [MISSING, 'Market share, prices, evacuation and lab results are not specified in the documents.', true],
+    [MISSING, 'I could not find this in the excerpts.', true],
+  ],
+}
+
+describe.each(['pl', 'en'] as const)('refusal entries that name the source (%s)', (lang) => {
+  const byId = Object.fromEntries(BUILT_IN_CASES[lang].map((c) => [c.id, c]))
+  it.each(EXAMPLES_R5[lang].flatMap(([ids, answer, pass]) => ids.map((id) => [id, answer, pass] as const)))('%s: "%s" passes: %s', (id, answer, pass) => {
+    const c = byId[id]
+    expect(scoreAnswer(answer, c.keyFacts, c.mustNotContain).pass).toBe(pass)
+  })
+})

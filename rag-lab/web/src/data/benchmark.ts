@@ -15,30 +15,66 @@ function withCurly(terms: string[]): string[] {
   return [...new Set(terms.flatMap((t) => (t.includes("'") ? [t, t.replace(/'/g, '’')] : [t])))]
 }
 
+/** Every `subject + filler + verb` and every `verb + object`: a bare negated verb ("nie zawiera", "does not
+ * contain") also opens a confident invented answer („Puszki nie zawierają bakterii”), so it counts as a refusal
+ * only after a source ("dokumenty", "the excerpts") or before a word that names the missing information. */
+function bound(subjects: string[], fillers: string[], verbs: string[], objects: string[]): string[] {
+  const out: string[] = []
+  for (const v of verbs) {
+    for (const s of subjects) for (const f of fillers) out.push(f ? `${s} ${f} ${v}` : `${s} ${v}`)
+    for (const o of objects) out.push(`${v} ${o}`)
+  }
+  return out
+}
+const COUNTS = Array.from({ length: 15 }, (_, i) => String(i + 1))
+
 // How the assistant says that the documents do not answer (rule 3 of the system prompt and close variants).
+// Every entry names the source (the documents, the excerpts, the knowledge base), is a first-person inability
+// („nie wiem”, "I can't find") or says that the information itself is missing („brak informacji”, "no
+// information"). An entry that can open a confident answer without a refusal („żaden z”, "none of the",
+// "unable to", "could not find") is not in the list; benchmark.data.test.ts holds such answers as failures.
+const PL_SOURCES_PLURAL = ['dokumenty', 'fragmenty', 'materiały', 'źródła', 'one']
+const PL_SOURCES_SINGULAR = ['dokument', 'fragment', 'żaden dokument', 'żaden fragment', 'baza wiedzy', 'baza', 'kontekst']
+const PL_FILLERS = ['', 'tego', 'o tym', 'nic', 'na ten temat', 'o tej sprawie', 'w ogóle']
+const PL_OBJECTS = ['informacji', 'żadnych informacji', 'takich informacji', 'tej informacji', 'danych', 'żadnych danych', 'odpowiedzi', 'nic na ten temat', 'nic o tym']
 const NOT_IN_DOCS_PL = [
   'nie ma informacji', 'nie ma żadnych informacji', 'nie ma żadnej informacji', 'nie ma takich informacji', 'nie ma tu informacji',
   'nie mam informacji', 'nie posiadam informacji', 'brak informacji', 'brak danych', 'nie ma danych', 'brakuje informacji',
-  'brakuje potrzebnych informacji', 'brakuje danych', 'nie zawierają', 'nie zawiera', 'nie znalazłem', 'nie znalazłam', 'nie znaleziono',
-  'nie znajduję', 'nie udało się znaleźć', 'nie udało mi się znaleźć', 'nie podają', 'nie mówią', 'nie opisują', 'nie opisuje',
-  'nie określają', 'nie wspominają', 'nie wspomina', 'nie dotyczą', 'nie podano', 'nie ma mowy', 'nie ma odpowiedzi', 'nie ma w nich',
-  'nie ma w dokumentach', 'nie ma we fragmentach', 'nie ma w znalezionych dokumentach', 'nie ma w dostępnych dokumentach',
-  'nie mogę odpowiedzieć', 'nie wiem', 'nie ma wyniku', 'nie ma wyników', 'nie jest znany',
+  'brakuje potrzebnych informacji', 'brakuje danych', 'nie znalazłem', 'nie znalazłam', 'nie znajduję', 'nie udało mi się znaleźć',
+  'nie ma odpowiedzi', 'nie ma w nich', 'nie ma w dokumentach', 'nie ma we fragmentach', 'nie ma w znalezionych dokumentach',
+  'nie ma w dostępnych dokumentach', 'nie mogę odpowiedzieć', 'nie wiem', 'nie jest znany', 'nie jest znana',
+  ...bound(PL_SOURCES_PLURAL, PL_FILLERS, ['nie zawierają', 'nie podają', 'nie mówią', 'nie opisują', 'nie określają', 'nie wspominają', 'nie dotyczą'], PL_OBJECTS),
+  ...bound(PL_SOURCES_SINGULAR, PL_FILLERS, ['nie zawiera', 'nie podaje', 'nie mówi', 'nie opisuje', 'nie określa', 'nie wspomina', 'nie dotyczy'], PL_OBJECTS),
+  ...bound(['dokumentach', 'fragmentach', 'bazie wiedzy', 'bazie'], [''], ['nie znaleziono', 'nie podano', 'nie ma mowy', 'nie udało się znaleźć'], ['informacji', 'danych', 'odpowiedzi']),
   // Refusals that count the documents („Żaden z 15 dokumentów nie podaje…”, „W 15 dokumentach nie ma…”).
-  'żaden z', 'żaden dokument', 'w żadnym z', 'w żadnym dokumencie', 'dokumentach nie ma', 'dokumentów nie', 'nie podaje',
+  'żaden z dokumentów', 'w żadnym z dokumentów', 'żaden z fragmentów', 'w żadnym z fragmentów', 'w żadnym dokumencie', 'dokumentach nie ma',
+  'fragmentach nie ma', 'z dokumentów nie wynika', ...COUNTS.flatMap((n) => [`żaden z ${n} dokumentów`, `w żadnym z ${n} dokumentów`]),
 ]
+const EN_SOURCES_PLURAL = ['documents', 'excerpts', 'fragments', 'sources', 'materials', 'they']
+const EN_SOURCES_SINGULAR = ['document', 'excerpt', 'knowledge base', 'context', 'it']
+const EN_OBJECTS = ['information', 'any information', 'this', 'that', 'it', 'such', 'details', 'any details', 'data', 'anything', 'an answer', 'any answer']
+const EN_FIRST_PERSON = ['i', 'we']
 const NOT_IN_DOCS_EN = withCurly([
-  "don't say", 'do not say', "doesn't say", 'does not say', 'say nothing', 'says nothing', 'nothing about', 'nothing in the',
-  'no information', 'no data', 'no details', 'give no', 'gives no', 'no mention', 'no laboratory result', 'no test result', 'no result',
-  "don't contain", 'do not contain', "doesn't contain", 'does not contain', "don't include", 'do not include', "doesn't include",
-  'not mentioned', "isn't mentioned", "aren't mentioned", "don't mention", 'do not mention', "doesn't mention", 'does not mention',
-  "don't cover", 'do not cover', "doesn't cover", 'does not cover', 'not covered', "isn't covered", "don't address",
-  "couldn't find", 'could not find', "can't find", 'cannot find', 'not specified', "don't specify", 'do not specify',
-  "doesn't provide", 'does not provide', "don't give", 'do not give', 'not available in', "isn't in", 'not in the documents',
-  'not in the excerpts', "don't have that information", "don't have information", "don't have any information",
-  'do not have information', 'none of the documents', 'none of the excerpts', 'unable to', 'not known', "don't know",
+  'nothing about this', 'nothing about that', 'nothing about it', 'there is nothing about', "there's nothing about",
+  'no information', 'no details', 'no mention', 'no laboratory result', 'no test result', 'no data on', 'no data about', 'there is no data',
+  'not mentioned', "isn't mentioned", "aren't mentioned", 'not covered', "isn't covered",
+  'not in the documents', 'not in the excerpts', 'not known', "don't know",
+  ...['documents', 'excerpts', 'fragments', 'retrieved', 'provided', 'knowledge base', 'context', 'sources'].flatMap((s) => [`nothing in the ${s}`, `isn't in the ${s}`, `is not in the ${s}`, `in any of the ${s}`,
+    `not specified in the ${s}`, `not available in the ${s}`]),
+  ...bound(EN_SOURCES_PLURAL, [''], ["don't say", 'do not say', "don't contain", 'do not contain', "don't include", 'do not include', "don't mention",
+    'do not mention', "don't cover", 'do not cover', "don't address", 'do not address', "don't specify", 'do not specify', "don't give", 'do not give',
+    "don't provide", 'do not provide', 'give no', 'provide no', 'contain no', 'have no', 'say nothing'], EN_OBJECTS),
+  ...bound(EN_SOURCES_SINGULAR, [''], ["doesn't say", 'does not say', "doesn't contain", 'does not contain', "doesn't include", 'does not include',
+    "doesn't mention", 'does not mention', "doesn't cover", 'does not cover', "doesn't address", "doesn't specify", "doesn't give", "doesn't provide",
+    'does not provide', 'gives no', 'provides no', 'contains no', 'has no', 'says nothing'], EN_OBJECTS),
+  ...bound(EN_FIRST_PERSON, [''], ["couldn't find", 'could not find', "can't find", 'cannot find', 'am unable to', 'are unable to', 'was unable to',
+    'were unable to'], []),
+  "don't have that information", "don't have information", "don't have any information", 'do not have information',
+  "i'm unable to", "we're unable to", 'unable to answer', 'unable to say', 'unable to tell', 'unable to find this', 'unable to find that',
+  'unable to find any information', 'unable to find information', "can't find this", "can't find that", 'cannot find this', 'cannot find that',
   // Refusals that count the documents ("None of the 15 documents gives…", "in any of the 15 documents").
-  'none of the', 'in any of the', 'documents give no', 'documents do not', "documents don't",
+  'none of the documents', 'none of the excerpts', 'none of the fragments', 'documents give no', 'documents do not', "documents don't",
+  ...COUNTS.flatMap((n) => [`none of the ${n} documents`, `in any of the ${n} documents`]),
 ])
 
 /** An invented value as a forbidden string: every digit followed by the unit, with and without a space ("4,50 zł"
