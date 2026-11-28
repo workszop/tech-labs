@@ -89,7 +89,7 @@ export function ChunkSettings({ compact }: { compact?: boolean }) {
 }
 
 /**
- * Vector database, Students: the one build button, its progress, the result in one line and the
+ * Vector database, both faces: the one build button, its progress, the result in one line and the
  * notice when the ticks or the split settings no longer match the database.
  */
 export function BuildControls() {
@@ -396,8 +396,6 @@ export function IndexOverview({ compact }: { compact?: boolean }) {
   const storage = useStore((s) => s.storage)
   const usageTokens = useStore((s) => s.job?.embedding?.tokens ?? 0)
   const compat = indexCompatibility()
-  const view = useStore((s) => s.settings.view)
-  const [mapHint, setMapHint] = useState(false)
   const tx = useT().lab.indexBuilder.overview
   const docs = Object.values(index.documents)
   const bytes = useMemo(() => approximateIndexBytes(index.chunks), [index.chunks])
@@ -409,11 +407,10 @@ export function IndexOverview({ compact }: { compact?: boolean }) {
         </EmptyState>
       </div>
     )
-  // The map lives only in the Tech face of Vector database; the app never switches the face itself.
+  // Shown only in Tech faces (Vector database, the Case pipeline), where the map of Vector database is.
   const exploreMap = () => {
     goTo('vectors')
-    if (view === 'students') setMapHint(true)
-    else requestAnimationFrame(() => document.querySelector('[data-testid="vector-map"]')?.scrollIntoView({ behavior: 'smooth', block: 'start' }))
+    requestAnimationFrame(() => document.querySelector('[data-testid="vector-map"]')?.scrollIntoView({ behavior: 'smooth', block: 'start' }))
   }
   const actions = (
     <>
@@ -423,7 +420,6 @@ export function IndexOverview({ compact }: { compact?: boolean }) {
       <Button size="sm" variant="outline" onClick={() => goTo('case')}>
         {tx.ask}
       </Button>
-      {mapHint && view === 'students' && <p className="basis-full text-[12px] text-muted-foreground" role="status">{tx.mapHint}</p>}
     </>
   )
   const body = (

@@ -124,7 +124,6 @@ export const lab = {
       lastBuild: (tokens: string) => `last build: ${tokens} tokens embedded`,
       sizeOverlap: 'size / overlap tokens',
       exploreMap: 'Vector map (Tech view)',
-      mapHint: 'The vector map is in the Tech view of Vector database: switch to Tech in the header.',
       ask: 'Ask a question',
       storedNote: 'Stored in this browser profile only. Clearing site data or using another browser starts from an empty index.',
     },

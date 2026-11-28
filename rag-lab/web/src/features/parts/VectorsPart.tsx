@@ -19,7 +19,8 @@ const Loading = () => (
 
 /**
  * Part 3. Students: the decisions (how to cut, what label, top-k, threshold), a split preview and the build.
- * Tech: the embedder, what is stored, the last build in detail, and the vector map.
+ * Tech: the embedder, what is stored, the build (building applies the decisions, it is not one), the last
+ * build in detail, and the vector map.
  */
 export function VectorsPart() {
   const view = useStore((s) => s.settings.view)
@@ -41,6 +42,7 @@ export function VectorsPart() {
             <Decisions />
             <Embedder />
             <IndexOverview />
+            <BuildControls />
             <JobSteps />
           </div>
           {/* The map's own toolbar holds its display options (mode, colour, connections, labels, reset). */}

@@ -125,7 +125,6 @@ export const lab: Dict['lab'] = {
       lastBuild: (tokens) => `ostatnia budowa: ${tokens} tok. zamienione na wektory`,
       sizeOverlap: 'rozmiar / nakładanie w tokenach',
       exploreMap: 'Mapa wektorów (widok Technika)',
-      mapHint: 'Mapa wektorów jest w widoku Technika części Baza wektorowa: przełącz widok na Technika w nagłówku.',
       ask: 'Zadaj pytanie',
       storedNote: 'Indeks jest zapisany tylko w tym profilu przeglądarki. Po wyczyszczeniu danych witryny albo w innej przeglądarce zaczynasz od pustego indeksu.',
     },

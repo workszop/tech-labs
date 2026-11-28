@@ -71,7 +71,8 @@ export function FileExplorer({ view = 'students' }: { view?: View }) {
           </Badge>
           <Explain topic="vectorDb" className="ml-auto" />
         </div>
-        {students && isStale(plan) && (
+        {/* Both faces: the Tech face is where a participant may notice the database no longer matches. */}
+        {isStale(plan) && (
           <Alert
             tone="warn"
             title={td.staleTitle}
