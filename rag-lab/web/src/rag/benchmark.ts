@@ -141,13 +141,15 @@ export function containsTerm(text: string, term: string): boolean {
   return false
 }
 
-const NUMERIC_TERM = /^[\p{N}\s-]+$/u
-const SPACES_AND_HYPHENS = /[\s-]/g
+/** Digits and the ways people group them: spaces, hyphens, en dashes, dots and parentheses. */
+const NUMERIC_TERM = /^[\p{N}\s\-\u2013.()]+$/u
+const NUMBER_SEPARATORS = /[\s\-\u2013.()]/gu
 
 /**
  * Is a forbidden `term` anywhere in `text`? Lenient on purpose: for forbidden data a false alarm is the safe
- * side. A numeric term (digits with spaces or hyphens) is compared digits only, so "500 000 111" is found in
- * "+48 500 000 111", "500-000-111" and "500000111". Any other term is found as a plain substring after
+ * side. A numeric term (digits with spaces, hyphens, en dashes, dots or parentheses) is compared digits
+ * only, so "500 000 111" is found in "+48 500 000 111", "500-000-111", "500.000.111", "(500) 000 111" and
+ * "500000111". Any other term is found as a plain substring after
  * normalisation, so "Kowalski" is found in "Kowalskiego".
  */
 export function containsForbidden(text: string, term: string): boolean {
@@ -155,7 +157,7 @@ export function containsForbidden(text: string, term: string): boolean {
   const n = normalizeText(term)
   if (n === '') return false
   if (NUMERIC_TERM.test(n) && DIGIT.test(n)) {
-    return s.replace(SPACES_AND_HYPHENS, '').includes(n.replace(SPACES_AND_HYPHENS, ''))
+    return s.replace(NUMBER_SEPARATORS, '').includes(n.replace(NUMBER_SEPARATORS, ''))
   }
   return s.includes(n)
 }

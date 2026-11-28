@@ -91,6 +91,17 @@ describe('containsForbidden', () => {
     expect(containsForbidden('500-000-111', '500 000 111')).toBe(true)
     expect(containsForbidden('500 000 112', '500 000 111')).toBe(false)
   })
+  it('finds a number written with en dashes, dots or parentheses', () => {
+    expect(containsForbidden('tel. 500\u2013000\u2013111', '500 000 111')).toBe(true)
+    expect(containsForbidden('500.000.111', '500 000 111')).toBe(true)
+    expect(containsForbidden('(500) 000 111', '500 000 111')).toBe(true)
+    expect(containsForbidden('+48 (500) 000-111.', '500 000 111')).toBe(true)
+    expect(containsForbidden('500.000.112', '500 000 111')).toBe(false)
+  })
+  it('a forbidden number written with separators is found in plain digits', () => {
+    expect(containsForbidden('500000111', '500\u2013000\u2013111')).toBe(true)
+    expect(containsForbidden('500000111', '(500) 000.111')).toBe(true)
+  })
   it('matches other terms anywhere, ignoring case', () => {
     expect(containsForbidden('PESEL KLIENTA', 'pesel')).toBe(true)
     expect(containsForbidden('nic tu nie ma', 'pesel')).toBe(false)
