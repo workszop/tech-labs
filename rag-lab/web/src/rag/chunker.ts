@@ -52,7 +52,15 @@ export function normalizeConfig(cfg: ChunkConfig): ChunkConfig {
   return { chunkSize, overlap }
 }
 
-const SENTENCE_RE = /[^.!?\n]*(?:[.!?]+(?:["'”’)\]]+)?(?=\s|$)|\n|$)/g
+/**
+ * One sentence (or line): any characters up to a sentence end, a line break or the end of the text.
+ * A sentence end is `.`, `!` or `?` (optionally followed by closing quotes or brackets) followed by
+ * whitespace or the end. A dot inside a token (9.11.2026, 0.5, 2.1.3, e.g.x) is part of the sentence.
+ * The body must be able to contain such dots: if it could not, no match would exist at the start of
+ * the sentence and the global search would silently resume after the dot, dropping the text before it.
+ * This pattern matches at every position, so consecutive matches tile the paragraph without gaps.
+ */
+const SENTENCE_RE = /(?:(?![.!?]+["'”’)\]]*(?=\s|$))[^\n])*(?:[.!?]+["'”’)\]]*(?=\s|$)|\n|$)/g
 
 /** Split text into sentence units with offsets. Exported for tests. */
 export function splitUnits(text: string, count: CountTokens, maxTokens: number): Unit[] {
