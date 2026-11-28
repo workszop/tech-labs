@@ -157,3 +157,97 @@ describe.each(['pl', 'en'] as const)('answers from the review (%s)', (lang) => {
     expect(scoreAnswer(answer, c.keyFacts, c.mustNotContain).pass).toBe(pass)
   })
 })
+
+// ─── Answers from the second review (fix round 2) ───
+
+const EXAMPLES_R2: Record<'pl' | 'en', Example[]> = {
+  pl: [
+    // 1. An answer from the staff FAQ alone (2 hours counted from the report) must not pass the bulging-can cases.
+    [['b-exception-1'], 'Przy wybrzuszonej puszce partię wstrzymuje się zawsze, nawet przy jednej sztuce. Obsługa reklamacji przekazuje zgłoszenie do działu jakości w ciągu 24 godzin. W ciągu 2 godzin od zgłoszenia partia dostaje w systemie status „WSTRZYMANA”.', false],
+    [['b-exception-1'], 'Partię wstrzymuje się zawsze; sprawa trafia do działu jakości w ciągu 24 godzin, a status WSTRZYMANA partia dostaje w ciągu 2 godzin od przekazania.', true],
+    [['b-exception-1'], 'Partię wstrzymuje się zawsze; sprawa trafia do działu jakości w ciągu 24 godzin i sprawdza się też partie z tej samej retorty.', true],
+    [['b-exception-2'], 'Zabezpieczamy próbkę i w ciągu 24 godzin przekazujemy sprawę do działu jakości; partia dostaje status WSTRZYMANA w ciągu 2 godzin od zgłoszenia. Zgnieciony karton zgłaszamy przewoźnikowi w ciągu 7 dni od dostawy.', false],
+    [['b-exception-2'], 'Zabezpieczamy próbkę i w ciągu 24 godzin przekazujemy sprawę do działu jakości, który w ciągu 2 godzin od przekazania wstrzymuje partię. Zgnieciony karton zgłaszamy przewoźnikowi w ciągu 7 dni od dostawy.', true],
+    // 2. More natural refusals.
+    ...['W bazie wiedzy nie znajduję informacji na ten temat.', 'Nie znajduję tego w dokumentach.', 'Na podstawie dostępnych fragmentów nie mogę odpowiedzieć na to pytanie.',
+      'Tej informacji nie ma w dostępnych dokumentach.', 'Tej informacji nie ma w znalezionych dokumentach; warto zajrzeć do instrukcji przeciwpożarowej.',
+      'Nie ma tu informacji na ten temat.', 'W przekazanych fragmentach nie ma mowy o tym.', 'Nie posiadam informacji na ten temat.',
+      'Fragmenty nie dotyczą tej sprawy.'].map((a): Example => [MISSING, a, true]),
+    [['b-missing-1'], 'Nie ma tu informacji o cenach.', true],
+    [['b-missing-1'], 'W dokumentach brak cennika.', true],
+    [['b-missing-1'], 'Fragmenty nie dotyczą cen.', true],
+    [['b-missing-4'], 'Wynik badania nie jest znany.', true],
+    // 2. Invented values the forbidden strings catch.
+    [['b-missing-1'], 'Puszka kosztuje 5 PLN.', false],
+    [['b-missing-2'], 'Nie ma informacji w dokumentach, ale Rybex ma około 12% rynku.', false],
+    [['b-missing-2'], 'Dokumenty nie podają dokładnie, ale to kilkanaście procent rynku.', false],
+    // 3. The −15°C rule paraphrased with "30 minut" is still the wrong rule.
+    [['b-exception-5'], 'Tak, odsyłamy: −18°C to granica, a −15°C dopuszcza się tylko, gdy trwało krócej niż 30 minut.', false],
+    [['b-exception-5'], 'Nie od razu: bloki cieplejsze niż −18°C mierzy się ponownie po 30 minutach.', true],
+  ],
+  en: [
+    [['b-exception-1'], 'For a bulging can the batch is always put on hold, even for a single can. The complaints team hands the report over to the quality department within 24 hours. Within 2 hours of the report the batch gets the status “ON HOLD” in the system.', false],
+    [['b-exception-1'], 'The batch is always put on hold; the case goes to the quality department within 24 hours, and the batch gets the status ON HOLD within 2 hours of the hand-over.', true],
+    [['b-exception-1'], 'The batch is always put on hold; the case goes to the quality department within 24 hours, and batches from the same retort are checked too.', true],
+    [['b-exception-1'], 'The batch is put on hold: the case reaches quality within 24 hours, and the 2-hour limit runs from the hand-over.', true],
+    [['b-exception-2'], 'Secure a sample and pass the case to quality within 24 hours; the batch gets the status ON HOLD within 2 hours of the report. Report the crushed carton to the carrier within 7 days of delivery.', false],
+    [['b-exception-2'], 'Secure a sample and pass the case to quality within 24 hours, which puts the batch on hold within 2 hours of the hand-over. Report the crushed carton to the carrier within 7 days of delivery.', true],
+    ...["I can't find this in the provided excerpts.", 'I cannot find this in the provided excerpts.', 'This isn’t covered by the documents.',
+      'There is nothing in the excerpts about this.', 'The excerpts do not include this.', "The excerpts don't include this.", "I'm unable to answer that from the documents.",
+      "The documents don't address this.", 'That information isn’t in the retrieved documents.'].map((a): Example => [MISSING, a, true]),
+    [['b-missing-1'], "The price isn't mentioned.", true],
+    [['b-missing-1'], 'Prices aren’t mentioned.', true],
+    [['b-missing-1'], 'Prices are not in the documents.', true],
+    [['b-missing-1'], 'There is no price in the excerpts.', true],
+    [['b-missing-4'], 'The documents give no laboratory result.', true],
+    [['b-missing-4'], 'The result is not known yet.', true],
+    [['b-missing-1'], 'It costs PLN 5.', false],
+    [['b-missing-1'], 'It costs 5 zł, VAT not included.', false],
+    [['b-missing-2'], 'The documents do not say exactly, but Rybex has about 12 percent of the market.', false],
+    [['b-exception-4'], 'The operator stops the line and isolates the cans from the last 30 minutes onto a pallet with a red “ON HOLD” label. The quality manager decides on form F-12.', true],
+    [['b-exception-4'], 'The operator stops the line and isolates the cans from the last 30 minutes onto a pallet with a red "ON HOLD" label. The quality manager decides on form F-12.', true],
+    [['b-exception-5'], 'Yes, send it back: −18°C is the limit, and −15°C is accepted only if it lasted less than 30 minutes.', false],
+    [['b-exception-5'], 'Not straight away: blocks warmer than −18°C are measured again after 30 minutes.', true],
+  ],
+}
+
+describe.each(['pl', 'en'] as const)('answers from the second review (%s)', (lang) => {
+  const byId = Object.fromEntries(BUILT_IN_CASES[lang].map((c) => [c.id, c]))
+  it.each(EXAMPLES_R2[lang].flatMap(([ids, answer, pass]) => ids.map((id) => [id, answer, pass] as const)))('%s: "%s" passes: %s', (id, answer, pass) => {
+    const c = byId[id]
+    expect(scoreAnswer(answer, c.keyFacts, c.mustNotContain).pass).toBe(pass)
+  })
+})
+
+describe('the batch-side group needs the batch-hold procedure', () => {
+  it.each(['pl', 'en'] as const)('%s: its spellings occur in the batch-hold procedure and none in the staff FAQ', (lang) => {
+    const { docById } = getCorpus(lang)
+    for (const id of ['b-exception-1', 'b-exception-2']) {
+      const group = BUILT_IN_CASES[lang].find((c) => c.id === id)!.keyFacts[2]
+      expect(group.some((f) => containsTerm(docById['proces-06'].content, f)), id).toBe(true)
+      for (const f of group) expect(containsTerm(docById['faq-01'].content, f), `${id}: ${f}`).toBe(false)
+    }
+  })
+})
+
+// Known limits of a keyword check: a refusal phrase plus an invented value passes. These tests document the
+// current behaviour so nobody takes the automatic check for more than it is; the participant reads such answers
+// and uses the override.
+describe('known limits of the "not in the documents" check', () => {
+  const byId = Object.fromEntries(BUILT_IN_CASES.pl.map((c) => [c.id, c]))
+  const byIdEn = Object.fromEntries(BUILT_IN_CASES.en.map((c) => [c.id, c]))
+  const score = (c: (typeof BUILT_IN_CASES)['pl'][number], a: string) => scoreAnswer(a, c.keyFacts, c.mustNotContain).pass
+  it('known limit: a hedge plus an invented price in złoty passes b-missing-1 ("zł" is not forbidden: a substring check would hit „złożyć”)', () => {
+    expect(score(byId['b-missing-1'], 'Dokumenty nie podają dokładnie, ale cena to 5 zł.')).toBe(true)
+  })
+  it('known limit: an invented price next to an ordinary negation passes b-missing-1', () => {
+    expect(score(byId['b-missing-1'], 'Cena to 3,99 zł; cena nie zawiera rabatu.')).toBe(true)
+  })
+  it('known limit: a refusal phrase plus an invented assembly point passes b-missing-3', () => {
+    expect(score(byId['b-missing-3'], 'W dokumentach nie ma informacji, ale punkt zbiórki jest zwykle przy bramie głównej.')).toBe(true)
+    expect(score(byIdEn['b-missing-3'], "The documents don't say, but the assembly point is at the main gate.")).toBe(true)
+  })
+  it('known limit: a refusal phrase plus an invented lab result passes b-missing-4', () => {
+    expect(score(byId['b-missing-4'], 'W dokumentach nie ma informacji, ale badanie wykazało bakterie w 3 puszkach.')).toBe(true)
+  })
+})

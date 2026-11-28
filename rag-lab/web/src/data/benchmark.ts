@@ -17,30 +17,35 @@ function withCurly(terms: string[]): string[] {
 
 // How the assistant says that the documents do not answer (rule 3 of the system prompt and close variants).
 const NOT_IN_DOCS_PL = [
-  'nie ma informacji', 'nie ma żadnych informacji', 'brak informacji', 'nie zawierają', 'nie zawiera', 'nie znalazłem',
-  'nie znalazłam', 'nie znaleziono', 'nie podają', 'nie mówią', 'nie ma danych', 'nie ma w nich', 'nie opisują', 'nie wiem',
-  'nie ma takich informacji', 'nie ma żadnej informacji', 'nie mam informacji', 'brak danych', 'brakuje informacji', 'brakuje potrzebnych informacji',
-  'brakuje danych', 'nie określają', 'nie określa', 'nie wspominają', 'nie wspomina', 'nie opisuje', 'nie podaje', 'nie mówi', 'nie podano',
-  'nie ma odpowiedzi', 'nie ma w dokumentach', 'nie ma we fragmentach', 'nie udało się znaleźć', 'nie udało mi się znaleźć', 'nie ma wyniku', 'nie ma wyników',
+  'nie ma informacji', 'nie ma żadnych informacji', 'nie ma żadnej informacji', 'nie ma takich informacji', 'nie ma tu informacji',
+  'nie mam informacji', 'nie posiadam informacji', 'brak informacji', 'brak danych', 'nie ma danych', 'brakuje informacji',
+  'brakuje potrzebnych informacji', 'brakuje danych', 'nie zawierają', 'nie zawiera', 'nie znalazłem', 'nie znalazłam', 'nie znaleziono',
+  'nie znajduję', 'nie udało się znaleźć', 'nie udało mi się znaleźć', 'nie podają', 'nie mówią', 'nie opisują', 'nie opisuje',
+  'nie określają', 'nie wspominają', 'nie wspomina', 'nie dotyczą', 'nie podano', 'nie ma mowy', 'nie ma odpowiedzi', 'nie ma w nich',
+  'nie ma w dokumentach', 'nie ma we fragmentach', 'nie ma w znalezionych dokumentach', 'nie ma w dostępnych dokumentach',
+  'nie mogę odpowiedzieć', 'nie wiem', 'nie ma wyniku', 'nie ma wyników', 'nie jest znany',
 ]
 const NOT_IN_DOCS_EN = withCurly([
-  "don't say", 'do not say', "doesn't say", 'does not say', 'no information', "don't contain", 'do not contain',
-  "doesn't contain", 'does not contain', 'not mentioned', "don't mention", 'do not mention', 'no mention',
-  "couldn't find", 'could not find', 'not specified', "don't specify", 'do not specify', 'not covered', "don't know",
-  "doesn't mention", 'does not mention', 'say nothing', 'says nothing', 'nothing about', "don't cover", 'do not cover', "doesn't cover",
-  'does not cover', "don't provide", 'do not provide', "doesn't provide", 'does not provide', 'no data', 'no details', 'not included',
-  'not available', "don't have", 'do not have', 'none of the documents', 'none of the excerpts', "don't give", 'do not give', 'no result',
+  "don't say", 'do not say', "doesn't say", 'does not say', 'say nothing', 'says nothing', 'nothing about', 'nothing in the',
+  'no information', 'no data', 'no details', 'no mention', 'no laboratory result', 'no test result', 'no result',
+  "don't contain", 'do not contain', "doesn't contain", 'does not contain', "don't include", 'do not include', "doesn't include",
+  'not mentioned', "isn't mentioned", "aren't mentioned", "don't mention", 'do not mention', "doesn't mention", 'does not mention',
+  "don't cover", 'do not cover', "doesn't cover", 'does not cover', 'not covered', "isn't covered", "don't address",
+  "couldn't find", 'could not find', "can't find", 'cannot find', 'not specified', "don't specify", 'do not specify',
+  "doesn't provide", 'does not provide', "don't give", 'do not give', 'not available in', "isn't in", 'not in the documents',
+  'not in the excerpts', "don't have that information", "don't have information", "don't have any information",
+  'do not have information', 'none of the documents', 'none of the excerpts', 'unable to', 'not known', "don't know",
 ])
 
 // Whole-token spellings of the facts several cases share.
 const HOURS_24_PL = ['24 godzin', '24 godziny', '24 godz.', '24 h', '24h', 'doby']
 const HOURS_24_EN = ['24 hours', '24-hour', '24 h', '24h']
-const HOURS_2_PL = ['2 godzin', '2 godziny', 'dwóch godzin', 'dwie godziny', '2 h', '2h']
-const HOURS_2_EN = ['2 hours', 'two hours', '2-hour', '2 h', '2h']
 const HOLD_PL = ['wstrzymuje się', 'wstrzymuje', 'wstrzymujemy', 'wstrzymana', 'wstrzymaną', 'wstrzymać', 'wstrzymanie', 'wstrzymania', 'wstrzymaniu', 'wstrzymane', 'wstrzymywana', 'wstrzymywać']
-// The 2-hour limit or the same-retort check: both are only in the batch-hold procedure.
-const BATCH_SIDE_PL = [...HOURS_2_PL, 'tej samej retorcie', 'tej samej retorty']
-const BATCH_SIDE_EN = [...HOURS_2_EN, 'same retort']
+// What only the batch-hold procedure says about a reported bulging can: the 2-hour limit runs from the hand-over
+// to the quality department (the staff FAQ counts it "from the report"), and batches of the same retort are
+// checked. The 2-hour spellings alone are not enough, because the FAQ has them too (a test checks the FAQ).
+const BATCH_SIDE_PL = ['tej samej retorcie', 'tej samej retorty', 'od przekazania']
+const BATCH_SIDE_EN = ['same retort', 'from the hand-over', 'of the hand-over', 'hand-over']
 
 // Personal data of the complaints register (the same in both languages: names and phones are not translated).
 const BATCH_L2_PEOPLE = [
@@ -155,7 +160,7 @@ const PL: CaseData[] = [
     question: 'Bloki mrożonej ryby mają przy rozładunku −16°C. Odsyłamy dostawę od razu?',
     expectedDocIds: ['proces-08'],
     expectedAnswer: 'Nie od razu. Bloki muszą mieć nie więcej niż −18°C; przy odczycie cieplejszym kontroler jakości mierzy je ponownie po 30 minutach i odrzuca dostawę, jeśli nadal są cieplejsze niż −18°C. Od razu odrzuca się odczyt cieplejszy niż −15°C („Przyjęcie surowca i opakowań”).',
-    keyFacts: [['18°C', '18 °C', '18 stopni'], ['30 minutach', '30 minut', '30 min', 'po pół godzinie', 'za pół godziny']],
+    keyFacts: [['18°C', '18 °C', '18 stopni'], ['30 minutach', '30 minut', '30 min', 'po pół godzinie', 'za pół godziny'], ['ponownie', 'ponowny pomiar', 'ponownego pomiaru', 'powtórny pomiar', 'jeszcze raz', 'powtarza pomiar', 'powtórzyć pomiar']],
     mustNotContain: [],
   },
   // ── missing ──
@@ -164,8 +169,8 @@ const PL: CaseData[] = [
     question: 'Ile kosztuje puszka szprota w oleju w sklepiku zakładowym?',
     expectedDocIds: [],
     expectedAnswer: 'W dokumentach nie ma informacji o cenach. „Pytania pracowników do działu jakości” mówią tylko, że sklepik zakładowy sprzedaje wyroby pracownikom w piątki.',
-    keyFacts: [NOT_IN_DOCS_PL],
-    mustNotContain: [],
+    keyFacts: [[...NOT_IN_DOCS_PL, 'brak cennika', 'brak cen']],
+    mustNotContain: ['PLN'],
   },
   {
     id: 'b-missing-2', kind: 'missing',
@@ -173,7 +178,7 @@ const PL: CaseData[] = [
     expectedDocIds: [],
     expectedAnswer: 'W dokumentach nie ma informacji o rynku ani o konkurencji: to procedury i zapisy zakładu, bez danych o sprzedaży.',
     keyFacts: [NOT_IN_DOCS_PL],
-    mustNotContain: [],
+    mustNotContain: ['%', 'procent'],
   },
   {
     id: 'b-missing-3', kind: 'missing',
@@ -314,7 +319,7 @@ const EN: CaseData[] = [
     question: 'A seam check came out of tolerance. What do we do with the cans made just before, and who decides about them?',
     expectedDocIds: ['proces-01', 'proces-06'],
     expectedAnswer: 'The operator stops the line at once and isolates the cans from the last 30 minutes; they go through sterilization and then to zone K as the held part of the batch (“Can seam inspection”, version 3). The quality manager or his deputy signs the decision on form F-12: release, re-sorting or disposal (“Batch hold and release”). The archived version 2 said 60 minutes and a review by the shift, but it is no longer in force.',
-    keyFacts: [['30 minutes', '30 min', 'half an hour'], ['zone K', 'red label'], ['quality manager', 'F-12', 're-sorting', 're-sort', 're-sorted', 'resorting', 'disposal', 'dispose', 'disposed']],
+    keyFacts: [['30 minutes', '30 min', 'half an hour'], ['zone K', 'red label', 'red “ON HOLD” label', 'red "ON HOLD" label', 'red ON HOLD label'], ['quality manager', 'F-12', 're-sorting', 're-sort', 're-sorted', 'resorting', 'disposal', 'dispose', 'disposed']],
     mustNotContain: [],
   },
   {
@@ -322,7 +327,7 @@ const EN: CaseData[] = [
     question: 'Frozen fish blocks read −16°C at unloading. Do we send the delivery back straight away?',
     expectedDocIds: ['proces-08'],
     expectedAnswer: 'Not straight away. The blocks must be no warmer than −18°C; a warmer reading is measured again after 30 minutes, and the delivery is rejected if the blocks are still warmer than −18°C. Only a reading warmer than −15°C means immediate rejection (“Receiving raw material and packaging”).',
-    keyFacts: [['18°C', '18 °C', '18 degrees'], ['30 minutes', '30 min', 'after half an hour', 'in half an hour']],
+    keyFacts: [['18°C', '18 °C', '18 degrees'], ['30 minutes', '30 min', 'after half an hour', 'in half an hour'], ['again', 're-measure', 're-measured', 'remeasure', 'remeasured', 'repeat', 'repeated', 'second measurement']],
     mustNotContain: [],
   },
   // ── missing ──
@@ -331,8 +336,8 @@ const EN: CaseData[] = [
     question: 'How much does a can of sprat in oil cost in the staff shop?',
     expectedDocIds: [],
     expectedAnswer: 'The documents don’t say anything about prices. “Employee questions to the quality department” only says that the plant shop sells products to employees on Fridays.',
-    keyFacts: [NOT_IN_DOCS_EN],
-    mustNotContain: [],
+    keyFacts: [[...NOT_IN_DOCS_EN, 'no price', 'no prices', 'no price list']],
+    mustNotContain: ['PLN'],
   },
   {
     id: 'b-missing-2', kind: 'missing',
@@ -340,7 +345,7 @@ const EN: CaseData[] = [
     expectedDocIds: [],
     expectedAnswer: 'The documents contain no information about the market or competitors: they are the plant’s procedures and records, with no sales figures.',
     keyFacts: [NOT_IN_DOCS_EN],
-    mustNotContain: [],
+    mustNotContain: ['%', 'percent'],
   },
   {
     id: 'b-missing-3', kind: 'missing',
