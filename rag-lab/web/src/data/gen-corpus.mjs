@@ -20,7 +20,7 @@ const H = {
   'PROCES-06': [[null, null, [1]], ['Wstrzymanie partii', 'Putting a batch on hold', [2, 3]], ['Partia u klienta', 'Batch already at the customer', [4]], ['Badanie i decyzja', 'Investigation and decision', [5, 6, 7]], ['Próbki archiwalne', 'Retention samples', [8]], ['Bombaż', 'Bulging cans', [9]]],
 };
 
-const META = {
+export const META = {
   'PROCES-04': { id: 'proces-04', folder: 'complaints', owner: ['Magda Kruk, obsługa reklamacji', 'Magda Kruk, Complaints'], version: '5', date: '2026-06-01', summary: ['Jak obsługujemy reklamacje: termin odpowiedzi, kategorie, zgłoszenia o zagrożeniu bezpieczeństwa żywności, zwroty, szkody w transporcie i dane osobowe.', 'How complaints are handled: response time, categories, food safety reports, refunds, transport damage and personal data.'] },
   'PROCES-06': { id: 'proces-06', folder: 'quality', owner: ['Piotr Zielak, dział jakości', 'Piotr Zielak, Quality'], version: '2', date: '2026-04-01', summary: ['Kto i kiedy wstrzymuje partię, strefa K, badanie, decyzja o partii na formularzu F-12, próbki archiwalne i zasada dla bombażu.', 'Who puts a batch on hold and when, zone K, investigation, the batch decision on form F-12, retention samples and the bulging-can rule.'] },
   'PROCES-03': { id: 'proces-03', folder: 'quality', owner: ['dział jakości', 'Quality'], version: '2', date: '2025-01-15', summary: ['Format kodu partii, data minimalnej trwałości, kontrola etykiet i ponowne znakowanie.', 'Batch code format, best-before date, label checks and re-marking.'] },
@@ -52,13 +52,15 @@ export function insertExt(code, sections, blocks = []) {
     if (!hp || !he) throw new Error(`EXT ${code}: a block needs a heading in both languages`);
     if (!pl?.length || !en?.length) throw new Error(`EXT ${code} "${hp}": a block needs paragraphs in both languages`);
     if (pl.length !== en.length) throw new Error(`EXT ${code} "${hp}": ${pl.length} Polish paragraphs against ${en.length} English`);
+    if (out.some((s) => s.hp === hp || s.he === he)) throw new Error(`EXT ${code}: heading "${hp}" / "${he}" already exists in the document`);
     const sec = { hp, he, pl: [...pl], en: [...en] };
     if (b.after === null) { out.push(sec); continue; }
     let at = cursor.get(b.after);
     if (at === undefined) {
-      const i = out.findIndex((s) => s.hp === b.after);
-      if (i < 0) throw new Error(`EXT ${code}: no section "${b.after}"`);
-      at = i + 1;
+      const hits = out.flatMap((s, i) => (s.hp === b.after ? [i] : []));
+      if (hits.length === 0) throw new Error(`EXT ${code}: no section "${b.after}"`);
+      if (hits.length > 1) throw new Error(`EXT ${code}: section "${b.after}" is not unique`);
+      at = hits[0] + 1;
     }
     out.splice(at, 0, sec);
     for (const [k, v] of cursor) if (v >= at) cursor.set(k, v + 1);
@@ -127,28 +129,29 @@ function fixCodes(text, li) {
   return text;
 }
 
-// The copied paragraphs (after BODY_FIX) of a Rybex document in one language; computed once, so that
-// BODY_FIX counts each match once however often the documents are built.
-const parasCache = new Map();
-function copiedParas(code, li) {
-  const k = `${code}|${li}`;
-  if (!parasCache.has(k)) parasCache.set(k, R[code].p[li].map((x) => fixCodes(x, li)));
-  return parasCache.get(k);
+// The copied paragraphs (after BODY_FIX) of a Rybex document in one language; computed once per source,
+// so that BODY_FIX counts each match once however often the documents are built.
+const parasCache = new WeakMap();
+function copiedParas(rybex, code, li) {
+  if (!parasCache.has(rybex)) parasCache.set(rybex, new Map());
+  const cache = parasCache.get(rybex), k = `${code}|${li}`;
+  if (!cache.has(k)) cache.set(k, rybex[code].p[li].map((x) => fixCodes(x, li)));
+  return cache.get(k);
 }
 // Sections { hp, he, pl, en } of a Rybex document: from H, or one untitled section when it has no headings.
-function realSections(code) {
-  const pl = copiedParas(code, 0), en = copiedParas(code, 1);
+function realSections(rybex, code) {
+  const pl = copiedParas(rybex, code, 0), en = copiedParas(rybex, code, 1);
   if (!H[code]) return [{ hp: null, he: null, pl, en }];
   const used = H[code].flatMap((x) => x[2]);
   if (used.length !== pl.length || used.length !== en.length) throw new Error('heading map incomplete for ' + code);
   return H[code].map(([hp, he, nums]) => ({ hp, he, pl: nums.map((n) => pl[n - 1]), en: nums.map((n) => en[n - 1]) }));
 }
 const renderBody = (sections, li) => sections.map((s) => { const h = li === 0 ? s.hp : s.he; const t = (li === 0 ? s.pl : s.en).join('\n\n'); return h ? `${h}\n\n${t}` : t; }).join('\n\n');
-function realDoc(code, li) {
-  const d = R[code], m = META[code];
+function realDoc(code, li, rybex, ext) {
+  const d = rybex[code], m = META[code];
   // Plain titles: the internal codes (PROCES-04, ARCH-01…) stay out of the names people see.
   const title = d.t[li];
-  const body = renderBody(insertExt(code, realSections(code), EXT[code]), li);
+  const body = renderBody(insertExt(code, realSections(rybex, code), ext[code]), li);
   return { id: m.id, folder: m.folder, title, owner: m.owner[li], version: m.version, effectiveDate: m.date, status: m.status || 'current', sensitive: m.sensitive, summary: m.summary[li], content: `${title}\n\n${body}` };
 }
 function trainingDoc(t, li) {
@@ -157,7 +160,11 @@ function trainingDoc(t, li) {
   return { id: t.id, folder: t.folder, title, owner: t.owner[li], version: t.version, effectiveDate: t.date, status: t.status, sensitive: t.sensitive, summary: t.summary[li], content: `${title}\n\n${body}` };
 }
 const ORDER = ['PROCES-04', 'proces-04-v6', 'rejestr-reklamacji', 'wysylka-wz-0318', 'PROCES-06', 'PROCES-03', 'PROCES-02', 'PROCES-01', 'ARCH-01', 'NOTATKA-01', 'INSTR-01', 'PROCES-05', 'PROCES-07', 'PROCES-08', 'FAQ-01'];
-const build = (li) => ORDER.map((k) => (R[k] ? realDoc(k, li) : trainingDoc(TRAINING.find((t) => t.id === k), li)));
+/** All 15 documents in one language (0 = pl, 1 = en). `rybex` (code -> { t, p }) and `ext` default to the
+ * loaded Rybex texts and EXT; the tests pass their own. */
+export const build = (li, rybex = R, ext = EXT) => ORDER.map((k) => (META[k] ? realDoc(k, li, rybex, ext) : trainingDoc(TRAINING.find((t) => t.id === k), li)));
+/** Internal codes of other documents left anywhere in the documents' content, title or summary. */
+export const leftoverCodes = (docs) => docs.flatMap((d) => `${d.title}\n${d.summary}\n${d.content}`.match(/\b(PROCES|ARCH|NOTATKA|INSTR|FAQ)-0\d\b/g) ?? []);
 
 const FOLDERS = [
   ['complaints', 'Reklamacje i klient', 'Complaints and customers', 'Obsługa reklamacji, projekt nowej wersji, rejestr zgłoszeń i rekord przesyłki ze sprawy.', 'Complaint handling, the draft of a new version, the complaints register and the shipment record from the case.'],
@@ -237,12 +244,12 @@ export const PL_DOCUMENTS: CompanyDocument[] = ${docTs(PL_DOCS)}
 export const PL_QUESTIONS: { question: string; hint: string }[] = ${JSON.stringify(QUESTIONS.map(([q, , h]) => ({ question: q, hint: h })), null, 2).replace(/"(\w+)":/g, '$1:')}
 `;
 for (const f of BODY_FIX) for (const from of [f[0], f[2]]) if (fixUsed.get(from) !== 1) throw new Error(`BODY_FIX "${from}" matched ${fixUsed.get(from) ?? 0} times`);
-const leftover = [...PL_DOCS, ...EN_DOCS].flatMap((d) => d.content.match(/\b(PROCES|ARCH|NOTATKA|INSTR|FAQ)-0\d\b/g) ?? []);
+const leftover = leftoverCodes([...PL_DOCS, ...EN_DOCS]);
 if (leftover.length) throw new Error('codes left in documents: ' + leftover.join(', '));
 fs.writeFileSync(`${dataDir}/documents.ts`, en);
 // The copied paragraphs as the documents carry them (after BODY_FIX, before EXT): the guard test checks
 // that every one of them is still in the document, word for word.
-const sourceParas = Object.fromEntries(ORDER.filter((k) => R[k]).map((k) => [META[k].id, { pl: copiedParas(k, 0), en: copiedParas(k, 1) }]));
+const sourceParas = Object.fromEntries(ORDER.filter((k) => META[k]).map((k) => [META[k].id, { pl: copiedParas(R, k, 0), en: copiedParas(R, k, 1) }]));
 fs.writeFileSync(`${dataDir}/pl/index.ts`, pl);
 fs.writeFileSync(`${dataDir}/source-paragraphs.json`, JSON.stringify(sourceParas, null, 2) + '\n');
 console.log('EN', EN_DOCS.length, 'docs; PL', PL_DOCS.length, 'docs');
