@@ -15,7 +15,7 @@ const Loading = () => (
 )
 
 /**
- * The Case part. Students: the start page of the exercise (case brief, progress, the current step) next to the chat.
+ * The Case part (first in the parts bar). Students: the start page of the exercise (case brief, progress, the current step) next to the chat.
  * Tech: the chat next to retrieval details, the pipeline and the guide (one step at a time).
  */
 export function CasePart() {

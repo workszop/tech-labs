@@ -3,6 +3,7 @@ import { chunkText, normalizeConfig, splitUnits, estimateTokenCount } from './ch
 import { getTokenCounter } from './tokenizer'
 import { DOCUMENTS } from '@/data/documents'
 import { getCorpus } from '@/data/corpus'
+import { docText } from '@/data/docText'
 
 const wordCount = (t: string) => t.split(/\s+/).filter(Boolean).length
 
@@ -82,7 +83,7 @@ describe('chunking the real corpus with cl100k_base', () => {
     const count = await getTokenCounter()
     let total = 0
     for (const d of DOCUMENTS) {
-      const text = `${d.title}\n\n${d.content}`
+      const text = docText(d) // what the app chunks
       const chunks = chunkText(text, { chunkSize: 400, overlap: 60 }, count)
       expect(chunks.length).toBeGreaterThan(0)
       for (const c of chunks) expect(c.tokens).toBeLessThanOrEqual(400 + 8)
@@ -99,7 +100,7 @@ describe('chunking the Polish corpus with cl100k_base', () => {
     const count = await getTokenCounter()
     let total = 0
     for (const d of docs) {
-      const text = `${d.title}\n\n${d.content}`
+      const text = docText(d) // what the app chunks
       const chunks = chunkText(text, { chunkSize: 400, overlap: 60 }, count)
       expect(chunks.length).toBeGreaterThan(0)
       for (const c of chunks) {
@@ -192,7 +193,9 @@ describe('chunking invariants over every real document', () => {
       const count = await getTokenCounter()
       expect(docs.length).toBe(15)
       for (const d of docs) {
-        const text = `${d.title}\n\n${d.content}`
+        const text = docText(d) // what the app chunks
+        // Every content already starts with its title, so the app chunks the content alone.
+        expect(text, d.id).toBe(d.content)
         for (const cfg of settings) checkInvariants(text, chunkText(text, cfg, count), count, `${lang}/${d.id} ${cfg.chunkSize}/${cfg.overlap}`)
       }
     })

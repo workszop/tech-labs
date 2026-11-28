@@ -18,7 +18,7 @@ const Loading = () => (
 )
 
 /**
- * Part 3. Students: the decisions (how to cut, what label, top-k, threshold), a split preview and the build.
+ * The Vector database part (third in the parts bar). Students: the decisions (how to cut, what label, top-k, threshold), a split preview and the build.
  * Tech: the embedder, what is stored, the build (building applies the decisions, it is not one), the last
  * build in detail, and the vector map.
  */

@@ -12,7 +12,7 @@ import { Explain, SEG, SectionCard, Stat, fmtNumber, fmtUsd, segItem } from '../
 const MODES: AnswerMode[] = ['with', 'without', 'both']
 const PRE = 'scroll-thin max-h-80 overflow-auto whitespace-pre-wrap rounded-md bg-muted p-2.5 font-mono text-[11.5px] leading-relaxed text-foreground'
 
-/** Part 4. Students: the prompt and the models (read-only) and the decision with / without / both. Tech: prompts, template and generation controls. */
+/** The Generator part (fourth in the parts bar). Students: the prompt and the models (read-only) and the decision with / without / both. Tech: prompts, template and generation controls. */
 export function GeneratorPart() {
   const view = useStore((s) => s.settings.view)
   return (

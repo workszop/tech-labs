@@ -11,7 +11,7 @@ import { RunsTable } from '../benchmark/RunsTable'
 import { Alert } from '../common'
 
 /**
- * Part 5: the benchmark. Both faces: the run bar, the case table (the latest run or the one picked in the
+ * The Benchmark part (last in the parts bar). Both faces: the run bar, the case table (the latest run or the one picked in the
  * runs table) and the runs. The Tech face's row details add ranks, scores and the full trace.
  */
 export function BenchmarkPart() {

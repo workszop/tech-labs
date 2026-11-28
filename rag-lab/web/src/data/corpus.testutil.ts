@@ -6,6 +6,18 @@
 //   numbers 18 000 (pl) | 18,000 (en) -> 18000;   2,9 (pl) | 2.9 (en) -> 2.9
 //           phone numbers 500 000 111 (both) -> 500000111
 // Each language uses only its own conventions, so "12 300" in English stays two numbers.
+//
+// Rules for whoever writes or edits document text (gen-corpus.mjs), so that the guard holds:
+//   - every number in one language appears in the other;
+//   - dates always with day, month and year: 28.10.2026 or 28 października 2026 (pl), 28 October 2026 or
+//     28 Oct 2026 (en); no comma inside a date, no date without a year;
+//   - times with a colon: 7:30 (pl), 7:30 a.m. (en); never 7.30;
+//   - thousands: a space in Polish (1 200 zł), a comma in English (PLN 1,200); decimals 0,5 (pl) / 0.5 (en);
+//   - hour ranges with minutes on both sides: 8:00–16:00 (pl), 8:00 a.m. to 4:00 p.m. (en);
+//   - no section numbers like 4.10, and no durations like "4 godziny 30 minut" / "4 hours 30 minutes":
+//     write "4,5 godziny" / "4.5 hours" or "270 minut" / "270 minutes".
+// When the guard raises a false alarm on a legitimate pair, reword the text; change this helper only when
+// rewording is impossible, with a test for the new case in corpus.test.ts.
 export type Lang = 'pl' | 'en'
 
 const PL_MONTHS: string[][] = [

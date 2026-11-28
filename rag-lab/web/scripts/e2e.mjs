@@ -1,9 +1,6 @@
 // End-to-end check of the five-part app (Case, Data, Vector database, Generator, Benchmark) and its
 // Students / Tech switch, against a running stack:
 //   worker:  cd rag-lab/worker && npm run dev            (PROVIDER=mock, http://localhost:8787)
-// Step c asks all 20 built-in cases (40 requests), above the Worker's default 30 requests per minute per
-// session: the run usually pauses for the limit and goes on, so the script takes 1-3 minutes. The Worker's
-// window is minute-aligned, so a pause is not certain; when the Worker refuses a request, the countdown is checked.
 //   web:     cd rag-lab/web && npm run build && npm run preview   (http://localhost:4173)
 // Usage: node scripts/e2e.mjs [--shots <dir>]
 // Playwright is resolved with require(), so a globally installed one (NODE_PATH) works; it is not a
@@ -14,6 +11,9 @@
 // Worker's brute-force protection (10 attempts / IP / 15 min) blocks activation – that is the
 // throttle working. Reset it locally with:
 //   cd ../worker && npx wrangler d1 execute DB --local --command "DELETE FROM rate_limits"
+// Step c asks all 20 built-in cases (40 requests), above the Worker's default 30 requests per minute per
+// session: the run usually pauses for the limit and goes on, so the script takes 1-3 minutes. The Worker's
+// window is minute-aligned, so a pause is not certain; when the Worker refuses a request, the countdown is checked.
 import { createRequire } from 'node:module'
 const { chromium } = createRequire(import.meta.url)('playwright')
 import { readdirSync, readFileSync } from 'node:fs'
@@ -351,9 +351,22 @@ await step('c: a benchmark run gives every built-in case a verdict mark (pass, f
   await shot('08-benchmark')
 })
 
-await step('G: the local vector index and the benchmark runs (with an override) survive a reload', async () => {
+await step('G: the local vector index, the benchmark runs (with an override), the guide position and its ticks survive a reload', async () => {
+  // The guide at step 3, with the ticks earned so far (the full run, the CSV): a reload keeps both.
+  await face('students')
+  await nav('case')
+  const ticked = async () => (await page.locator('[data-testid=part-case] [data-dot][data-done=true]').evaluateAll((els) => els.map((e) => e.getAttribute('data-dot')))).join(',')
+  const before = await ticked()
+  assert(before.includes('log'), `the CSV download should have ticked step 7 before the reload: ${before}`)
+  await page.locator('[data-testid=part-case] [data-dot=split]').click()
+  assert((await page.getByTestId('step-strip').getAttribute('data-guide-step')) === 'split', 'the strip shows step 3 before the reload')
   await page.reload()
   await activateWith(code)
+  await page.getByTestId('parts-bar').waitFor({ timeout: 5000 })
+  assert((await page.getByTestId('step-strip').getAttribute('data-guide-step')) === 'split', 'the strip should still show step 3 after the reload')
+  assert(/Step 3 of 7/i.test(await page.getByTestId('step-strip').getByTestId('step-count').innerText()), 'the strip says step 3 of 7 after the reload')
+  await nav('case')
+  assert((await ticked()) === before, `the same dots should be ticked after the reload: ${before} / ${await ticked()}`)
   await nav('vectors')
   await page.getByTestId('vectors-result').filter({ hasText: /from 2 documents/ }).waitFor({ timeout: 10000 })
   await nav('benchmark')

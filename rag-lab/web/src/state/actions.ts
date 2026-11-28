@@ -6,6 +6,7 @@
  * Every intermediate result is written to the store so the UI can show it.
  */
 import type { CompanyDocument } from '@/data/documents'
+import { docText } from '@/data/docText'
 import { getCorpus } from '@/data/corpus'
 import { getLang, t } from '@/i18n'
 import { api, ApiError, onAuthLost } from '@/api/client'
@@ -49,10 +50,8 @@ function labelOptions(): ChunkLabelOptions {
   return { section: st.labelSection, meta: st.labelMeta }
 }
 
-/** The exact text that is chunked and embedded (the title is included once). */
-export function docText(d: CompanyDocument) {
-  return d.content.trimStart().startsWith(d.title) ? d.content : `${d.title}\n\n${d.content}`
-}
+// The exact text that is chunked and embedded lives with the data, so tests of the chunker read the same text.
+export { docText }
 
 /** Content hash of a document: what the index stores per document to notice a changed text or version. */
 export function docHash(d: CompanyDocument): Promise<string> {
