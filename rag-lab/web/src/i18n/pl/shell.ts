@@ -200,8 +200,8 @@ export const shell = {
       sources: {
         module: 'Moduł 3 · Źródła',
         title: 'Który dokument rozstrzyga reklamację?',
-        body: 'Zaznaczcie cały folder „Reklamacje i klient”: obowiązującą procedurę „Obsługa reklamacji”, jej niezatwierdzony projekt wersji 6, eksport rejestru reklamacji i rekord przesyłki. Zbudujcie indeks wektorowy i zadajcie pytanie przewodnie. Zapiszcie terminy, które podał asystent, i dokumenty, z których je wziął.',
-        action: 'Zaznacz folder „Reklamacje i klient”',
+        body: 'Otwórzcie część „Dane” i sami zaznaczcie cały folder „Reklamacje i klient”: obowiązującą procedurę „Obsługa reklamacji”, jej niezatwierdzony projekt wersji 6, eksport rejestru reklamacji i rekord przesyłki. Zbudujcie indeks wektorowy i zadajcie pytanie przewodnie. Zapiszcie terminy, które podał asystent, i dokumenty, z których je wziął.',
+        action: 'Otwórz część „Dane”',
       },
       outdated: {
         module: 'Moduł 3 · Jedna zmiana',

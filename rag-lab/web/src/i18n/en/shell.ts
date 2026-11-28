@@ -180,8 +180,8 @@ export const shell = {
       sources: {
         module: 'Module 3 · Sources',
         title: 'Which document settles the complaint?',
-        body: 'Select the whole “Complaints and customers” folder: the procedure in force “Complaint handling”, its unapproved draft version 6, the complaints register export and the shipment record. Build the vector index and ask the guiding question. Note the deadlines the assistant gave and the documents it took them from.',
-        action: 'Select the “Complaints and customers” folder',
+        body: 'Open the “Data” part and tick the whole “Complaints and customers” folder yourselves: the procedure in force “Complaint handling”, its unapproved draft version 6, the complaints register export and the shipment record. Build the vector index and ask the guiding question. Note the deadlines the assistant gave and the documents it took them from.',
+        action: 'Open the “Data” part',
       },
       outdated: {
         module: 'Module 3 · One change',

@@ -3,7 +3,7 @@ import { ArrowRight, BookOpen, Check, Download, FileSearch, FlaskConical, Folder
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
 import { getState, setSettings, setUi, useStore, type AppState, type QueryRun } from '@/state/store'
-import { ask, buildIndex, previewChunking, selectFolder, toggleSelect } from '@/state/actions'
+import { ask, buildIndex, previewChunking, toggleSelect } from '@/state/actions'
 import { goTo } from '@/state/nav'
 import { answerModePatch } from '@/state/answerMode'
 import { previewShows } from '@/state/membership'
@@ -43,10 +43,8 @@ const STEPS: GuideStep[] = [
     id: 'sources',
     icon: <FolderTree />,
     done: (s) => ragRuns(s).some((r) => r.index!.docIds.includes(OUTDATED)),
-    run: () => {
-      selectFolder('complaints')
-      goTo('data')
-    },
+    // The team ticks the documents themselves: choosing the sources is the first decision of the workshop.
+    run: () => goTo('data'),
     askGuiding: true,
     topic: 'failures',
   },

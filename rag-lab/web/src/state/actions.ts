@@ -254,10 +254,6 @@ export function currentBuildPlan(s: AppState): BuildPlan {
   return plan
 }
 
-/** Select every document of one folder (guide shortcut). */
-export function selectFolder(folder: string) {
-  toggleSelect(getCorpus().documents.filter((d) => d.folder === folder).map((d) => d.id), true)
-}
 
 /** Download the conversation as a CSV test log (one row per question). */
 export function downloadTestLog() {
