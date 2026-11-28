@@ -14,7 +14,7 @@ import { BenchmarkPart } from '@/features/parts/BenchmarkPart'
 import { DocumentDialog } from '@/features/DocumentDialog'
 import { LearnDialog } from '@/features/LearnDialog'
 import { AccountPanel } from '@/features/AccountPanel'
-import { GuideTracker } from '@/features/Guide'
+import { GuideTracker, StepStrip } from '@/features/Guide'
 import { ChunkInspectDialog } from '@/features/ChunkInspectDialog'
 import { Alert } from '@/features/common'
 
@@ -31,6 +31,7 @@ export default function App() {
   const ready = useStore((s) => s.storage.ready)
   const storage = useStore((s) => s.storage)
   const part = useStore((s) => s.ui.part)
+  const view = useStore((s) => s.settings.view)
   // A new key after "start again": the parts remount, so no typed draft or local filter survives the reset.
   const resetCount = useStore((s) => s.resetCount)
   const [narrowNoticeOpen, setNarrowNoticeOpen] = useState(true)
@@ -68,6 +69,8 @@ export default function App() {
             </div>
           )}
           <PartsBar />
+          {/* The current guide step travels with the participant; the Tech face is for looking under the hood. */}
+          {view === 'students' && <StepStrip key={resetCount} />}
           <main className="scroll-thin min-h-0 flex-1 overflow-y-auto bg-background" data-part-scroll>
             <Current key={resetCount} />
           </main>

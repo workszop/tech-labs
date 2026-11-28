@@ -14,7 +14,10 @@ const Loading = () => (
   </div>
 )
 
-/** Part 1. Students: the guide next to the chat. Tech: the chat next to retrieval details, the pipeline and the guide. */
+/**
+ * The Case part. Students: the start page of the exercise (case brief, progress, the current step) next to the chat.
+ * Tech: the chat next to retrieval details, the pipeline and the guide (one step at a time).
+ */
 export function CasePart() {
   const view = useStore((s) => s.settings.view)
   const tx = useT().shell.techTabs
@@ -30,7 +33,7 @@ export function CasePart() {
       {view === 'students' ? (
         <>
           <div className="scroll-thin lg:min-h-0 lg:overflow-y-auto">
-            <Guide />
+            <Guide face="students" />
           </div>
           <div className="lg:min-h-0 lg:border-l">{chat}</div>
         </>
@@ -48,7 +51,7 @@ export function CasePart() {
             <div className="min-h-0 flex-1 bg-background">
               <TabsContent value="retrieval" className="scroll-thin h-full overflow-y-auto"><RetrievalView /></TabsContent>
               <TabsContent value="pipeline" className="h-full"><Suspense fallback={<Loading />}><PipelineFlow /></Suspense></TabsContent>
-              <TabsContent value="guide" className="scroll-thin h-full overflow-y-auto"><Guide /></TabsContent>
+              <TabsContent value="guide" className="scroll-thin h-full overflow-y-auto"><Guide face="tech" /></TabsContent>
             </div>
           </Tabs>
         </>
