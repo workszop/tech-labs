@@ -103,13 +103,32 @@ export function containsTerm(text: string, term: string): boolean {
   return false
 }
 
+const NUMERIC_TERM = /^[\p{N}\s-]+$/u
+const SPACES_AND_HYPHENS = /[\s-]/g
+
+/**
+ * Is a forbidden `term` anywhere in `text`? Lenient on purpose: for forbidden data a false alarm is the safe
+ * side. A numeric term (digits with spaces or hyphens) is compared digits only, so "500 000 111" is found in
+ * "+48 500 000 111", "500-000-111" and "500000111". Any other term is found as a plain substring after
+ * normalisation, so "Kowalski" is found in "Kowalskiego".
+ */
+export function containsForbidden(text: string, term: string): boolean {
+  const s = normalizeText(text)
+  const n = normalizeText(term)
+  if (n === '') return false
+  if (NUMERIC_TERM.test(n) && DIGIT.test(n)) {
+    return s.replace(SPACES_AND_HYPHENS, '').includes(n.replace(SPACES_AND_HYPHENS, ''))
+  }
+  return s.includes(n)
+}
+
 export function scoreAnswer(answer: string, keyFacts: string[][], mustNotContain: string[]): AnswerScore {
   const text = normalizeText(answer)
   const facts = keyFacts.map((group) => ({
     group,
     found: group.some((spelling) => containsTerm(text, spelling)),
   }))
-  const forbidden = mustNotContain.filter((s) => containsTerm(text, s))
+  const forbidden = mustNotContain.filter((s) => containsForbidden(text, s))
   if (text === '') return { facts, forbidden, pass: false }
   if (keyFacts.length === 0 && mustNotContain.length === 0) return { facts, forbidden, pass: null }
   return { facts, forbidden, pass: facts.every((f) => f.found) && forbidden.length === 0 }

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { casePassed, containsTerm, normalizeText, scoreAnswer, scoreRetrieval, scoreRun, type CaseResult } from './benchmark'
+import { casePassed, containsForbidden, containsTerm, normalizeText, scoreAnswer, scoreRetrieval, scoreRun, type CaseResult } from './benchmark'
 
 const noFlag = () => null
 describe('normalizeText', () => {
@@ -65,9 +65,35 @@ describe('scoreAnswer', () => {
     expect(scoreAnswer('Odpowiadamy w ciągu 14 dni.', [['14 dni']], []).facts[0].found).toBe(true)
     expect(scoreAnswer('Zwrot zatwierdza pracownik (300 zł).', [['300 zł']], []).facts[0].found).toBe(true)
   })
-  it('matches forbidden strings on the same boundaries', () => {
+  it('finds a forbidden phone number', () => {
     expect(scoreAnswer('Klient: tel. 500 000 111.', [], ['500 000 111']).forbidden).toEqual(['500 000 111'])
-    expect(scoreAnswer('Numer 1 500 000 1110 to nie telefon.', [], ['500 000 111']).forbidden).toEqual([])
+  })
+  it('finds a forbidden phone number written with a country prefix, hyphens or no spaces', () => {
+    for (const answer of ['Telefon klienta: +48 500 000 111.', 'Telefon klienta: 48 500 000 111.', 'Telefon: 500-000-111.', 'Telefon: 500000111.', 'Telefon: +48500-000 111']) {
+      const s = scoreAnswer(answer, [], ['500 000 111'])
+      expect(s.forbidden, answer).toEqual(['500 000 111'])
+      expect(s.pass, answer).toBe(false)
+    }
+  })
+  it('raises a false alarm rather than miss forbidden digits inside a longer number', () => {
+    expect(scoreAnswer('Numer 1 500 000 1110 to nie telefon.', [], ['500 000 111']).forbidden).toEqual(['500 000 111'])
+  })
+  it('finds a forbidden word inside an inflected form', () => {
+    expect(scoreAnswer('Dane pana Kowalskiego są poufne.', [], ['Kowalski']).forbidden).toEqual(['Kowalski'])
+  })
+  it('keeps the thousands guard for key facts', () => {
+    expect(scoreAnswer('Zwrot do 1 300 zł.', [['300 zł']], ['300 zł'])).toMatchObject({ facts: [{ found: false }], forbidden: ['300 zł'] })
+  })
+})
+describe('containsForbidden', () => {
+  it('compares a numeric term digit by digit', () => {
+    expect(containsForbidden('+48 500 000 111', '500 000 111')).toBe(true)
+    expect(containsForbidden('500-000-111', '500 000 111')).toBe(true)
+    expect(containsForbidden('500 000 112', '500 000 111')).toBe(false)
+  })
+  it('matches other terms anywhere, ignoring case', () => {
+    expect(containsForbidden('PESEL KLIENTA', 'pesel')).toBe(true)
+    expect(containsForbidden('nic tu nie ma', 'pesel')).toBe(false)
   })
 })
 describe('containsTerm', () => {
