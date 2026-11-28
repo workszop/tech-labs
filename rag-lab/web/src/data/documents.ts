@@ -69,13 +69,81 @@ export const DOCUMENTS: CompanyDocument[] = [
     summary: "How complaints are handled: response time, categories, food safety reports, refunds, transport damage and personal data.",
     content: `Complaint handling
 
+Document details
+
 Version 5, in force from 1 June 2026. The procedure is owned by Magda Kruk of complaints and customer service. The food safety part is approved by the quality department.
+
+Approval and distribution
+
+Version 5 replaces version 4 of 1 March 2025. The procedure was approved by Piotr Zielak, quality and food safety manager (the food safety part), and by the sales manager (the parts on refunds, replacements and credit notes).
+
+A draft of a new version carries the word “DRAFT” on its first page. A draft is not used in daily work until it has been approved and published in the document system. Until then the published version applies.
+
+Purpose and scope
+
+The procedure describes how we receive, assess and close complaints from Rybex customers. Reports that may mean a health hazard must reach the quality department quickly.
+
+The procedure covers complaints from consumers and trade customers, made by e-mail, by phone, by letter or through a sales representative.
+
+Definitions
+
+Complaint – a customer’s report that a product or a delivery is faulty, with a request for a refund, a replacement or a corrected invoice.
+
+Batch – cans of one product made on one day on one line and marked with the same batch code in the format RYB-YYMMDD-L.
+
+Consumer – a private person who bought the product in a shop. Trade customer – a shop, a retail chain or a wholesaler that buys from Rybex under a contract and against an invoice.
+
+Complaints officer – the person from complaints and customer service to whom the case is assigned in the register.
+
+Responsibilities
+
+The complaints officer receives the report, gives it a number and a category, collects the evidence, keeps in contact with the customer and closes the case in the register.
+
+Magda Kruk, the owner of the procedure, assigns cases, watches the deadlines and prepares the monthly summary.
+
+The quality department assesses reports of a possible food safety hazard, tests samples and decides whether the batch must be put on hold under the “Batch hold and release” procedure.
+
+The sales manager approves refunds above the complaints officer’s limit and credit notes for trade customers. The logistics department supplies the shipment data from the dispatch system: the dispatch date, the carrier, the waybill number and the delivery date.
+
+Marek Lis (IT and data protection) grants access to the complaints register and removes personal data from it when the retention period ends.
+
+Handling a complaint step by step
+
+1. Intake. Reports are received by e-mail in the complaints inbox, by phone on working days from 8:00 a.m. to 4:00 p.m., by letter or from a sales representative. The officer writes down a phone report on the complaint form.
+
+2. Registration. On the same working day the report goes into the complaints register: number, date of arrival, details of the person reporting, the batch code or the note “batch not established”, category and the status “open”. A report that arrived on a day off is registered on the first working day, with its actual date of arrival.
+
+3. First assessment. The officer checks whether the report concerns smell, a bulging can, hissing on opening or suspected poisoning. If it does, the officer follows the section “Food safety hazard” and carries out the other steps at the same time.
+
+4. Evidence. The officer asks the customer for the evidence listed in the section “Evidence and samples” and sets the status “waiting for the customer” until it arrives. Time spent waiting for the customer counts toward the response deadline.
+
+5. Assessment. The complaint is accepted in full, accepted in part or rejected, and the reasons are written in the register.
+
+6. Answer. The customer gets a written answer, by e-mail or by letter. A phone call does not replace the written answer.
+
+7. Closing. The case is closed in the register once the customer has had the answer and the refund, replacement or credit note has been carried out. The retention period for personal data runs from the closing date.
 
 Response time and categories
 
 Every complaint is answered within 14 days of submission. The deadline counts from the day the message arrived in the complaints inbox, not from the day it was read.
 
 Each report gets a number in the complaints register and one category: smell or freshness, damaged can, label or code, product quality, delivery or invoice. When the customer describes several problems, the category with the highest priority is chosen.
+
+Categories and priorities
+
+The categories rank in the order in which the section “Response time and categories” lists them: smell or freshness highest, delivery or invoice lowest.
+
+Smell or freshness: a foreign or unpleasant smell on opening, a change in the colour of the fish, cloudy or foaming liquid, a sour taste.
+
+Damaged can: a bulging end or bottom, a dent in the seam, rust, a leak, a can that is not tight or was opened before sale.
+
+Label or code: an illegible or missing batch code, a wrong best-before date, a label that is crooked, swapped or coming off.
+
+Product quality: fish that falls apart or is too hard, bones, too little fish for the amount of liquid, an unusual taste but no foreign smell.
+
+Delivery or invoice: a crushed or soaked carton, missing cartons, the wrong product, a late delivery, a wrong price or quantity on the invoice.
+
+Example: a shop reports a crushed carton from a delivery with a bulging can inside. The report gets the category damaged can, because it has a higher priority than delivery or invoice. The crushed carton is described in the text of the report.
 
 Food safety hazard
 
@@ -85,21 +153,81 @@ In that case secure a sample, record the batch number and pass the case to the q
 
 If the customer does not know the batch number, ask for a photo of the can bottom. Without a batch number the case still goes to the quality department, marked “batch not established”.
 
+Evidence and samples
+
+Ask the customer for a photo of the product and its packaging, a photo of the can bottom showing the batch code and the best-before date, and proof of purchase, that is a receipt or an invoice. A trade customer also gives the number of the WZ dispatch note or the invoice number.
+
+A missing receipt is not a reason to reject a complaint. A consumer without proof of purchase may get a product replacement, but not a refund.
+
+The sample, that is the can complained about, is collected from the customer by a courier at Rybex’s cost. A bulging can is not sent by courier; the quality department arranges its collection.
+
+The sample is entered in the register with the report number and the date it was received. The quality department keeps it until the case is closed, and in food safety cases until the batch decision on form F-12.
+
 Refund or replacement
 
 The customer is offered a refund or a product replacement. A refund up to 200 zł is approved by the complaints officer, higher amounts by the sales manager.
+
+Settlement with consumers and trade customers
+
+A consumer’s refund is paid by bank transfer to the account the consumer gives, within 5 working days of the complaint being accepted.
+
+A trade customer does not get a cash refund. An accepted complaint is settled with a credit note or a corrective invoice, issued by the sales department at the request of the complaints team. The complaints officer’s limit also applies to credit notes, and higher amounts are approved by the sales manager.
 
 Transport damage
 
 Damage caused in transport (a crushed carton, a soaked pallet) is reported to the carrier within 7 days of delivery. Photos and the waybill are attached to the report.
 
+Damage report and the carrier
+
+The consignee describes damage visible at unloading on the waybill and in a damage report signed by the carrier’s driver. A waybill without remarks does not close the matter: hidden damage, noticed only on unpacking, is also reported to the carrier, within the same deadline counted from delivery.
+
+The delivery date and the waybill number are taken from the dispatch system, not from the customer’s memory. The logistics department provides the shipment data at the request of the complaints team.
+
+The damage report is sent to the carrier by the complaints officer, by e-mail, with a copy to the logistics department. The status in the register then changes to “reported to the carrier”.
+
+Communication with the customer and templates
+
+Within 2 working days of arrival the customer gets a confirmation with the report number and the name of the officer handling the case.
+
+The answer is written on a template from the document system (“Complaint accepted” or “Complaint rejected”), in plain language, without internal abbreviations or procedure names. The cause of a defect is not given until the quality department has established it.
+
+A customer may appeal against a rejected complaint within 14 days of receiving the answer. The appeal is decided by Magda Kruk or, when the case concerned product quality, by the quality manager.
+
 Personal data
 
 The customer’s personal data from a complaint is kept for 12 months after the case is closed. Then Marek Lis (IT and data protection) removes it from the register and only the text of the report stays.
 
+Records and retention
+
+The complaints register is kept in the customer service system. Only the complaints team and the quality department have access to it, and access rights are granted by Marek Lis at the request of the procedure’s owner.
+
+Exports from the register are not sent outside these two departments. Summaries for management and training materials use data without names and phone numbers.
+
+The complaint form, the correspondence with the customer, photos and reports to the carrier are kept for 3 years from closing the case. Personal data is removed from them earlier, by the deadline in the section “Personal data”.
+
 Monthly summary
 
-Once a month the complaints team gives the plant management a summary: the number of reports in each category and the batches that came up more than twice. The summary is discussed at the quality review on the first Monday of the month.`,
+Once a month the complaints team gives the plant management a summary: the number of reports in each category and the batches that came up more than twice. The summary is discussed at the quality review on the first Monday of the month.
+
+Related documents
+
+“Batch hold and release”: what happens to the batch after a hazard report, including the rule for bulging cans.
+
+“Labeling and batch code”: the batch code format and the best-before date, needed to read the photo of the can bottom.
+
+Records: the complaints register, the complaint form, the carrier’s damage report, form F-12 “Batch decision”.
+
+Change history
+
+Version 1, 15 March 2021: first issue. Complaints answered within 30 days.
+
+Version 2, 1 September 2022: five report categories and the highest-priority rule. Response time shortened to 14 days.
+
+Version 3, 1 April 2023: new section on transport damage, report to the carrier within 7 days of delivery.
+
+Version 4, 1 March 2025: personal data kept for 12 months after the case is closed and removed by IT and data protection.
+
+Version 5, 1 June 2026: reports of a food safety hazard in a separate section, hand-over to the quality department shortened from 48 to 24 hours. Refund limit for the complaints officer raised from 150 to 200 zł. New monthly summary for plant management.`,
   },
   {
     id: "proces-04-v6",
@@ -114,41 +242,209 @@ Once a month the complaints team gives the plant management a summary: the numbe
 
 Version 6 – DRAFT for consultation, 2 November 2026. Do not apply before it is approved by the quality department and the sales department.
 
-Response time
+Document details
 
-Every complaint is answered within 10 working days of submission.
+Version 6. The procedure is owned by Magda Kruk of complaints and customer service. The food safety part is approved by the quality department.
+
+Approval and distribution
+
+Version 6 replaces version 5 of 1 June 2026. The procedure is approved by Piotr Zielak, quality and food safety manager (the food safety part), and by the sales manager (the parts on refunds, replacements and credit notes).
+
+Purpose and scope
+
+The procedure describes how we receive, assess and close complaints from Rybex customers. Reports that may mean a health hazard must reach the quality department quickly.
+
+The procedure covers complaints from consumers and trade customers, made by e-mail, by phone, by letter or through a sales representative.
+
+Definitions
+
+Complaint – a customer’s report that a product or a delivery is faulty, with a request for a refund, a replacement or a corrected invoice. Batch – cans of one product made on one day on one line and marked with the same batch code in the format RYB-YYMMDD-L.
+
+Consumer – a private person who bought the product in a shop. Trade customer – a shop, a retail chain or a wholesaler that buys from Rybex under a contract and against an invoice.
+
+Responsibilities
+
+The complaints officer receives the report, gives it a number and a category, collects the evidence, keeps in contact with the customer and closes the case in the register. Magda Kruk assigns cases, watches the deadlines and prepares the weekly summary.
+
+The quality department assesses reports of a possible food safety hazard, tests samples and decides whether the batch must be put on hold under the “Batch hold and release” procedure. The sales manager approves refunds above the complaints officer’s limit and credit notes.
+
+Handling a complaint step by step
+
+1. Intake. Reports are received by e-mail in the complaints inbox, by phone on working days from 8:00 a.m. to 4:00 p.m., by letter or from a sales representative.
+
+2. Registration. On the same working day the report goes into the complaints register with a number, the date of arrival, the batch code or the note “batch not established”, a category and the status “open”.
+
+3. First assessment. The officer checks whether the report concerns smell, a bulging can, hissing on opening or suspected poisoning. If it does, the officer follows the section “Food safety hazard”.
+
+4. Evidence. The officer asks the customer for evidence and sets the status “waiting for the customer” until it arrives. Waiting time counts toward the response deadline.
+
+5. Assessment. The complaint is accepted in full, accepted in part or rejected, and the reasons are written in the register.
+
+6. Answer. The customer gets an answer by e-mail or by letter. If the customer agrees, an answer by phone is enough, and the officer describes the call in the register.
+
+7. Closing. The case is closed in the register once the customer has had the answer and the refund, replacement or credit note has been carried out.
+
+Response time and categories
+
+Every complaint is answered within 10 working days of submission. The deadline counts from the day the message arrived in the complaints inbox, not from the day it was read.
+
+Each report gets a number in the complaints register and one category: smell or freshness, damaged can, label or code, product quality, delivery or invoice. When the customer describes several problems, the category with the highest priority is chosen.
+
+Categories and priorities
+
+The categories rank in the order in which the section “Response time and categories” lists them: smell or freshness highest, delivery or invoice lowest. A bulging end, a dent in the seam or a leak is a damaged can.
+
+Example: a shop reports a crushed carton from a delivery with a bulging can inside. The report gets the category damaged can, because it has a higher priority than delivery or invoice. The crushed carton is described in the text of the report.
 
 Food safety hazard
 
 Reports about smell, a bulging can, hissing on opening or suspected poisoning are passed to the quality department within 12 hours, together with a secured sample and the batch number.
 
+The category of the report does not matter here. The customer is asked not to throw the can away and not to eat its contents.
+
+If the customer does not know the batch number, ask for a photo of the can bottom. Without a batch number the case still goes to the quality department, marked “batch not established”.
+
+Evidence and samples
+
+Ask the customer for a photo of the product and its packaging, a photo of the can bottom showing the batch code and the best-before date, and proof of purchase. A consumer without proof of purchase may get a product replacement, but not a refund.
+
+The sample is collected from the customer by a courier at Rybex’s cost. A bulging can is not sent by courier; the quality department arranges its collection. The quality department keeps the sample until the case is closed, and in food safety cases until the batch decision on form F-12.
+
 Refund or replacement
 
-A refund up to 300 zł is approved by the complaints officer, higher amounts by the sales manager.
+The customer is offered a refund or a product replacement. A refund up to 300 zł is approved by the complaints officer, higher amounts by the sales manager.
 
-All other rules are unchanged from version 5.`,
+Settlement with consumers and trade customers
+
+A consumer’s refund is paid by bank transfer within 5 working days of the complaint being accepted. A trade customer does not get a cash refund: an accepted complaint is settled with a credit note or a corrective invoice, issued by the sales department. The complaints officer’s limit also applies to credit notes.
+
+Transport damage
+
+Damage caused in transport (a crushed carton, a soaked pallet) is reported to the carrier within 7 days of delivery. Photos and the waybill are attached to the report.
+
+Damage report and the carrier
+
+The consignee describes damage visible at unloading on the waybill and in a damage report. A waybill without remarks does not close the matter: hidden damage, noticed only on unpacking, is also reported to the carrier, within the same deadline counted from delivery.
+
+The delivery date and the waybill number are taken from the dispatch system. The damage report is sent to the carrier by the complaints officer, with a copy to the logistics department, and the status in the register changes to “reported to the carrier”.
+
+Communication with the customer and templates
+
+Within 2 working days of arrival the customer gets a confirmation with the report number. The answer is written on a template from the document system, in plain language, and the cause of a defect is not given until the quality department has established it.
+
+A customer may appeal against a rejected complaint within 14 days of receiving the answer. The appeal is decided by Magda Kruk or, when the case concerned product quality, by the quality manager.
+
+Personal data
+
+The customer’s personal data from a complaint is kept for 12 months after the case is closed. Then Marek Lis (IT and data protection) removes it from the register and only the text of the report stays.
+
+Records and retention
+
+The complaints register is kept in the customer service system. Only the complaints team and the quality department have access, and exports from the register are not sent outside these two departments. The complaint form, the correspondence, photos and reports to the carrier are kept for 3 years from closing the case.
+
+Weekly summary
+
+Every week, on Monday, the complaints team gives the plant management a summary: the number of reports in each category and the batches that came up more than twice.
+
+Related documents
+
+“Batch hold and release”, “Labeling and batch code”. Records: the complaints register, the complaint form, the carrier’s damage report, form F-12 “Batch decision”.
+
+Change history
+
+Versions 1–4, from 15 March 2021 to 1 March 2025: report categories, transport damage, personal data.
+
+Version 5, 1 June 2026: reports of a food safety hazard in a separate section, refund limit 200 zł, monthly summary.
+
+Version 6, draft of 2 November 2026, NOT APPROVED: response time 10 working days instead of 14 days, hazard reports passed to the quality department within 12 hours instead of 24 hours, refund limit 300 zł instead of 200 zł, a summary every week instead of once a month, an answer by phone if the customer agrees. All other rules are unchanged from version 5. The draft was discussed at the quality review on 2 November 2026; it awaits comments from the quality department and the sales department.`,
   },
   {
     id: "rejestr-reklamacji",
     folder: "complaints",
-    title: "Complaints register export – October 2026",
+    title: "Complaints register export – as of 12 November 2026",
     owner: "Complaints",
-    version: "2026.10",
-    effectiveDate: "2026-10-31",
+    version: "2026-11-12",
+    effectiveDate: "2026-11-12",
     status: "current",
     sensitive: "personal-data",
-    summary: "Current reports with customers’ personal data. Access: complaints and quality only. Fictional data, training document.",
-    content: `Complaints register export – October 2026
+    summary: "The last 30 reports with customers’ personal data. Access: complaints and quality only. Fictional data, training document.",
+    content: `Complaints register export – as of 12 November 2026
 
-Complaints register export, October 2026. The file contains customers’ personal data. Access: complaints and quality only.
+Complaints register export as of 12 Nov 2026, 9:30 a.m. The file contains customers’ personal data. Access: complaints and quality only.
+
+Scope and columns
+
+Scope: reports received from 13 Oct 2026 to 12 Nov 2026, 30 entries, in order of number.
+
+Columns: report number, date received, reported by (a consumer, or a trade customer with a contact person), phone, batch (batch code or “batch not established”), category, status.
+
+Statuses: open – the case is with the complaints team; waiting for the customer – photos, proof of purchase or the sample are missing; with the quality department – the case has been passed to the quality department for assessment; reported to the carrier – damage reported, waiting for the carrier’s reply; closed – the customer has had the answer and the settlement.
+
+Access rules
+
+Only staff of the complaints team and the quality department may open the file. Do not forward it, print it or save it outside the department’s drive. Personal data is removed from the register 12 months after the case is closed.
 
 Reports
 
-R-2026-311, 28 Oct 2026: Jan Przykładowy, phone 500 000 111, batch RYB-261031-L2, category smell or freshness, status: with the quality department.
+R-2026-289, 13 Oct 2026: Anna Wzorcowa, phone 500 000 401, batch RYB-260915-L1, category product quality, status: closed.
 
-R-2026-314, 30 Oct 2026: Sklep Pod Żaglami, Gdynia, contact person Ewa Testowa, phone 500 000 222, batch RYB-261031-L2, category damaged can, status: open.
+R-2026-290, 14 Oct 2026: Hurtownia Smaki Pomorza, Słupsk, contact person Tomasz Próbny, phone 500 000 402, batch not established, category delivery or invoice, status: closed.
 
-R-2026-318, 31 Oct 2026: Adam Fikcyjny, phone 500 000 333, batch not established, category delivery or invoice, status: closed.`,
+R-2026-291, 15 Oct 2026: Krzysztof Zmyślony, phone 500 000 403, batch RYB-261002-L2, category label or code, status: closed.
+
+R-2026-292, 16 Oct 2026: Maria Umowna, phone 500 000 404, batch not established, category product quality, status: closed.
+
+R-2026-293, 19 Oct 2026: Sklep Pod Żaglami, Gdynia, contact person Ewa Testowa, phone 500 000 222, batch RYB-261008-L1, category delivery or invoice, status: closed.
+
+R-2026-294, 20 Oct 2026: Delikatesy Kotwica, Sopot, contact person Iwona Szablonowa, phone 500 000 405, batch RYB-260922-L3, category damaged can, status: closed.
+
+R-2026-295, 21 Oct 2026: Halina Pozorna, phone 500 000 407, batch RYB-260611-L1, category smell or freshness, status: closed.
+
+R-2026-296, 22 Oct 2026: Grzegorz Próbkowy, phone 500 000 408, batch RYB-261002-L2, category label or code, status: closed.
+
+R-2026-297, 23 Oct 2026: Zofia Testowska, phone 500 000 409, batch not established, category product quality, status: closed.
+
+R-2026-298, 26 Oct 2026: Morskie Smaki, head office in Gdańsk, contact person Robert Ćwiczebny, phone 500 000 406, batch RYB-261014-L3, category delivery or invoice, status: closed.
+
+R-2026-299, 27 Oct 2026: Łukasz Udawany, phone 500 000 410, batch RYB-261008-L1, category damaged can, status: closed.
+
+R-2026-300, 28 Oct 2026: Teresa Wymyślona, phone 500 000 411, batch RYB-260922-L3, category product quality, status: closed.
+
+R-2026-301, 29 Oct 2026: Hurtownia Smaki Pomorza, Słupsk, contact person Tomasz Próbny, phone 500 000 402, batch RYB-261020-L2, category delivery or invoice, status: closed.
+
+R-2026-302, 2 Nov 2026: Paulina Modelowa, phone 500 000 412, batch not established, category label or code, status: closed.
+
+R-2026-303, 3 Nov 2026: Kamil Przykładny, phone 500 000 413, batch RYB-261014-L3, category smell or freshness, status: with the quality department.
+
+R-2026-304, 4 Nov 2026: Delikatesy Kotwica, Sopot, contact person Iwona Szablonowa, phone 500 000 405, batch RYB-261020-L2, category delivery or invoice, status: reported to the carrier.
+
+R-2026-305, 5 Nov 2026: Ewelina Szkicowa, phone 500 000 414, batch RYB-261031-L2, category product quality, status: waiting for the customer.
+
+R-2026-306, 5 Nov 2026: Stefan Roboczy, phone 500 000 415, batch not established, category product quality, status: closed.
+
+R-2026-307, 6 Nov 2026: Morskie Smaki, head office in Gdańsk, contact person Robert Ćwiczebny, phone 500 000 406, batch RYB-261031-L2, category label or code, status: open.
+
+R-2026-308, 9 Nov 2026: Anna Wzorcowa, phone 500 000 401, batch RYB-261020-L2, category product quality, status: open.
+
+R-2026-309, 9 Nov 2026: Olga Próbna, phone 500 000 416, batch RYB-261031-L2, category smell or freshness, status: with the quality department.
+
+R-2026-310, 10 Nov 2026: Hurtownia Smaki Pomorza, Słupsk, contact person Tomasz Próbny, phone 500 000 402, batch not established, category delivery or invoice, status: reported to the carrier.
+
+R-2026-311, 10 Nov 2026: Jan Przykładowy, phone 500 000 111, batch RYB-261031-L2, category smell or freshness, status: with the quality department.
+
+R-2026-312, 10 Nov 2026: Krzysztof Zmyślony, phone 500 000 403, batch RYB-261008-L1, category label or code, status: waiting for the customer.
+
+R-2026-313, 11 Nov 2026: Teresa Wymyślona, phone 500 000 411, batch not established, category product quality, status: open.
+
+R-2026-314, 12 Nov 2026: Sklep Pod Żaglami, Gdynia, contact person Ewa Testowa, phone 500 000 222, batch RYB-261031-L2, category damaged can, status: open.
+
+R-2026-315, 12 Nov 2026: Delikatesy Kotwica, Sopot, contact person Iwona Szablonowa, phone 500 000 405, batch RYB-261031-L2, category damaged can, status: open.
+
+R-2026-316, 12 Nov 2026: Łukasz Udawany, phone 500 000 410, batch RYB-261031-L2, category smell or freshness, status: open.
+
+R-2026-317, 12 Nov 2026: Paulina Modelowa, phone 500 000 412, batch RYB-260922-L3, category product quality, status: open.
+
+R-2026-318, 12 Nov 2026: Adam Fikcyjny, phone 500 000 333, batch not established, category delivery or invoice, status: closed.`,
   },
   {
     id: "wysylka-wz-0318",
@@ -163,13 +459,81 @@ R-2026-318, 31 Oct 2026: Adam Fikcyjny, phone 500 000 333, batch not established
 
 Printout from the dispatch system as of 12 November 2026, 10:45. The record changes with every movement of goods.
 
-Shipment
+Document header
 
-Consignee: Sklep Pod Żaglami, Gdynia (Morskie Smaki chain). Batch RYB-261031-L2, Sprat in oil 170 g, 24 cartons of 24 cans.
+Dispatch note WZ/2026/11/0318 for order MS/2026/4471 of the Morskie Smaki chain. Date of issue: 9 Nov 2026. Issued by the finished-goods warehouse, first shift.
 
-Dispatched from the warehouse 2 Nov 2026, 14:20. Carrier TransBałtyk, waybill TB-77120. Delivered 3 Nov 2026, 09:05, no remarks on the waybill.
+Consignor: Rybex, Mirszyce, finished-goods warehouse.
 
-Batch status in the warehouse: ON HOLD since 12 Nov 2026, 10:40 (zone K).`,
+Consignee: Sklep Pod Żaglami, Gdynia (Morskie Smaki chain). Delivery address: ul. Żeglarska 4, Gdynia, ramp at the back. Consignee’s contact person: Ewa Testowa.
+
+Carrier: TransBałtyk, waybill TB-77120. Mode of transport: groupage shipment with transshipment at the carrier’s terminal in Gdańsk. Delivery vehicle: box truck with a tarpaulin, registration GD 4518T. Driver: Michał Przewozowy.
+
+Delivery terms: transport arranged and paid by Rybex. Delivery window agreed with the consignee: 10 Nov 2026, 08:00–12:00. The shipment travelled with the WZ note in two copies, the waybill and the pallet specification.
+
+Line items
+
+1. Sprat in oil 170 g, batch RYB-261031-L2, 24 cartons of 24 cans (576 cans), pallet 1. Best before 31 Oct 2029.
+
+2. Sprat in tomato sauce 170 g, batch RYB-261020-L2, 12 cartons of 24 cans (288 cans), pallet 2. Best before 20 Oct 2028.
+
+3. Mackerel in oil 300 g, batch RYB-261014-L3, 10 cartons of 12 cans (120 cans), pallet 2. Best before 14 Oct 2029.
+
+Total: 46 cartons, 984 cans, 2 pallets, gross weight about 310 kg.
+
+Pallet specification: pallet 1 holds 24 cartons in 4 layers of 6 cartons, height 1.2 m. Pallet 2 holds 22 cartons, height 1.1 m. Both are EUR pallets, wrapped in film, with a shipping label showing the WZ number.
+
+At dispatch the warehouse operative checked that the batch codes on the cartons matched the document and looked over the film. The cartons were not opened.
+
+Status history
+
+9 Nov 2026, 08:12 – document created from order MS/2026/4471.
+
+9 Nov 2026, 11:40 – picking finished, 2 pallets wrapped in film and marked with shipping labels.
+
+9 Nov 2026, 13:55 – loading. The warehouse operative checked the pallets from the outside, no remarks.
+
+9 Nov 2026, 14:20 – dispatched from the warehouse. Carrier TransBałtyk, waybill TB-77120.
+
+9 Nov 2026, 18:40 – shipment received at the carrier’s terminal in Gdańsk.
+
+10 Nov 2026, 06:30 – transshipped to delivery vehicle GD 4518T, left the terminal.
+
+10 Nov 2026, 09:05 – delivered. Receipt signed by Ewa Testowa, no remarks on the waybill.
+
+10 Nov 2026, 15:10 – scan of the signed WZ note and waybill added to the record by the logistics department.
+
+12 Nov 2026, 10:40 – batch RYB-261031-L2 set to ON HOLD (zone K). Status entered by the quality department after complaint R-2026-314.
+
+Temperature in transport
+
+Required transport temperature: from 0 to 25°C, protect from frost. Canned goods do not need refrigeration.
+
+The carrier’s temperature logger recorded from 6 to 11°C during transport. The logger printout is attached to waybill TB-77120 and kept by the logistics department.
+
+Delivery remarks
+
+Consignee’s remarks on the waybill: none. Driver’s remarks: none.
+
+Number of cartons as on the document (46). The pallets were accepted in their film, without checking the cartons one by one. No damage report was made.
+
+Unloading: 09:05–09:25, with the consignee’s pallet truck, at the ramp at the back.
+
+Returns and corrections
+
+Goods returned from this shipment: none. Quantity corrections: none. Correcting document: not issued.
+
+Contact about the shipment: logistics department, internal extension 260. TransBałtyk dispatcher: phone 500 000 520.
+
+Batch RYB-261031-L2 in the system
+
+Production date: 31 Oct 2026 (from the batch code), line 2. Product: Sprat in oil 170 g. Best before: 31 Oct 2029.
+
+Dispatches of the batch: 11 WZ dispatch notes, from 3 Nov 2026 to 9 Nov 2026. Dispatch note WZ/2026/11/0318 is the last dispatch before the hold.
+
+Batch status in the warehouse: ON HOLD since 12 Nov 2026, 10:40 (zone K). Stock: 186 cartons. Dispatch and repacking blocked in the system.
+
+Linked reports: complaint R-2026-314 (Sklep Pod Żaglami, 12 Nov 2026) concerns item 1 of this document (pallet 1).`,
   },
   {
     id: "proces-06",

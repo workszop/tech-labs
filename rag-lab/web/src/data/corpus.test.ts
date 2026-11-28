@@ -6,7 +6,7 @@ import { docFlag } from './docFlag'
 import { numbersIn } from './corpus.testutil'
 import source from './source-paragraphs.json'
 // @ts-expect-error -- plain JS generator script, no type declarations
-import { insertExt, build, leftoverCodes, META } from './gen-corpus.mjs'
+import { insertExt, build, leftoverCodes, META, EXT } from './gen-corpus.mjs'
 
 type Sources = Record<string, { pl: string[]; en: string[] }>
 type Section = { hp: string | null; he: string | null; pl: string[]; en: string[] }
@@ -66,6 +66,24 @@ describe('corpus', () => {
   it('names no document by its internal code, in content, title or summary', () => {
     for (const d of [...EN, ...PL]) for (const f of [d.content, d.title, d.summary]) expect(f, d.id).not.toMatch(CODE)
     expect(leftoverCodes([...EN, ...PL])).toEqual([])
+  })
+  // Realistic length (design 7a): long enough that chunking decisions matter.
+  const SIZE: Record<string, [number, number]> = {
+    'proces-04': [8000, 12000], 'proces-04-v6': [6000, 9000], 'wysylka-wz-0318': [4000, 6000],
+  }
+  it.each(Object.entries(SIZE))('%s is in its size range in both languages', (id, [min, max]) => {
+    for (const docs of [EN, PL]) {
+      const n = byId(docs)[id].content.length
+      expect(n, id).toBeGreaterThanOrEqual(min)
+      expect(n, id).toBeLessThanOrEqual(max)
+    }
+  })
+  it('lists about 30 complaints in the register', () => {
+    for (const docs of [EN, PL]) {
+      const n = (byId(docs)['rejestr-reklamacji'].content.match(/R-2026-\d{3}/g) ?? []).length
+      expect(n).toBeGreaterThanOrEqual(28)
+      expect(n).toBeLessThanOrEqual(32)
+    }
   })
   it('never uses an em-dash, in documents, folders or suggested questions', () => {
     const texts = [
@@ -176,13 +194,22 @@ describe('generator build, with the Rybex source replaced by source-paragraphs.j
   // The recorded paragraphs are already code-free, so BODY_FIX leaves them as they are.
   const meta = META as Record<string, { id: string }>
   const rybex = Object.fromEntries(Object.entries(meta).map(([code, m]) => [code, { t: [byId(PL)[m.id].title, byId(EN)[m.id].title], p: [SOURCE[m.id].pl, SOURCE[m.id].en] }]))
+  // EXT as committed, with the two test blocks in place of whatever those two documents carry.
   const ext = {
+    ...(EXT as Record<string, unknown>),
     'PROCES-06': [{ after: 'Wstrzymanie partii', pl: ['Nowa sekcja', ['Nowy akapit.']], en: ['New section', ['New paragraph.']] }],
     'FAQ-01': [{ after: null, pl: ['Na koniec', ['Ostatni akapit.']], en: ['At the end', ['Last paragraph.']] }],
   }
-  it('reproduces the committed documents exactly when EXT is empty', () => {
-    expect(build(0, rybex, {})).toEqual(PL)
-    expect(build(1, rybex, {})).toEqual(EN)
+  it('reproduces the committed documents exactly from the recorded paragraphs and EXT', () => {
+    expect(build(0, rybex, EXT)).toEqual(PL)
+    expect(build(1, rybex, EXT)).toEqual(EN)
+  })
+  it('without EXT, each copied document is its copied paragraphs under their headings', () => {
+    for (const [li, docs, lang] of [[0, PL, 'pl'], [1, EN, 'en']] as const) {
+      const out = byId(build(li, rybex, {}))
+      for (const id of COPIED_DOC_IDS) expect(copiedParagraphProblems(out[id].content, SOURCE[id][lang]), id).toEqual([])
+      expect(out['proces-04'].content.length).toBeLessThan(byId(docs)['proces-04'].content.length)
+    }
   })
   it('places EXT blocks in the right documents and sections, and changes nothing else', () => {
     for (const [li, docs, lang] of [[0, PL, 'pl'], [1, EN, 'en']] as const) {

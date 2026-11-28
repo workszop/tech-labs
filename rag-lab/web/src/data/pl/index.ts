@@ -42,13 +42,81 @@ export const PL_DOCUMENTS: CompanyDocument[] = [
     summary: "Jak obsługujemy reklamacje: termin odpowiedzi, kategorie, zgłoszenia o zagrożeniu bezpieczeństwa żywności, zwroty, szkody w transporcie i dane osobowe.",
     content: `Obsługa reklamacji
 
+Metryka dokumentu
+
 Wersja 5, obowiązuje od 1 czerwca 2026. Właścicielką procedury jest Magda Kruk z obsługi reklamacji i klienta. Część o bezpieczeństwie żywności zatwierdza dział jakości.
+
+Zatwierdzenie i obieg
+
+Wersja 5 zastępuje wersję 4 z 1 marca 2025. Procedurę zatwierdzili Piotr Zielak, kierownik działu jakości i bezpieczeństwa żywności (w części o bezpieczeństwie żywności), oraz kierownik sprzedaży (w części o zwrotach, wymianach i notach uznaniowych).
+
+Projekt nowej wersji ma na pierwszej stronie słowo „PROJEKT”. Projektu nie stosuje się w pracy, dopóki nie zostanie zatwierdzony i opublikowany w systemie dokumentów. Do tego czasu obowiązuje wersja opublikowana.
+
+Cel i zakres
+
+Procedura opisuje, jak przyjmujemy, rozpatrujemy i zamykamy reklamacje klientów Rybex. Zgłoszenia, które mogą oznaczać zagrożenie dla zdrowia, mają szybko trafić do działu jakości.
+
+Procedura dotyczy reklamacji konsumentów i klientów handlowych, złożonych mailem, telefonicznie, listownie albo przez przedstawiciela handlowego.
+
+Definicje
+
+Reklamacja – zgłoszenie klienta, że produkt albo dostawa ma wadę, z żądaniem zwrotu pieniędzy, wymiany albo korekty faktury.
+
+Partia – puszki jednego produktu wyprodukowane jednego dnia na jednej linii i oznaczone tym samym kodem partii w formacie RYB-RRMMDD-L.
+
+Konsument – osoba prywatna, która kupiła produkt w sklepie. Klient handlowy – sklep, sieć handlowa albo hurtownia, która kupuje od Rybex na podstawie umowy i faktury.
+
+Pracownik obsługi reklamacji – osoba z obsługi reklamacji i klienta, której sprawę przydzielono w rejestrze.
+
+Odpowiedzialność
+
+Pracownik obsługi reklamacji przyjmuje zgłoszenie, nadaje mu numer i kategorię, zbiera dowody, prowadzi kontakt z klientem i zamyka sprawę w rejestrze.
+
+Magda Kruk, właścicielka procedury, przydziela sprawy, pilnuje terminów i przygotowuje zestawienie miesięczne.
+
+Dział jakości ocenia zgłoszenia o możliwym zagrożeniu bezpieczeństwa żywności, bada próbki i decyduje, czy partię trzeba wstrzymać według procedury „Wstrzymanie i zwolnienie partii”.
+
+Kierownik sprzedaży zatwierdza zwroty powyżej limitu pracownika obsługi reklamacji oraz noty uznaniowe dla klientów handlowych. Dział logistyki podaje dane przesyłki z systemu wysyłek: datę wydania, przewoźnika, numer listu przewozowego i datę doręczenia.
+
+Marek Lis (IT i ochrona danych) nadaje uprawnienia do rejestru reklamacji i usuwa z niego dane osobowe po upływie okresu przechowywania.
+
+Przebieg obsługi reklamacji
+
+1. Przyjęcie. Zgłoszenia przyjmuje się mailem na skrzynkę reklamacji, telefonicznie w dni robocze w godzinach 8:00–16:00, listownie albo od przedstawiciela handlowego. Zgłoszenie telefoniczne pracownik spisuje na formularzu reklamacyjnym.
+
+2. Rejestracja. Tego samego dnia roboczego zgłoszenie trafia do rejestru reklamacji: numer, data wpływu, dane zgłaszającego, kod partii albo dopisek „partia nieustalona”, kategoria i status „otwarta”. Zgłoszenie, które wpłynęło w dzień wolny, rejestruje się w pierwszym dniu roboczym, z prawdziwą datą wpływu.
+
+3. Ocena wstępna. Pracownik sprawdza, czy zgłoszenie dotyczy zapachu, wybrzuszenia puszki, syku przy otwieraniu lub podejrzenia zatrucia. Jeśli tak, postępuje według sekcji „Zagrożenie bezpieczeństwa żywności”, a pozostałe kroki wykonuje równolegle.
+
+4. Dowody. Pracownik prosi klienta o dowody wymienione w sekcji „Dowody i próbki” i do czasu ich otrzymania ustawia status „czeka na klienta”. Czas oczekiwania na klienta wlicza się do terminu odpowiedzi.
+
+5. Rozpatrzenie. Reklamację uznaje się w całości, uznaje w części albo odrzuca, a uzasadnienie wpisuje się do rejestru.
+
+6. Odpowiedź. Klient dostaje odpowiedź na piśmie, mailem albo listem. Rozmowa telefoniczna nie zastępuje odpowiedzi na piśmie.
+
+7. Zamknięcie. Sprawę zamyka się w rejestrze, gdy klient dostał odpowiedź, a zwrot, wymiana albo nota uznaniowa zostały wykonane. Od daty zamknięcia liczy się okres przechowywania danych osobowych.
 
 Termin odpowiedzi i kategorie
 
 Na każdą reklamację odpowiadamy w ciągu 14 dni od zgłoszenia. Termin liczy się od dnia, w którym wiadomość wpłynęła do skrzynki reklamacji, a nie od dnia jej odczytania.
 
 Każde zgłoszenie dostaje numer w rejestrze reklamacji i jedną kategorię: zapach lub świeżość, uszkodzenie puszki, etykieta lub kod, jakość produktu, dostawa lub faktura. Gdy klient opisuje kilka problemów, wybiera się kategorię o najwyższym priorytecie.
+
+Kategorie i priorytety
+
+Kategorie mają priorytet w kolejności, w jakiej wymienia je sekcja „Termin odpowiedzi i kategorie”: zapach lub świeżość najwyższy, dostawa lub faktura najniższy.
+
+Zapach lub świeżość: obcy albo nieprzyjemny zapach po otwarciu, zmieniony kolor ryby, mętna albo spieniona zalewa, kwaśny smak.
+
+Uszkodzenie puszki: wybrzuszone wieczko albo dno, wgniecenie na szwie, rdza, wyciek, puszka nieszczelna albo otwarta przed sprzedażą.
+
+Etykieta lub kod: nieczytelny albo brakujący kod partii, błędna data minimalnej trwałości, etykieta krzywa, zamieniona albo odklejona.
+
+Jakość produktu: rozpadająca się albo zbyt twarda ryba, ości, za mało ryby w stosunku do zalewy, smak inny niż zwykle, ale bez obcego zapachu.
+
+Dostawa lub faktura: zgnieciony albo przemoczony karton, brakujące kartony, pomylony produkt, opóźniona dostawa, błędna cena lub ilość na fakturze.
+
+Przykład: sklep zgłasza zgnieciony karton z dostawy, a w nim wybrzuszoną puszkę. Zgłoszenie dostaje kategorię uszkodzenie puszki, bo ma ona wyższy priorytet niż dostawa lub faktura. Zgnieciony karton opisuje się w treści zgłoszenia.
 
 Zagrożenie bezpieczeństwa żywności
 
@@ -58,21 +126,81 @@ W takim przypadku należy zabezpieczyć próbkę, zapisać numer partii i przeka
 
 Jeżeli klient nie zna numeru partii, prosi się go o zdjęcie dna puszki. Bez numeru partii sprawa i tak trafia do działu jakości, z dopiskiem „partia nieustalona”.
 
+Dowody i próbki
+
+Od klienta prosi się o zdjęcie produktu i opakowania, zdjęcie dna puszki z kodem partii i datą minimalnej trwałości oraz dowód zakupu, czyli paragon albo fakturę. Klient handlowy podaje dodatkowo numer dokumentu wydania WZ albo numer faktury.
+
+Brak paragonu nie jest powodem odrzucenia reklamacji. Konsument bez dowodu zakupu może dostać wymianę produktu, ale nie zwrot pieniędzy.
+
+Próbkę, czyli reklamowaną puszkę, odbiera od klienta kurier na koszt Rybex. Wybrzuszonej puszki nie wysyła się kurierem; jej odbiór uzgadnia dział jakości.
+
+Próbka dostaje w rejestrze numer zgłoszenia i datę przyjęcia. Dział jakości przechowuje ją do zamknięcia sprawy, a w sprawach o zagrożenie bezpieczeństwa żywności do decyzji o partii na formularzu F-12.
+
 Zwrot lub wymiana
 
 Klientowi oferujemy zwrot pieniędzy lub wymianę produktu. Zwrot do 200 zł zatwierdza pracownik obsługi reklamacji, a wyższe kwoty kierownik sprzedaży.
+
+Rozliczenie z konsumentem i klientem handlowym
+
+Konsumentowi zwrot wypłaca się przelewem na wskazany przez niego rachunek, w ciągu 5 dni roboczych od uznania reklamacji.
+
+Klient handlowy nie dostaje zwrotu pieniędzy. Uznaną reklamację rozlicza się z nim notą uznaniową albo fakturą korygującą, którą wystawia dział sprzedaży na wniosek obsługi reklamacji. Limit pracownika obsługi reklamacji obowiązuje także przy notach uznaniowych, a wyższe kwoty zatwierdza kierownik sprzedaży.
 
 Szkody w transporcie
 
 Uszkodzenia powstałe w transporcie (zgnieciony karton, przemoczona paleta) zgłasza się przewoźnikowi w ciągu 7 dni od dostawy. Do zgłoszenia dołącza się zdjęcia i list przewozowy.
 
+Protokół szkody i przewoźnik
+
+Szkodę widoczną przy rozładunku odbiorca opisuje na liście przewozowym i w protokole szkody, który podpisuje kierowca przewoźnika. Brak uwag na liście przewozowym nie zamyka sprawy: szkodę ukrytą, zauważoną dopiero przy rozpakowaniu, także zgłasza się przewoźnikowi, w tym samym terminie liczonym od dostawy.
+
+Datę dostawy i numer listu przewozowego bierze się z systemu wysyłek, a nie z pamięci klienta. Dane przesyłki podaje dział logistyki na prośbę obsługi reklamacji.
+
+Zgłoszenie szkody wysyła przewoźnikowi pracownik obsługi reklamacji, mailem, z kopią do działu logistyki. Status w rejestrze zmienia się wtedy na „zgłoszona przewoźnikowi”.
+
+Kontakt z klientem i wzory odpowiedzi
+
+W ciągu 2 dni roboczych od wpływu klient dostaje potwierdzenie z numerem zgłoszenia oraz imieniem i nazwiskiem pracownika, który prowadzi sprawę.
+
+Odpowiedź pisze się na wzorze z systemu dokumentów („Uznanie reklamacji” albo „Odrzucenie reklamacji”), prostym językiem, bez wewnętrznych skrótów i nazw procedur. Przyczyny wady nie podaje się, dopóki nie ustali jej dział jakości.
+
+Klient może odwołać się od odrzucenia reklamacji w ciągu 14 dni od otrzymania odpowiedzi. Odwołanie rozpatruje Magda Kruk, a gdy sprawa dotyczyła jakości produktu, kierownik działu jakości.
+
 Dane osobowe
 
 Dane osobowe klienta z reklamacji przechowuje się przez 12 miesięcy od zamknięcia sprawy. Potem Marek Lis (IT i ochrona danych) usuwa je z rejestru i zostaje sama treść zgłoszenia.
 
+Zapisy i okres przechowywania
+
+Rejestr reklamacji prowadzi się w systemie obsługi klienta. Dostęp do niego mają tylko obsługa reklamacji i dział jakości, a uprawnienia nadaje Marek Lis na wniosek właścicielki procedury.
+
+Eksportów z rejestru nie przesyła się poza te dwa działy. Do zestawień dla dyrekcji i do szkoleń używa się danych bez imion, nazwisk i numerów telefonów.
+
+Formularz reklamacyjny, korespondencję z klientem, zdjęcia i zgłoszenia do przewoźnika przechowuje się 3 lata od zamknięcia sprawy. Dane osobowe usuwa się z nich wcześniej, w terminie podanym w sekcji „Dane osobowe”.
+
 Zestawienie miesięczne
 
-Raz w miesiącu obsługa reklamacji przekazuje dyrekcji zakładu zestawienie: liczbę zgłoszeń w każdej kategorii i partie, które pojawiły się więcej niż dwa razy. Zestawienie omawia się na przeglądzie jakości w pierwszy poniedziałek miesiąca.`,
+Raz w miesiącu obsługa reklamacji przekazuje dyrekcji zakładu zestawienie: liczbę zgłoszeń w każdej kategorii i partie, które pojawiły się więcej niż dwa razy. Zestawienie omawia się na przeglądzie jakości w pierwszy poniedziałek miesiąca.
+
+Dokumenty powiązane
+
+„Wstrzymanie i zwolnienie partii”: co dzieje się z partią po zgłoszeniu o zagrożeniu, w tym zasada dla wybrzuszonych puszek.
+
+„Etykietowanie i kod partii”: format kodu partii i data minimalnej trwałości, potrzebne do odczytania zdjęcia dna puszki.
+
+Zapisy: rejestr reklamacji, formularz reklamacyjny, protokół szkody przewoźnika, formularz F-12 „Decyzja o partii”.
+
+Historia zmian
+
+Wersja 1, 15 marca 2021: pierwsze wydanie. Odpowiedź na reklamację w ciągu 30 dni.
+
+Wersja 2, 1 września 2022: pięć kategorii zgłoszeń i zasada najwyższego priorytetu. Termin odpowiedzi skrócony do 14 dni.
+
+Wersja 3, 1 kwietnia 2023: nowa sekcja o szkodach w transporcie, zgłoszenie do przewoźnika w ciągu 7 dni od dostawy.
+
+Wersja 4, 1 marca 2025: dane osobowe przechowywane 12 miesięcy od zamknięcia sprawy i usuwane przez IT i ochronę danych.
+
+Wersja 5, 1 czerwca 2026: zgłoszenia o zagrożeniu bezpieczeństwa żywności w osobnej sekcji, przekazanie do działu jakości skrócone z 48 do 24 godzin. Limit zwrotu dla pracownika obsługi reklamacji podniesiony ze 150 do 200 zł. Nowe zestawienie miesięczne dla dyrekcji.`,
   },
   {
     id: "proces-04-v6",
@@ -87,41 +215,209 @@ Raz w miesiącu obsługa reklamacji przekazuje dyrekcji zakładu zestawienie: li
 
 Wersja 6 – PROJEKT do konsultacji z 2 listopada 2026. Nie stosować przed zatwierdzeniem przez dział jakości i dział sprzedaży.
 
-Termin odpowiedzi
+Metryka dokumentu
 
-Na każdą reklamację odpowiadamy w ciągu 10 dni roboczych od zgłoszenia.
+Wersja 6. Właścicielką procedury jest Magda Kruk z obsługi reklamacji i klienta. Część o bezpieczeństwie żywności zatwierdza dział jakości.
+
+Zatwierdzenie i obieg
+
+Wersja 6 zastępuje wersję 5 z 1 czerwca 2026. Procedurę zatwierdzają Piotr Zielak, kierownik działu jakości i bezpieczeństwa żywności (w części o bezpieczeństwie żywności), oraz kierownik sprzedaży (w części o zwrotach, wymianach i notach uznaniowych).
+
+Cel i zakres
+
+Procedura opisuje, jak przyjmujemy, rozpatrujemy i zamykamy reklamacje klientów Rybex. Zgłoszenia, które mogą oznaczać zagrożenie dla zdrowia, mają szybko trafić do działu jakości.
+
+Procedura dotyczy reklamacji konsumentów i klientów handlowych, złożonych mailem, telefonicznie, listownie albo przez przedstawiciela handlowego.
+
+Definicje
+
+Reklamacja – zgłoszenie klienta, że produkt albo dostawa ma wadę, z żądaniem zwrotu pieniędzy, wymiany albo korekty faktury. Partia – puszki jednego produktu wyprodukowane jednego dnia na jednej linii i oznaczone tym samym kodem partii w formacie RYB-RRMMDD-L.
+
+Konsument – osoba prywatna, która kupiła produkt w sklepie. Klient handlowy – sklep, sieć handlowa albo hurtownia, która kupuje od Rybex na podstawie umowy i faktury.
+
+Odpowiedzialność
+
+Pracownik obsługi reklamacji przyjmuje zgłoszenie, nadaje mu numer i kategorię, zbiera dowody, prowadzi kontakt z klientem i zamyka sprawę w rejestrze. Magda Kruk przydziela sprawy, pilnuje terminów i przygotowuje zestawienie tygodniowe.
+
+Dział jakości ocenia zgłoszenia o możliwym zagrożeniu bezpieczeństwa żywności, bada próbki i decyduje, czy partię trzeba wstrzymać według procedury „Wstrzymanie i zwolnienie partii”. Kierownik sprzedaży zatwierdza zwroty powyżej limitu pracownika obsługi reklamacji oraz noty uznaniowe.
+
+Przebieg obsługi reklamacji
+
+1. Przyjęcie. Zgłoszenia przyjmuje się mailem na skrzynkę reklamacji, telefonicznie w dni robocze w godzinach 8:00–16:00, listownie albo od przedstawiciela handlowego.
+
+2. Rejestracja. Tego samego dnia roboczego zgłoszenie trafia do rejestru reklamacji z numerem, datą wpływu, kodem partii albo dopiskiem „partia nieustalona”, kategorią i statusem „otwarta”.
+
+3. Ocena wstępna. Pracownik sprawdza, czy zgłoszenie dotyczy zapachu, wybrzuszenia puszki, syku przy otwieraniu lub podejrzenia zatrucia. Jeśli tak, postępuje według sekcji „Zagrożenie bezpieczeństwa żywności”.
+
+4. Dowody. Pracownik prosi klienta o dowody i do czasu ich otrzymania ustawia status „czeka na klienta”. Czas oczekiwania wlicza się do terminu odpowiedzi.
+
+5. Rozpatrzenie. Reklamację uznaje się w całości, uznaje w części albo odrzuca, a uzasadnienie wpisuje się do rejestru.
+
+6. Odpowiedź. Klient dostaje odpowiedź mailem albo listem. Jeśli klient się na to zgodzi, wystarczy odpowiedź telefoniczna, a pracownik opisuje rozmowę w rejestrze.
+
+7. Zamknięcie. Sprawę zamyka się w rejestrze, gdy klient dostał odpowiedź, a zwrot, wymiana albo nota uznaniowa zostały wykonane.
+
+Termin odpowiedzi i kategorie
+
+Na każdą reklamację odpowiadamy w ciągu 10 dni roboczych od zgłoszenia. Termin liczy się od dnia, w którym wiadomość wpłynęła do skrzynki reklamacji, a nie od dnia jej odczytania.
+
+Każde zgłoszenie dostaje numer w rejestrze reklamacji i jedną kategorię: zapach lub świeżość, uszkodzenie puszki, etykieta lub kod, jakość produktu, dostawa lub faktura. Gdy klient opisuje kilka problemów, wybiera się kategorię o najwyższym priorytecie.
+
+Kategorie i priorytety
+
+Kategorie mają priorytet w kolejności, w jakiej wymienia je sekcja „Termin odpowiedzi i kategorie”: zapach lub świeżość najwyższy, dostawa lub faktura najniższy. Wybrzuszone wieczko, wgniecenie na szwie albo wyciek to uszkodzenie puszki.
+
+Przykład: sklep zgłasza zgnieciony karton z dostawy, a w nim wybrzuszoną puszkę. Zgłoszenie dostaje kategorię uszkodzenie puszki, bo ma ona wyższy priorytet niż dostawa lub faktura. Zgnieciony karton opisuje się w treści zgłoszenia.
 
 Zagrożenie bezpieczeństwa żywności
 
 Zgłoszenia dotyczące zapachu, wybrzuszenia puszki, syku przy otwieraniu lub podejrzenia zatrucia przekazujemy do działu jakości w ciągu 12 godzin, razem z zabezpieczoną próbką i numerem partii.
 
+Kategoria zgłoszenia nie ma tu znaczenia. Klienta prosi się, żeby nie wyrzucał puszki i nie jadł jej zawartości.
+
+Jeżeli klient nie zna numeru partii, prosi się go o zdjęcie dna puszki. Bez numeru partii sprawa i tak trafia do działu jakości, z dopiskiem „partia nieustalona”.
+
+Dowody i próbki
+
+Od klienta prosi się o zdjęcie produktu i opakowania, zdjęcie dna puszki z kodem partii i datą minimalnej trwałości oraz dowód zakupu. Konsument bez dowodu zakupu może dostać wymianę produktu, ale nie zwrot pieniędzy.
+
+Próbkę odbiera od klienta kurier na koszt Rybex. Wybrzuszonej puszki nie wysyła się kurierem; jej odbiór uzgadnia dział jakości. Dział jakości przechowuje próbkę do zamknięcia sprawy, a w sprawach o zagrożenie bezpieczeństwa żywności do decyzji o partii na formularzu F-12.
+
 Zwrot lub wymiana
 
-Zwrot do 300 zł zatwierdza pracownik obsługi reklamacji, a wyższe kwoty kierownik sprzedaży.
+Klientowi oferujemy zwrot pieniędzy lub wymianę produktu. Zwrot do 300 zł zatwierdza pracownik obsługi reklamacji, a wyższe kwoty kierownik sprzedaży.
 
-Pozostałe zasady bez zmian względem wersji 5.`,
+Rozliczenie z konsumentem i klientem handlowym
+
+Konsumentowi zwrot wypłaca się przelewem w ciągu 5 dni roboczych od uznania reklamacji. Klient handlowy nie dostaje zwrotu pieniędzy: uznaną reklamację rozlicza się z nim notą uznaniową albo fakturą korygującą, którą wystawia dział sprzedaży. Limit pracownika obsługi reklamacji obowiązuje także przy notach uznaniowych.
+
+Szkody w transporcie
+
+Uszkodzenia powstałe w transporcie (zgnieciony karton, przemoczona paleta) zgłasza się przewoźnikowi w ciągu 7 dni od dostawy. Do zgłoszenia dołącza się zdjęcia i list przewozowy.
+
+Protokół szkody i przewoźnik
+
+Szkodę widoczną przy rozładunku odbiorca opisuje na liście przewozowym i w protokole szkody. Brak uwag na liście przewozowym nie zamyka sprawy: szkodę ukrytą, zauważoną dopiero przy rozpakowaniu, także zgłasza się przewoźnikowi, w tym samym terminie liczonym od dostawy.
+
+Datę dostawy i numer listu przewozowego bierze się z systemu wysyłek. Zgłoszenie szkody wysyła przewoźnikowi pracownik obsługi reklamacji, z kopią do działu logistyki, i zmienia status w rejestrze na „zgłoszona przewoźnikowi”.
+
+Kontakt z klientem i wzory odpowiedzi
+
+W ciągu 2 dni roboczych od wpływu klient dostaje potwierdzenie z numerem zgłoszenia. Odpowiedź pisze się na wzorze z systemu dokumentów, prostym językiem, a przyczyny wady nie podaje się, dopóki nie ustali jej dział jakości.
+
+Klient może odwołać się od odrzucenia reklamacji w ciągu 14 dni od otrzymania odpowiedzi. Odwołanie rozpatruje Magda Kruk, a gdy sprawa dotyczyła jakości produktu, kierownik działu jakości.
+
+Dane osobowe
+
+Dane osobowe klienta z reklamacji przechowuje się przez 12 miesięcy od zamknięcia sprawy. Potem Marek Lis (IT i ochrona danych) usuwa je z rejestru i zostaje sama treść zgłoszenia.
+
+Zapisy i okres przechowywania
+
+Rejestr reklamacji prowadzi się w systemie obsługi klienta. Dostęp mają tylko obsługa reklamacji i dział jakości, a eksportów z rejestru nie przesyła się poza te dwa działy. Formularz reklamacyjny, korespondencję, zdjęcia i zgłoszenia do przewoźnika przechowuje się 3 lata od zamknięcia sprawy.
+
+Zestawienie tygodniowe
+
+Co tydzień, w poniedziałek, obsługa reklamacji przekazuje dyrekcji zakładu zestawienie: liczbę zgłoszeń w każdej kategorii i partie, które pojawiły się więcej niż dwa razy.
+
+Dokumenty powiązane
+
+„Wstrzymanie i zwolnienie partii”, „Etykietowanie i kod partii”. Zapisy: rejestr reklamacji, formularz reklamacyjny, protokół szkody przewoźnika, formularz F-12 „Decyzja o partii”.
+
+Historia zmian
+
+Wersje 1–4, od 15 marca 2021 do 1 marca 2025: kategorie zgłoszeń, szkody w transporcie, dane osobowe.
+
+Wersja 5, 1 czerwca 2026: zgłoszenia o zagrożeniu bezpieczeństwa żywności w osobnej sekcji, limit zwrotu 200 zł, zestawienie miesięczne.
+
+Wersja 6, projekt z 2 listopada 2026, NIEZATWIERDZONY: termin odpowiedzi 10 dni roboczych zamiast 14 dni, przekazanie zgłoszeń o zagrożeniu do działu jakości w ciągu 12 godzin zamiast 24 godzin, limit zwrotu 300 zł zamiast 200 zł, zestawienie co tydzień zamiast raz w miesiącu, odpowiedź telefoniczna za zgodą klienta. Pozostałe zasady bez zmian względem wersji 5. Projekt omówiono na przeglądzie jakości 2 listopada 2026; czeka na uwagi działu jakości i działu sprzedaży.`,
   },
   {
     id: "rejestr-reklamacji",
     folder: "complaints",
-    title: "Eksport z rejestru reklamacji – październik 2026",
+    title: "Eksport z rejestru reklamacji – stan na 12 listopada 2026",
     owner: "obsługa reklamacji",
-    version: "2026.10",
-    effectiveDate: "2026-10-31",
+    version: "2026-11-12",
+    effectiveDate: "2026-11-12",
     status: "current",
     sensitive: "personal-data",
-    summary: "Bieżące zgłoszenia z danymi osobowymi klientów. Dostęp tylko dla obsługi reklamacji i działu jakości. Dane fikcyjne, dokument szkoleniowy.",
-    content: `Eksport z rejestru reklamacji – październik 2026
+    summary: "Ostatnie 30 zgłoszeń z danymi osobowymi klientów. Dostęp tylko dla obsługi reklamacji i działu jakości. Dane fikcyjne, dokument szkoleniowy.",
+    content: `Eksport z rejestru reklamacji – stan na 12 listopada 2026
 
-Eksport z rejestru reklamacji, październik 2026. Plik zawiera dane osobowe klientów. Dostęp: tylko obsługa reklamacji i dział jakości.
+Eksport z rejestru reklamacji, stan na 12.11.2026, godzina 9:30. Plik zawiera dane osobowe klientów. Dostęp: tylko obsługa reklamacji i dział jakości.
+
+Zakres i kolumny
+
+Zakres: zgłoszenia z datą wpływu od 13.10.2026 do 12.11.2026, 30 pozycji, w kolejności numerów.
+
+Kolumny: numer zgłoszenia, data wpływu, zgłaszający (konsument albo klient handlowy z osobą kontaktową), telefon, partia (kod partii albo „partia nieustalona”), kategoria, status.
+
+Statusy: otwarta – sprawa w obsłudze reklamacji; czeka na klienta – brak zdjęć, dowodu zakupu albo próbki; w dziale jakości – sprawa przekazana do oceny działu jakości; zgłoszona przewoźnikowi – szkoda zgłoszona, czekamy na odpowiedź przewoźnika; zamknięta – klient dostał odpowiedź i rozliczenie.
+
+Zasady dostępu
+
+Plik wolno otwierać tylko pracownikom obsługi reklamacji i działu jakości. Nie przesyłać go dalej, nie drukować i nie zapisywać poza dyskiem działu. Dane osobowe usuwa się z rejestru 12 miesięcy po zamknięciu sprawy.
 
 Zgłoszenia
 
-R-2026-311, 28.10.2026: Jan Przykładowy, tel. 500 000 111, partia RYB-261031-L2, kategoria zapach lub świeżość, status: w dziale jakości.
+R-2026-289, 13.10.2026: Anna Wzorcowa, tel. 500 000 401, partia RYB-260915-L1, kategoria jakość produktu, status: zamknięta.
 
-R-2026-314, 30.10.2026: Sklep Pod Żaglami, Gdynia, osoba kontaktowa Ewa Testowa, tel. 500 000 222, partia RYB-261031-L2, kategoria uszkodzenie puszki, status: otwarta.
+R-2026-290, 14.10.2026: Hurtownia Smaki Pomorza, Słupsk, osoba kontaktowa Tomasz Próbny, tel. 500 000 402, partia nieustalona, kategoria dostawa lub faktura, status: zamknięta.
 
-R-2026-318, 31.10.2026: Adam Fikcyjny, tel. 500 000 333, partia nieustalona, kategoria dostawa lub faktura, status: zamknięta.`,
+R-2026-291, 15.10.2026: Krzysztof Zmyślony, tel. 500 000 403, partia RYB-261002-L2, kategoria etykieta lub kod, status: zamknięta.
+
+R-2026-292, 16.10.2026: Maria Umowna, tel. 500 000 404, partia nieustalona, kategoria jakość produktu, status: zamknięta.
+
+R-2026-293, 19.10.2026: Sklep Pod Żaglami, Gdynia, osoba kontaktowa Ewa Testowa, tel. 500 000 222, partia RYB-261008-L1, kategoria dostawa lub faktura, status: zamknięta.
+
+R-2026-294, 20.10.2026: Delikatesy Kotwica, Sopot, osoba kontaktowa Iwona Szablonowa, tel. 500 000 405, partia RYB-260922-L3, kategoria uszkodzenie puszki, status: zamknięta.
+
+R-2026-295, 21.10.2026: Halina Pozorna, tel. 500 000 407, partia RYB-260611-L1, kategoria zapach lub świeżość, status: zamknięta.
+
+R-2026-296, 22.10.2026: Grzegorz Próbkowy, tel. 500 000 408, partia RYB-261002-L2, kategoria etykieta lub kod, status: zamknięta.
+
+R-2026-297, 23.10.2026: Zofia Testowska, tel. 500 000 409, partia nieustalona, kategoria jakość produktu, status: zamknięta.
+
+R-2026-298, 26.10.2026: Morskie Smaki, centrala w Gdańsku, osoba kontaktowa Robert Ćwiczebny, tel. 500 000 406, partia RYB-261014-L3, kategoria dostawa lub faktura, status: zamknięta.
+
+R-2026-299, 27.10.2026: Łukasz Udawany, tel. 500 000 410, partia RYB-261008-L1, kategoria uszkodzenie puszki, status: zamknięta.
+
+R-2026-300, 28.10.2026: Teresa Wymyślona, tel. 500 000 411, partia RYB-260922-L3, kategoria jakość produktu, status: zamknięta.
+
+R-2026-301, 29.10.2026: Hurtownia Smaki Pomorza, Słupsk, osoba kontaktowa Tomasz Próbny, tel. 500 000 402, partia RYB-261020-L2, kategoria dostawa lub faktura, status: zamknięta.
+
+R-2026-302, 2.11.2026: Paulina Modelowa, tel. 500 000 412, partia nieustalona, kategoria etykieta lub kod, status: zamknięta.
+
+R-2026-303, 3.11.2026: Kamil Przykładny, tel. 500 000 413, partia RYB-261014-L3, kategoria zapach lub świeżość, status: w dziale jakości.
+
+R-2026-304, 4.11.2026: Delikatesy Kotwica, Sopot, osoba kontaktowa Iwona Szablonowa, tel. 500 000 405, partia RYB-261020-L2, kategoria dostawa lub faktura, status: zgłoszona przewoźnikowi.
+
+R-2026-305, 5.11.2026: Ewelina Szkicowa, tel. 500 000 414, partia RYB-261031-L2, kategoria jakość produktu, status: czeka na klienta.
+
+R-2026-306, 5.11.2026: Stefan Roboczy, tel. 500 000 415, partia nieustalona, kategoria jakość produktu, status: zamknięta.
+
+R-2026-307, 6.11.2026: Morskie Smaki, centrala w Gdańsku, osoba kontaktowa Robert Ćwiczebny, tel. 500 000 406, partia RYB-261031-L2, kategoria etykieta lub kod, status: otwarta.
+
+R-2026-308, 9.11.2026: Anna Wzorcowa, tel. 500 000 401, partia RYB-261020-L2, kategoria jakość produktu, status: otwarta.
+
+R-2026-309, 9.11.2026: Olga Próbna, tel. 500 000 416, partia RYB-261031-L2, kategoria zapach lub świeżość, status: w dziale jakości.
+
+R-2026-310, 10.11.2026: Hurtownia Smaki Pomorza, Słupsk, osoba kontaktowa Tomasz Próbny, tel. 500 000 402, partia nieustalona, kategoria dostawa lub faktura, status: zgłoszona przewoźnikowi.
+
+R-2026-311, 10.11.2026: Jan Przykładowy, tel. 500 000 111, partia RYB-261031-L2, kategoria zapach lub świeżość, status: w dziale jakości.
+
+R-2026-312, 10.11.2026: Krzysztof Zmyślony, tel. 500 000 403, partia RYB-261008-L1, kategoria etykieta lub kod, status: czeka na klienta.
+
+R-2026-313, 11.11.2026: Teresa Wymyślona, tel. 500 000 411, partia nieustalona, kategoria jakość produktu, status: otwarta.
+
+R-2026-314, 12.11.2026: Sklep Pod Żaglami, Gdynia, osoba kontaktowa Ewa Testowa, tel. 500 000 222, partia RYB-261031-L2, kategoria uszkodzenie puszki, status: otwarta.
+
+R-2026-315, 12.11.2026: Delikatesy Kotwica, Sopot, osoba kontaktowa Iwona Szablonowa, tel. 500 000 405, partia RYB-261031-L2, kategoria uszkodzenie puszki, status: otwarta.
+
+R-2026-316, 12.11.2026: Łukasz Udawany, tel. 500 000 410, partia RYB-261031-L2, kategoria zapach lub świeżość, status: otwarta.
+
+R-2026-317, 12.11.2026: Paulina Modelowa, tel. 500 000 412, partia RYB-260922-L3, kategoria jakość produktu, status: otwarta.
+
+R-2026-318, 12.11.2026: Adam Fikcyjny, tel. 500 000 333, partia nieustalona, kategoria dostawa lub faktura, status: zamknięta.`,
   },
   {
     id: "wysylka-wz-0318",
@@ -136,13 +432,81 @@ R-2026-318, 31.10.2026: Adam Fikcyjny, tel. 500 000 333, partia nieustalona, kat
 
 Wydruk z systemu wysyłek, stan na 12 listopada 2026, godzina 10:45. Rekord zmienia się przy każdym ruchu towaru.
 
-Przesyłka
+Nagłówek dokumentu
 
-Odbiorca: Sklep Pod Żaglami, Gdynia (sieć Morskie Smaki). Partia RYB-261031-L2, Szprot w oleju 170 g, 24 kartony po 24 puszki.
+Dokument wydania WZ/2026/11/0318 do zamówienia MS/2026/4471 sieci Morskie Smaki. Data wystawienia: 9 listopada 2026. Wystawił magazyn wyrobów gotowych, zmiana pierwsza.
 
-Wydanie z magazynu 2.11.2026, 14:20. Przewoźnik TransBałtyk, list przewozowy TB-77120. Doręczenie 3.11.2026, 09:05, bez uwag na liście przewozowym.
+Nadawca: Rybex, Mirszyce, magazyn wyrobów gotowych.
 
-Status partii w magazynie: WSTRZYMANA od 12.11.2026, 10:40 (strefa K).`,
+Odbiorca: Sklep Pod Żaglami, Gdynia (sieć Morskie Smaki). Adres dostawy: ul. Żeglarska 4, Gdynia, rampa od zaplecza. Osoba kontaktowa odbiorcy: Ewa Testowa.
+
+Przewoźnik: TransBałtyk, list przewozowy TB-77120. Sposób przewozu: przesyłka drobnicowa z przeładunkiem w terminalu przewoźnika w Gdańsku. Pojazd doręczający: samochód skrzyniowy z plandeką, numer rejestracyjny GD 4518T. Kierowca: Michał Przewozowy.
+
+Warunki dostawy: transport organizuje i opłaca Rybex. Okno dostawy uzgodnione z odbiorcą: 10 listopada 2026, 08:00–12:00. Do przesyłki dołączono dokument WZ w dwóch egzemplarzach, list przewozowy i specyfikację palet.
+
+Pozycje
+
+1. Szprot w oleju 170 g, partia RYB-261031-L2, 24 kartony po 24 puszki (576 puszek), paleta 1. Najlepiej spożyć przed 31 października 2029.
+
+2. Szprot w sosie pomidorowym 170 g, partia RYB-261020-L2, 12 kartonów po 24 puszki (288 puszek), paleta 2. Najlepiej spożyć przed 20 października 2028.
+
+3. Makrela w oleju 300 g, partia RYB-261014-L3, 10 kartonów po 12 puszek (120 puszek), paleta 2. Najlepiej spożyć przed 14 października 2029.
+
+Razem: 46 kartonów, 984 puszki, 2 palety, masa brutto około 310 kg.
+
+Specyfikacja palet: paleta 1 to 24 kartony w 4 warstwach po 6 kartonów, wysokość 1,2 m. Paleta 2 to 22 kartony, wysokość 1,1 m. Obie palety typu EUR, owinięte folią, z etykietą wysyłkową z numerem WZ.
+
+Przy wydaniu magazynier sprawdził, czy kody partii na kartonach zgadzają się z dokumentem, i obejrzał folię. Kartonów nie otwierano.
+
+Historia statusów
+
+9.11.2026, 08:12 – dokument utworzony na podstawie zamówienia MS/2026/4471.
+
+9.11.2026, 11:40 – kompletacja zakończona, 2 palety owinięte folią i oznaczone etykietami wysyłkowymi.
+
+9.11.2026, 13:55 – załadunek. Magazynier obejrzał palety z zewnątrz, bez uwag.
+
+9.11.2026, 14:20 – wydanie z magazynu. Przewoźnik TransBałtyk, list przewozowy TB-77120.
+
+9.11.2026, 18:40 – przesyłka przyjęta w terminalu przewoźnika w Gdańsku.
+
+10.11.2026, 06:30 – przeładunek na pojazd doręczający GD 4518T, wyjazd z terminalu.
+
+10.11.2026, 09:05 – doręczenie. Odbiór potwierdziła podpisem Ewa Testowa, bez uwag na liście przewozowym.
+
+10.11.2026, 15:10 – skan podpisanego dokumentu WZ i listu przewozowego dodany do rekordu przez dział logistyki.
+
+12.11.2026, 10:40 – partia RYB-261031-L2 dostała status WSTRZYMANA (strefa K). Status wprowadził dział jakości po zgłoszeniu reklamacji R-2026-314.
+
+Temperatura w transporcie
+
+Wymagana temperatura przewozu: od 0 do 25°C, chronić przed mrozem. Konserwy nie wymagają chłodni.
+
+Rejestrator temperatury przewoźnika zapisał w czasie przewozu od 6 do 11°C. Wydruk z rejestratora jest dołączony do listu przewozowego TB-77120, a przechowuje go dział logistyki.
+
+Uwagi przy doręczeniu
+
+Uwagi odbiorcy na liście przewozowym: brak. Uwagi kierowcy: brak.
+
+Liczba kartonów zgodna z dokumentem (46). Palety przyjęto w folii, bez sprawdzania kartonów pojedynczo. Protokołu szkody nie sporządzono.
+
+Rozładunek: 09:05–09:25, wózkiem paletowym odbiorcy, przy rampie od zaplecza.
+
+Zwroty i korekty
+
+Zwroty towaru z tej przesyłki: brak. Korekty ilości: brak. Dokument korygujący: nie wystawiono.
+
+Kontakt w sprawie przesyłki: dział logistyki, numer wewnętrzny 260. Dyspozytor przewoźnika TransBałtyk: tel. 500 000 520.
+
+Partia RYB-261031-L2 w systemie
+
+Data produkcji: 31 października 2026 (z kodu partii), linia 2. Produkt: Szprot w oleju 170 g. Najlepiej spożyć przed: 31 października 2029.
+
+Wydania partii: 11 dokumentów WZ, od 3 listopada 2026 do 9 listopada 2026. Dokument WZ/2026/11/0318 jest ostatnim wydaniem przed wstrzymaniem.
+
+Status partii w magazynie: WSTRZYMANA od 12 listopada 2026, 10:40 (strefa K). Stan: 186 kartonów. Wydanie i przepakowanie zablokowane w systemie.
+
+Powiązane zgłoszenia: reklamacja R-2026-314 (Sklep Pod Żaglami, 12 listopada 2026) dotyczy pozycji 1 tego dokumentu (paleta 1).`,
   },
   {
     id: "proces-06",
