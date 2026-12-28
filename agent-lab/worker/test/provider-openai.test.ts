@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
 import type { AgentMessage, EmbeddingsResponse } from '../../shared/api-types'
-import { ApiError } from '../src/http'
+import { ApiError } from '../../../packages/worker-core'
 import { OpenAICompatibleProvider } from '../src/providers/openai-compatible'
 import { PROVIDER_KEY, auth, callWith, expectError, jsonInit, newSession } from './helpers'
 

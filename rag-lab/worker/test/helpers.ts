@@ -7,7 +7,7 @@ import type {
 } from '../../shared/api-types'
 import { handleRequest } from '../src/index'
 import type { Env } from '../src/env'
-import type { FetchLike } from '../src/providers/openai-compatible'
+import type { FetchLike } from '../../../packages/worker-core'
 
 export const BASE = 'https://rag-lab-api.test'
 export const ADMIN_TOKEN = 'test-admin-token-0123456789abcdef'

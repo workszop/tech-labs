@@ -1,25 +1,24 @@
 import { describe, expect, it, vi } from 'vitest'
 import type { ChatResponse, EmbeddingsResponse } from '../../shared/api-types'
 import { buildChatMessages } from '../../shared/prompt'
-import { ApiError } from '../src/http'
+import { ApiError } from '../../../packages/worker-core'
 import { OpenAICompatibleProvider } from '../src/providers/openai-compatible'
 import type { ChatStreamChunk } from '../src/providers/types'
-import { PROVIDER_KEY, auth, callWith, expectError, jsonInit, newSession, parseSseText, sampleContext } from './helpers'
+import { PROVIDER_KEY, auth, callWith, env, expectError, jsonInit, newSession, parseSseText, sampleContext } from './helpers'
 
 const KEY = 'sk-unit-test-key'
 
-function provider(fetchImpl: (url: string, init?: RequestInit) => Promise<Response>, opts: Partial<{ embedTimeoutMs: number; chatTimeoutMs: number; dims: number; reasoningEffort: string }> = {}) {
+function provider(fetchImpl: (url: string, init?: RequestInit) => Promise<Response>, opts: Partial<{ baseUrl: string; embedTimeoutMs: number; chatTimeoutMs: number; dims: number; reasoningEffort: string }> = {}) {
   return new OpenAICompatibleProvider({
-    baseUrl: 'https://upstream.test/v1',
+    baseUrl: opts.baseUrl ?? 'https://upstream.test/v1',
     apiKey: KEY,
     embeddingModel: 'text-embedding-3-small',
     chatModel: 'gpt-4o-mini',
     embeddingDimensions: opts.dims ?? 3,
     embedTimeoutMs: opts.embedTimeoutMs ?? 2000,
     chatTimeoutMs: opts.chatTimeoutMs ?? 2000,
-    reasoningEffort: opts.reasoningEffort,
     fetch: fetchImpl,
-  })
+  }, opts.reasoningEffort)
 }
 
 function sseResponse(chunks: string[]): Response {
@@ -120,16 +119,21 @@ describe('openai-compatible provider (mocked fetch)', () => {
     await rejectsWith(collect(provider(stalled, { chatTimeoutMs: 150 }).chatStream(messages, chatOpts)), 'upstream_timeout')
   })
 
-  it('sends reasoning effort only when configured (OpenRouter thinking models)', async () => {
+  it('sends the reasoning effort only when configured, in the form the provider expects', async () => {
     const bodies: Record<string, unknown>[] = []
     const fetchImpl = async (_u: string, init?: RequestInit) => {
       bodies.push(JSON.parse(init!.body as string))
       return Response.json({ choices: [{ message: { content: 'ok' }, finish_reason: 'stop' }] })
     }
     await provider(fetchImpl, { reasoningEffort: 'low' }).chat(messages, chatOpts)
+    await provider(fetchImpl, { reasoningEffort: 'low', baseUrl: 'https://openrouter.ai/api/v1' }).chat(messages, chatOpts)
     await provider(fetchImpl).chat(messages, chatOpts)
-    expect(bodies[0].reasoning).toEqual({ effort: 'low' })
-    expect(bodies[1].reasoning).toBeUndefined()
+    expect(bodies[0]).toMatchObject({ reasoning_effort: 'low' })
+    expect(bodies[0]).not.toHaveProperty('reasoning')
+    expect(bodies[1]).toMatchObject({ reasoning: { effort: 'low' } })
+    expect(bodies[1]).not.toHaveProperty('reasoning_effort')
+    expect(bodies[2]).not.toHaveProperty('reasoning')
+    expect(bodies[2]).not.toHaveProperty('reasoning_effort')
   })
 
   it('non-streaming chat parses content, finish_reason and usage', async () => {
@@ -178,6 +182,17 @@ describe('openai-compatible provider (mocked fetch)', () => {
     await rejectsWith(collect(provider(async () => sseResponse(['data: {not json}\n\n'])).chatStream(messages, chatOpts)), 'upstream_bad_response')
     await rejectsWith(collect(provider(async () => sseResponse(['data: {"error":{"message":"boom"}}\n\n'])).chatStream(messages, chatOpts)), 'upstream_unavailable')
     await rejectsWith(collect(provider(async () => sseResponse([''])).chatStream(messages, chatOpts)), 'upstream_bad_response')
+  })
+
+  it('streaming: a connection that drops mid-answer is an error, not a finished answer', async () => {
+    const delta = 'data: {"choices":[{"delta":{"content":"Three da"}}]}\n\n'
+    await rejectsWith(collect(provider(async () => sseResponse([delta])).chatStream(messages, chatOpts)), 'upstream_bad_response')
+    // Either end marker alone is enough (some servers leave the other one out).
+    const finish = 'data: {"choices":[{"delta":{},"finish_reason":"stop"}]}\n\n'
+    for (const end of ['data: [DONE]\n\n', finish]) {
+      const out = await collect(provider(async () => sseResponse([delta, end])).chatStream(messages, chatOpts))
+      expect(out.at(-1)).toMatchObject({ type: 'finish' })
+    }
   })
 
   it('missing API key fails closed', async () => {
@@ -254,6 +269,51 @@ describe('Worker with openai-compatible provider', () => {
     expect(events[1]!.data.code).toBe('upstream_unavailable')
     const usage = await (await callWith(OPENAI_ENV, '/api/usage', { headers: auth(token) })).json()
     expect(usage).toMatchObject({ requestsUsed: 1, tokensUsed: 0 })
+  })
+
+  it('a cut-off answer ends with an error event and the streamed part is charged', async () => {
+    const { token } = await newSession()
+    const res = await callWith(
+      OPENAI_ENV,
+      '/api/chat',
+      jsonInit('POST', { question: 'How many days?', context: sampleContext, mode: 'rag' }, auth(token)),
+      async () => sseResponse(['data: {"choices":[{"delta":{"content":"Three da"}}]}\n\n']),
+    )
+    const events = parseSseText(await res.text())
+    expect(events.map((x) => x.event)).toEqual(['prompt', 'delta', 'error'])
+    expect(events[2]!.data.code).toBe('upstream_bad_response')
+    const usage = (await (await callWith(OPENAI_ENV, '/api/usage', { headers: auth(token) })).json()) as { tokensUsed: number }
+    expect(usage.tokensUsed).toBeGreaterThan(100)
+  })
+
+  it('a chat request whose client already left never reaches the provider and costs no tokens', async () => {
+    const { token, code } = await newSession()
+    const ctl = new AbortController()
+    ctl.abort()
+    let calls = 0
+    await callWith(
+      OPENAI_ENV,
+      '/api/chat',
+      { ...jsonInit('POST', { question: 'How many days?', context: sampleContext, mode: 'rag' }, auth(token)), signal: ctl.signal },
+      async () => {
+        calls++
+        return sseResponse(['data: [DONE]\n\n'])
+      },
+    )
+    expect(calls).toBe(0)
+    const ev = await env.DB.prepare('SELECT status, input_tokens FROM usage_events WHERE access_code_id = ?1').bind(code.id).first()
+    expect(ev).toEqual({ status: 'aborted', input_tokens: 0 })
+  })
+
+  it('a chat timeout is charged its input estimate, streaming or not', async () => {
+    for (const stream of [true, false]) {
+      const { token, code } = await newSession()
+      const body = jsonInit('POST', { question: 'How many days?', context: sampleContext, mode: 'rag', stream }, auth(token))
+      await callWith({ ...OPENAI_ENV, CHAT_TIMEOUT_MS: '100' }, '/api/chat', body, hangingFetch)
+      const ev = await env.DB.prepare('SELECT status, input_tokens, output_tokens FROM usage_events WHERE access_code_id = ?1').bind(code.id).first<Record<string, unknown>>()
+      expect(ev).toMatchObject({ status: 'aborted', output_tokens: 0 })
+      expect(Number(ev!.input_tokens)).toBeGreaterThan(100)
+    }
   })
 
   it('upstream errors → proper HTTP status for non-streaming requests (502 / 504)', async () => {

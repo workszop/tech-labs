@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { AdminCodeRecord, AdminListCodesResponse } from '../../shared/api-types'
-import { clearJwksCache, verifyAccessJwt } from '../src/auth/admin'
-import { base64url } from '../src/crypto'
+import { clearJwksCache, verifyAccessJwt } from '../../../packages/worker-core/src/auth/admin'
+import { base64url, sha256Hex } from '../../../packages/worker-core/src/crypto'
 import { ADMIN_TOKEN, activate, activateRaw, adminHeaders, api, auth, callWith, createCodes, env, expectError, jsonInit, newSession } from './helpers'
 
 describe('admin auth', () => {
@@ -55,6 +55,21 @@ describe('admin codes CRUD', () => {
     expect(rec.activeSessions).toBe(2)
     expect(rec.lastUsedAt).not.toBeNull()
     expect(list.totals.requests).toBe(list.codes.reduce((n, x) => n + x.requestsUsed, 0))
+  })
+
+  it('does not count sessions that timed out for inactivity as active', async () => {
+    const [c] = await createCodes({ count: 1 })
+    const idle = await activate(c!.code)
+    await activate(c!.code)
+    await env.DB.prepare('UPDATE sessions SET last_activity_at = ?2 WHERE id = ?1').bind(await sha256Hex(idle.token), Date.now() - 45 * 60_000).run()
+    const count = async (idleMinutes: string) => {
+      const res = await callWith({ SESSION_IDLE_TIMEOUT_MINUTES: idleMinutes }, '/api/admin/codes', { headers: adminHeaders() })
+      return ((await res.json()) as AdminListCodesResponse).codes.find((x) => x.id === c!.id)!.activeSessions
+    }
+    expect(await count('30')).toBe(1)
+    expect(await count('0')).toBe(2) // no idle timeout: both still work
+    const rec = (await (await callWith({ SESSION_IDLE_TIMEOUT_MINUTES: '30' }, `/api/admin/codes/${c!.id}`, jsonInit('PATCH', { label: 'x' }, adminHeaders()))).json()) as AdminCodeRecord
+    expect(rec.activeSessions).toBe(1)
   })
 
   it('updates limits, expiry, label, status, reset usage, revoke sessions', async () => {

@@ -456,11 +456,6 @@ function statusText(lang: Lang, s: unknown): string {
   return typeof s === 'string' ? (STATUS[s]?.[lang] ?? s) : '?'
 }
 
-function clip(s: string, n: number): string {
-  const t = s.replace(/\s+/g, ' ').trim()
-  return t.length > n ? `${t.slice(0, n - 1).trimEnd()}…` : t
-}
-
 /** Model-specific documents and service bulletins beat general documents of the same search. */
 const PREFERRED_AUTHORITY = new Set(['model_specific', 'service_bulletin'])
 
@@ -654,7 +649,7 @@ function answer(lang: Lang, intents: Intents, done: Done[], p: Plan, limitReache
   }
   const ticketDone = run.some((d) => d.name === 'create_service_ticket')
   if (intents.repeated && !ticketDone) out.push(t.escalate)
-  if (p.missing.size && !limitReached) out.push(t.missing([...p.missing].join(', ')))
+  if (p.missing.size) out.push(t.missing([...p.missing].join(', ')))
   if (limitReached) out.push(t.limit)
   if (!useful && !facts.length) out.push(t.nothing)
   else if (run.some((d) => !d.ok) || p.missing.size) out.push(t.human)
@@ -678,7 +673,8 @@ export function mockAgentTurn(
   // The customer ID is in the system prompt, as it is for a real model.
   const customerId = /\b(CUST-\d{4})\b/.exec(system)?.[1] ?? 'CUST-0000'
   const forced = opts.toolChoice === 'none'
-  const available = new Set<string>(forced ? TOOL_NAMES : tools.map((t) => t.name))
+  // A forced final turn sends no tools; a tool that was switched off is still missing, not cut off by the limit.
+  const available = new Set<string>(forced ? (opts.enabledTools ?? TOOL_NAMES) : tools.map((t) => t.name))
   const intents = analyze(requestText(messages))
   const done = readResults(messages)
   const p = plan(intents, done, customerId, available)

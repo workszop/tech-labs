@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { EmbeddingsResponse } from '../../shared/api-types'
 import { estimateTokens } from '../../shared/prompt'
-import { api, auth, avoidMinuteBoundary, callWith, expectError, jsonInit, newSession } from './helpers'
+import { api, auth, avoidMinuteBoundary, callWith, env, expectError, jsonInit, newSession } from './helpers'
 
 function cosine(a: number[], b: number[]): number {
   let d = 0
@@ -118,5 +118,54 @@ describe('POST /api/embeddings (mock provider)', () => {
     for (let i = 0; i < 31; i++) statuses.push((await embed(token, ['a'])).status)
     expect(statuses.slice(0, 30).every((s) => s === 200)).toBe(true)
     expect(statuses[30]).toBe(429)
+  })
+})
+
+describe('POST /api/embeddings: failed upstream calls', () => {
+  const OPENAI_ENV = {
+    PROVIDER: 'openai-compatible',
+    PROVIDER_BASE_URL: 'https://upstream.test/v1',
+    CHAT_MODEL: 'gpt-4o-mini',
+    EMBEDDING_MODEL: 'text-embedding-3-small',
+    ALLOWED_MODELS: 'text-embedding-3-small,gpt-4o-mini',
+  }
+  const inputs = ['x'.repeat(400)] // 100 estimated tokens
+  const lastEvent = (codeId: string) =>
+    env.DB.prepare('SELECT status, input_tokens, estimated_cost FROM usage_events WHERE access_code_id = ?1').bind(codeId).first()
+  const tokensUsed = async (codeId: string) =>
+    (await env.DB.prepare('SELECT tokens_used FROM access_codes WHERE id = ?1').bind(codeId).first<{ tokens_used: number }>())!.tokens_used
+  const hanging = (_url: string, init?: RequestInit) =>
+    new Promise<Response>((_, reject) => {
+      const stop = () => reject(new DOMException('aborted', 'AbortError'))
+      if (init?.signal?.aborted) stop()
+      else init?.signal?.addEventListener('abort', stop)
+    })
+
+  it('a timeout is charged its input estimate and recorded as aborted', async () => {
+    const { token, code } = await newSession()
+    const res = await callWith({ ...OPENAI_ENV, EMBED_TIMEOUT_MS: '100' }, '/api/embeddings', jsonInit('POST', { inputs }, auth(token)), hanging)
+    await expectError(res, 504, 'upstream_timeout')
+    expect(await tokensUsed(code.id)).toBe(100)
+    expect(await lastEvent(code.id)).toEqual({ status: 'aborted', input_tokens: 100, estimated_cost: expect.closeTo(0.000002, 10) })
+  })
+
+  it('a client that disconnects is charged too, so aborting cannot bypass the token limit', async () => {
+    const { token, code } = await newSession()
+    const ctl = new AbortController()
+    const upstream = (url: string, init?: RequestInit) => {
+      setTimeout(() => ctl.abort(), 10)
+      return hanging(url, init)
+    }
+    await callWith(OPENAI_ENV, '/api/embeddings', { ...jsonInit('POST', { inputs }, auth(token)), signal: ctl.signal }, upstream)
+    expect(await tokensUsed(code.id)).toBe(100)
+    expect(await lastEvent(code.id)).toMatchObject({ status: 'aborted', input_tokens: 100 })
+  })
+
+  it('any other failure refunds the reservation', async () => {
+    const { token, code } = await newSession()
+    const res = await callWith(OPENAI_ENV, '/api/embeddings', jsonInit('POST', { inputs }, auth(token)), async () => new Response('boom', { status: 500 }))
+    await expectError(res, 502, 'upstream_unavailable')
+    expect(await tokensUsed(code.id)).toBe(0)
+    expect(await lastEvent(code.id)).toMatchObject({ status: 'error', input_tokens: 0 })
   })
 })

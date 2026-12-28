@@ -13,7 +13,7 @@ import {
   freshIp,
   jsonInit,
 } from './helpers'
-import { sha256Hex } from '../src/crypto'
+import { sha256Hex } from '../../../packages/worker-core/src/crypto'
 
 describe('POST /api/activate', () => {
   it('activates a valid code and returns token + SessionInfo', async () => {
@@ -98,7 +98,7 @@ describe('POST /api/activate', () => {
     await expectError(await activateRaw(disabled.code), 403, 'revoked_code')
   })
 
-  it('a code at max_sessions revokes its least recently used session on the next activation (finding 5)', async () => {
+  it('a code at max_sessions revokes its least recently used session on the next activation', async () => {
     const code = await createCode({ maxSessions: 3 })
     const s1 = await activate(code.code)
     const s2 = await activate(code.code)
@@ -164,6 +164,20 @@ describe('POST /api/activate', () => {
     const ip = freshIp()
     const code = await createCode({ maxSessions: 20 })
     for (let i = 0; i < 12; i++) expect((await activateRaw(code.code, ip)).status).toBe(200)
+  })
+
+  it('a classroom behind one IP address can activate at once with the default limit', async () => {
+    const ip = freshIp()
+    const code = await createCode({ maxSessions: 40 })
+    // Empty = the default of the code, not the test binding.
+    const defaults = { ACTIVATION_MAX_ATTEMPTS: '' }
+    const body = () => jsonInit('POST', { code: code.code }, { 'CF-Connecting-IP': ip })
+    for (let i = 0; i < 12; i++) {
+      const typo = await callWith(defaults, '/api/activate', jsonInit('POST', { code: `typo ${i}` }, { 'CF-Connecting-IP': ip }))
+      expect(typo.status).toBe(401)
+    }
+    const res = await Promise.all(Array.from({ length: 30 }, () => callWith(defaults, '/api/activate', body())))
+    expect(res.map((r) => r.status)).toEqual(Array(30).fill(200))
   })
 
   it('applies a global failed-attempt ceiling per minute', async () => {

@@ -17,7 +17,7 @@ export type ApiErrorCode =
   | 'invalid_code' // 401 activation: unknown code
   | 'expired_code' // 403 activation or later: the code passed its expiry date
   | 'revoked_code' // 403 the administrator revoked / disabled the code
-  | 'too_many_sessions' // 403 activation: code reached max concurrent sessions
+  | 'too_many_sessions' // 403 sent only by Workers deployed before sessions were replaced (least recently used first)
   | 'unauthorized' // 401 missing / unknown bearer token
   | 'session_expired' // 401 session past expires_at or revoked
   | 'quota_exceeded' // 402 request or token budget of the code is spent

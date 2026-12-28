@@ -12,16 +12,28 @@
  */
 import type { ChatMode, ChatResponse, ChatUsage, ContextChunk, Lang, PromptEcho } from '../../../shared/api-types'
 import { DEFAULT_PROMPT_LANG, buildChatMessages, estimateMessagesTokens, estimateTokens, isLang } from '../../../shared/prompt'
-import { requireSession } from '../auth/session'
-import { cost, type RequestContext } from '../context'
-import { type AccessCodeRow, reserveQuota, settleUsage, usageInfo } from '../db'
-import { ApiError, isObject, json, readJson, sseHeaders, toApiError } from '../http'
+import { sseEvent } from '../../../../packages/shared/sse'
+import {
+  type AccessCodeRow,
+  ApiError,
+  type TokenUsage,
+  assertNoClientModel,
+  cost,
+  enforceSessionRateLimit,
+  isObject,
+  json,
+  readJson,
+  requireSession,
+  reserveQuota,
+  settleFailure,
+  settleUsage,
+  sseHeaders,
+  toApiError,
+  usageInfo,
+} from '../../../../packages/worker-core'
+import type { RequestContext } from '../context'
 import { LIMITS, clamp } from '../limits'
 import { createProvider } from '../providers'
-import { sseEvent } from '../providers/sse'
-import type { TokenUsage } from '../providers/types'
-import { enforceSessionRateLimit } from '../ratelimit'
-import { assertNoClientModel } from './embeddings'
 
 export interface ValidatedChat {
   question: string
@@ -131,6 +143,12 @@ export async function handleChat(c: RequestContext): Promise<Response> {
       est,
       Date.now(),
     )
+  const settleFailed = (error: ApiError, clientAborted: boolean) =>
+    settleFailure(
+      c.env.DB,
+      { accessCodeId: code.id, sessionId: session.id, model: provider.chatModel, operation: 'chat' },
+      { error, clientAborted, inputEstimate: inputEst, reserved: est, price: (n) => cost(c.cfg, 'chat', n, 0) },
+    )
   const opts = { model: provider.chatModel, temperature: v.temperature, maxTokens: v.maxTokens }
 
   if (!v.stream) {
@@ -149,7 +167,7 @@ export async function handleChat(c: RequestContext): Promise<Response> {
       return json(res)
     } catch (err) {
       const apiErr = toApiError(err, 'chat')
-      await settle('error', { inputTokens: 0, outputTokens: 0 }).catch((e) => toApiError(e, 'chat.refund'))
+      await settleFailed(apiErr, c.request.signal.aborted)
       throw apiErr
     }
   }
@@ -165,6 +183,9 @@ export async function handleChat(c: RequestContext): Promise<Response> {
     upstreamAbort.abort()
   }
   c.request.signal?.addEventListener('abort', onClientAbort, { once: true })
+  // A signal that is already aborted never fires the event: the client left before we got here.
+  const leftEarly = c.request.signal?.aborted === true
+  if (leftEarly) onClientAbort()
 
   const send = async (type: string, data: unknown) => {
     if (clientGone) return
@@ -179,6 +200,11 @@ export async function handleChat(c: RequestContext): Promise<Response> {
     let text = ''
     let lastQuota: AccessCodeRow = code
     try {
+      if (leftEarly) {
+        // Nothing was sent to the provider, so nothing is charged.
+        await settle('aborted', { inputTokens: 0, outputTokens: 0 })
+        return
+      }
       await send('prompt', echo)
       let finishReason: string | null = null
       let reported: TokenUsage | null = null
@@ -201,9 +227,11 @@ export async function handleChat(c: RequestContext): Promise<Response> {
       await send('done', { finishReason, usage, durationMs: Date.now() - t0, quota: usageInfo(lastQuota) })
     } catch (err) {
       const apiErr = clientGone ? new ApiError('upstream_unavailable', 'The request was cancelled.') : toApiError(err, 'chat.stream')
-      // Tokens already streamed were really consumed upstream; otherwise refund the reservation.
-      const partial = text ? { inputTokens: inputEst, outputTokens: estimateTokens(text) } : { inputTokens: 0, outputTokens: 0 }
-      await settle(clientGone ? 'aborted' : 'error', partial).catch((e) => toApiError(e, 'chat.stream.refund'))
+      // Tokens already streamed were really consumed upstream; without any, settleFailure decides.
+      if (text) {
+        const partial = { inputTokens: inputEst, outputTokens: estimateTokens(text) }
+        await settle(clientGone ? 'aborted' : 'error', partial).catch((e) => toApiError(e, 'chat.stream.settle'))
+      } else await settleFailed(apiErr, clientGone)
       await send('error', apiErr.toBody().error)
     } finally {
       c.request.signal?.removeEventListener('abort', onClientAbort)

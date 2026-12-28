@@ -13,6 +13,9 @@
  * in both languages.
  */
 import type { ChatMessage, ChatMode, ContextChunk, Lang } from './api-types'
+import { estimateTokens } from '../../packages/shared/tokens'
+
+export { estimateTokens }
 
 export const PROMPT_VERSION = 'rag-lab-prompt/1'
 
@@ -107,9 +110,24 @@ export function detectPromptLang(messages: ChatMessage[]): { lang: Lang; mode: C
   return null
 }
 
+/** A title or folder is one line: a line break in it could start a fake excerpt or question. */
+function oneLine(s: string): string {
+  return s.replace(/[\p{Cc}\u2028\u2029]+/gu, ' ').trim()
+}
+
+/** Document text cannot open or close an excerpt: its own delimiters are broken up with spaces. */
+function escapeFences(text: string): string {
+  return text.replace(/<<<(?=EXCERPT)/g, '< < <').replace(/(?<=EXCERPT)>>>/g, '> > >')
+}
+
 export function formatContext(context: ContextChunk[], lang: Lang = DEFAULT_PROMPT_LANG): string {
   const t = PROMPT_TEMPLATES[lang]
-  return context.map((c, i) => `${t.sourceLine(i + 1, c)}\n<<<EXCERPT\n${c.text.trim()}\nEXCERPT>>>`).join('\n\n')
+  return context
+    .map((c, i) => {
+      const meta = { ...c, chunkId: oneLine(c.chunkId), documentTitle: oneLine(c.documentTitle), folder: oneLine(c.folder) }
+      return `${escapeFences(t.sourceLine(i + 1, meta))}\n<<<EXCERPT\n${escapeFences(c.text.trim())}\nEXCERPT>>>`
+    })
+    .join('\n\n')
 }
 
 export function buildChatMessages(input: {
@@ -136,11 +154,6 @@ export function buildChatMessages(input: {
       content: `${t.excerptsHeading}\n\n${ctx}\n\n---\n${t.questionLabel} ${question}`,
     },
   ]
-}
-
-/** Rough token estimate (≈4 characters per token) used for budgeting only. */
-export function estimateTokens(text: string): number {
-  return Math.ceil(text.length / 4)
 }
 
 export function estimateMessagesTokens(messages: ChatMessage[]): number {

@@ -1,7 +1,7 @@
 /**
  * Service Agent Lab - API contract shared by the browser app (agent-lab/web) and
  * the Cloudflare Worker (agent-lab/worker). It depends only on the other files
- * in agent-lab/shared.
+ * in agent-lab/shared and on packages/shared.
  *
  * Transport rules
  * - All bodies are JSON (UTF-8).
@@ -29,7 +29,7 @@ export type ApiErrorCode =
   | 'upstream_unavailable' // 502 provider failed / network
   | 'upstream_timeout' // 504 provider took too long
   | 'upstream_bad_response' // 502 provider answered with something malformed
-  | 'run_limit_exceeded' // 409 the agent run already used its steps or token budget (after its forced final turn)
+  | 'run_limit_exceeded' // 409 the agent run already used its steps or token budget or already gave its forced final answer
   | 'not_found' // 404
   | 'internal' // 500
 
@@ -132,16 +132,7 @@ export function isLang(v: unknown): v is Lang {
   return v === 'pl' || v === 'en'
 }
 
-/** Rough token estimate (about 4 characters per token) used for budgeting only. */
-export function estimateTokens(text: string): number {
-  return Math.ceil(text.length / 4)
-}
-
-/** A plain chat message as sent upstream by the providers. */
-export interface ChatMessage {
-  role: 'system' | 'user' | 'assistant'
-  content: string
-}
+export { estimateTokens } from '../../packages/shared/tokens'
 
 export interface ChatUsage {
   inputTokens: number

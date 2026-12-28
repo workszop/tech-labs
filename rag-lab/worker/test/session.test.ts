@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { SessionInfo, UsageInfo } from '../../shared/api-types'
-import { sha256Hex } from '../src/crypto'
+import { sha256Hex } from '../../../packages/worker-core/src/crypto'
 import { activate, api, auth, callWith, createCode, env, expectError, newSession } from './helpers'
 
 describe('sessions', () => {
