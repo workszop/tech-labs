@@ -45,6 +45,10 @@ export interface AppState {
   ready: boolean
   /** `unavailable`: this browser blocks IndexedDB (private window, blocked site data); the simulated systems cannot run. */
   storage: 'ok' | 'unavailable'
+  /** The app was updated with new company records; this browser still has the old ones (see `refreshCompanyData`). */
+  seedOutdated: boolean
+  /** The lab is open in another tab of this browser. */
+  otherTab: boolean
   activeCustomerId: string
   enabledTools: ToolName[]
   /** Changes on every new conversation (customer or language switch, "new conversation"). */
@@ -75,15 +79,30 @@ export const DEFAULT_SETTINGS: Settings = {
 
 /** Prefixed so that Service Agent Lab and RAG Lab never share state on one origin. */
 export const PREFS_KEY = 'agent-lab-prefs-v1'
+/** The language chosen on the labs index page ('pl' or 'en'), shared by the whole site: the default until this lab has its own choice. */
+export const SITE_LANG_KEY = 'tech-labs-lang'
 
-function loadPrefs(): Settings {
+function isLang(v: unknown): v is Lang {
+  return v === 'pl' || v === 'en'
+}
+
+/** The language chosen in this lab, or null when the learner never switched it here. */
+function readOwnLang(): Lang | null {
   try {
     const raw = localStorage.getItem(PREFS_KEY)
-    if (raw) {
-      const p = JSON.parse(raw)
-      const lang = p?.settings?.lang
-      return { ...DEFAULT_SETTINGS, ...(lang === 'pl' || lang === 'en' ? { lang } : {}) }
-    }
+    const lang = raw ? JSON.parse(raw)?.settings?.lang : null
+    return isLang(lang) ? lang : null
+  } catch {
+    return null // storage blocked or unreadable
+  }
+}
+
+function loadPrefs(): Settings {
+  const own = readOwnLang()
+  if (own) return { ...DEFAULT_SETTINGS, lang: own }
+  try {
+    const lang = localStorage.getItem(SITE_LANG_KEY)
+    if (isLang(lang)) return { ...DEFAULT_SETTINGS, lang }
   } catch {
     /* storage blocked: use defaults */
   }
@@ -97,6 +116,8 @@ let state: AppState = {
   ui: { mobileTab: 'chat' },
   ready: false,
   storage: 'ok',
+  seedOutdated: false,
+  otherTab: false,
   activeCustomerId: DEFAULT_CUSTOMER_ID,
   enabledTools: [...DEFAULT_TOOLS],
   conversationId: newConversationId(),
@@ -122,6 +143,7 @@ export function setState(update: Partial<AppState> | ((s: AppState) => Partial<A
   if (prev.settings !== state.settings) {
     try {
       localStorage.setItem(PREFS_KEY, JSON.stringify({ settings: state.settings }))
+      if (prev.settings.lang !== state.settings.lang) localStorage.setItem(SITE_LANG_KEY, state.settings.lang)
     } catch {
       /* ignore */
     }
@@ -134,6 +156,17 @@ export function setUi(patch: Partial<AppState['ui']>) {
 }
 export function setSettings(patch: Partial<Settings>) {
   setState((s) => ({ settings: { ...s.settings, ...patch } }))
+}
+
+/**
+ * A saved conversation decides the language while the lab has no choice of its own: a language
+ * picked elsewhere on the site must not throw the conversation away. The site choice is kept.
+ */
+export function adoptConversationLang(lang: Lang): void {
+  if (readOwnLang() || state.settings.lang === lang) return
+  state = { ...state, settings: { ...state.settings, lang } }
+  if (typeof document !== 'undefined') document.documentElement.lang = lang
+  listeners.forEach((l) => l())
 }
 
 function subscribe(l: () => void) {

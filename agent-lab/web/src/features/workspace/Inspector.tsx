@@ -17,7 +17,8 @@ import { Alert } from '../common'
 import { InfoTip } from '../learn/InfoTip'
 import type { TipId } from '../learn/topics'
 import { SYSTEM_ICON } from './FlowGraph'
-import { CallDuration, CallStatusChip, Fields, JsonBlock, Label, RecordChips, fmtDuration, recordIds, sentToModel } from './ui'
+import { CallDuration, CallStatusChip, Fields, JsonBlock, Label, RecordChips, fmtDuration, sentToModel } from './ui'
+import { recordIds } from '@/features/systems/recordNav'
 import type { CallView, ModelTurnView, NodeId, TimelineItem, TraceView } from './trace'
 
 function Section({ title, hint, tip, children }: { title: string; hint?: string; tip?: TipId; children: React.ReactNode }) {

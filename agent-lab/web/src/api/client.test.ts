@@ -12,7 +12,7 @@ afterEach(() => {
   __setApiBaseForTests('http://localhost:8787')
 })
 
-describe('API base URL (final fix finding 4)', () => {
+describe('API base URL', () => {
   it('uses the configured URL, the localhost default only in development, and nothing in a production build without the variable', () => {
     expect(resolveApiBaseUrl('https://api.example.test/', false)).toBe('https://api.example.test')
     expect(resolveApiBaseUrl('https://api.example.test', true)).toBe('https://api.example.test')
@@ -31,7 +31,7 @@ describe('API base URL (final fix finding 4)', () => {
   })
 })
 
-describe('logout when the page is unloaded (final fix finding 5)', () => {
+describe('logout when the page is unloaded', () => {
   it('sends a keepalive logout with the bearer header (never the token in the URL) and forgets the token', () => {
     const fetchMock = vi.fn(async () => new Response(null, { status: 204 }))
     vi.stubGlobal('fetch', fetchMock)

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { TOOL_NAMES, getTool, type ToolName } from '@shared/tools'
 import type { RunRecord, TraceEvent } from '@/agent/types'
-import { compareRuns, defaultPartner } from './compare'
+import { compareRuns, defaultPartner, runNumber } from './compare'
 import { disabledTools, presetOf, presetTools } from './presets'
 
 const USAGE = { inputTokens: 100, outputTokens: 20 }
@@ -145,5 +145,16 @@ describe('knowledge-base-only preset (fix round 1)', () => {
   it('keeps only search_service_knowledge on and is recognised', () => {
     expect(presetTools('kbOnly')).toEqual(['search_service_knowledge'])
     expect(presetOf(['search_service_knowledge'])).toBe('kbOnly')
+  })
+})
+
+describe('details of the comparison', () => {
+  it('a failed call carries its error code, a successful one none', () => {
+    const c = compareRuns(run('a', ALL, [[...ORDERS, false], WARRANTY]), run('b', ALL, []))
+    expect(c.a.calls.map((x) => x.code)).toEqual(['forbidden', null])
+  })
+  it('numbers runs over all stored runs', () => {
+    const runs = [run('a', ALL, []), run('b', ALL, [])]
+    expect([runNumber(runs, 'b'), runNumber(runs, 'gone')]).toEqual([2, 0])
   })
 })

@@ -1,6 +1,6 @@
 /** Small building blocks of the explorer and the record dialog: formatting, status chips, record chips, the active-customer mark. */
 import * as React from 'react'
-import { useMemo } from 'react'
+import { createContext, useContext, useMemo } from 'react'
 import { FileText, MessagesSquare, Package, Receipt, ShieldCheck, Ticket, Truck, User, UserRoundCheck, Wrench, type LucideIcon } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
 import { Tooltip } from '@/components/ui/tooltip'
@@ -33,8 +33,21 @@ export function fmtEur(n: number): string {
 
 // ---------------------------------------------------------------- live data
 
+interface LiveData {
+  data: ExplorerData
+  loaded: boolean
+}
+const ExplorerDataContext = createContext<LiveData | null>(null)
+
 /** Every company table, live from IndexedDB, plus the knowledge documents of the active language. */
-export function useExplorerData(): { data: ExplorerData; loaded: boolean } {
+export function useExplorerData(): LiveData {
+  const live = useContext(ExplorerDataContext)
+  if (!live) throw new Error('useExplorerData needs an ExplorerDataProvider above it.')
+  return live
+}
+
+/** One set of live queries for the whole app; every panel and dialog reads it through `useExplorerData`. */
+export function ExplorerDataProvider({ children }: { children: React.ReactNode }) {
   const lang = useLang()
   const customers = useTable<Customer>('customers')
   const products = useTable<Product>('products')
@@ -49,7 +62,9 @@ export function useExplorerData(): { data: ExplorerData; loaded: boolean } {
     () => ({ customers, products, orders, warranties, shipments, cases, interactions, tickets, docs }),
     [customers, products, orders, warranties, shipments, cases, interactions, tickets, docs],
   )
-  return { data, loaded: customers.length > 0 && products.length > 0 }
+  const loaded = customers.length > 0 && products.length > 0
+  const live = useMemo(() => ({ data, loaded }), [data, loaded])
+  return <ExplorerDataContext.Provider value={live}>{children}</ExplorerDataContext.Provider>
 }
 
 // ---------------------------------------------------------------- chips

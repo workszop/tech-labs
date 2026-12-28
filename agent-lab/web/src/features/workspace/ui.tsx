@@ -72,15 +72,6 @@ export function JsonBlock({ text, label, testId }: { text: string; label: string
   )
 }
 
-const ID_RE = /\b(?:CUST-\d{4}|ORD-\d{4}-\d{4}|SHIP-\d{4}-\d{3}|CASE-\d{4}-\d{3}|PRD-[A-Z]+-\d+|WAR-\d{4}|INT-\d{4}|TCK-\d{4}-\d{4}|DOC-[a-z0-9-]+)\b/g
-
-/** Northstar record IDs mentioned in the given texts, in order of appearance, without duplicates. */
-export function recordIds(...texts: string[]): string[] {
-  const seen = new Set<string>()
-  for (const t of texts) for (const m of t.matchAll(ID_RE)) if (recordKindOf(m[0])) seen.add(m[0])
-  return [...seen]
-}
-
 /** Record IDs as solid blue chips that open the record or document dialog. */
 export function RecordChips({ ids }: { ids: string[] }) {
   const tx = useT().systems.record

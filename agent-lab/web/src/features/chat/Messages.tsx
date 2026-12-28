@@ -5,14 +5,14 @@ import {
 } from 'lucide-react'
 import type { SystemId } from '@shared/tools'
 import type { ChatItem } from '@/agent/types'
-import { cn, currentLocale } from '@/lib/utils'
+import { cn } from '@/lib/utils'
 import { useT } from '@/i18n'
 import { selectTraceItem } from '@/state/actions'
 import { setUi, useStore } from '@/state/store'
 import { Markdown } from '@/features/systems/DocumentView'
 import { openRecord } from '@/features/systems/recordNav'
 import { KIND_ICON } from '@/features/systems/ui'
-import { IconBadge } from '../common'
+import { fmtTime, IconBadge } from '../common'
 import type { RunView, Source, StepView } from './model'
 
 const SYSTEM_ICON: Record<SystemId, LucideIcon> = {
@@ -23,10 +23,6 @@ const SYSTEM_ICON: Record<SystemId, LucideIcon> = {
   crm: Contact,
   knowledge: BookText,
   tickets: Wrench,
-}
-
-function time(at: number): string {
-  return new Intl.DateTimeFormat(currentLocale(), { hour: '2-digit', minute: '2-digit' }).format(at)
 }
 
 const AgentAvatar = () => <IconBadge size="sm" tone="query" className="mt-0.5"><Bot /></IconBadge>
@@ -46,7 +42,7 @@ export function CustomerBubble({ item }: { item: Extract<ChatItem, { kind: 'cust
   return (
     <div className="flex flex-col items-end" data-testid="customer-message">
       <div className="max-w-[min(88%,32rem)] whitespace-pre-wrap break-words rounded-2xl rounded-tr-md bg-foreground px-3.5 py-2 text-[14px] leading-relaxed text-background">{item.text}</div>
-      <div className="mt-1 pr-1 font-mono text-[10.5px] text-muted-foreground">{tx.you} · {time(item.at)}</div>
+      <div className="mt-1 pr-1 font-mono text-[10.5px] text-muted-foreground">{tx.you} · {fmtTime(item.at)}</div>
     </div>
   )
 }
@@ -62,7 +58,7 @@ export function AgentBubble({ item, view }: { item: Extract<ChatItem, { kind: 'a
         <Escalation view={view} />
         {view.sources.length > 0 && <Sources sources={view.sources} />}
       </div>
-      <div className="mt-1 pl-1 font-mono text-[10.5px] text-muted-foreground">{tx.messages.agent} · {time(item.at)}</div>
+      <div className="mt-1 pl-1 font-mono text-[10.5px] text-muted-foreground">{tx.messages.agent} · {fmtTime(item.at)}</div>
     </AgentRow>
   )
 }

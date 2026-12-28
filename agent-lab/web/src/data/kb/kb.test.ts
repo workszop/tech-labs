@@ -94,7 +94,7 @@ describe('knowledge base documents', () => {
   })
 })
 
-describe('safe user-level instructions (final fix finding 24)', () => {
+describe('safe user-level instructions', () => {
   it('the RoboClean R5 brush procedure switches the robot off before turning it over, in both languages', () => {
     for (const [docs, off, over] of [[en, /Switch the robot off/, /turn it over/], [pl, /wyłącz robota/, /odwróć go/]] as const) {
       const body = docs.find((d) => d.id === 'DOC-roboclean-r5-guide')!.body

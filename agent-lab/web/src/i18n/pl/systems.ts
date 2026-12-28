@@ -1,15 +1,9 @@
 // Polskie teksty eksploratora systemów firmy (lewy panel) i okna rekordu / dokumentu.
 // Kształt musi być identyczny z en/systems.ts.
 import type { Dict } from '../en'
+import { pluralPl } from '../plural'
 
-function plural(n: number, one: string, few: string, many: string): string {
-  const m10 = n % 10
-  const m100 = n % 100
-  if (n === 1) return one
-  if (m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14)) return few
-  return many
-}
-const p = (n: number, one: string, few: string, many: string) => `${n} ${plural(n, one, few, many)}`
+const p = (n: number, one: string, few: string, many: string) => `${n} ${pluralPl(n, one, few, many)}`
 
 export const systems: Dict['systems'] = {
   panel: {

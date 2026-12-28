@@ -16,7 +16,7 @@ describe('run limits in the explanations (fix round 1)', () => {
     expect(loop).not.toContain('{')
   })
 
-  it('says that every run limit ends with one last answer without tools (final fix finding 1)', () => {
+  it('says that every run limit ends with one last answer without tools', () => {
     const loop = fillLimits(en.topics.loop.points[1]!, DEFAULT_LIMITS, en.byDefault)
     expect(loop).toContain('by default allows 8 steps, 12 tool calls and about 80,000 tokens')
     expect(loop).toContain('When one runs out, the agent takes one last step without tools')

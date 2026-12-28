@@ -5,8 +5,9 @@
  * canonical arguments), which tools were switched off, totals, and the final
  * answer. Nothing is rated or scored.
  */
+import type { ToolErrorCode } from '@/sim/tools'
 import { getTool, isToolName, type SystemId, type ToolName } from '@shared/tools'
-import { callKey } from '@/agent/engine'
+import { callKey } from '@/agent/callKey'
 import type { RunOutcome, RunRecord } from '@/agent/types'
 import { deriveTrace, type CallStatus, type CallView } from '@/features/workspace/trace'
 import { disabledTools } from './presets'
@@ -17,6 +18,8 @@ export interface CompareCall {
   name: string
   system: SystemId | null
   status: CallStatus
+  /** Why the call did not succeed (`forbidden`, `rejected_by_user`, `duplicate_call`, ...); null when it did or has no result. */
+  code: ToolErrorCode | null
   /** One-line result summary as recorded, or null when the call has no result. */
   summary: string | null
   /** The other run made no call with the same tool name and arguments. */
@@ -66,7 +69,7 @@ function side(run: RunRecord, otherKeys: Map<string, number>): { side: CompareSi
     keys.push(key)
     const left = remaining.get(key) ?? 0
     if (left > 0) remaining.set(key, left - 1)
-    return { callId: c.callId, seq: c.seq, name: c.name, system: c.system, status: c.status, summary: c.result?.summary ?? null, only: left === 0 }
+    return { callId: c.callId, seq: c.seq, name: c.name, system: c.system, status: c.status, code: c.result && !c.result.ok ? c.result.error.code : null, summary: c.result?.summary ?? null, only: left === 0 }
   })
   const start = run.events.find((e) => e.type === 'run_started')
   const end = run.events.find((e) => e.type === 'run_finished')
@@ -118,6 +121,11 @@ export function compareRuns(a: RunRecord, b: RunRecord): Comparison {
     sameCustomer: a.customerId === b.customerId,
     sameLang: a.lang === b.lang,
   }
+}
+
+/** The number a run is shown with (1 = oldest stored run), 0 when it is no longer stored. */
+export function runNumber(runs: readonly RunRecord[], id: string): number {
+  return runs.findIndex((r) => r.id === id) + 1
 }
 
 /** The run to compare a run with by default: the run it repeats, else the run before it. */

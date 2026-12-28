@@ -1,4 +1,4 @@
-/* Generic tests copied from rag-lab/web/src/rag/chunker.test.ts; knowledge-base tests below. */
+/* Checks the shared chunker (packages/web-core/rag/chunker.ts) with the settings of this lab; knowledge-base tests below. */
 import { describe, expect, it } from 'vitest'
 import { kbDocuments } from '@/data/kb'
 import { chunkText, normalizeConfig, splitUnits, estimateTokenCount } from './chunker'

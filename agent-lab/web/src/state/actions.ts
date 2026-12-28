@@ -9,12 +9,12 @@ import { t } from '@/i18n'
 import { api, ApiError, onAuthLost } from '@/api/client'
 import { runAgent } from '@/agent/engine'
 import { boundHistory, MAX_STORED_RUNS } from '@/agent/limits'
-import { noticeKeyFor, type ChatItem, type EngineDeps, type RunRecord, type RunResult } from '@/agent/types'
+import { AUTH_LOST, noticeKeyFor, type ChatItem, type EngineDeps, type RunRecord, type RunResult } from '@/agent/types'
 import { SCENARIOS } from '@/data/scenarios'
 import { loadCorpus } from '@/kb/indexer'
 import { KB_RETRY_DELAYS_MS, retryTransient } from '@/kb/retry'
 import { indexKnowledgeBase, indexStatus, searchKnowledge, type EmbedFn } from '@/kb/search'
-import { resetSimulation, seedIfEmpty, simDb } from '@/sim/db'
+import { refreshSeed, resetSimulation, seedIfEmpty, seedOutdated, simDb } from '@/sim/db'
 import {
   clearConversation,
   clearRuns,
@@ -30,15 +30,18 @@ import {
 } from '@/sim/runs'
 import { executeTool } from '@/sim/tools'
 import {
+  adoptConversationLang,
   DEFAULT_CUSTOMER_ID,
   DEFAULT_TOOLS,
   getState,
+  INITIAL_KB_INDEX,
   newConversationId,
   setSettings,
   setState,
   type KbIndexState,
   type TraceSelection,
 } from './store'
+import { watchTabs } from './tabs'
 
 // ---------------------------------------------------------------- persistence
 
@@ -63,7 +66,7 @@ function persistConversation() {
 
 function persistPrefs() {
   const s = getState()
-  const snapshot = { lang: s.settings.lang, activeCustomerId: s.activeCustomerId, enabledTools: s.enabledTools }
+  const snapshot = { activeCustomerId: s.activeCustomerId, enabledTools: s.enabledTools }
   persist(() => savePrefs(snapshot))
 }
 
@@ -77,6 +80,13 @@ async function restoreState(): Promise<void> {
   try {
     await seedIfEmpty()
     const [prefs, conv, { runs, interrupted }] = await Promise.all([loadPrefs(), loadConversation(), loadRuns()])
+    let outdated = await seedOutdated()
+    if (outdated && !runs.length && !conv?.items.length && !(await simDb.tickets.count())) {
+      // Nothing of the learner's refers to the old records: update them without asking.
+      await resetSimulation()
+      outdated = false
+    }
+    if (conv?.items.length) adoptConversationLang(conv.lang)
     const lang = getState().settings.lang
     const customerOk = prefs?.activeCustomerId ? !!(await simDb.customers.get(prefs.activeCustomerId)) : false
     const activeCustomerId = customerOk ? prefs!.activeCustomerId : DEFAULT_CUSTOMER_ID
@@ -85,6 +95,7 @@ async function restoreState(): Promise<void> {
     const same = conv && conv.customerId === activeCustomerId && conv.lang === lang ? conv : null
     setState({
       ready: true,
+      seedOutdated: outdated,
       activeCustomerId,
       enabledTools,
       runs,
@@ -107,7 +118,7 @@ async function restoreState(): Promise<void> {
 
 export function initApp(): Promise<void> {
   onAuthLost((err) => {
-    cancelRun()
+    runCtl?.abort(AUTH_LOST)
     stopKbIndex()
     setState((s) => ({
       auth: { status: 'locked', session: null, notice: err.code === 'session_expired' ? t().shell.actions.sessionExpired : err.message },
@@ -117,8 +128,13 @@ export function initApp(): Promise<void> {
   if (typeof window !== 'undefined') {
     // A reload or a closed tab frees the session slot of the code at once (best effort).
     // A page kept in the back/forward cache keeps its session.
+    const tabs = watchTabs((otherTab) => setState({ otherTab }))
     window.addEventListener('pagehide', (e) => {
+      tabs.leave()
       if (!e.persisted) api.logoutOnUnload()
+    })
+    window.addEventListener('pageshow', (e) => {
+      if (e.persisted) tabs.enter()
     })
   }
   if (import.meta.env.DEV && typeof window !== 'undefined') {
@@ -135,7 +151,9 @@ export function setLang(lang: Lang) {
   setSettings({ lang })
   document.documentElement.lang = lang
   startNewConversation()
-  persistPrefs()
+  // The status shown belongs to the previous language.
+  stopKbIndex()
+  setState({ kbIndex: INITIAL_KB_INDEX })
   void ensureKbIndex()
 }
 
@@ -195,9 +213,11 @@ export function __setKbRetryDelaysForTests(delays: readonly number[]) {
   kbRetryDelays = delays
 }
 
+/** Stops a running index build. A stopped task reports nothing more, so an unfinished status is cleared here. */
 function stopKbIndex() {
   kbTask?.ctl.abort()
   kbTask = null
+  if (getState().kbIndex.status !== 'ready') setState({ kbIndex: INITIAL_KB_INDEX })
 }
 
 /**
@@ -373,7 +393,6 @@ async function startRun(ctl: AbortController, session: SessionInfo, message: str
   persistRun(runId)
   persistConversation()
 
-  const embed = embedFnFor(session)
   const deps: EngineDeps = {
     agentStep: async (req, signal) => {
       const res = await api.agentStep(req, signal)
@@ -382,7 +401,7 @@ async function startRun(ctl: AbortController, session: SessionInfo, message: str
       return res
     },
     executeTool,
-    toolContext: { customerId, lang, searchKnowledge: (q) => searchKnowledge(q, { lang, embed }) },
+    toolContext: { customerId, lang, searchKnowledge: (q, signal) => searchKnowledge(q, { lang, embed: embedFnFor(session, signal) }) },
     confirm: (call, signal) => askConfirmation(runId, call, signal),
     emit: (e) => {
       updateRun(runId, (r) => ({ ...r, events: [...r.events, e] }))
@@ -505,7 +524,7 @@ export async function resetEverything(): Promise<void> {
   await runDone?.catch(() => undefined)
   await writeChain
   await Promise.all([resetSimulation(), clearRuns(), clearConversation()])
-  setState({ runs: [], currentRun: null, activeCustomerId: DEFAULT_CUSTOMER_ID, enabledTools: [...DEFAULT_TOOLS] })
+  setState({ seedOutdated: false, runs: [], currentRun: null, activeCustomerId: DEFAULT_CUSTOMER_ID, enabledTools: [...DEFAULT_TOOLS] })
   startNewConversation()
   persistPrefs()
 }
@@ -521,5 +540,21 @@ export async function resetScenario(): Promise<void> {
   await runDone?.catch(() => undefined)
   await writeChain
   await resetSimulation()
+  setState({ seedOutdated: false })
   startNewConversation()
+}
+
+/**
+ * Takes over the company records of the current app version. Tickets, runs, tool
+ * switches and the index are kept; the conversation starts again, because its
+ * history quotes the old records.
+ */
+export async function refreshCompanyData(): Promise<void> {
+  cancelRun()
+  await runDone?.catch(() => undefined)
+  await writeChain
+  await refreshSeed()
+  setState({ seedOutdated: false })
+  if (!(await simDb.customers.get(getState().activeCustomerId))) switchCustomer(DEFAULT_CUSTOMER_ID)
+  else startNewConversation()
 }

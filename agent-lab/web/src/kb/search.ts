@@ -5,7 +5,7 @@
  * The query text is `query`, plus the product model and error code when given,
  * embedded as one string. Every chunk of the language is scored by exact cosine
  * similarity. A product model only filters (documents that apply to all products
- * or to that model); there is no lookup table from error codes to answers, so
+ * or to that model; see `productModel.ts` for inexact and unknown names); there is no lookup table from error codes to answers, so
  * what the agent gets is exactly what retrieval finds. Superseded documents stay
  * searchable and are returned flagged, so the agent has to notice the newer one.
  */
@@ -13,6 +13,7 @@ import type { Lang } from '@shared/api-types'
 import type { KnowledgeHit } from '@/data/kb/types'
 import { kbDb } from './db'
 import { loadCorpus, type EmbedFn } from './indexer'
+import { matchProductModel } from './productModel'
 import { rankBySimilarity, selectTopK } from './similarity'
 
 export type { KnowledgeHit }
@@ -41,11 +42,6 @@ export class KbNotReadyError extends Error {
   }
 }
 
-/** Lowercase, single spaces, without the brand prefix: "Northstar PureAir 300" and "pureair 300" match. */
-export function normalizeModel(name: string): string {
-  return name.trim().toLowerCase().replace(/\s+/g, ' ').replace(/^northstar /, '')
-}
-
 export async function searchKnowledge(
   q: { query: string; productModel?: string; errorCode?: string },
   opts: { lang: Lang; embed: EmbedFn; k?: number },
@@ -65,13 +61,14 @@ export async function searchKnowledge(
   const stored = await kbDb.vectors.bulkGet(corpus.chunks.map((c) => [lang, meta.model, c.hash] as [Lang, string, string]))
   if (stored.some((v) => !v)) throw new KbNotReadyError('stale', lang)
 
-  const model = q.productModel?.trim() ? normalizeModel(q.productModel) : null
+  const match = q.productModel?.trim() ? matchProductModel(q.productModel) : null
+  const models = match && match.kind !== 'unknown' ? new Set(match.models) : null
   const items = corpus.chunks
     .map((chunk, i) => ({ id: chunk.chunkId, chunk, vector: stored[i]!.vector }))
     .filter(({ chunk }) => {
-      if (!model) return true
+      if (!models) return true
       const applies = corpus.docs.get(chunk.docId)!.appliesTo
-      return applies.length === 0 || applies.some((m) => normalizeModel(m) === model)
+      return applies.length === 0 || applies.some((m) => models.has(m))
     })
 
   return selectTopK(rankBySimilarity(queryVector, items), opts.k ?? KB_DEFAULT_K).map(({ item: { chunk }, score }) => {

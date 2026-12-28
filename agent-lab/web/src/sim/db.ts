@@ -12,6 +12,7 @@ import Dexie, { liveQuery, type Table } from 'dexie'
 import { useEffect, useState } from 'react'
 import { COMPANY_SEED, type CompanySeed } from '@/data/company'
 import type { Customer, Interaction, Order, Product, ServiceCase, Shipment, Ticket, Warranty } from '@/data/company/types'
+import { canonicalJson } from '@/agent/callKey'
 import type { RunRecord } from '@/agent/types'
 import type { StoredConversation, StoredPrefs } from './runs'
 
@@ -30,7 +31,7 @@ export const SIM_SCHEMA_V1 = {
 } as const
 
 /**
- * Tables of schema version 2 (Task 6): the app's own state, not company data.
+ * Tables of schema version 2: the app's own state, not company data.
  * `runs`: the last finished runs with their trace events; `conversation`: one
  * row (`id: 'current'`) with the chat items and the model history; `prefs`: one
  * row (`id: 'prefs'`) with the user's preferences.
@@ -85,6 +86,34 @@ export async function seedIfEmpty(): Promise<void> {
     if ((await simDb.customers.count()) > 0) return
     await Promise.all(companyTables().map((t) => t.clear()))
     await writeSeed()
+  })
+}
+
+/** The tables the lab ships; tickets are the learner's own. */
+const SHIPPED_TABLES = TABLE_NAMES.filter((t) => t !== 'tickets')
+
+function byId(rows: readonly unknown[]): unknown[] {
+  return [...(rows as { id: string }[])].sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0))
+}
+
+/**
+ * True when the stored company records differ from the ones this version of the
+ * lab ships (the app was updated since they were written). The records are compared
+ * themselves, not a version number: nothing but the seed writes these tables, and
+ * no one has to remember to raise a version.
+ */
+export async function seedOutdated(): Promise<boolean> {
+  const stored = await simDb.transaction('r', companyTables(), () => Promise.all(SHIPPED_TABLES.map((t) => simDb.table(t).toArray())))
+  return SHIPPED_TABLES.some((t, i) => canonicalJson(byId(stored[i]!)) !== canonicalJson(byId(COMPANY_SEED[t])))
+}
+
+/** Replaces the shipped company records with the current ones; tickets the agent created are kept. */
+export async function refreshSeed(): Promise<void> {
+  await simDb.transaction('rw', companyTables(), async () => {
+    const tickets = await simDb.tickets.toArray()
+    await Promise.all(companyTables().map((t) => t.clear()))
+    await writeSeed()
+    await simDb.tickets.bulkPut(tickets)
   })
 }
 

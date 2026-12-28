@@ -1,8 +1,9 @@
 import 'fake-indexeddb/auto'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { SCENARIOS } from '@/data/scenarios'
 import type { KnowledgeHit } from '@/data/kb/types'
 import { CUSTOMERS, ORDERS, PRODUCTS, SHIPMENTS, WARRANTIES } from '@/data/company'
-import { resetSimulation, seedIfEmpty, simDb } from './db'
+import { refreshSeed, resetSimulation, seedIfEmpty, seedOutdated, simDb } from './db'
 import { executeTool, toolResultForModel, type ToolContext, type ToolResult } from './tools'
 
 const HIT: KnowledgeHit = {
@@ -31,6 +32,20 @@ describe('database', () => {
     await simDb.tickets.add({ id: 'TCK-2026-0001', customerId: 'CUST-1042', productId: 'PRD-COFFEE-1', issueDescription: 'x', priority: 'low', status: 'open', createdDate: '2026-11-24', createdBy: 'agent' })
     await seedIfEmpty()
     expect(await simDb.tickets.count()).toBe(1)
+  })
+
+  it('seedOutdated notices older company records; refreshSeed updates them and keeps the tickets', async () => {
+    expect(await seedOutdated()).toBe(false)
+    const ticket = { id: 'TCK-2026-0001', customerId: 'CUST-1042', productId: 'PRD-COFFEE-1', issueDescription: 'x', priority: 'low', status: 'open', createdDate: '2026-11-24', createdBy: 'agent' } as const
+    await simDb.tickets.add(ticket)
+    expect(await seedOutdated()).toBe(false)
+    await simDb.products.update('PRD-COFFEE-1', { priceEur: 1 })
+    await simDb.orders.delete('ORD-2026-0187')
+    expect(await seedOutdated()).toBe(true)
+    await refreshSeed()
+    expect(await seedOutdated()).toBe(false)
+    expect(await simDb.orders.get('ORD-2026-0187')).toBeDefined()
+    expect(await simDb.tickets.toArray()).toEqual([ticket])
   })
 
   it('tools read from the database, not from the seed modules', async () => {
@@ -93,7 +108,7 @@ describe('happy path for every tool on the anchor customer', () => {
   it('search_service_knowledge delegates to ctx.searchKnowledge', async () => {
     const search = vi.fn(async () => [HIT])
     const r = await executeTool('search_service_knowledge', { query: 'E04', product_model: 'Northstar Barista Pro 500', error_code: 'E04' }, ctx('CUST-1042', 'en', search))
-    expect(search).toHaveBeenCalledWith({ query: 'E04', productModel: 'Northstar Barista Pro 500', errorCode: 'E04' })
+    expect(search).toHaveBeenCalledWith({ query: 'E04', productModel: 'Northstar Barista Pro 500', errorCode: 'E04' }, undefined)
     expect(ok(r)).toEqual([HIT])
     expect(r.summary).toBe('1 passage, best: Barista Pro 500: error E04')
   })
@@ -120,7 +135,7 @@ describe('happy path for every tool on the anchor customer', () => {
     expect(r.summary).toBe('Ticket TCK-2026-0001 created (normal priority)')
   })
 
-  it('create_service_ticket refuses a product the customer does not own and writes nothing (final fix finding 21)', async () => {
+  it('create_service_ticket refuses a product the customer does not own and writes nothing', async () => {
     const owned = new Set([
       ...ORDERS.filter((o) => o.customerId === 'CUST-1042').flatMap((o) => o.lines.map((l) => l.productId)),
       ...WARRANTIES.filter((w) => w.customerId === 'CUST-1042').map((w) => w.productId),
@@ -132,7 +147,7 @@ describe('happy path for every tool on the anchor customer', () => {
     expect(await simDb.tickets.count()).toBe(0)
   })
 
-  it('every appliance get_customer_orders lists for a customer (what the mock agent proposes) can get a ticket (finding 21)', async () => {
+  it('every appliance get_customer_orders lists for a customer (what the mock agent proposes) can get a ticket', async () => {
     let checked = 0
     for (const c of CUSTOMERS) {
       const data = ok(await executeTool('get_customer_orders', { customer_id: c.id }, ctx(c.id))) as { orders: { items: { product_id: string; serial_number: string | null; note?: string }[] }[]; transferred_units?: { product_id: string }[] }
@@ -146,13 +161,52 @@ describe('happy path for every tool on the anchor customer', () => {
     expect(checked).toBeGreaterThan(20)
   })
 
+  it.each([
+    ['cancelled order', 'CUST-1054', 'PRD-KITCHEN-2'],
+    ['returned order', 'CUST-1031', 'PRD-VAC-2'],
+    ['unit transferred to another owner', 'CUST-1001', 'PRD-KITCHEN-1'],
+  ])('create_service_ticket refuses a product the customer no longer has: %s', async (_label, customer_id, product_id) => {
+    const r = await executeTool('create_service_ticket', { customer_id, product_id, issue_description: 'x', priority: 'low' }, ctx(customer_id))
+    expect(r).toMatchObject({ ok: false, error: { code: 'forbidden', message: expect.stringContaining('no longer has this product') }, summary: 'Refused: the customer no longer has this product' })
+    expect(await simDb.tickets.count()).toBe(0)
+  })
+
+  it('every scenario customer can still open a ticket for each unit they have', async () => {
+    for (const s of SCENARIOS) {
+      for (const w of WARRANTIES.filter((x) => x.customerId === s.customerId)) {
+        const r = await executeTool('create_service_ticket', { customer_id: s.customerId, product_id: w.productId, issue_description: 'x', priority: 'low' }, ctx(s.customerId))
+        expect(r.ok, `${s.id} ${w.productId}`).toBe(true)
+      }
+    }
+  })
+
+  it('a stored ticket with an unreadable number does not break the numbering', async () => {
+    const base = { customerId: 'CUST-1042', productId: 'PRD-COFFEE-1', issueDescription: 'x', priority: 'low', status: 'open', createdDate: '2026-11-24', createdBy: 'agent' } as const
+    await simDb.tickets.bulkAdd([{ ...base, id: 'TCK-2026-abc' }, { ...base, id: 'TCK-2026-0004' }])
+    const r = await executeTool('create_service_ticket', { customer_id: 'CUST-1042', product_id: 'PRD-COFFEE-1', issue_description: 'x', priority: 'low' }, ctx())
+    expect(ok(r).ticket_id).toBe('TCK-2026-0005')
+  })
+
+  it('a ticket call that was already given up writes nothing', async () => {
+    const r = await executeTool('create_service_ticket', { customer_id: 'CUST-1042', product_id: 'PRD-COFFEE-1', issue_description: 'x', priority: 'low' }, { ...ctx(), signal: AbortSignal.abort() })
+    expect(r).toMatchObject({ ok: false, error: { code: 'failed' } })
+    expect(await simDb.tickets.count()).toBe(0)
+  })
+
+  it('the knowledge summary says how an inexact or unknown model name was read', async () => {
+    const run = async (product_model: string, lang: 'pl' | 'en') => (await executeTool('search_service_knowledge', { query: 'E04', product_model }, ctx('CUST-1042', lang))).summary
+    expect(await run('Barista 500', 'en')).toContain('model "Barista 500" read as: Northstar Barista Pro 500')
+    expect(await run('Dishwasher X', 'en')).toContain('unknown model "Dishwasher X", searched the documents of all products')
+    expect(await run('Dishwasher X', 'pl')).toContain('nieznany model „Dishwasher X”')
+  })
+
   it('create_service_ticket accepts a unit the customer received by transfer (warranty of the customer)', async () => {
     const w = WARRANTIES.find((x) => x.transfer)!
     const r = await executeTool('create_service_ticket', { customer_id: w.customerId, product_id: w.productId, issue_description: 'x', priority: 'low' }, ctx(w.customerId))
     expect(r.ok).toBe(true)
   })
 
-  it('an unexpected exception becomes failed and is logged for whoever debugs a workshop (final fix finding 22)', async () => {
+  it('an unexpected exception becomes failed and is logged for whoever debugs a workshop', async () => {
     const boom = new Error('storage exploded')
     const get = vi.spyOn(simDb.customers, 'get').mockRejectedValueOnce(boom)
     const log = vi.spyOn(console, 'error').mockImplementation(() => undefined)

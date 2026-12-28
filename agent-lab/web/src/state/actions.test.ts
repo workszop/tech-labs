@@ -151,7 +151,7 @@ describe('sendMessage with a ticket confirmation (Review Focus 3)', () => {
   })
 })
 
-describe('experiments: repeat a question, tool presets, resets (Task 10)', () => {
+describe('experiments: repeat a question, tool presets, resets', () => {
   function scriptAnswer() {
     agentStep.mockImplementation(async (req) => finalTurn(req.runId, 'Answer.'))
   }

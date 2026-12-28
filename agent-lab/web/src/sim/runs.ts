@@ -23,9 +23,9 @@ export interface StoredConversation {
   history: AgentMessage[]
 }
 
+/** The language is not here: it is needed before IndexedDB opens, so it lives in localStorage (`state/store.ts`). */
 export interface StoredPrefs {
   id: 'prefs'
-  lang: Lang
   activeCustomerId: string
   enabledTools: ToolName[]
 }

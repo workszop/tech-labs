@@ -55,17 +55,21 @@ export function InfoTip({ tip, className }: { tip: TipId; className?: string }) 
       const target = e.target as Node
       if (!pop.current?.contains(target) && !button.current?.contains(target)) close()
     }
+    // Only a scroll that moves the button leaves the popover behind; the live chat scrolling next to it does not.
+    const onScroll = (e: Event) => {
+      if (e.target instanceof Node && e.target.contains(button.current)) close()
+    }
     document.addEventListener('pointerdown', onDown)
     document.addEventListener('keydown', onKey, true)
     document.addEventListener('focusin', onFocus)
     window.addEventListener('resize', close)
-    window.addEventListener('scroll', close, true)
+    window.addEventListener('scroll', onScroll, true)
     return () => {
       document.removeEventListener('pointerdown', onDown)
       document.removeEventListener('keydown', onKey, true)
       document.removeEventListener('focusin', onFocus)
       window.removeEventListener('resize', close)
-      window.removeEventListener('scroll', close, true)
+      window.removeEventListener('scroll', onScroll, true)
     }
   }, [open])
 

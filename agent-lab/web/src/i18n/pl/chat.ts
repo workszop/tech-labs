@@ -1,13 +1,6 @@
 // Polskie teksty czatu z klientem (prawy panel): widżet obsługi klienta Northstar.
 import type { Dict } from '../en'
-
-function plural(n: number, one: string, few: string, many: string): string {
-  const m10 = n % 10
-  const m100 = n % 100
-  if (n === 1) return one
-  if (m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14)) return few
-  return many
-}
+import { pluralPl } from '../plural'
 
 export const chat: Dict['chat'] = {
   widget: {
@@ -78,7 +71,7 @@ export const chat: Dict['chat'] = {
 
   steps: {
     title: 'Kroki narzędzi',
-    count: (n: number) => `${n} ${plural(n, 'krok', 'kroki', 'kroków')}`,
+    count: (n: number) => `${n} ${pluralPl(n, 'krok', 'kroki', 'kroków')}`,
     issues: (n: number) => `${n} z problemem`,
     open: (tool: string) => `Pokaż ${tool} w panelu agenta`,
     status: {

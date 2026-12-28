@@ -101,7 +101,7 @@ describe('validateToolArgs', () => {
     expect(validateToolArgs('get_customer_orders', ['CUST-1042']).ok).toBe(false)
   })
 
-  it('treats an optional argument sent as "" or null as omitted (final fix finding 6)', () => {
+  it('treats an optional argument sent as "" or null as omitted', () => {
     expect(validateToolArgs('search_service_knowledge', { query: 'E04', error_code: '', product_model: null })).toEqual({ ok: true, args: { query: 'E04' } })
     expect(validateToolArgs('get_shipments', { customer_id: 'CUST-1042', order_id: null })).toEqual({ ok: true, args: { customer_id: 'CUST-1042' } })
     expect(validateToolArgs('get_shipments', { customer_id: '  ', order_id: 'ORD-2026-0187' })).toEqual({ ok: true, args: { order_id: 'ORD-2026-0187' } })

@@ -1,5 +1,6 @@
 @import 'tailwindcss';
 @import '@xyflow/react/dist/style.css';
+@source '../../../packages/web-core';
 
 /* ============================================================
    Service Agent Lab - edulab "Editorial Color" foundation
@@ -365,7 +366,7 @@
   .rl-spotlight::after { animation: none !important; }
 }
 
-/* ---------- Task 9: agent workspace graph (features/workspace) ----------
+/* ---------- Agent workspace graph (features/workspace) ----------
    A node whose call is in progress: ink contour with a breathing yellow band (full contour,
    no glow). With reduced motion the band stays still. */
 @layer components {

@@ -11,8 +11,9 @@ import type { Lang } from '@shared/api-types'
 import { SIM_TODAY } from '@shared/sim'
 import { isToolName, type ToolName } from '@shared/tools'
 import type { KnowledgeHit } from '@/data/kb/types'
-import type { Localized, Shipment, Ticket, Warranty } from '@/data/company/types'
+import type { Localized, Order, Shipment, Ticket, Warranty } from '@/data/company/types'
 import { simDb } from './db'
+import { matchProductModel } from '@/kb/productModel'
 import { errorSummary, summarize, type RecordKind } from './summaries'
 
 export type ToolErrorCode =
@@ -36,7 +37,9 @@ export type ToolResult =
 export interface ToolContext {
   customerId: string
   lang: Lang
-  searchKnowledge: (a: { query: string; productModel?: string; errorCode?: string }) => Promise<KnowledgeHit[]>
+  searchKnowledge: (a: { query: string; productModel?: string; errorCode?: string }, signal?: AbortSignal) => Promise<KnowledgeHit[]>
+  /** Set per call by the engine: aborted when the result is no longer wanted (tool timeout, cancelled run). */
+  signal?: AbortSignal
 }
 
 const ERROR_CODES: readonly ToolErrorCode[] = [
@@ -145,6 +148,9 @@ function shipmentRow(s: Shipment, lang: Lang) {
   }
 }
 
+/** Orders whose products the customer does not have. */
+const GONE_ORDERS: readonly Order['status'][] = ['cancelled', 'returned']
+
 type Handler = (args: Record<string, unknown>, ctx: ToolContext) => Promise<{ data: unknown; summary: string }>
 
 // ---------------------------------------------------------------- tools
@@ -189,9 +195,11 @@ const HANDLERS: Record<ToolName, Handler> = {
         unit_price_eur: l.unitPriceEur,
         serial_number: l.serialNumber,
         warranty_id: l.warrantyId,
-        ...(l.warrantyId && !heldIds.has(l.warrantyId)
+        ...(!GONE_ORDERS.includes(o.status) && l.warrantyId && !heldIds.has(l.warrantyId)
           ? { note: ctx.lang === 'pl' ? 'Urządzenie i gwarancja przekazane innemu właścicielowi.' : 'Unit and warranty transferred to another owner.' }
           : {}),
+        ...(o.status === 'returned' ? { note: ctx.lang === 'pl' ? 'Produkt zwrócony, klient już go nie ma.' : 'Product returned; the customer no longer has it.' } : {}),
+        ...(o.status === 'cancelled' ? { note: ctx.lang === 'pl' ? 'Zamówienie anulowane, produkt nie został dostarczony.' : 'Order cancelled; the product was never delivered.' } : {}),
       })),
     }))
     // Units the customer received from someone else (transferred warranty).
@@ -331,7 +339,7 @@ const HANDLERS: Record<ToolName, Handler> = {
     const errorCode = optArg(args, 'error_code', ctx.lang)
     let hits: KnowledgeHit[]
     try {
-      hits = await ctx.searchKnowledge({ query, ...(productModel ? { productModel } : {}), ...(errorCode ? { errorCode } : {}) })
+      hits = await ctx.searchKnowledge({ query, ...(productModel ? { productModel } : {}), ...(errorCode ? { errorCode } : {}) }, ctx.signal)
     } catch (e) {
       const code = (e as { code?: unknown })?.code
       const known = typeof code === 'string' && (ERROR_CODES as readonly string[]).includes(code) ? (code as ToolErrorCode) : 'failed'
@@ -340,7 +348,7 @@ const HANDLERS: Record<ToolName, Handler> = {
     }
     return {
       data: hits,
-      summary: summarize.knowledge(ctx.lang, hits.length, hits[0]?.docTitle ?? null),
+      summary: summarize.knowledge(ctx.lang, hits.length, hits[0]?.docTitle ?? null, productModel ? matchProductModel(productModel) : null),
     }
   },
 
@@ -383,16 +391,28 @@ const HANDLERS: Record<ToolName, Handler> = {
     if (issue.length > 600) throw invalid('Argument "issue_description" is longer than 600 characters.', ctx.lang)
     const product = await simDb.products.get(productId)
     if (!product) throw notFound('product', ctx.lang)
-    // Only for an appliance of this customer: an order line or a warranty (also after a transfer).
+    // Only for a product this customer has now: a line of an order that was neither cancelled nor
+    // returned, unless the unit's warranty went to another owner, or a warranty held (also after a transfer).
     const [orders, warranties] = await Promise.all([simDb.orders.where('customerId').equals(customerId).toArray(), simDb.warranties.where('customerId').equals(customerId).toArray()])
-    const owns = orders.some((o) => o.lines.some((l) => l.productId === productId)) || warranties.some((w) => w.productId === productId)
+    const held = new Set(warranties.map((w) => w.id))
+    const ordered = orders.flatMap((o) => o.lines.filter((l) => l.productId === productId).map((l) => ({ status: o.status, warrantyId: l.warrantyId })))
+    const owns = warranties.some((w) => w.productId === productId) || ordered.some((l) => !GONE_ORDERS.includes(l.status) && (!l.warrantyId || held.has(l.warrantyId)))
+    if (!owns && ordered.length) {
+      throw new ToolError(
+        'forbidden',
+        'Refused: the customer no longer has this product (the order was cancelled or returned, or the unit was transferred to another owner). No ticket was created.',
+        summarize.notOwnedAnymore(ctx.lang),
+      )
+    }
     if (!owns) throw forbidden('product', ctx.lang)
     const year = SIM_TODAY.slice(0, 4)
     const ticket = await simDb.transaction('rw', simDb.tickets, async () => {
       const prefix = `TCK-${year}-`
       const last = (await simDb.tickets.toArray())
-        .map((t) => (t.id.startsWith(prefix) ? Number(t.id.slice(prefix.length)) : 0))
+        .map((t) => (t.id.startsWith(prefix) ? Number.parseInt(t.id.slice(prefix.length), 10) || 0 : 0))
         .reduce((a, b) => Math.max(a, b), 0)
+      // The call already timed out and was reported as failed: do not write a ticket behind its back.
+      if (ctx.signal?.aborted) throw new ToolError('failed', 'The call was stopped before the ticket was written. Nothing was created.', errorSummary(ctx.lang, 'failed'))
       const t: Ticket = {
         id: `${prefix}${String(last + 1).padStart(4, '0')}`,
         customerId,
