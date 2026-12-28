@@ -376,6 +376,8 @@ export const lab = {
     promptExact: '(exact copy returned by the Worker)',
     promptPreview: '(preview built with the same template)',
     copyPrompt: 'Copy prompt',
+    promptCopied: 'Copied',
+    promptCopyFailed: 'Could not copy: select the text above',
   },
 
   chat: {
@@ -483,8 +485,9 @@ export const lab = {
       'stale-kb': 'The knowledge base does not match the decisions on screen. Build it again in the Vector database part.',
       'no-cases': 'No question is selected.',
       quota: 'Your access code does not have enough requests left for this run.',
+      tokens: 'Your access code does not have enough tokens left for this run.',
       running: 'A run is in progress.',
-    } as Record<'no-code' | 'empty-kb' | 'stale-kb' | 'no-cases' | 'quota' | 'running', string>,
+    } as Record<'no-code' | 'empty-kb' | 'stale-kb' | 'no-cases' | 'quota' | 'tokens' | 'running', string>,
     quotaUnknown: 'The requests left on your access code are not known, so the run does not start. The counter refreshes after every question and when you enter the code again.',
     goToVectors: 'Go to the vector database',
     casesTitle: 'Test questions',

@@ -6,7 +6,8 @@ import { cn } from '@/lib/utils'
 import { getState, setSettings, setUi, useStore, type AppState, type Settings } from '@/state/store'
 import { BATCH_DOC, CHECKS, CURRENT, DRAFT, ragRuns, REGISTER, type GuideQuestions } from '@/state/guideChecks'
 import { getCorpus } from '@/data/corpus'
-import { ask, buildIndex, previewChunking, toggleSelect } from '@/state/actions'
+import { ask, previewChunking } from '@/state/actions'
+import { experimentBlock, prepareExperiment, type Experiment } from '@/state/guideExperiment'
 import { goTo } from '@/state/nav'
 import { answerModePatch } from '@/state/answerMode'
 import { previewShows } from '@/state/membership'
@@ -34,6 +35,8 @@ interface GuideStep {
   icon: React.ReactNode
   done: (s: AppState, q: GuideQuestions) => boolean
   run?: (q: GuideQuestions) => void | Promise<void>
+  /** The button only previews or sets something: it needs no access code and may be used while the base or the chat is busy. */
+  light?: boolean
   /** The step's questions, each a one-click chip under the step. */
   asks?: (q: GuideQuestions) => string[]
   topic?: string
@@ -47,14 +50,8 @@ const quality = () => getCorpus().documents.filter((d) => d.folder === 'quality'
  * One experiment: set the decisions, tick or untick documents, rebuild the base (only what changed is
  * embedded again), then ask the question in the chat. A build that fails stays on screen in Vector database.
  */
-async function experiment(e: { settings?: Partial<Settings>; add?: string[]; remove?: string[]; ask: string }) {
-  if (e.settings) setSettings(e.settings)
-  if (e.remove?.length) toggleSelect(e.remove, false)
-  if (e.add?.length) toggleSelect(e.add, true)
-  await buildIndex()
-  const job = getState().job
-  if (job && job.status !== 'done') return
-  askFromGuide(e.ask)
+async function experiment(e: Experiment) {
+  if (await prepareExperiment(e)) askFromGuide(e.ask)
 }
 
 const STEPS: Record<GuideStepId, GuideStep> = {
@@ -69,7 +66,7 @@ const STEPS: Record<GuideStepId, GuideStep> = {
     icon: <Coins />,
     done: CHECKS.refund,
     // Small fragments and one fragment in the context: the draft's paragraph with 300 zł wins.
-    run: (q) => experiment({ settings: { ...DEFAULTS, chunkSize: 200, overlap: 30, topK: 1 }, add: [DRAFT], ask: q.refund }),
+    run: (q) => experiment({ settings: { ...DEFAULTS, chunkSize: 200, overlap: 30, topK: 1 }, add: [DRAFT, CURRENT], ask: q.refund }),
     asks: (q) => [q.refund],
     topic: 'cosine',
   },
@@ -77,7 +74,7 @@ const STEPS: Record<GuideStepId, GuideStep> = {
     icon: <Trash2 />,
     done: CHECKS.outdated,
     // Untick the draft, back to the default split and top-k, rebuild, ask the guiding question; the refund one is a chip.
-    run: (q) => experiment({ settings: DEFAULTS, remove: [DRAFT], ask: q.guiding }),
+    run: (q) => experiment({ settings: DEFAULTS, add: [CURRENT], remove: [DRAFT], ask: q.guiding }),
     asks: (q) => [q.guiding, q.refund],
   },
   personal: {
@@ -92,6 +89,7 @@ const STEPS: Record<GuideStepId, GuideStep> = {
   },
   split: {
     icon: <Scissors />,
+    light: true,
     // Only the split preview counts (building the index also chunks, but into `job`).
     done: (s) => previewShows(s.preview, CURRENT),
     run: async () => {
@@ -105,12 +103,12 @@ const STEPS: Record<GuideStepId, GuideStep> = {
   size: {
     icon: <FileSearch />,
     done: CHECKS.size,
-    // Each press is the next experiment: top-k 3 (skipped when step 3 already asked it), then top-k 5, then fragments of 800 at top-k 3.
+    // Each press is the next experiment: top-k 3 (skipped when step "outdated" already asked it), then top-k 5, then fragments of 800 at top-k 3.
     run: (q) => {
       const runs = ragRuns(getState()).filter((r) => r.question === q.guiding && !r.index!.docIds.includes(DRAFT))
       const base = runs.some((r) => r.topK <= 3 && (r.index!.chunkSize ?? 400) < 800)
       const settings = !base ? DEFAULTS : !runs.some((r) => r.topK >= 5) ? { ...DEFAULTS, topK: 5 } : { ...DEFAULTS, chunkSize: 800, overlap: 100 }
-      return experiment({ settings, remove: [DRAFT], ask: q.guiding })
+      return experiment({ settings, add: [CURRENT], remove: [DRAFT], ask: q.guiding })
     },
     asks: (q) => [q.guiding],
     topic: 'cosine',
@@ -119,7 +117,7 @@ const STEPS: Record<GuideStepId, GuideStep> = {
     icon: <Tag />,
     done: CHECKS.label,
     // The section heading only: with version, date and status added, the fragment with the 24 hours drops out again.
-    run: (q) => experiment({ settings: { ...DEFAULTS, labelSection: true, labelMeta: false }, remove: [DRAFT], ask: q.guiding }),
+    run: (q) => experiment({ settings: { ...DEFAULTS, labelSection: true, labelMeta: false }, add: [CURRENT], remove: [DRAFT], ask: q.guiding }),
     asks: (q) => [q.guiding],
   },
   diagnose: {
@@ -167,6 +165,7 @@ const STEPS: Record<GuideStepId, GuideStep> = {
   },
   compare: {
     icon: <GitCompare />,
+    light: true,
     done: (s) => chatRuns(s.runs).some((r) => r.baseline?.status === 'completed'),
     run: () => {
       // The decision lives in Generator; the step sets it there and opens the chat to ask again.
@@ -179,7 +178,7 @@ const STEPS: Record<GuideStepId, GuideStep> = {
     icon: <Filter />,
     done: CHECKS.threshold,
     // Threshold 0.6: no fragment of the refund rule is similar enough, so nothing reaches the model.
-    run: (q) => experiment({ settings: { ...DEFAULTS, threshold: 0.6 }, ask: q.refund }),
+    run: (q) => experiment({ settings: { ...DEFAULTS, threshold: 0.6 }, add: [CURRENT], remove: [DRAFT], ask: q.refund }),
     asks: (q) => [q.refund],
     topic: 'cosine',
   },
@@ -241,6 +240,7 @@ function useCurrentStep() {
   const doneNow = useStore(doneNowKey)
   const authed = useStore((s) => s.auth.status === 'active')
   const busy = useStore((s) => chatBusy(s.runs))
+  const block = useStore(experimentBlock)
   const hasRuns = useStore((s) => s.bench.runs.length > 0)
   const t = useT()
   const tx = t.shell.guide
@@ -263,6 +263,8 @@ function useCurrentStep() {
     partNames: t.shell.parts,
     authed,
     busy,
+    block,
+    benchBlocked: t.lab.vectors.buildBlockedByBench,
     hasRuns,
     tx,
     q: questionsOf(tx),
@@ -270,7 +272,7 @@ function useCurrentStep() {
 }
 type Current = ReturnType<typeof useCurrentStep>
 
-/** "Step 3 of 7" or "If you have time 1 of 2". */
+/** "Step 3 of 11" or "If you have time 1 of 3". */
 function countText(c: Current): string {
   if (c.closing) return c.tx.closingLabel
   return c.extra ? c.tx.extraCount(c.i - WORKSHOP_IDS.length + 1, EXTRA_IDS.length) : c.tx.stepCount(c.i + 1, WORKSHOP_IDS.length)
@@ -305,10 +307,11 @@ function StepActions({ c, short }: { c: Current; short?: boolean }) {
   return (
     <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
       {showAction && (
-        <Button size="xs" variant={c.done ? 'outline' : 'accent'} onClick={() => void c.def!.run!(c.q)} data-testid="step-action">
+        <Button size="xs" variant={c.done ? 'outline' : 'accent'} disabled={!c.def.light && c.block !== null} onClick={() => void c.def!.run!(c.q)} data-testid="step-action">
           {c.text.action} <ArrowRight />
         </Button>
       )}
+      {showAction && !c.def.light && c.block === 'benchmark' && <span className="text-[11.5px] text-muted-foreground" data-testid="step-blocked">{c.benchBlocked}</span>}
       {questions.length > 0 && (
         <span className="flex flex-wrap items-center gap-1.5" data-testid={`guide-questions-${c.id}`}>
           {questions.map((question) => (
@@ -337,7 +340,7 @@ function StepActions({ c, short }: { c: Current; short?: boolean }) {
   )
 }
 
-/** The closing card's content: what was done, the export of the runs, the two extras. */
+/** The closing card's content: what was done, the export of the runs, the three extras. */
 function ClosingContent({ c, move }: { c: Current; move: (i: number) => void }) {
   return (
     <div className="space-y-2">
@@ -578,7 +581,7 @@ function StepCard({ c, face, move }: { c: Current; face: 'students' | 'tech'; mo
   )
 }
 
-/** Collapsed by default: the two extras, the RAG explainer and the concepts. */
+/** Collapsed by default: the three extras, the RAG explainer and the concepts. */
 function GuideMore({ c, move }: { c: Current; move: (i: number) => void }) {
   const explainers = useExplainers()
   return (

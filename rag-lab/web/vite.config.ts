@@ -11,12 +11,15 @@ export default defineConfig({
   base: process.env.VITE_BASE ?? './',
   plugins: [react(), tailwindcss()],
   resolve: {
+    // packages/web-core has no node_modules: its npm imports resolve from this lab.
+    dedupe: ['@radix-ui/react-dialog', '@radix-ui/react-slot', '@radix-ui/react-tabs', '@radix-ui/react-tooltip', 'react', 'react-dom', 'class-variance-authority', 'clsx', 'tailwind-merge', 'lucide-react', 'js-tiktoken'],
     alias: {
-      '@': path.resolve(__dirname, 'src'),
-      '@shared': path.resolve(__dirname, '../shared'),
+      '@': path.resolve(import.meta.dirname, 'src'),
+      '@shared': path.resolve(import.meta.dirname, '../shared'),
+      '@web-core': path.resolve(import.meta.dirname, '../../packages/web-core'),
     },
   },
-  server: { port: 5173, fs: { allow: ['..'] } },
+  server: { port: 5173, fs: { allow: ['.', '../shared', '../../packages/shared', '../../packages/web-core'] } },
   preview: { port: 4173 },
   worker: { format: 'es' },
   build: {
@@ -35,5 +38,7 @@ export default defineConfig({
   test: {
     environment: 'node',
     include: ['src/**/*.test.ts'],
+    // Loading the tokenizer takes a few seconds on a busy machine; the default is 5 s.
+    testTimeout: 20_000,
   },
 })

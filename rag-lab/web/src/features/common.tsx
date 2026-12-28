@@ -6,7 +6,7 @@ import { cn, currentLocale } from '@/lib/utils'
 import { setUi, type StageStatus } from '@/state/store'
 import { useExplainers } from './explainers'
 import { getCorpus } from '@/data/corpus'
-import { getLang, t, useT } from '@/i18n'
+import { getLang, useT } from '@/i18n'
 import { docFlag } from '@/data/docFlag'
 
 // ---------------------------------------------------------------- locale-aware formatting
@@ -191,18 +191,6 @@ export function StatusBadge({ status, className }: { status: StageStatus; classN
     default:
       return <Badge className={className}>{labels.waiting}</Badge>
   }
-}
-
-/**
- * Compatibility export: each property reads the current language at access time.
- * Prefer `useStatusLabels()` in components (this object does not subscribe to language changes).
- */
-export const STATUS_LABEL: Record<StageStatus, string> = {
-  get waiting() { return t().shell.common.status.waiting },
-  get processing() { return t().shell.common.status.processing },
-  get completed() { return t().shell.common.status.completed },
-  get error() { return t().shell.common.status.error },
-  get skipped() { return t().shell.common.status.skipped },
 }
 
 /** Callout: one full solid colour block, text in the block's own ink (white, ink on yellow). */

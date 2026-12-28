@@ -23,7 +23,7 @@ import { currentLocale, uid } from '@/lib/utils'
 import { downloadCsv } from '@/lib/download'
 import { buildTestLogCsv } from './testLog'
 import { initialSelection, planBuild, type BuildPlan } from './membership'
-import { closeBenchRun, DEFAULT_UI, defaultSettingsKeeping, getState, loadedSelectionIsMembership, markSelectionIsMembership, setSettings, setState, setUi, updateJob, updateRun, type AppState, type EmbeddingBatch, type IndexJob, type IndexSnapshot, type PlannedChunk, type QueryRun } from './store'
+import { closeBenchRun, DEFAULT_UI, defaultSettingsKeeping, getState, loadedSelectionIsMembership, markSelectionIsMembership, setSettings, setState, setUi, updateJob, updateRun, writeSiteLang, type AppState, type EmbeddingBatch, type IndexJob, type IndexSnapshot, type PlannedChunk, type QueryRun } from './store'
 import { goTo, scrollPartToTop } from './nav'
 
 /** A document of the current-language corpus (ids are the same in every language). */
@@ -88,8 +88,11 @@ export async function initApp() {
 /** Content hash of every document of the current corpus (the same hash the index stores per document). */
 let docHashes: Record<string, string> = {}
 async function refreshDocHashes() {
-  const docs = getCorpus().documents
+  const corpus = getCorpus()
+  const docs = corpus.documents
   const list = await Promise.all(docs.map(docHash))
+  // The language changed meanwhile: these hashes belong to the other corpus, its own refresh is under way.
+  if (getCorpus() !== corpus) return
   docHashes = Object.fromEntries(docs.map((d, i) => [d.id, list[i]]))
   setState({}) // let views that read the build plan update
 }
@@ -148,10 +151,10 @@ function writeIndexLang(lang: Lang) {
   }
 }
 
-/** True when switching the language would throw away an index or a conversation. */
+/** True when switching the language would throw away an index, a conversation or benchmark runs (also one in progress). */
 export function langSwitchLosesWork(): boolean {
   const s = getState()
-  return s.index.chunks.length > 0 || s.chat.length > 0 || s.job !== null
+  return s.index.chunks.length > 0 || s.chat.length > 0 || s.job !== null || s.bench.runs.length > 0 || s.bench.currentRunId !== null
 }
 
 /** Switch UI + document language. The knowledge base is cleared: it was built from the other version. */
@@ -162,6 +165,7 @@ export async function setLang(lang: Lang) {
   // Ticked custom cases belong to the other language.
   setState((s) => ({ bench: { ...s.bench, ticked: [] } }))
   writeIndexLang(lang)
+  writeSiteLang(lang)
   if (typeof document !== 'undefined') document.documentElement.lang = lang
   await refreshDocHashes()
 }
@@ -331,7 +335,6 @@ export function benchmarkRunning(s: AppState): boolean {
 export async function buildIndex() {
   const s = getState()
   if (benchmarkRunning(s)) return
-  // Taken first: a reset during the removal below must stop the rest of the build too.
   const gen = resetGen
   const caps = s.auth.session?.capabilities
   const config = normalizeConfig({ chunkSize: s.settings.chunkSize, overlap: s.settings.overlap })
@@ -339,8 +342,9 @@ export async function buildIndex() {
   const meta = s.index.meta
   const spaceChanged = spaceDiffers(s)
   const plan = currentBuildPlan(s)
-  // Unticked documents leave the database first; nothing else is needed when that is all that changed.
-  if (plan.remove.length) {
+  // Only removals: local, no embeddings. With additions or a re-split the unticked documents leave after the
+  // new fragments are stored (runStoring), so a build that fails leaves the old knowledge base whole.
+  if (plan.remove.length && !plan.add.length && !plan.resplit.length) {
     try {
       await removeFromIndex(plan.remove)
     } catch (e) {
@@ -350,10 +354,8 @@ export async function buildIndex() {
       return
     }
     if (gen !== resetGen) return
-    if (!plan.add.length && !plan.resplit.length) {
-      setState({ job: null })
-      return
-    }
+    setState({ job: null })
+    return
   }
   const notes: string[] = []
   if (plan.resplit.length) notes.push(t().lab.actions.settingsChanged(plan.resplit.length))
@@ -380,6 +382,7 @@ export async function buildIndex() {
     labels,
     fullRebuild: !!spaceChanged || !meta,
     notes,
+    remove: plan.remove,
     selection: {
       docs: docs.map((d, i) => ({
         id: d.id,
@@ -397,17 +400,28 @@ export async function buildIndex() {
   setUi({ pipelineNode: 'selection' })
   goTo('vectors')
   if (!caps) {
-    updateJob((j) => ({ ...j, status: 'error', error: t().lab.actions.needCodeForEmbeddings }))
+    updateJobOf(job.id, (j) => ({ ...j, status: 'error', error: t().lab.actions.needCodeForEmbeddings }))
   }
   try {
-    await runChunking(hashes)
+    await runChunking(job, hashes)
   } catch (e) {
     // A failed split must not leave the job "running": the build button would stay disabled.
-    updateJob((j) => ({ ...j, status: 'error', error: (e as Error).message }))
+    updateJobOf(job.id, (j) => ({ ...j, status: 'error', error: (e as Error).message }))
     return
   }
-  if (!caps || signal.aborted) return
-  await runEmbedding(signal)
+  if (!caps) return
+  // Cancelled during the split: say so, or the job stays "running" and blocks the build button.
+  if (signal.aborted) return markCancelled(job.id)
+  await runEmbedding(signal, job.id)
+}
+
+/** Patch the job only while it is still the current one: a build that was reset or replaced writes nothing. */
+function updateJobOf(id: string, fn: (j: IndexJob) => IndexJob) {
+  if (getState().job?.id === id) updateJob(fn)
+}
+
+function markCancelled(id: string) {
+  updateJobOf(id, (j) => ({ ...j, status: 'cancelled', notes: [...j.notes, t().lab.actions.indexingCancelled] }))
 }
 
 /** A build that failed before it started its steps (nothing was split or embedded). */
@@ -416,12 +430,10 @@ function failedJob(config: IndexJob['config'], labels: ChunkLabelOptions, error:
 }
 
 /** Step 2: chunk in the Web Worker with the real cl100k tokenizer. */
-async function runChunking(hashes?: string[]) {
-  const job = getState().job
-  if (!job) return
-  updateJob((j) => ({ ...j, step: 'chunking' }))
+async function runChunking(job: IndexJob, hashes: string[]) {
+  updateJobOf(job.id, (j) => ({ ...j, step: 'chunking' }))
   const chunking = await chunkJob(job, hashes)
-  updateJob((j) => ({ ...j, chunking }))
+  updateJobOf(job.id, (j) => ({ ...j, chunking }))
 }
 
 /** Cut the documents of a build or a preview with its size, overlap and label; local, no API calls. */
@@ -493,18 +505,22 @@ export async function previewChunking(docIds?: string[]) {
 const MAX_BATCH_TOKENS = 7000
 
 /** Step 3: embed through the Worker, in batches; cached vectors are reused. */
-async function runEmbedding(signal: AbortSignal) {
+async function runEmbedding(signal: AbortSignal, jobId: string) {
   const s = getState()
   const job = s.job
   const caps = s.auth.session?.capabilities
-  if (!job?.chunking || !caps || !store) return
+  if (job?.id !== jobId || !job.chunking || !store) return
+  // The session ended during the split: the build stops with a message instead of staying "running".
+  if (!caps) return updateJobOf(jobId, (j) => ({ ...j, status: 'error', error: t().lab.actions.needCodeForEmbeddings }))
   const model = caps.embeddingModel
   const chunks = job.chunking.chunks
-  updateJob((j) => ({ ...j, step: 'embedding' }))
+  updateJobOf(jobId, (j) => ({ ...j, step: 'embedding' }))
 
   // 1) cache lookup – identical text + model ⇒ identical vector, no need to pay twice
   const keys = await Promise.all(chunks.map((c) => sha256Hex(`${model}\n${c.text}`)))
   const cached = await store.getCached(keys)
+  // Reset or replaced meanwhile: its vectors must not mix with those of the new build (same fragment ids).
+  if (getState().job?.id !== jobId) return
   let cachedCount = 0
   cached.forEach((rec, i) => {
     if (rec && rec.vector.length === caps.embeddingDimensions) {
@@ -527,7 +543,7 @@ async function runEmbedding(signal: AbortSignal) {
   }
   if (cur.length) batches.push({ index: batches.length, chunkIds: cur, status: 'pending' })
   const firstSample = jobVectors.size ? [...jobVectors.entries()][0] : null
-  updateJob((j) => ({
+  updateJobOf(jobId, (j) => ({
     ...j,
     embedding: {
       model,
@@ -542,37 +558,40 @@ async function runEmbedding(signal: AbortSignal) {
       sample: firstSample ? { chunkId: firstSample[0], values: Array.from(firstSample[1].slice(0, 12)) } : undefined,
     },
   }))
-  await processBatches(signal, keys)
+  await processBatches(signal, jobId, new Map(chunks.map((c, i) => [c.id, keys[i]])))
 }
 
-async function processBatches(signal: AbortSignal, keys?: string[]) {
+/** `keys`: the cache key of each fragment, when already computed. */
+async function processBatches(signal: AbortSignal, jobId: string, keys?: Map<string, string>) {
   const s = getState()
   const job = s.job
   const caps = s.auth.session?.capabilities
-  if (!job?.embedding || !job.chunking || !caps || !store) return
+  if (job?.id !== jobId || !job.embedding || !job.chunking || !store) return
+  if (!caps) return updateJobOf(jobId, (j) => ({ ...j, status: 'error', error: t().lab.actions.needCodeForEmbeddings }))
   const byId = new Map(job.chunking.chunks.map((c) => [c.id, c]))
   const model = job.embedding.model
   let fatal: ApiError | null = null
   for (const batch of job.embedding.batches) {
     if (batch.status === 'done') continue
     if (signal.aborted) break
-    setBatch(batch.index, { status: 'running', error: undefined })
+    setBatch(jobId, batch.index, { status: 'running', error: undefined })
     const texts = batch.chunkIds.map((id) => byId.get(id)!.text)
     const t0 = performance.now()
     try {
       const res = await api.embed(texts, signal)
+      if (getState().job?.id !== jobId) return
       if (res.model !== model || res.dimensions !== caps.embeddingDimensions) throw new ApiError('upstream_bad_response', t().lab.actions.unexpectedModel(model, caps.embeddingDimensions, res.model, res.dimensions))
       const cacheRecs = await Promise.all(
         batch.chunkIds.map(async (id, i) => {
           const v = new Float32Array(res.embeddings[i])
           jobVectors.set(id, v)
-          return { key: keys?.[job.chunking!.chunks.findIndex((c) => c.id === id)] ?? (await sha256Hex(`${model}\n${byId.get(id)!.text}`)), model, vector: v }
+          return { key: keys?.get(id) ?? (await sha256Hex(`${model}\n${byId.get(id)!.text}`)), model, vector: v }
         }),
       )
       await store.putCached(cacheRecs).catch(() => undefined)
       const ms = performance.now() - t0
       setState({ usage: res.quota })
-      updateJob((j) => ({
+      updateJobOf(jobId, (j) => ({
         ...j,
         embedding: {
           ...j.embedding!,
@@ -587,24 +606,22 @@ async function processBatches(signal: AbortSignal, keys?: string[]) {
     } catch (e) {
       const err = e instanceof ApiError ? e : new ApiError('internal', (e as Error).message)
       if (err.code === 'aborted') {
-        setBatch(batch.index, { status: 'pending' })
+        setBatch(jobId, batch.index, { status: 'pending' })
         break
       }
-      setBatch(batch.index, { status: 'failed', error: err.message, ms: performance.now() - t0 })
+      setBatch(jobId, batch.index, { status: 'failed', error: err.message, ms: performance.now() - t0 })
       if (err.isAuthError || err.code === 'quota_exceeded' || err.code === 'rate_limited' || err.code === 'network') {
         fatal = err
         break
       }
     }
   }
-  if (signal.aborted) {
-    updateJob((j) => ({ ...j, status: 'cancelled', notes: [...j.notes, t().lab.actions.indexingCancelled] }))
-    return
-  }
+  if (signal.aborted) return markCancelled(jobId)
+  if (getState().job?.id !== jobId) return
   const failed = getState().job?.embedding?.batches.filter((b) => b.status !== 'done') ?? []
-  await runStoring()
+  await runStoring(jobId)
   if (failed.length) {
-    updateJob((j) => ({
+    updateJobOf(jobId, (j) => ({
       ...j,
       status: 'partial',
       error: fatal ? fatal.message : t().lab.actions.batchesFailed(failed.length),
@@ -612,23 +629,26 @@ async function processBatches(signal: AbortSignal, keys?: string[]) {
   }
 }
 
-function setBatch(index: number, patch: Partial<EmbeddingBatch>) {
-  updateJob((j) => ({ ...j, embedding: { ...j.embedding!, batches: j.embedding!.batches.map((b) => (b.index === index ? { ...b, ...patch } : b)) } }))
+function setBatch(jobId: string, index: number, patch: Partial<EmbeddingBatch>) {
+  updateJobOf(jobId, (j) => ({ ...j, embedding: { ...j.embedding!, batches: j.embedding!.batches.map((b) => (b.index === index ? { ...b, ...patch } : b)) } }))
 }
 
 export async function retryFailedBatches() {
-  if (benchmarkRunning(getState())) return
+  const { job } = getState()
+  // A second click while the first retry runs would embed (and pay for) the same batches twice.
+  if (!job || job.status === 'running' || benchmarkRunning(getState())) return
+  jobAbort?.abort()
   jobAbort = new AbortController()
-  updateJob((j) => ({ ...j, status: 'running', error: undefined, step: 'embedding' }))
-  await processBatches(jobAbort.signal)
+  updateJobOf(job.id, (j) => ({ ...j, status: 'running', error: undefined, step: 'embedding' }))
+  await processBatches(jobAbort.signal, job.id)
 }
 
 /** Step 4: write complete documents (all chunks embedded) to IndexedDB. */
-async function runStoring() {
+async function runStoring(jobId: string) {
   const s = getState()
   const job = s.job
-  if (!job?.chunking || !job.embedding || !store) return
-  updateJob((j) => ({ ...j, step: 'storing', storing: { status: 'processing', storedChunks: 0, storedDocs: 0, incompleteDocs: [] } }))
+  if (job?.id !== jobId || !job.chunking || !job.embedding || !store) return
+  updateJobOf(jobId, (j) => ({ ...j, step: 'storing', storing: { status: 'processing', storedChunks: 0, storedDocs: 0, incompleteDocs: [] } }))
   const t0 = performance.now()
   const now = Date.now()
   const byDoc = new Map<string, PlannedChunk[]>()
@@ -678,15 +698,20 @@ async function runStoring() {
   }
   try {
     if (docs.length) await store.replaceDocuments(meta, docs, records, job.fullRebuild)
+    // Everything new is in: now the unticked documents leave, except one ticked again meanwhile.
+    const remove = incomplete.length ? [] : (job.remove ?? []).filter((id) => !getState().selection.includes(id))
+    let removeError: string | undefined
+    if (remove.length) await store.removeDocuments(remove).catch((e) => (removeError = t().lab.actions.removeFailed((e as Error).message)))
     await reloadIndex()
-    updateJob((j) => ({
+    updateJobOf(jobId, (j) => ({
       ...j,
       step: 'summary',
-      status: incomplete.length ? 'partial' : 'done',
+      status: removeError ? 'error' : incomplete.length ? 'partial' : 'done',
+      ...(removeError ? { error: removeError } : {}),
       storing: { status: 'completed', storedChunks: records.length, storedDocs: docs.length, incompleteDocs: incomplete, ms: performance.now() - t0 },
     }))
   } catch (e) {
-    updateJob((j) => ({ ...j, status: 'error', error: (e as Error).message, storing: { status: 'error', storedChunks: 0, storedDocs: 0, incompleteDocs: incomplete } }))
+    updateJobOf(jobId, (j) => ({ ...j, status: 'error', error: (e as Error).message, storing: { status: 'error', storedChunks: 0, storedDocs: 0, incompleteDocs: incomplete } }))
   }
 }
 

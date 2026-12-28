@@ -74,6 +74,16 @@ describe('Back and Next', () => {
   })
 })
 
+describe('step 1', () => {
+  it('opens the complaints folder and keeps the others as they are', () => {
+    setUi({ ...DEFAULT_UI, openFolders: ['quality'] })
+    chooseGuideStep(0)
+    chooseGuideStep(0)
+    expect(getState().ui.openFolders).toEqual(['quality', 'complaints'])
+    setUi(DEFAULT_UI)
+  })
+})
+
 describe('choosing a step', () => {
   afterEach(() => {
     vi.unstubAllGlobals()

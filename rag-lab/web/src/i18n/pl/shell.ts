@@ -22,7 +22,7 @@ export const shell = {
   langSwitch: {
     label: 'Język',
     confirmTitle: 'Zmienić język?',
-    confirmBody: 'Dokumenty mają dwie wersje językowe. Zmiana języka wyczyści bazę wiedzy i rozmowę, bo indeks powstał z drugiej wersji.',
+    confirmBody: 'Dokumenty mają dwie wersje językowe. Zmiana języka wyczyści bazę wiedzy, rozmowę i przebiegi benchmarku, bo indeks powstał z drugiej wersji.',
     confirm: 'Zmień i wyczyść',
     cancel: 'Anuluj',
   },
@@ -142,7 +142,8 @@ export const shell = {
     removeFromBase: 'Usuń z bazy wiedzy',
     addToBase: 'Dodaj do bazy wiedzy',
     showBoundaries: 'Pokaż granice fragmentów',
-    highlighted: (chunkId: string) => `Podświetlony fragment: ${chunkId}`,
+    highlighted: (n: string) => `Podświetlony fragment: ${n}`,
+    chunkStart: (n: number) => `fragment ${n}`,
   },
 
   account: {

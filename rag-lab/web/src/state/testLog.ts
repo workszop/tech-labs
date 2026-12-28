@@ -22,9 +22,13 @@ export interface TestLogWords {
   no: string
 }
 
-/** One CSV field, quoted when needed (RFC 4180). */
+/**
+ * One CSV field, quoted when needed (RFC 4180). Text that a spreadsheet would run as a formula (a question or an
+ * answer starting with = + - @, a tab or a carriage return) gets a leading apostrophe; real numbers stay numbers.
+ */
 export function csvField(v: string | number | null | undefined): string {
-  const s = v == null ? '' : String(v)
+  const raw = v == null ? '' : String(v)
+  const s = typeof v === 'string' && /^[=+\-@\t\r]/.test(raw) ? `'${raw}` : raw
   return /[";\n\r,]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s
 }
 

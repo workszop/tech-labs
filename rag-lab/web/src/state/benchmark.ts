@@ -48,10 +48,23 @@ export function runCost(n: number): { requests: number } {
   return { requests: 2 * n }
 }
 
+/**
+ * A cautious estimate of the tokens a run of `n` cases needs: the fragments that go into each context (none are
+ * certain when a threshold may cut them off), the instructions, and one full answer, which the Worker reserves
+ * before it asks the model. Low on purpose: it stops only a run that would surely break off on the token limit.
+ */
+export function tokenNeed(n: number, s: AppState): number {
+  const chunks = s.index.chunks
+  if (n === 0 || chunks.length === 0) return 0
+  const average = chunks.reduce((sum, c) => sum + c.tokens, 0) / chunks.length
+  const context = s.settings.threshold === null ? Math.min(s.settings.topK, chunks.length) * average : 0
+  return Math.round(n * (context + 200) + s.settings.maxTokens)
+}
+
 export function canRun(
   filter: RunFilter = {},
   s: AppState = getState(),
-): { ok: boolean; reason?: 'no-code' | 'empty-kb' | 'stale-kb' | 'no-cases' | 'quota' | 'running'; requests: number; left: number | null } {
+): { ok: boolean; reason?: 'no-code' | 'empty-kb' | 'stale-kb' | 'no-cases' | 'quota' | 'tokens' | 'running'; requests: number; left: number | null } {
   const { requests } = runCost(plannedCases(filter, s).length)
   const left = s.usage ? Math.max(0, s.usage.requestLimit - s.usage.requestsUsed) : null
   const no = (reason: NonNullable<ReturnType<typeof canRun>['reason']>) => ({ ok: false, reason, requests, left })
@@ -63,6 +76,7 @@ export function canRun(
   if (requests === 0) return no('no-cases')
   // The session is active here: a quota that cannot be read cannot be shown to cover the run.
   if (left === null || left < requests) return no('quota')
+  if (s.usage!.tokenLimit - s.usage!.tokensUsed < tokenNeed(requests / 2, s)) return no('tokens')
   return { ok: true, requests, left }
 }
 
@@ -317,7 +331,7 @@ export function setTicked(id: string, on: boolean): void {
 }
 
 /**
- * Has any run asked every case active now to the end (guide step 6)? A run counts when it is full by the
+ * Has any run asked every case active now to the end (guide step "tests")? A run counts when it is full by the
  * rule the screens use (scoreRun: every case active at its start planned and finished; a case in error makes
  * it partial even when it ended 'done') and it finished every case that is active now. So switching a case
  * off after a full run keeps it full, while a stored run of an earlier version (4 cases) or a run from before

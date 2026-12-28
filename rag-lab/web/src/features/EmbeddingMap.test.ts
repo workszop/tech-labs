@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { QueryRun } from '@/state/store'
-import { mapQuestionRuns, mapRunsView, outward, questionLabelSide } from './EmbeddingMap'
+import { mapFitKey, mapQuestionRuns, mapRunsView, outward, questionLabelSide } from './EmbeddingMap'
 
 describe('question view label placement', () => {
   it('puts the question label opposite the closest retrieved chunks', () => {
@@ -55,5 +55,21 @@ describe('what the map depends on', () => {
     expect(mapRunsView({ c1: a, c2: run('c2') }, 'c1', 2, first)).not.toBe(first)
     expect(mapRunsView({ c1: { ...a, context: { ...a.context, included: ['x#0'] } } }, 'c1', 2, first)).not.toBe(first)
     expect(mapRunsView({ c1: a }, null, 2, first)).not.toBe(first)
+  })
+})
+
+describe('what a projection belongs to', () => {
+  const chunks = [{ id: 'proces-04#0' }, { id: 'proces-04#1' }]
+  const meta = { updatedAt: 1, model: 'm', dimensions: 2 }
+  const key = mapFitKey(chunks, meta, 2, ['q1'])
+  it('a rebuild that keeps the fragment ids needs a new projection', () => {
+    expect(mapFitKey(chunks, { ...meta }, 2, ['q1'])).toBe(key)
+    expect(mapFitKey(chunks, { ...meta, updatedAt: 2 }, 2, ['q1'])).not.toBe(key) // another label or split
+    expect(mapFitKey(chunks, { ...meta, model: 'other' }, 2, ['q1'])).not.toBe(key)
+  })
+  it('so do other fragments, another question and the third dimension', () => {
+    expect(mapFitKey([...chunks, { id: 'proces-06#0' }], meta, 2, ['q1'])).not.toBe(key)
+    expect(mapFitKey(chunks, meta, 2, ['q1', 'q2'])).not.toBe(key)
+    expect(mapFitKey(chunks, meta, 3, ['q1'])).not.toBe(key)
   })
 })

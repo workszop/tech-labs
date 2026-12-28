@@ -529,7 +529,7 @@ describe('the requests-per-minute limit (a run waits it out)', () => {
   })
 })
 
-describe('a full run (guide step 6)', () => {
+describe('a full run (guide step "tests")', () => {
   it('a run that ended done with one case in error is not full', async () => {
     vi.mocked(api.chat).mockImplementationOnce(chatOk as never).mockRejectedValueOnce(new ApiError('upstream_unavailable', 'Model down.', 502))
     await runBenchmark()

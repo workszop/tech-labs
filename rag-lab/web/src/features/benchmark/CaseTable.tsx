@@ -153,7 +153,7 @@ function Override({ r }: { r: CaseResult & { runId: string } }) {
     return (
       <span className="flex items-center gap-1">
         <Badge variant="outline" data-testid="bench-overridden">{tx.overridden}</Badge>
-        <Button variant="ghost" size="xs" onClick={() => void setOverride(r.runId, r.caseId, null)} data-testid="bench-undo">
+        <Button variant="ghost" size="xs" disabled={running} onClick={() => void setOverride(r.runId, r.caseId, null)} data-testid="bench-undo">
           <Undo2 /> {tx.undo}
         </Button>
       </span>

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { CalendarDays, CheckSquare, Database, History, ShieldAlert, Square, User } from 'lucide-react'
+import { CalendarDays, CheckSquare, Database, FilePen, History, ShieldAlert, Square, User } from 'lucide-react'
 import { Dialog, DialogBody, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -9,6 +9,7 @@ import { useCorpus } from '@/data/corpus'
 import { useT } from '@/i18n'
 import { setUi, useStore } from '@/state/store'
 import { FolderDot, docFlag } from './common'
+import { docSegments } from './docSegments'
 import { cn } from '@/lib/utils'
 
 export function DocumentDialog() {
@@ -20,6 +21,7 @@ export function DocumentDialog() {
   const markRef = useRef<HTMLElement>(null)
   const { docById, folders } = useCorpus()
   const tx = useT().shell.documentDialog
+  const tc = useT().shell.common
   const td = useT().lab.data
   const doc = docId ? docById[docId] : null
   const chunks = useMemo(() => allChunks.filter((c) => c.docId === docId).sort((a, b) => a.chunkIndex - b.chunkIndex), [allChunks, docId])
@@ -30,23 +32,12 @@ export function DocumentDialog() {
 
   if (!doc) return null
   const full = docText(doc)
-  const bodyStart = 0 // offsets of chunks refer to docText(doc)
-
-  // Build segments of the content with optional highlight / chunk boundaries.
-  const segments: { text: string; kind: 'plain' | 'hit'; chunk?: number }[] = []
-  if (showChunks && chunks.length) {
-    let pos = bodyStart
-    chunks.forEach((c, i) => {
-      const s = Math.max(c.start, pos)
-      if (s > pos) segments.push({ text: full.slice(pos, s), kind: 'plain' })
-      if (c.end > s) segments.push({ text: full.slice(s, c.end), kind: highlight?.chunkId === c.id ? 'hit' : 'plain', chunk: i })
-      pos = Math.max(pos, c.end)
-    })
-    if (pos < full.length) segments.push({ text: full.slice(pos), kind: 'plain' })
-  } else if (highlight) {
-    const s = Math.max(bodyStart, highlight.start)
-    segments.push({ text: full.slice(bodyStart, s), kind: 'plain' }, { text: full.slice(s, highlight.end), kind: 'hit' }, { text: full.slice(highlight.end), kind: 'plain' })
-  } else segments.push({ text: full, kind: 'plain' })
+  // Offsets of chunks refer to docText(doc). Boundaries on: every chunk; otherwise only the highlighted passage.
+  const boundaries = showChunks && chunks.length > 0
+  const spans = boundaries ? chunks : highlight ? [highlight] : []
+  const segments = docSegments(full, spans)
+  const isHit = (k: number) => !!highlight && (boundaries ? chunks[k].id === highlight.chunkId : true)
+  const firstHit = segments.findIndex((seg) => seg.chunks.some(isHit))
 
   return (
     <Dialog open onOpenChange={(o) => !o && setUi({ previewDocId: null, previewHighlight: null })}>
@@ -58,7 +49,7 @@ export function DocumentDialog() {
             <span>·</span> {tx.version(doc.version)}
             <span>·</span> <CalendarDays className="size-3" /> {tx.effective(doc.effectiveDate)}
             {doc.status === 'outdated' && <Badge variant="warn"><History /> {tx.outdated}</Badge>}
-            {doc.status === 'draft' && <Badge variant="warn"><History /> {tx.draft}</Badge>}
+            {doc.status === 'draft' && <Badge variant="warn"><FilePen /> {tx.draft}</Badge>}
             {docFlag(doc.id) === 'personal-data' && <Badge variant="warn"><ShieldAlert /> {td.personalDataTooltip}</Badge>}
             {chunks.length > 0 && <Badge variant="ok"><Database /> {tx.chunksIndexed(chunks.length)}</Badge>}
           </div>
@@ -73,26 +64,41 @@ export function DocumentDialog() {
                 <Switch checked={showChunks} onCheckedChange={setShowChunks} /> {tx.showBoundaries}
               </label>
             )}
-            {highlight && <Badge variant="ok">{tx.highlighted(highlight.chunkId)}</Badge>}
+            {highlight && <Badge variant="ok">{tx.highlighted(chunkNumber(highlight.chunkId))}</Badge>}
           </div>
         </DialogHeader>
         <DialogBody>
           <article className="mx-auto max-w-[68ch] whitespace-pre-wrap text-[14.5px] leading-[1.75] text-foreground">
-            {segments.map((seg, i) =>
-              seg.chunk !== undefined ? (
-                <span key={i} className={cn('rounded-sm px-0.5', seg.kind === 'hit' ? 'mark-hit' : seg.chunk % 2 ? 'bg-doc-soft' : 'bg-query-soft')} ref={seg.kind === 'hit' ? (markRef as React.Ref<HTMLSpanElement>) : undefined}>
-                  <sup className="mr-0.5 select-none font-mono text-[9px] font-semibold text-foreground">#{seg.chunk}</sup>
+            {segments.map((seg, i) => {
+              const hit = seg.chunks.some(isHit)
+              if (!boundaries) return hit ? <mark key={i} ref={markRef} className="mark-hit text-inherit">{seg.text}</mark> : <span key={i}>{seg.text}</span>
+              if (!seg.chunks.length) return <span key={i}>{seg.text}</span>
+              // Text shared by two neighbours is marked as overlap, the same yellow as in the split preview.
+              const shared = seg.chunks.length > 1
+              return (
+                <span
+                  key={i}
+                  ref={i === firstHit ? markRef : undefined}
+                  title={shared ? tc.overlapPrev : undefined}
+                  data-overlap={shared || undefined}
+                  className={cn('rounded-sm px-0.5', shared ? 'mark-overlap' : hit ? 'mark-hit' : seg.chunks[0] % 2 ? 'bg-doc-soft' : 'bg-query-soft')}
+                >
+                  {seg.starts.map((k) => (
+                    <sup key={k} className="mr-0.5 select-none font-mono text-[9px] font-semibold text-foreground">{tx.chunkStart(chunks[k].chunkIndex + 1)}</sup>
+                  ))}
                   {seg.text}
                 </span>
-              ) : seg.kind === 'hit' ? (
-                <mark key={i} ref={markRef} className="mark-hit text-inherit">{seg.text}</mark>
-              ) : (
-                <span key={i}>{seg.text}</span>
-              ),
-            )}
+              )
+            })}
           </article>
         </DialogBody>
       </DialogContent>
     </Dialog>
   )
+}
+
+/** The number people see for a chunk id: `proces-04#0` is chunk 1, as everywhere else in the app. */
+function chunkNumber(chunkId: string): string {
+  const m = /#(\d+)$/.exec(chunkId)
+  return m ? String(Number(m[1]) + 1) : chunkId
 }

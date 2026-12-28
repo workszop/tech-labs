@@ -5,7 +5,7 @@ export const shell = {
   langSwitch: {
     label: 'Language',
     confirmTitle: 'Switch language?',
-    confirmBody: 'The documents exist in two language versions. Switching the language clears your knowledge base and the conversation, because the index was built from the other version.',
+    confirmBody: 'The documents exist in two language versions. Switching the language clears your knowledge base, the conversation and the benchmark runs, because the index was built from the other version.',
     confirm: 'Switch and clear',
     cancel: 'Cancel',
   },
@@ -122,7 +122,8 @@ export const shell = {
     removeFromBase: 'Remove from the knowledge base',
     addToBase: 'Add to the knowledge base',
     showBoundaries: 'Show chunk boundaries',
-    highlighted: (chunkId: string) => `Highlighted: chunk ${chunkId}`,
+    highlighted: (n: string) => `Highlighted: chunk ${n}`,
+    chunkStart: (n: number) => `chunk ${n}`,
   },
 
   account: {

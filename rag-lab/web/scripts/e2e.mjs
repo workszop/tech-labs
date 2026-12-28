@@ -7,8 +7,8 @@
 // dependency of this app. Without Playwright's own browsers, point RAG_LAB_CHROME at a Chrome binary:
 //   NODE_PATH=<dir with playwright> RAG_LAB_CHROME=/usr/bin/google-chrome node scripts/e2e.mjs
 // Other ports: RAG_LAB_API, RAG_LAB_WEB (the Worker's ALLOWED_ORIGINS must contain the web origin).
-// Each run makes failed activation attempts on purpose. After ~4 runs within 15 minutes the
-// Worker's brute-force protection (10 attempts / IP / 15 min) blocks activation – that is the
+// Each run makes failed activation attempts on purpose. After ~40 runs within 15 minutes the
+// Worker's brute-force protection (100 attempts / IP / 15 min) blocks activation – that is the
 // throttle working. Reset it locally with:
 //   cd ../worker && npx wrangler d1 execute DB --local --command "DELETE FROM rate_limits"
 // Step c asks all 20 built-in cases (40 requests), above the Worker's default 30 requests per minute per

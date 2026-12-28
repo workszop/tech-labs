@@ -46,6 +46,8 @@ export interface IndexJob {
   labels: ChunkLabelOptions
   fullRebuild: boolean
   notes: string[]
+  /** Unticked documents this build removes once everything new is stored. */
+  remove?: string[]
   selection: {
     docs: { id: string; title: string; folder: string; chars: number; tokens: number; reused: boolean }[]
     totalChars: number
@@ -218,11 +220,11 @@ export interface AppState {
      */
     guideDone: string[]
     /**
-     * The one guide step on screen: an index into the seven workshop steps, then the two extras, or the
+     * The one guide step on screen: an index into the eleven workshop steps, then the three extras, or the
      * closing card after them (see state/guideSteps.ts). A reset brings it back to 0.
      */
     guideStep: number
-    /** The runs CSV was downloaded (guide step 7). */
+    /** The runs CSV was downloaded (guide step "log"). */
     benchExported: boolean
   }
 }
@@ -318,17 +320,40 @@ export function prefsJson(s: AppState, membership: boolean): string {
   return JSON.stringify({ settings: s.settings, selection: s.selection, selectionIsMembership: membership, guide })
 }
 
-export function loadPrefsFrom(raw: string | null): StoredPrefs {
+const isLang = (v: unknown): v is Lang => v === 'pl' || v === 'en'
+
+/** The language chosen on the labs index or in another lab (one key for the whole site); null when none or storage is blocked. */
+const SITE_LANG_KEY = 'tech-labs-lang'
+export function readSiteLang(): Lang | null {
+  try {
+    const v = localStorage.getItem(SITE_LANG_KEY)
+    return isLang(v) ? v : null
+  } catch {
+    return null
+  }
+}
+export function writeSiteLang(lang: Lang): void {
+  try {
+    localStorage.setItem(SITE_LANG_KEY, lang)
+  } catch {
+    /* storage blocked */
+  }
+}
+
+/** `siteLang` is used only when these preferences hold no language of their own. */
+export function loadPrefsFrom(raw: string | null, siteLang: Lang | null = null): StoredPrefs {
+  const lang = siteLang ?? DEFAULT_SETTINGS.lang
   try {
     if (raw) {
       const p = JSON.parse(raw)
       const stored = p && typeof p.settings === 'object' && p.settings ? { ...p.settings } : {}
       for (const k of DROPPED_SETTINGS) delete stored[k]
+      if (!isLang(stored.lang)) delete stored.lang
       const view: View = VIEWS.includes(stored.view) ? stored.view : DEFAULT_SETTINGS.view
       if (!Array.isArray(stored.benchOff) || !stored.benchOff.every((x: unknown) => typeof x === 'string')) delete stored.benchOff
       // The map always opens on the question-centred view; an older stored '2d' would hide it.
       return {
-        settings: { ...DEFAULT_SETTINGS, ...stored, view, vizMode: DEFAULT_SETTINGS.vizMode },
+        settings: { ...DEFAULT_SETTINGS, lang, ...stored, view, vizMode: DEFAULT_SETTINGS.vizMode },
         selection: Array.isArray(p?.selection) ? p.selection : [],
         selectionIsMembership: p?.selectionIsMembership === true,
         guide: guideFrom(p?.guide),
@@ -337,7 +362,7 @@ export function loadPrefsFrom(raw: string | null): StoredPrefs {
   } catch {
     /* broken JSON: use defaults */
   }
-  return { settings: DEFAULT_SETTINGS, selection: [], selectionIsMembership: false, guide: NO_GUIDE }
+  return { settings: { ...DEFAULT_SETTINGS, lang }, selection: [], selectionIsMembership: false, guide: NO_GUIDE }
 }
 
 function loadPrefs(): StoredPrefs {
@@ -347,7 +372,7 @@ function loadPrefs(): StoredPrefs {
   } catch {
     /* storage blocked: use defaults */
   }
-  return loadPrefsFrom(raw)
+  return loadPrefsFrom(raw, readSiteLang())
 }
 
 const prefs: StoredPrefs = typeof window === 'undefined' ? loadPrefsFrom(null) : loadPrefs()

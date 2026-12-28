@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/button'
 import { Switch } from '@/components/ui/switch'
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { compute } from '@/rag/compute'
+import type { IndexMeta } from '@/rag/db'
 import { cosineSimilarity } from '@/rag/similarity'
 import { useCorpus } from '@/data/corpus'
 import { useT } from '@/i18n'
@@ -80,6 +81,15 @@ export function mapRunsView(runs: Record<string, QueryRun>, activeRunId: string 
   return { runs: list, activeId }
 }
 
+/**
+ * What a projection was computed from. The fragment ids alone are not enough: a rebuild with other labels or
+ * another model keeps the ids (`proces-04#0`) and changes the vectors, so the build time and the model count too.
+ */
+export function mapFitKey(chunks: { id: string }[], meta: Pick<IndexMeta, 'updatedAt' | 'model' | 'dimensions'> | null, components: number, runIds: string[]): string {
+  const space = meta ? `${meta.updatedAt}/${meta.model}/${meta.dimensions}` : ''
+  return `${chunks.map((c) => c.id).join('|')}::${space}::${components}::${runIds.join(',')}`
+}
+
 /** Below this many chunks the map shows an empty state instead of a plot (guide step "map" uses the same number). */
 export const MAP_MIN_CHUNKS = 3
 
@@ -88,6 +98,7 @@ const R_MIN = 0.2
 
 export function EmbeddingMap() {
   const chunks = useStore((s) => s.index.chunks)
+  const meta = useStore((s) => s.index.meta)
   // Only what the map draws of the question runs: a streamed token or a benchmark trace leaves this unchanged.
   const viewRef = useRef<MapRunsView | null>(null)
   const view = useStore((s) => (viewRef.current = mapRunsView(s.runs, s.activeRunId, s.index.chunks[0]?.vector.length, viewRef.current)))
@@ -107,8 +118,7 @@ export function EmbeddingMap() {
   const mode = settings.vizMode
   const dims = mode === '3d' ? 3 : 2
   const queryRuns = view.runs
-  const queryKey = queryRuns.map((r) => r.id).join(',')
-  const fitKey = `${chunks.map((c) => c.id).join('|')}::${dims}::${queryKey}`
+  const fitKey = mapFitKey(chunks, meta, dims, queryRuns.map((r) => r.id))
 
   // The run shown on the map: the active one if it has a usable vector, otherwise the newest that has.
   const activeRun = useMemo(() => {
@@ -128,6 +138,7 @@ export function EmbeddingMap() {
     if (chunks.length < MAP_MIN_CHUNKS) return
     let alive = true
     setBusy(true)
+    setError(null)
     compute
       .pca(
         chunks.map((c) => c.vector),
@@ -144,7 +155,8 @@ export function EmbeddingMap() {
   }, [fitKey])
 
   const questionView = mode === 'question'
-  const canDraw = !!proj && (!questionView || (!!activeRun && !!scores))
+  // Only a projection of exactly these fragments and questions: an older one has other positions, or too few.
+  const canDraw = !!proj && proj.key === fitKey && (!questionView || (!!activeRun && !!scores))
 
   useEffect(() => {
     if (!canDraw || !proj || !plotRef.current) return
@@ -328,7 +340,7 @@ export function EmbeddingMap() {
         const id = ev.points?.[0]?.customdata
         if (typeof id === 'string') setUi({ inspectChunkId: id })
       })
-    })()
+    })().catch((e) => !cancelled && setError((e as Error).message))
     return () => {
       cancelled = true
     }

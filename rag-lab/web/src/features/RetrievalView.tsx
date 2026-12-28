@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { Bot, ChevronRight, FileSearch, ListOrdered, MessageSquareText, Search, Sparkles, Layers } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -231,10 +231,32 @@ export function PromptView({ messages, echoed }: { messages: ChatMessage[]; echo
             <pre className="scroll-thin max-h-72 overflow-auto whitespace-pre-wrap rounded-md bg-muted p-2.5 font-mono text-[11.5px] leading-relaxed text-foreground">{m.content}</pre>
           </div>
         ))}
-        <Button variant="ghost" size="xs" onClick={() => navigator.clipboard?.writeText(messages.map((m) => `## ${m.role}\n${m.content}`).join('\n\n'))}>
-          {tx.copyPrompt}
-        </Button>
+        <CopyButton text={() => messages.map((m) => `## ${m.role}\n${m.content}`).join('\n\n')} />
       </div>
     </details>
+  )
+}
+
+/** Copies the prompt and says whether it worked (the clipboard may be blocked or missing). */
+function CopyButton({ text }: { text: () => string }) {
+  const tx = useT().lab.retrieval
+  const [result, setResult] = useState<'copied' | 'failed' | null>(null)
+  useEffect(() => {
+    if (!result) return
+    const id = setTimeout(() => setResult(null), 2500)
+    return () => clearTimeout(id)
+  }, [result])
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(text())
+      setResult('copied')
+    } catch {
+      setResult('failed')
+    }
+  }
+  return (
+    <Button variant="ghost" size="xs" onClick={() => void copy()} data-testid="copy-prompt">
+      <span role="status">{result === 'copied' ? tx.promptCopied : result === 'failed' ? tx.promptCopyFailed : tx.copyPrompt}</span>
+    </Button>
   )
 }

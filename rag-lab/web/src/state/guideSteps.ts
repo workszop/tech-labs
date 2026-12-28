@@ -13,6 +13,8 @@ import { EXTRA_IDS, GUIDE_CLOSING, STEP_IDS, WORKSHOP_IDS, type GuideStepId } fr
 export { EXTRA_IDS, GUIDE_CLOSING, STEP_IDS, WORKSHOP_IDS, type GuideStepId }
 
 const LAST_WORKSHOP = WORKSHOP_IDS.length - 1
+/** The folder the first step works in. */
+const SOURCES_FOLDER = 'complaints'
 const FIRST_EXTRA = WORKSHOP_IDS.length
 
 /** Where the work of each step happens: choosing the step opens this part. */
@@ -77,6 +79,8 @@ export function showGuideStep(i: number): void {
 export function chooseGuideStep(i: number): void {
   if (!valid(i)) return
   showGuideStep(i)
+  // Step "sources" asks the team to tick the documents of the complaints folder: it is open when they arrive.
+  if (STEP_IDS[i] === 'sources' && !getState().ui.openFolders.includes(SOURCES_FOLDER)) setUi({ openFolders: [...getState().ui.openFolders, SOURCES_FOLDER] })
   const part = guideStepPart(i)
   if (part) goTo(part)
 }

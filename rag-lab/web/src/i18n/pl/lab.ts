@@ -376,6 +376,8 @@ export const lab: Dict['lab'] = {
     promptExact: '(dokładna kopia zwrócona przez Worker)',
     promptPreview: '(podgląd zbudowany z tego samego szablonu)',
     copyPrompt: 'Kopiuj prompt',
+    promptCopied: 'Skopiowano',
+    promptCopyFailed: 'Nie udało się skopiować: zaznacz tekst powyżej',
   },
 
   chat: {
@@ -482,6 +484,7 @@ export const lab: Dict['lab'] = {
       'stale-kb': 'Baza wiedzy nie odpowiada decyzjom na ekranie. Zbudujcie ją jeszcze raz w części Baza wektorowa.',
       'no-cases': 'Nie wybrano żadnego pytania.',
       quota: 'Za mało zapytań w limicie kodu dostępu na ten przebieg.',
+      tokens: 'Za mało tokenów w limicie kodu dostępu na ten przebieg.',
       running: 'Przebieg trwa.',
     },
     quotaUnknown: 'Nie wiadomo, ile zapytań zostało w limicie kodu dostępu, więc przebieg nie rusza. Licznik odświeża się po każdym pytaniu i po ponownym wpisaniu kodu.',

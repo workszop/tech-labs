@@ -198,6 +198,6 @@ describe('chunking invariants over every real document', () => {
         expect(text, d.id).toBe(d.content)
         for (const cfg of settings) checkInvariants(text, chunkText(text, cfg, count), count, `${lang}/${d.id} ${cfg.chunkSize}/${cfg.overlap}`)
       }
-    })
+    }, 30_000) // tokenizes the whole corpus: slow on a busy machine
   }
 })

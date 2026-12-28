@@ -30,6 +30,16 @@ describe('csvField', () => {
     expect(csvField('say "hi"')).toBe('"say ""hi"""')
     expect(csvField(null)).toBe('')
   })
+  it('never lets a spreadsheet run text as a formula; numbers stay numbers', () => {
+    expect(csvField('=1+1')).toBe("'=1+1")
+    expect(csvField('+48 500')).toBe("'+48 500")
+    expect(csvField('-2;x')).toBe(`"'-2;x"`)
+    expect(csvField('@SUM(A1)')).toBe("'@SUM(A1)")
+    expect(csvField('\t=1')).toBe("'\t=1")
+    expect(csvField('\r=1')).toBe(`"'\r=1"`)
+    expect(csvField(-2.5)).toBe('-2.5')
+    expect(csvField('a = b')).toBe('a = b')
+  })
 })
 
 describe('buildTestLogCsv', () => {

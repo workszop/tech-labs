@@ -39,10 +39,24 @@ export function ChatPanel() {
   const lastRun = chat.length ? runs[chat[chat.length - 1].runId] : null
   const compat = indexCompatibility()
 
+  // A growing answer keeps the end in view only while the reader is there; a new question always goes to the end.
+  // Scrolled up = above where this effect last left the list: read from the element, because the scroll event of
+  // a reader who just moved can come after the next token.
+  const follow = useRef({ on: true, top: 0, entries: 0 })
   useEffect(() => {
     const el = scrollRef.current
-    if (el && chat.length > 0) el.scrollTop = el.scrollHeight
-  }, [chat.length, lastRun?.generate.answer, lastRun?.baseline?.answer])
+    const f = follow.current
+    if (chat.length !== f.entries) Object.assign(f, { on: true, entries: chat.length })
+    else if (el && el.scrollTop < f.top - 4) f.on = false
+    if (!el || chat.length === 0 || !f.on) return
+    el.scrollTop = el.scrollHeight
+    f.top = el.scrollTop
+  }, [chat.length, lastRun?.generate.answer, lastRun?.baseline?.answer, lastRun?.generate.status, lastRun?.baseline?.status])
+  /** Back at the end by hand: follow the answer again. */
+  function onScroll(e: React.UIEvent<HTMLDivElement>) {
+    const el = e.currentTarget
+    if (el.scrollHeight - el.scrollTop - el.clientHeight < 8) Object.assign(follow.current, { on: true, top: el.scrollTop })
+  }
 
   function send(q?: string) {
     const question = (q ?? text).trim()
@@ -71,7 +85,7 @@ export function ChatPanel() {
         </Tooltip>
       </div>
 
-      <div ref={scrollRef} className="scroll-thin min-h-0 flex-1 space-y-4 overflow-y-auto px-4 py-4" aria-live="polite">
+      <div ref={scrollRef} onScroll={onScroll} data-testid="chat-scroll" className="scroll-thin min-h-0 flex-1 space-y-4 overflow-y-auto px-4 py-4" aria-live="polite">
         {chat.length === 0 && (
           <div className="space-y-3">
             {indexEmpty && settings.ragEnabled ? (

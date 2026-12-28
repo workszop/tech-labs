@@ -1,5 +1,6 @@
 @import 'tailwindcss';
 @import '@xyflow/react/dist/style.css';
+@source '../../../packages/web-core';
 
 /* ============================================================
    RAG Lab - edulab "Editorial Color" foundation
