@@ -492,6 +492,8 @@ export function StepStrip() {
   }, [expanded, c.i, compact, c.revealed])
   const move = (i: number) => chooseGuideStep(i)
   const go = way(c)
+  // The attempt to offer in the one-line strip: the first one not made yet, once at least one is.
+  const againTry = c.def?.run && c.tries.some((x) => x.done) ? c.tries.findIndex((x) => !x.done) : -1
   return (
     <section
       ref={section}
@@ -526,6 +528,13 @@ export function StepStrip() {
             {/* The page below shows the step in full with its progress dots; here only the way into the step's part. */}
             {c.closing ? (
               <StepNav c={c} move={move} />
+            ) : againTry >= 0 ? (
+              // Between two attempts the way on is the next attempt; the card's own button for it is below the fold.
+              <Button size="xs" variant="accent" disabled={c.block !== null} onClick={() => void c.def!.run!(c.q, againTry)} className="h-auto min-h-7 whitespace-normal py-1 text-left" data-testid="strip-try">
+                <span className="max-sm:hidden">{c.tx.tryLabel(againTry + 1, c.tries.length, c.tries[againTry].name)}</span>
+                <span className="sm:hidden">{c.tx.tryShort(againTry + 1, c.tries.length)}</span>
+                <ArrowRight />
+              </Button>
             ) : (
               <Button size="xs" variant="accent" onClick={() => chooseGuideStep(go.target)} data-testid={go.next ? 'step-next' : 'strip-go'}>
                 <span className="max-sm:hidden">{go.label}</span>

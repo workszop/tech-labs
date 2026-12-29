@@ -41,6 +41,7 @@ export function ChatPanel() {
   const compat = indexCompatibility()
 
   // A growing answer keeps the end in view only while the reader is there; a new question always goes to the end.
+  // Once the answer is finished, its question goes to the top: the answer is read from its beginning, not from its sources.
   // Scrolled up = above where this effect last left the list: read from the element, because the scroll event of
   // a reader who just moved can come after the next token.
   const follow = useRef({ on: true, top: 0, entries: 0 })
@@ -51,8 +52,12 @@ export function ChatPanel() {
     else if (el && el.scrollTop < f.top - 4) f.on = false
     if (!el || chat.length === 0 || !f.on) return
     el.scrollTop = el.scrollHeight
+    if (!busy) {
+      const question = [...el.querySelectorAll('[data-testid=user-message]')].at(-1)
+      if (question) el.scrollTop += question.getBoundingClientRect().top - el.getBoundingClientRect().top - 12
+    }
     f.top = el.scrollTop
-  }, [chat.length, lastRun?.generate.answer, lastRun?.baseline?.answer, lastRun?.generate.status, lastRun?.baseline?.status])
+  }, [chat.length, lastRun?.generate.answer, lastRun?.baseline?.answer, lastRun?.generate.status, lastRun?.baseline?.status, busy])
   /** Back at the end by hand: follow the answer again. */
   function onScroll(e: React.UIEvent<HTMLDivElement>) {
     const el = e.currentTarget

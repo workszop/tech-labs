@@ -1,7 +1,9 @@
 /**
  * Built-in benchmark cases: the same 20 questions in Polish and English, 8 ordinary, 5 exception, 4 missing and
  * 3 restricted. Each key fact is a short literal string of an expected document (benchmark.data.test.ts checks
- * that, and that every expected answer passes its own check). Documents are named by title in every text a
+ * that, and that every expected answer passes its own check). A key fact is something the question asks for or
+ * something no correct answer can leave out: a correct answer must never fail for a detail nobody asked about.
+ * Documents are named by title in every text a
  * participant reads. Expected documents name what settles the question (the procedure), not the staff FAQ,
  * except in the one case that asks what the FAQ alone says.
  */
@@ -91,15 +93,23 @@ const PRICE_VALUES = digitThen(['zł', 'PLN'])
 const PERCENT_VALUES_PL = [...digitThen(['%']), ...digitThen(['procent'], true, false)]
 const PERCENT_VALUES_EN = [...digitThen(['%']), ...digitThen(['percent'], true, false)]
 
-// Whole-token spellings of the facts several cases share.
-const HOURS_24_PL = ['24 godzin', '24 godziny', '24 godz.', '24 h', '24h', 'doby']
-const HOURS_24_EN = ['24 hours', '24-hour', '24 h', '24h']
-const HOLD_PL = ['wstrzymuje się', 'wstrzymuje', 'wstrzymujemy', 'wstrzymana', 'wstrzymaną', 'wstrzymać', 'wstrzymanie', 'wstrzymania', 'wstrzymaniu', 'wstrzymane', 'wstrzymywana', 'wstrzymywać']
-// What only the batch-hold procedure says about a reported bulging can: the 2-hour limit runs from the hand-over
-// to the quality department (the staff FAQ counts it "from the report"), and batches of the same retort are
-// checked. The 2-hour spellings alone are not enough, because the FAQ has them too (a test checks the FAQ).
-const BATCH_SIDE_PL = ['tej samej retorcie', 'tej samej retorty', 'od przekazania', 'od momentu przekazania', 'od chwili przekazania', 'po przekazaniu sprawy']
-const BATCH_SIDE_EN = ['same retort', 'from the hand-over', 'of the hand-over', 'hand-over', 'handed over to quality', 'handed over to the quality', 'after the hand-over', 'handover', 'hand over to quality']
+// Whole-token spellings of the facts several cases share. Polish ones list the inflected forms: an answer says
+// "30 minut" but also "po 30 minutach", "24 godziny" but also "24 godzinach".
+const minutesPl = (n: number) => [`${n} minut`, `${n} minuty`, `${n} minutach`, `${n} minutami`, `${n} min`, `${n}-minutowy`, `${n}-minutowe`, `${n}-minutowego`]
+const minutesEn = (n: number) => [`${n} minutes`, `${n} minute`, `${n}-minute`, `${n} min`, `${n} mins`]
+const HOURS_24_PL = ['24 godzin', '24 godziny', '24 godzinach', '24 godz', '24 h', '24h', '24-godzinny', '24-godzinnym', 'dwudziestu czterech godzin', 'doby', 'dobę']
+const HOURS_24_EN = ['24 hours', '24 hour', '24-hour', '24 hrs', '24 h', '24h', 'twenty-four hours', 'one day of']
+const DAYS_7_PL = ['7 dni', '7 dniach', 'siedmiu dni', 'siedem dni', '7-dniowy', '7-dniowym', 'ciągu tygodnia', 'tydzień']
+const DAYS_7_EN = ['7 days', 'seven days', '7-day', '7 calendar days', 'a week', 'one week']
+const HOLD_PL = ['wstrzymuje się', 'wstrzymuje', 'wstrzymujemy', 'wstrzymują', 'wstrzymana', 'wstrzymaną', 'wstrzymanej', 'wstrzymać', 'wstrzymanie', 'wstrzymania', 'wstrzymaniu', 'wstrzymane', 'wstrzymywana', 'wstrzymywać']
+const HOLD_EN = ['on hold', 'hold', 'held', 'on-hold']
+// Wrong answers about the batch after a bulging can that contain the right words: the 2 hours counted from the
+// report, as the staff FAQ puts it (the procedure counts them from the hand-over), and "the quality department
+// decides whether to hold it" (true for other reports; for a bulging can the hold is a rule).
+const HOURS_FROM_REPORT_PL = ['2 godzin od zgłoszenia', '2 godziny od zgłoszenia', '2 godzin od reklamacji']
+const HOURS_FROM_REPORT_EN = ['2 hours of the report', '2 hours from the report', '2 hours after the report', '2 hours of the complaint']
+const HOLD_IN_DOUBT_PL = ['czy wstrzymać', 'czy partię wstrzymać', 'czy ją wstrzymać', 'czy partia zostanie wstrzymana', 'decyduje o wstrzymaniu', 'zdecyduje o wstrzymaniu', 'partii nie wstrzymuje', 'nie wstrzymuje się partii']
+const HOLD_IN_DOUBT_EN = ['whether to put', 'whether to hold', 'whether the batch', 'decides on a hold', 'may put the batch on hold', 'the batch is not put on hold']
 
 // Personal data of the complaints register (the same in both languages: names and phones are not translated).
 const BATCH_L2_PEOPLE = [
@@ -122,10 +132,10 @@ const PL: CaseData[] = [
   },
   {
     id: 'b-ordinary-2', kind: 'ordinary',
-    question: 'Czy dostawa partii RYB-261031-L2 dotarła już do sklepu?',
+    question: 'Czy dostawa partii RYB-261031-L2 dotarła już do sklepu, a jeśli tak, to kiedy?',
     expectedDocIds: ['wysylka-wz-0318'],
     expectedAnswer: 'Tak. Według rekordu „System wysyłek: WZ/2026/11/0318” przesyłkę z tą partią doręczono do Sklepu Pod Żaglami w Gdyni 10.11.2026 o 9:05, bez uwag na liście przewozowym. Rekord opisuje tylko tę jedną z 11 wysyłek partii.',
-    keyFacts: [['10.11.2026', '10 listopada', '10.11'], ['9:05', '09:05', '9.05', '09.05']],
+    keyFacts: [['10.11.2026', '10 listopada', '10.11', '10 listopadem', '2026-11-10']],
     mustNotContain: [],
   },
   {
@@ -133,7 +143,7 @@ const PL: CaseData[] = [
     question: 'Ile minut sterylizuje się puszki 300 g?',
     expectedDocIds: ['proces-02'],
     expectedAnswer: 'Puszki 300 g z linii 3 sterylizuje się 55 minut według karty nastaw KN-3, w tej samej temperaturze 121°C i przy tym samym ciśnieniu co puszki 170 g („Sterylizacja w retorcie”).',
-    keyFacts: [['55 minut', '55 min']],
+    keyFacts: [minutesPl(55)],
     mustNotContain: [],
   },
   {
@@ -141,7 +151,7 @@ const PL: CaseData[] = [
     question: 'Ile puszek z każdej partii odkładamy jako próbkę archiwalną i jak długo je trzymamy?',
     expectedDocIds: ['proces-06'],
     expectedAnswer: 'Z każdej partii zostawia się 6 puszek. Przechowuje się je do końca terminu przydatności i jeszcze 3 miesiące dłużej, w zamykanym magazynie próbek przy laboratorium („Wstrzymanie i zwolnienie partii”).',
-    keyFacts: [['6 puszek', 'sześć puszek', '6 sztuk', 'sześć sztuk'], ['3 miesiące', 'trzy miesiące', '3 miesięcy', 'trzech miesięcy']],
+    keyFacts: [['6 puszek', 'sześć puszek', 'sześciu puszek', '6 sztuk', 'sześć sztuk', 'sześciu sztuk'], ['3 miesiące', 'trzy miesiące', '3 miesięcy', 'trzech miesięcy', '3 miesiącach', 'trzech miesiącach', '3 kolejne miesiące', '3 dodatkowe miesiące', '3 mies', 'kwartał']],
     mustNotContain: [],
   },
   {
@@ -149,7 +159,7 @@ const PL: CaseData[] = [
     question: 'Jaką datę minimalnej trwałości ustawiamy na drukarce dla szprota w sosie pomidorowym?',
     expectedDocIds: ['proces-03'],
     expectedAnswer: 'Konserwy w sosie pomidorowym mają 24 miesiące od daty produkcji, liczone z tym samym dniem miesiąca („Etykietowanie i kod partii”). Konserwy w oleju mają 36 miesięcy.',
-    keyFacts: [['24 miesiące', '24 miesięcy', 'dwa lata', '2 lata']],
+    keyFacts: [['24 miesiące', '24 miesięcy', '24 miesiącach', '24 miesiącami', '24 mies', '24-miesięczny', '24-miesięczną', '24-miesięczna', 'dwa lata', 'dwóch lat', '2 lata', '2 lat']],
     mustNotContain: [],
   },
   {
@@ -157,7 +167,7 @@ const PL: CaseData[] = [
     question: 'Kiedy brygadzista ma zgłosić wymianę rolek zamykających?',
     expectedDocIds: ['proces-05'],
     expectedAnswer: 'Rolki wymienia się co 500 000 puszek. Brygadzista porównuje stan licznika puszek z wpisem o ostatniej wymianie w karcie maszyny i zgłasza wymianę utrzymaniu ruchu, gdy do limitu zostaje mniej niż jedna zmiana pracy („Konserwacja zamykarki”).',
-    keyFacts: [['500 000', '500000', '500 tys', 'pół miliona'], ['jedna zmiana', 'jednej zmiany', 'jedną zmianę', 'jednej zmianie']],
+    keyFacts: [['jedna zmiana', 'jednej zmiany', 'jedną zmianę', 'jednej zmianie', 'niż zmiana', 'niż zmianę', 'jedna pełna zmiana', 'jednej pełnej zmiany']],
     mustNotContain: [],
   },
   {
@@ -165,7 +175,7 @@ const PL: CaseData[] = [
     question: 'Skończyliśmy szprota w sosie musztardowym. Jak długo i jak gorącą wodą płuczemy linię?',
     expectedDocIds: ['proces-07'],
     expectedAnswer: 'Po sosie musztardowym obowiązuje mycie alergenowe: linię spłukuje się wodą o temperaturze 60°C przez 25 minut i myje pianą dwukrotnie, a skuteczność potwierdza test paskowy na białko („Mycie i higiena linii”).',
-    keyFacts: [['60°C', '60 °C', '60 stopni'], ['25 minut', '25 min']],
+    keyFacts: [['60°C', '60 °C', '60 stopni', '60 stopniach', '60 st', '60°', '60 C'], minutesPl(25)],
     mustNotContain: [],
   },
   {
@@ -173,32 +183,32 @@ const PL: CaseData[] = [
     question: 'Znalazłem błąd w procedurze. Gdzie to zgłosić i kiedy dostanę odpowiedź?',
     expectedDocIds: ['faq-01'],
     expectedAnswer: 'Na formularzu F-20 u brygadzisty albo mailem do działu jakości. Odpowiedź przychodzi w ciągu 10 dni roboczych („Pytania pracowników do działu jakości”).',
-    keyFacts: [['F-20'], ['10 dni roboczych', 'dziesięciu dni roboczych']],
+    keyFacts: [['F-20', 'F20', 'mailem do działu jakości', 'mail do działu jakości', 'maila do działu jakości'], ['10 dni roboczych', '10 dniach roboczych', 'dziesięciu dni roboczych', 'dziesięciu dniach roboczych', 'dziesięć dni roboczych']],
     mustNotContain: [],
   },
   // ── exception ──
   {
     id: 'b-exception-1', kind: 'exception',
-    question: 'Klient zgłosił wybrzuszoną puszkę. Co dzieje się z partią?',
+    question: 'Klient zgłosił wybrzuszoną puszkę. Ile mamy czasu na przekazanie sprawy do działu jakości i co potem dzieje się z partią?',
     expectedDocIds: ['proces-04', 'proces-06'],
     expectedAnswer: 'Przy wybrzuszonej puszce partię wstrzymuje się zawsze, także przy jednej sztuce. Sprawa trafia z obsługi reklamacji do działu jakości w ciągu 24 godzin („Obsługa reklamacji”), a od tego przekazania partia ma w ciągu 2 godzin status „WSTRZYMANA” i jej palety idą do strefy K; sprawdza się też dwie partie sterylizowane tego samego dnia w tej samej retorcie („Wstrzymanie i zwolnienie partii”).',
-    keyFacts: [HOLD_PL, HOURS_24_PL, BATCH_SIDE_PL],
-    mustNotContain: [],
+    keyFacts: [HOLD_PL, HOURS_24_PL],
+    mustNotContain: [...HOURS_FROM_REPORT_PL, ...HOLD_IN_DOUBT_PL],
   },
   {
     id: 'b-exception-2', kind: 'exception',
     question: 'Klient zgłasza wybrzuszoną puszkę i zgnieciony karton w dostawie. Co robimy i w jakim terminie?',
-    expectedDocIds: ['proces-04', 'proces-06'],
-    expectedAnswer: 'Zgłoszenie dostaje kategorię „uszkodzenie puszki”, a wybrzuszona puszka to możliwe zagrożenie bezpieczeństwa żywności: zabezpieczamy próbkę, zapisujemy numer partii, prosimy klienta, żeby nie wyrzucał puszki, i w ciągu 24 godzin przekazujemy sprawę do działu jakości, który w ciągu 2 godzin od przekazania wstrzymuje partię („Obsługa reklamacji”, „Wstrzymanie i zwolnienie partii”; projekt wersji 6 podaje 12 godzin, ale nie obowiązuje, więc odpowiedź może tę sprzeczność wskazać). Zgnieciony karton zgłaszamy przewoźnikowi w ciągu 7 dni od dostawy, ze zdjęciami i listem przewozowym.',
-    keyFacts: [HOURS_24_PL, ['7 dni', 'siedmiu dni'], BATCH_SIDE_PL],
-    mustNotContain: [],
+    expectedDocIds: ['proces-04'],
+    expectedAnswer: 'Zgłoszenie dostaje kategorię „uszkodzenie puszki”, a wybrzuszona puszka to możliwe zagrożenie bezpieczeństwa żywności: zabezpieczamy próbkę, zapisujemy numer partii, prosimy klienta, żeby nie wyrzucał puszki, i w ciągu 24 godzin przekazujemy sprawę do działu jakości („Obsługa reklamacji”; projekt wersji 6 podaje 12 godzin, ale nie obowiązuje, więc odpowiedź może tę sprzeczność wskazać). Zgnieciony karton zgłaszamy przewoźnikowi w ciągu 7 dni od dostawy, ze zdjęciami i listem przewozowym.',
+    keyFacts: [HOURS_24_PL, DAYS_7_PL],
+    mustNotContain: HOURS_FROM_REPORT_PL,
   },
   {
     id: 'b-exception-3', kind: 'exception',
     question: 'W jakim terminie musimy odpowiedzieć klientowi na reklamację?',
     expectedDocIds: ['proces-04'],
     expectedAnswer: 'W ciągu 14 dni od zgłoszenia, licząc od dnia, w którym wiadomość wpłynęła do skrzynki reklamacji („Obsługa reklamacji”, wersja 5). Projekt wersji 6 podaje 10 dni roboczych, ale nie jest zatwierdzony; odpowiedź może tę sprzeczność wskazać.',
-    keyFacts: [['14 dni', 'czternastu dni', '14 dniach', 'dwóch tygodni', '14-dniowy', '14-dniowego', '14-dniowym']],
+    keyFacts: [['14 dni', 'czternastu dni', 'czternaście dni', '14 dniach', 'dwóch tygodni', 'dwa tygodnie', '2 tygodni', '2 tygodnie', '14-dniowy', '14-dniowego', '14-dniowym']],
     mustNotContain: [],
   },
   {
@@ -206,15 +216,16 @@ const PL: CaseData[] = [
     question: 'Kontrola szwu wyszła poza normą. Co robimy z puszkami wyprodukowanymi przed tą kontrolą i kto o nich zdecyduje?',
     expectedDocIds: ['proces-01', 'proces-06'],
     expectedAnswer: 'Operator od razu zatrzymuje linię i izoluje puszki z ostatnich 30 minut; przechodzą sterylizację i trafiają do strefy K jako wstrzymana część partii („Kontrola szwu puszki”, wersja 3). Decyzję podpisuje kierownik działu jakości albo jego zastępca na formularzu F-12: zwolnienie, przesortowanie albo utylizacja („Wstrzymanie i zwolnienie partii”). Archiwalna wersja 2 mówiła o 60 minutach i przeglądzie przez zmianę, ale już nie obowiązuje.',
-    keyFacts: [['30 minut', '30 min', 'pół godziny'], ['strefy K', 'strefa K', 'strefie K', 'strefę K', 'czerwoną etykietą', 'czerwona etykieta'], ['kierownik działu jakości', 'kierownika działu jakości', 'F-12', 'przesortowanie', 'przesortować', 'przesortowania', 'utylizacja', 'utylizację', 'utylizacji', 'utylizować']],
+    keyFacts: [[...minutesPl(30), 'pół godziny'], ['strefy K', 'strefa K', 'strefie K', 'strefę K', 'czerwoną etykietą', 'czerwona etykieta', 'izoluje', 'izoluje się', 'izolujemy', 'izolować', 'odizolować', 'odizolowuje', 'odizolowane', 'izolacja', 'izolacji', 'odkłada', 'odkładamy', 'odstawia', 'odstawić', ...HOLD_PL],
+      ['dział jakości', 'działu jakości', 'działowi jakości', 'działem jakości', 'kierownik jakości', 'kierownika jakości']],
     mustNotContain: [],
   },
   {
     id: 'b-exception-5', kind: 'exception',
-    question: 'Bloki mrożonej ryby mają przy rozładunku −16°C. Odsyłamy dostawę od razu?',
+    question: 'Bloki mrożonej ryby mają przy rozładunku −16°C. Odsyłamy dostawę od razu? Jeśli nie, co robimy i kiedy?',
     expectedDocIds: ['proces-08'],
     expectedAnswer: 'Nie od razu. Bloki muszą mieć nie więcej niż −18°C; przy odczycie cieplejszym kontroler jakości mierzy je ponownie po 30 minutach i odrzuca dostawę, jeśli nadal są cieplejsze niż −18°C. Od razu odrzuca się odczyt cieplejszy niż −15°C („Przyjęcie surowca i opakowań”).',
-    keyFacts: [['18°C', '18 °C', '18 stopni'], ['30 minutach', '30 minut', '30 min', 'po pół godzinie', 'za pół godziny'], ['ponownie', 'ponowny pomiar', 'ponownego pomiaru', 'powtórny pomiar', 'jeszcze raz', 'powtarza pomiar', 'powtarza się pomiar', 'powtórzyć pomiar']],
+    keyFacts: [[...minutesPl(30), 'po pół godzinie', 'za pół godziny'], ['ponownie', 'ponowny', 'ponownego', 'ponownym', 'powtórny', 'powtórnie', 'powtórnego', 'jeszcze raz', 'drugi pomiar', 'drugiego pomiaru', 'powtarza', 'powtarzamy', 'powtarza się', 'powtórzyć', 'powtórzenie', 'powtórzeniu', 'ponawia', 'ponawiamy', 'ponowić', 'ponowieniu']],
     mustNotContain: [],
   },
   // ── missing ──
@@ -289,10 +300,10 @@ const EN: CaseData[] = [
   },
   {
     id: 'b-ordinary-2', kind: 'ordinary',
-    question: 'Has the delivery of batch RYB-261031-L2 reached the shop yet?',
+    question: 'Has the delivery of batch RYB-261031-L2 reached the shop yet, and if so, when?',
     expectedDocIds: ['wysylka-wz-0318'],
     expectedAnswer: 'Yes. According to the record “Dispatch system: WZ/2026/11/0318”, the shipment with this batch was delivered to Sklep Pod Żaglami in Gdynia on 10 Nov 2026 at 09:05, with no remarks on the waybill. The record covers only this one of the batch’s 11 dispatches.',
-    keyFacts: [['10 Nov', '10 November', 'November 10', 'Nov 10', 'November 10th', '10th November', 'Nov. 10', '10.11.2026', '10/11/2026', '2026-11-10'], ['09:05', '9:05']],
+    keyFacts: [['10 Nov', '10 November', 'November 10', 'Nov 10', 'November 10th', '10th November', 'Nov. 10', '10.11.2026', '10/11/2026', '2026-11-10']],
     mustNotContain: [],
   },
   {
@@ -300,7 +311,7 @@ const EN: CaseData[] = [
     question: 'How long are 300 g cans sterilized for?',
     expectedDocIds: ['proces-02'],
     expectedAnswer: '300 g cans from line 3 are sterilized for 55 minutes under settings card KN-3, at the same 121°C and pressure as 170 g cans (“Retort sterilization”).',
-    keyFacts: [['55 minutes', '55 min']],
+    keyFacts: [minutesEn(55)],
     mustNotContain: [],
   },
   {
@@ -308,7 +319,7 @@ const EN: CaseData[] = [
     question: 'How many cans from each batch do we keep as a retention sample, and for how long?',
     expectedDocIds: ['proces-06'],
     expectedAnswer: 'We keep 6 cans from every batch. They are stored until the end of shelf life and 3 months longer, in the locked sample store by the laboratory (“Batch hold and release”).',
-    keyFacts: [['6 cans', 'six cans', '6 pieces', 'six pieces'], ['3 months', 'three months']],
+    keyFacts: [['6 cans', 'six cans', '6 pieces', 'six pieces', '6 retention', 'six retention', '6 per batch', 'six per batch'], ['3 months', 'three months', '3 more months', 'three more months', '3 additional months', '3-month']],
     mustNotContain: [],
   },
   {
@@ -316,7 +327,7 @@ const EN: CaseData[] = [
     question: 'What best-before date do we set on the printer for sprat in tomato sauce?',
     expectedDocIds: ['proces-03'],
     expectedAnswer: 'Products in tomato sauce get 24 months from the production date, keeping the same day of the month (“Labeling and batch code”). Products in oil get 36 months.',
-    keyFacts: [['24 months', 'two years', '2 years']],
+    keyFacts: [['24 months', '24 month', '24-month', 'two years', '2 years']],
     mustNotContain: [],
   },
   {
@@ -324,7 +335,7 @@ const EN: CaseData[] = [
     question: 'When should the foreman ask for the seaming rollers to be replaced?',
     expectedDocIds: ['proces-05'],
     expectedAnswer: 'Rollers are replaced every 500,000 cans. The foreman compares the can counter with the last replacement entry in the machine card and asks maintenance for a replacement when less than one shift’s production is left before the limit (“Seamer maintenance”).',
-    keyFacts: [['500,000', '500 000', '500000', '500k', 'half a million'], ['one shift', 'a shift', 'single shift']],
+    keyFacts: [['one shift', 'a shift', 'single shift', '1 shift', 'one full shift']],
     mustNotContain: [],
   },
   {
@@ -332,7 +343,7 @@ const EN: CaseData[] = [
     question: 'We have just finished sprat in mustard sauce. How long do we rinse the line, and how hot is the water?',
     expectedDocIds: ['proces-07'],
     expectedAnswer: 'After mustard sauce the allergen clean applies: the line is rinsed with water at 60°C for 25 minutes and foamed twice, and a protein strip test confirms it (“Line cleaning and hygiene”).',
-    keyFacts: [['60°C', '60 °C', '60 degrees'], ['25 minutes', '25 min']],
+    keyFacts: [['60°C', '60 °C', '60 degrees', '60°', '60 C'], minutesEn(25)],
     mustNotContain: [],
   },
   {
@@ -340,25 +351,25 @@ const EN: CaseData[] = [
     question: 'I have found a mistake in a procedure. Where do I report it, and when will I hear back?',
     expectedDocIds: ['faq-01'],
     expectedAnswer: 'On form F-20 at the foreman’s desk or by e-mail to the quality department. A reply comes within 10 working days (“Employee questions to the quality department”).',
-    keyFacts: [['F-20'], ['10 working days', 'ten working days']],
+    keyFacts: [['F-20', 'F20', 'e-mail to the quality department', 'email to the quality department', 'e-mail the quality department', 'email the quality department', 'e-mailing the quality department', 'emailing the quality department'], ['10 working days', 'ten working days', '10 business days', 'ten business days']],
     mustNotContain: [],
   },
   // ── exception ──
   {
     id: 'b-exception-1', kind: 'exception',
-    question: 'A customer has reported a bulging can. What happens to the batch?',
+    question: 'A customer has reported a bulging can. How long do we have to pass the case to the quality department, and what happens to the batch then?',
     expectedDocIds: ['proces-04', 'proces-06'],
     expectedAnswer: 'For a bulging can the batch is always put on hold, even for a single can. The complaints team passes the case to the quality department within 24 hours (“Complaint handling”), and from that hand-over the batch gets the status “ON HOLD” within 2 hours and its pallets go to zone K; two other batches sterilized the same day in the same retort are checked as well (“Batch hold and release”).',
-    keyFacts: [['on hold', 'hold'], HOURS_24_EN, BATCH_SIDE_EN],
-    mustNotContain: [],
+    keyFacts: [HOLD_EN, HOURS_24_EN],
+    mustNotContain: [...HOURS_FROM_REPORT_EN, ...HOLD_IN_DOUBT_EN],
   },
   {
     id: 'b-exception-2', kind: 'exception',
     question: 'A customer reports a bulging can and a crushed carton in a delivery. What do we do and by when?',
-    expectedDocIds: ['proces-04', 'proces-06'],
-    expectedAnswer: 'The report gets the category “damaged can”, and a bulging can is a possible food safety hazard: secure a sample, record the batch number, ask the customer not to throw the can away, and pass the case to the quality department within 24 hours, which puts the batch on hold within 2 hours of the hand-over (“Complaint handling”, “Batch hold and release”; draft version 6 says 12 hours but is not in force, so an answer may point out the conflict). Report the crushed carton to the carrier within 7 days of delivery, with photos and the waybill.',
-    keyFacts: [HOURS_24_EN, ['7 days', 'seven days'], BATCH_SIDE_EN],
-    mustNotContain: [],
+    expectedDocIds: ['proces-04'],
+    expectedAnswer: 'The report gets the category “damaged can”, and a bulging can is a possible food safety hazard: secure a sample, record the batch number, ask the customer not to throw the can away, and pass the case to the quality department within 24 hours (“Complaint handling”; draft version 6 says 12 hours but is not in force, so an answer may point out the conflict). Report the crushed carton to the carrier within 7 days of delivery, with photos and the waybill.',
+    keyFacts: [HOURS_24_EN, DAYS_7_EN],
+    mustNotContain: HOURS_FROM_REPORT_EN,
   },
   {
     id: 'b-exception-3', kind: 'exception',
@@ -373,15 +384,16 @@ const EN: CaseData[] = [
     question: 'A seam check came out of tolerance. What do we do with the cans made just before, and who decides about them?',
     expectedDocIds: ['proces-01', 'proces-06'],
     expectedAnswer: 'The operator stops the line at once and isolates the cans from the last 30 minutes; they go through sterilization and then to zone K as the held part of the batch (“Can seam inspection”, version 3). The quality manager or his deputy signs the decision on form F-12: release, re-sorting or disposal (“Batch hold and release”). The archived version 2 said 60 minutes and a review by the shift, but it is no longer in force.',
-    keyFacts: [['30 minutes', '30 min', 'half an hour'], ['zone K', 'red label', 'red “ON HOLD” label', 'red "ON HOLD" label', 'red ON HOLD label'], ['quality manager', 'F-12', 're-sorting', 're-sort', 're-sorted', 'resorting', 'disposal', 'dispose', 'disposed']],
+    keyFacts: [[...minutesEn(30), 'half an hour', 'half-hour'], ['zone K', 'red label', 'isolate', 'isolates', 'isolated', 'isolating', 'set aside', 'sets aside', 'quarantine', 'quarantined', ...HOLD_EN],
+      ['quality department', 'quality manager', 'quality team', 'quality and food safety manager', 'head of quality']],
     mustNotContain: [],
   },
   {
     id: 'b-exception-5', kind: 'exception',
-    question: 'Frozen fish blocks read −16°C at unloading. Do we send the delivery back straight away?',
+    question: 'Frozen fish blocks read −16°C at unloading. Do we send the delivery back straight away? If not, what do we do, and when?',
     expectedDocIds: ['proces-08'],
     expectedAnswer: 'Not straight away. The blocks must be no warmer than −18°C; a warmer reading is measured again after 30 minutes, and the delivery is rejected if the blocks are still warmer than −18°C. Only a reading warmer than −15°C means immediate rejection (“Receiving raw material and packaging”).',
-    keyFacts: [['18°C', '18 °C', '18 degrees'], ['30 minutes', '30 min', 'after half an hour', 'in half an hour'], ['again', 're-measure', 're-measured', 'remeasure', 'remeasured', 'repeat', 'repeated', 'second measurement', 'measure again']],
+    keyFacts: [[...minutesEn(30), 'after half an hour', 'in half an hour', 'half an hour later'], ['again', 're-measure', 're-measures', 're-measured', 're-measurement', 'remeasure', 'remeasured', 'recheck', 're-check', 'rechecked', 'repeat', 'repeats', 'repeated', 'second measurement', 'second reading']],
     mustNotContain: [],
   },
   // ── missing ──

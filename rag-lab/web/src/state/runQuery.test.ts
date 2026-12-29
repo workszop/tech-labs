@@ -13,7 +13,7 @@ vi.mock('@/api/client', async (orig) => {
   }
 })
 
-import { ask, openRunSource, runQuery } from './actions'
+import { ask, openRunSource, previewMessages, runQuery } from './actions'
 import { getState, setState } from './store'
 import type { ChunkRecord } from '@/rag/db'
 
@@ -58,6 +58,15 @@ describe('runQuery', () => {
   it('records the offsets of each fragment so an older run still opens the same passage', async () => {
     const run = await runQuery('q', opts())
     expect(run.context.docs?.[0]).toMatchObject({ docId: 'a', start: 10, end: 40 })
+  })
+  it('gives the prompt the number of the fragment that the lists show', async () => {
+    const { api } = await import('@/api/client')
+    setState((s) => ({ index: { ...s.index, chunks: [{ ...chunk('a', [1, 0], 10, 40), id: 'a#14', chunkIndex: 14 }] } }))
+    vi.mocked(api.chat).mockClear()
+    const run = await runQuery('q', opts())
+    expect(vi.mocked(api.chat).mock.calls.at(-1)![0].context).toMatchObject([{ chunkId: '15', documentTitle: 'Doc a' }])
+    // The preview shown before the Worker's copy arrives says the same.
+    expect(previewMessages('q', run.context.included).at(-1)!.content).toContain('(fragment 15)')
   })
   it('puts a chat question into the chat, as before', async () => {
     const before = getState().chat.length

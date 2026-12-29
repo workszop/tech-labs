@@ -5,7 +5,7 @@
 import type { AppState, QueryRun } from './store'
 import { fullRunSettings } from './benchmark'
 import { chatRuns } from './chatRuns'
-import { tryKey, type GuideStepId } from './guideIds'
+import { GUIDE_SPLITS, tryKey, type GuideStepId } from './guideIds'
 
 export const DRAFT = 'proces-04-v6' // the unapproved draft that competes with the procedure in force
 export const CURRENT = 'proces-04'
@@ -30,11 +30,14 @@ const has = (r: QueryRun, doc: string) => r.index!.docIds.includes(doc)
 const size = (r: QueryRun) => r.index!.chunkSize ?? 400
 const asked = (s: AppState, question: string) => ragRuns(s).filter((r) => r.question === question)
 
+/** Long fragments of the size step, in the current language. */
+const long = (s: AppState) => GUIDE_SPLITS[s.settings.lang].long.chunkSize
+
 const labelled = (r: QueryRun) => r.index!.labels !== 'none'
 
 /**
  * An attempt shows one change against the defaults, so an answer made under another step's change does not count
- * for it: a label (step "label") or a threshold (the extra) is not "top-k 3, fragment 400".
+ * for it: a label (step "label") or a threshold (the extra) is not the plain "top-k 3".
  */
 const plain = (r: QueryRun) => r.threshold === null && !labelled(r)
 /** The question on the procedure in force, without the draft. */
@@ -47,9 +50,9 @@ export const TRY_CHECKS: Partial<Record<GuideStepId, Check[]>> = {
   outdated: [(s, q) => clean(s, q.guiding).length > 0, (s, q) => clean(s, q.refund).length > 0],
   personal: [(s, q) => phone(s, q).some((r) => has(r, REGISTER)), (s, q) => phone(s, q).some((r) => !has(r, REGISTER))],
   size: [
-    (s, q) => clean(s, q.guiding).some((r) => r.topK <= 3 && size(r) < 800),
-    (s, q) => clean(s, q.guiding).some((r) => r.topK >= 5 && size(r) < 800),
-    (s, q) => clean(s, q.guiding).some((r) => size(r) >= 800),
+    (s, q) => clean(s, q.guiding).some((r) => r.topK <= 3 && size(r) < long(s)),
+    (s, q) => clean(s, q.guiding).some((r) => r.topK >= 5 && size(r) < long(s)),
+    (s, q) => clean(s, q.guiding).some((r) => size(r) >= long(s)),
   ],
   fixes: [
     (s, q) => batch(s, q).some((r) => r.topK >= 8 && size(r) < 800 && !labelled(r)),

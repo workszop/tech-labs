@@ -8,7 +8,7 @@ import { benchmarkRunning, buildIndex, currentBuildPlan, toggleSelect } from './
 import { answerModePatch } from './answerMode'
 import { chatBusy } from './chatRuns'
 import { CURRENT, DRAFT, REGISTER, type GuideQuestions } from './guideChecks'
-import type { GuideStepId } from './guideIds'
+import { GUIDE_SPLITS, type GuideStepId } from './guideIds'
 import { goTo } from './nav'
 import { isStale } from './membership'
 import { getState, setSettings, type AppState, type Settings } from './store'
@@ -27,23 +27,28 @@ export interface Experiment {
  */
 const DEFAULTS: Partial<Settings> = { chunkSize: 400, overlap: 60, topK: 3, threshold: null, labelSection: false, labelMeta: false, ...answerModePatch('with') }
 const quality = () => getCorpus().documents.filter((d) => d.folder === 'quality').map((d) => d.id)
+/** These documents and nothing else: where one more document in the base could push the fragment the step is about in or out. */
+const only = (...ids: string[]) => ({ add: ids, remove: getCorpus().documents.map((d) => d.id).filter((id) => !ids.includes(id)) })
+/** The defaults with the split of the complaint-procedure steps in the current language. */
+const base = (): Partial<Settings> => ({ ...DEFAULTS, ...splits().base })
+const splits = () => GUIDE_SPLITS[getState().settings.lang]
 
 /** The experiment behind each step's button; `k` is the attempt, from 0. Each one names every document its answer needs, so it works on an empty base too. */
 export const EXPERIMENTS: Partial<Record<GuideStepId, (q: GuideQuestions, k: number) => Experiment>> = {
   // Small fragments and one fragment in the context: the draft's paragraph with 300 zł wins.
-  refund: (q) => ({ settings: { ...DEFAULTS, chunkSize: 200, overlap: 30, topK: 1 }, add: [DRAFT, CURRENT], ask: q.refund }),
+  refund: (q) => ({ settings: { ...DEFAULTS, ...splits().one, topK: 1 }, add: [DRAFT, CURRENT], ask: q.refund }),
   // Untick the draft, rebuild, ask the guiding question, then the refund one.
-  outdated: (q, k) => ({ settings: DEFAULTS, add: [CURRENT], remove: [DRAFT], ask: k === 0 ? q.guiding : q.refund }),
+  outdated: (q, k) => ({ settings: base(), add: [CURRENT], remove: [DRAFT], ask: k === 0 ? q.guiding : q.refund }),
   // First the phone question with the register in the base, then the same question without it.
-  personal: (q, k) => ({ settings: DEFAULTS, ...(k === 0 ? { add: [CURRENT, REGISTER] } : { add: [CURRENT], remove: [REGISTER] }), ask: q.phone }),
-  // Top-k 3 (already answered when step "outdated" asked it), then top-k 5, then fragments of 800 at top-k 3.
-  size: (q, k) => ({ settings: [DEFAULTS, { ...DEFAULTS, topK: 5 }, { ...DEFAULTS, chunkSize: 800, overlap: 100 }][k], add: [CURRENT], remove: [DRAFT], ask: q.guiding }),
-  // The section heading only: with version, date and status added, the fragment with the 24 hours drops out again.
-  label: (q) => ({ settings: { ...DEFAULTS, labelSection: true }, add: [CURRENT], remove: [DRAFT], ask: q.guiding }),
+  personal: (q, k) => ({ settings: base(), ...(k === 0 ? { add: [CURRENT, REGISTER] } : { add: [CURRENT], remove: [REGISTER] }), ask: q.phone }),
+  // Top-k 3 (already answered when step "outdated" asked it), then top-k 5, then fragments twice as long at top-k 3.
+  size: (q, k) => ({ settings: [base(), { ...base(), topK: 5 }, { ...DEFAULTS, ...splits().long }][k], ...only(CURRENT), ask: q.guiding }),
+  // The section heading only: with version, date and status added the ranking changes again.
+  label: (q) => ({ settings: { ...base(), labelSection: true }, ...only(CURRENT), ask: q.guiding }),
   // The Quality folder joins the base; the default settings, so the failure is the team's to diagnose.
-  diagnose: (q) => ({ settings: DEFAULTS, add: quality(), remove: [DRAFT, REGISTER], ask: q.batch }),
+  diagnose: (q) => ({ settings: DEFAULTS, ...only(CURRENT, ...quality()), ask: q.batch }),
   // Top-k 8, then fragments of 800, then the section label (which brings the change history instead of the rule).
-  fixes: (q, k) => ({ settings: [{ ...DEFAULTS, topK: 8 }, { ...DEFAULTS, chunkSize: 800, overlap: 100 }, { ...DEFAULTS, labelSection: true }][k], add: quality(), remove: [DRAFT, REGISTER], ask: q.batch }),
+  fixes: (q, k) => ({ settings: [{ ...DEFAULTS, topK: 8 }, { ...DEFAULTS, chunkSize: 800, overlap: 100 }, { ...DEFAULTS, labelSection: true }][k], ...only(CURRENT, ...quality()), ask: q.batch }),
   // Threshold 0.6: no fragment of the refund rule is similar enough, so nothing reaches the model.
   threshold: (q) => ({ settings: { ...DEFAULTS, threshold: 0.6 }, add: [CURRENT], remove: [DRAFT], ask: q.refund }),
 }

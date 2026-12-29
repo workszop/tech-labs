@@ -874,7 +874,7 @@ export async function runQuery(question: string, opts: QueryOptions): Promise<Qu
       search: { status: 'completed', ms: performance.now() - t1, compared: chunks.length, ranked: ranked.map((x) => ({ chunkId: x.item.id, score: x.score, rank: x.rank })) },
       context: { status: 'completed', included: top.map((t) => t.item.id), belowThreshold, docs: top.map((t) => ({ docId: t.item.docId, docTitle: t.item.docTitle, chunkIndex: t.item.chunkIndex, start: t.item.start, end: t.item.end })) },
     }))
-    context = top.map((t) => ({ chunkId: t.item.id, documentTitle: t.item.docTitle, folder: folderName(t.item.folder), text: t.item.text }))
+    context = top.map((t) => ({ chunkId: promptChunkNo(t.item), documentTitle: t.item.docTitle, folder: folderName(t.item.folder), text: t.item.text }))
   }
 
   // Stage 5 – generation (and optional no-RAG baseline in parallel)
@@ -885,6 +885,9 @@ export async function runQuery(question: string, opts: QueryOptions): Promise<Qu
   void refreshUsage()
   return getState().runs[run.id] ?? run
 }
+
+/** The number the prompt gives a fragment: the one the lists show (from 1), not the internal id. */
+const promptChunkNo = (c: { chunkIndex: number }) => String(c.chunkIndex + 1)
 
 async function generate(
   runId: string,
@@ -938,7 +941,7 @@ export function previewMessages(question: string, contextIds: string[]) {
   const ctx = contextIds
     .map((id) => chunks.find((c) => c.id === id))
     .filter(Boolean)
-    .map((c) => ({ chunkId: c!.id, documentTitle: c!.docTitle, folder: folderName(c!.folder), text: c!.text }))
+    .map((c) => ({ chunkId: promptChunkNo(c!), documentTitle: c!.docTitle, folder: folderName(c!.folder), text: c!.text }))
   return buildChatMessages({ question, context: ctx, mode: 'rag', lang: getLang() })
 }
 

@@ -75,6 +75,12 @@ describe('guide checks', () => {
     expect(CHECKS.diagnose(state(run('B?', noDraft)), Q)).toBe(false)
   })
 
+  it('size: in English fragments of 200 are the long ones', () => {
+    const en = (...runs: QueryRun[]) => ({ ...state(...runs), settings: { ...getState().settings, lang: 'en' as const } })
+    const three = [run('G?', noDraft, { chunkSize: 100 }), run('G?', noDraft, { chunkSize: 100, topK: 5 }), run('G?', noDraft, { chunkSize: 200 })]
+    three.forEach((r, k) => expect(triesDone(en(r), Q, 'size')).toEqual([0, 1, 2].map((i) => i === k)))
+    expect(CHECKS.size(en(...three), Q)).toBe(true)
+  })
   it('fixes: the batch question at top-k 8, at fragments of 800 and with a label', () => {
     const three = [run('B?', batchBase, { topK: 8 }), run('B?', batchBase, { chunkSize: 800 }), run('B?', batchBase, { labels: 'section' })]
     expect(CHECKS.fixes(state(...three), Q)).toBe(true)

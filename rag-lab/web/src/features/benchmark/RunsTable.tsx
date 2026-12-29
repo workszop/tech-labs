@@ -12,12 +12,14 @@ import { runSummary } from './verdict'
 
 const TH = 'whitespace-nowrap px-2.5 py-2 text-left font-mono text-[10.5px] font-medium uppercase tracking-[0.08em] text-muted-foreground'
 const TD = 'whitespace-nowrap px-2.5 py-2 tabular-nums'
+const COLS = ['time', 'docs', 'chunkSize', 'overlap', 'labels', 'topK', 'threshold', 'temperature', 'maxTokens', 'score', 'status'] as const
 
 /** One row per run, newest first, with its settings and score. A row shows that run in the case table. */
 export function RunsTable({ selectedId, onSelect }: { selectedId: string | null; onSelect: (id: string) => void }) {
   const allRuns = useStore((st) => st.bench.runs)
   const lang = useStore((st) => st.settings.lang)
   const customCases = useStore((st) => st.bench.customCases)
+  const tech = useStore((st) => st.settings.view === 'tech')
   const dict = useT().lab
   const tx = dict.benchmark
   // Newest first, each with its score; recomputed only when the runs (or the cases behind their kinds) change.
@@ -25,6 +27,10 @@ export function RunsTable({ selectedId, onSelect }: { selectedId: string | null;
     () => [...allRuns].reverse().map((r) => ({ r, sum: runSummary(r.results, kindLookup(r, getState()), r.caseIds.length, r.totalActive) })),
     [allRuns, lang, customCases],
   )
+  // Students see the generation settings only when they tell two runs apart: eleven columns do not fit beside the guide.
+  const sameGeneration = allRuns.every((r) => r.temperature === allRuns[0].temperature && r.maxTokens === allRuns[0].maxTokens)
+  const generation = tech || !sameGeneration
+  const cols = COLS.filter((k) => generation || (k !== 'temperature' && k !== 'maxTokens'))
   return (
     <SectionCard
       icon={<History />}
@@ -45,7 +51,7 @@ export function RunsTable({ selectedId, onSelect }: { selectedId: string | null;
           <table className="w-full text-[12.5px]">
             <thead className="border-b border-hairline">
               <tr>
-                {(['time', 'docs', 'chunkSize', 'overlap', 'labels', 'topK', 'threshold', 'temperature', 'maxTokens', 'score', 'status'] as const).map((k) => (
+                {cols.map((k) => (
                   <th key={k} scope="col" className={TH}>{tx.runCols[k]}</th>
                 ))}
               </tr>
@@ -86,8 +92,8 @@ export function RunsTable({ selectedId, onSelect }: { selectedId: string | null;
                     <td className={TD}>{dict.chat.labelNames[r.index.labels] ?? r.index.labels}</td>
                     <td className={TD}>{r.topK}</td>
                     <td className={TD}>{r.threshold === null ? dict.vectors.thresholdOff : r.threshold.toFixed(2)}</td>
-                    <td className={TD}>{r.temperature ?? '–'}</td>
-                    <td className={TD}>{r.maxTokens ?? '–'}</td>
+                    {generation && <td className={TD}>{r.temperature ?? '–'}</td>}
+                    {generation && <td className={TD}>{r.maxTokens ?? '–'}</td>}
                     <td className={cn(TD, 'font-semibold')}>
                       {tx.score(sum.passed, sum.done, sum.totalActive)} {!sum.full && r.status !== 'running' && <Badge variant="warn" data-testid="bench-partial">{tx.partialTag}</Badge>}
                     </td>

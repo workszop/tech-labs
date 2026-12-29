@@ -459,8 +459,13 @@ await step('R: Reset (header) erases the work and starts the exercise again; a r
   await page.waitForFunction(() => !document.querySelector('[data-testid=bench-progress]'), null, { timeout: 200000 })
   await page.getByTestId('mark-benchmark').waitFor()
   await page.getByTestId('mark-vectors').waitFor()
-  // The run's row records the temperature and answer length it asked with (the defaults, untouched here).
-  const cells = await page.getByTestId('bench-runs').locator('tbody tr').first().locator('td').allInnerTexts()
+  // The run's row records the temperature and answer length it asked with (the defaults, untouched here). Students
+  // see these two columns only when they tell runs apart; the table then fits without scrolling sideways.
+  const row = page.getByTestId('bench-runs').locator('tbody tr').first().locator('td')
+  assert(!(await row.allInnerTexts()).includes('500'), 'Students: no generation columns while all runs share them')
+  await face('tech')
+  const cells = await row.allInnerTexts()
+  await face('students')
   assert(cells.includes('0.2') && cells.includes('500'), `the run row should show temperature 0.2 and answer length 500: ${cells.join(' | ')}`)
   // The draft reached the model in at least one case: that row carries the warning badge, naming the flag.
   const badges = page.locator('[data-testid=bench-cases] [data-testid=bench-row-warning]')
@@ -608,9 +613,22 @@ await step('N: step 4 from an empty base with "Without documents" chosen: both t
   await nav('case')
   for (const n of [1, 2]) {
     await page.waitForFunction((k) => new RegExp(`Try ${k} of 2`).test(document.querySelector('[data-testid=step-action]:not([disabled])')?.innerText ?? ''), n, { timeout: 60000 })
-    await page.getByTestId('step-action').click()
+    // The first try from the card; the second from the one-line strip, which now offers it instead of the way out.
+    if (n === 1) assert((await page.getByTestId('strip-try').count()) === 0, 'the strip offers no try before the first one is made')
+    if (n === 1) await page.getByTestId('step-action').click()
+    else {
+      assert(/Try 2 of 2: the same question without the register/.test(await page.getByTestId('strip-try').innerText()), 'the strip names the next try')
+      await page.getByTestId('strip-try').click()
+    }
   }
   await page.waitForFunction(() => document.querySelector('[data-testid=step-strip]').dataset.done === 'true', null, { timeout: 60000 })
+  // The finished answer is read from its beginning: its question is at the top of the chat (or the chat is at its end).
+  await page.waitForFunction(() => {
+    const box = document.querySelector('[data-testid=chat-scroll]')
+    const q = [...box.querySelectorAll('[data-testid=user-message]')].at(-1)
+    const top = q.getBoundingClientRect().top - box.getBoundingClientRect().top
+    return Math.abs(top - 12) < 3 || (top > 0 && top < box.clientHeight && box.scrollTop + box.clientHeight >= box.scrollHeight - 2)
+  }, null, { timeout: 5000 })
   await nav('generator')
   assert((await page.getByTestId('answer-mode').getAttribute('data-mode')) === 'with', 'the guide turned the documents on')
 })

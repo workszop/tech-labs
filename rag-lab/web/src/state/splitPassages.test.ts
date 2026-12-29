@@ -6,6 +6,7 @@ import { pl } from '@/i18n/pl'
 import { chunkText } from '@/rag/chunker'
 import { getTokenCounter } from '@/rag/tokenizer'
 import { CURRENT } from './guideChecks'
+import { GUIDE_SPLITS } from './guideIds'
 import { locatePassages, sentenceWith, SPLIT_PHRASES, splitPassages } from './splitPassages'
 
 const full = (lang: 'pl' | 'en') => docText(getCorpus(lang).docById[CURRENT])
@@ -27,6 +28,10 @@ describe('the two passages of step "split"', () => {
     expect(at('pl', 800, 100)).toEqual({ same: true, rule: 5, paragraph: 5 })
     expect(at('en', 400, 60)).toEqual({ same: true, rule: 6, paragraph: 6 })
   }, 30000)
+  it('are cut apart at the split the English steps set (fragments 16 and 17)', async () => {
+    const { chunkSize, overlap } = GUIDE_SPLITS.en.base
+    expect(locatePassages(chunkText(full('en'), { chunkSize, overlap }, await getTokenCounter()), splitPassages(full('en'), 'en')!)).toEqual({ same: false, rule: 16, paragraph: 17 })
+  })
   it('names the fragment where a passage starts when none holds it whole', () => {
     const chunks = [{ start: 0, end: 10 }, { start: 10, end: 20 }, { start: 20, end: 30 }]
     expect(locatePassages(chunks, { rule: { start: 8, end: 12 }, paragraph: { start: 21, end: 25 } })).toEqual({ same: false, rule: 1, paragraph: 3 })

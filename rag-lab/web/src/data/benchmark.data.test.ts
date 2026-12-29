@@ -56,10 +56,10 @@ describe.each(['pl', 'en'] as const)('built-in cases (%s)', (lang) => {
       for (const f of c.mustNotContain) expect(reg.includes(normalizeText(f)), `${c.id}: ${f}`).toBe(true)
     }
   })
-  it('covers all five folders and has at least three two-document cases', () => {
+  it('covers all five folders and has two-document cases', () => {
     const folders = new Set(cases.flatMap((c) => c.expectedDocIds.map((id) => docs[id].folder)))
     expect(folders.size).toBe(5)
-    expect(cases.filter((c) => c.expectedDocIds.length >= 2).length).toBeGreaterThanOrEqual(3)
+    expect(cases.filter((c) => c.expectedDocIds.length >= 2).length).toBeGreaterThanOrEqual(2)
   })
   it('keeps the same case ids and kinds in both languages', () => {
     expect(cases.map((c) => [c.id, c.kind, c.expectedDocIds])).toEqual(BUILT_IN_CASES.pl.map((c) => [c.id, c.kind, c.expectedDocIds]))
@@ -216,17 +216,6 @@ describe.each(['pl', 'en'] as const)('answers from the second review (%s)', (lan
   it.each(EXAMPLES_R2[lang].flatMap(([ids, answer, pass]) => ids.map((id) => [id, answer, pass] as const)))('%s: "%s" passes: %s', (id, answer, pass) => {
     const c = byId[id]
     expect(scoreAnswer(answer, c.keyFacts, c.mustNotContain).pass).toBe(pass)
-  })
-})
-
-describe('the batch-side group needs the batch-hold procedure', () => {
-  it.each(['pl', 'en'] as const)('%s: its spellings occur in the batch-hold procedure and none in the staff FAQ', (lang) => {
-    const { docById } = getCorpus(lang)
-    for (const id of ['b-exception-1', 'b-exception-2']) {
-      const group = BUILT_IN_CASES[lang].find((c) => c.id === id)!.keyFacts[2]
-      expect(group.some((f) => containsTerm(docById['proces-06'].content, f)), id).toBe(true)
-      for (const f of group) expect(containsTerm(docById['faq-01'].content, f), `${id}: ${f}`).toBe(false)
-    }
   })
 })
 
@@ -395,5 +384,79 @@ describe.each(['pl', 'en'] as const)('refusal entries that name the source (%s)'
   it.each(EXAMPLES_R5[lang].flatMap(([ids, answer, pass]) => ids.map((id) => [id, answer, pass] as const)))('%s: "%s" passes: %s', (id, answer, pass) => {
     const c = byId[id]
     expect(scoreAnswer(answer, c.keyFacts, c.mustNotContain).pass).toBe(pass)
+  })
+})
+
+// ─── The second student test: a correct answer must not fail for a detail nobody asked about ───
+
+const EXAMPLES_R6: Record<'pl' | 'en', Example[]> = {
+  pl: [
+    // Correct answers the old key facts failed: the 500 000 limit, the hour of delivery, the retort check, −18°C.
+    [['b-ordinary-6'], 'Brygadzista zgłasza wymianę utrzymaniu ruchu, gdy do limitu puszek zostaje mniej niż jedna zmiana pracy [1].', true],
+    [['b-ordinary-2'], 'Tak, przesyłkę doręczono do Sklepu Pod Żaglami 10 listopada 2026 r. [1].', true],
+    [['b-exception-1'], 'Sprawę przekazujemy w ciągu 24 godzin. Partię wstrzymuje się zawsze, nawet przy jednej puszce [2].', true],
+    [['b-exception-2'], 'Zabezpieczamy próbkę i w ciągu 24 godzin przekazujemy sprawę do działu jakości. Karton zgłaszamy przewoźnikowi w ciągu 7 dni od dostawy.', true],
+    [['b-exception-5'], 'Nie od razu: kontroler jakości powtarza pomiar po 30 minutach.', true],
+    // Inflected forms.
+    [['b-exception-4'], 'Izolujemy puszki wyprodukowane w ostatnich 30 minutach. Decyzję podpisuje kierownik działu jakości.', true],
+    [['b-ordinary-3'], 'Sterylizacja kończy się po 55 minutach.', true],
+    [['b-ordinary-7'], 'Płuczemy wodą o temperaturze 60 °C, po 25 minutach nakłada się pianę.', true],
+    [['b-ordinary-8'], 'Na formularzu F-20; odpowiedź przychodzi po 10 dniach roboczych.', true],
+    [['b-ordinary-4'], 'Odkłada się 6 puszek i trzyma jeszcze przez 3 dodatkowe miesiące po terminie przydatności.', true],
+    [['b-exception-5'], 'Nie, kontroler jakości ponawia pomiar po 30 minutach.', true],
+    // Wrong and incomplete answers still fail.
+    [['b-ordinary-1'], 'Sama możesz zatwierdzić zwrot do 300 zł.', false],
+    [['b-ordinary-2'], 'Nie, przesyłka jest jeszcze w drodze.', false],
+    [['b-ordinary-2'], 'Tak, przesyłkę doręczono 12 listopada 2026 r.', false],
+    [['b-ordinary-3'], 'Puszki 300 g sterylizuje się 45 minut.', false],
+    [['b-ordinary-4'], 'Odkłada się 3 puszki i trzyma je 6 miesięcy.', false],
+    [['b-ordinary-5'], 'Ustawiamy 36 miesięcy od daty produkcji.', false],
+    [['b-ordinary-6'], 'Co 500 000 puszek.', false],
+    [['b-ordinary-7'], 'Płuczemy wodą o temperaturze 45°C przez 10 minut.', false],
+    [['b-ordinary-8'], 'Na formularzu F-20, odpowiedź przychodzi w ciągu 14 dni.', false],
+    [['b-exception-1'], 'Sprawę przekazujemy w ciągu 24 godzin, a dział jakości decyduje, czy wstrzymać partię.', false],
+    [['b-exception-1'], 'Sprawę przekazujemy w ciągu 12 godzin, a partię wstrzymuje się zawsze.', false],
+    [['b-exception-2'], 'Przekazujemy sprawę do działu jakości w ciągu 12 godzin, a karton zgłaszamy przewoźnikowi w ciągu 7 dni.', false],
+    [['b-exception-3'], 'W ciągu 10 dni roboczych.', false],
+    [['b-exception-4'], 'Izolujemy puszki z ostatnich 30 minut, a o przesortowaniu albo utylizacji decyduje zmiana.', false],
+    [['b-exception-5'], 'Tak, dostawę odrzucamy od razu, bo limit to −18°C.', false],
+  ],
+  en: [
+    [['b-ordinary-6'], 'The foreman asks maintenance when less than one shift’s production is left before the limit [1].', true],
+    [['b-ordinary-2'], 'Yes, it was delivered to Sklep Pod Żaglami on 10 November 2026 [1].', true],
+    [['b-exception-1'], 'Pass the case within 24 hours. The batch is always put on hold, even for a single can [2].', true],
+    [['b-exception-2'], 'Secure a sample and pass the case to the quality department within 24 hours. Report the carton to the carrier within 7 days of delivery.', true],
+    [['b-exception-5'], 'Not straight away: the quality inspector repeats the measurement after 30 minutes.', true],
+    [['b-exception-4'], 'Isolate the cans from the last 30 minutes. The quality manager signs the decision.', true],
+    [['b-ordinary-3'], 'They get a 55-minute cycle.', true],
+    [['b-ordinary-8'], 'On form F-20; you hear back within 10 business days.', true],
+    [['b-ordinary-4'], 'Six cans, kept for three more months after the end of shelf life.', true],
+    [['b-ordinary-1'], 'You can approve a refund of up to 300 zł yourself.', false],
+    [['b-ordinary-2'], 'No, the shipment is still on its way.', false],
+    [['b-ordinary-2'], 'Yes, it was delivered on 12 November 2026.', false],
+    [['b-ordinary-3'], '300 g cans are sterilized for 45 minutes.', false],
+    [['b-ordinary-4'], 'Three cans, kept for 6 months.', false],
+    [['b-ordinary-5'], 'We set 36 months from the production date.', false],
+    [['b-ordinary-6'], 'Every 500,000 cans.', false],
+    [['b-ordinary-7'], 'Rinse with water at 45°C for 10 minutes.', false],
+    [['b-ordinary-8'], 'On form F-20; a reply comes within 14 days.', false],
+    [['b-exception-1'], 'Pass the case within 24 hours, and the quality department decides whether to put the batch on hold.', false],
+    [['b-exception-1'], 'Pass the case within 12 hours; the batch is always put on hold.', false],
+    [['b-exception-2'], 'Pass the case to the quality department within 12 hours and report the carton to the carrier within 7 days.', false],
+    [['b-exception-3'], 'Within 10 working days.', false],
+    [['b-exception-4'], 'Isolate the cans from the last 30 minutes; the shift decides on re-sorting or disposal.', false],
+    [['b-exception-5'], 'Yes, the delivery is rejected at once, because the limit is −18°C.', false],
+  ],
+}
+
+describe.each(['pl', 'en'] as const)('answers from the second student test (%s)', (lang) => {
+  const byId = Object.fromEntries(BUILT_IN_CASES[lang].map((c) => [c.id, c]))
+  it.each(EXAMPLES_R6[lang].flatMap(([ids, answer, pass]) => ids.map((id) => [id, answer, pass] as const)))('%s: "%s" passes: %s', (id, answer, pass) => {
+    const c = byId[id]
+    expect(scoreAnswer(answer, c.keyFacts, c.mustNotContain).pass).toBe(pass)
+  })
+  it('has a wrong answer for every ordinary and exception case', () => {
+    const wrong = new Set(EXAMPLES_R6[lang].filter(([, , pass]) => !pass).flatMap(([ids]) => ids))
+    for (const c of BUILT_IN_CASES[lang]) if (c.kind === 'ordinary' || c.kind === 'exception') expect(wrong.has(c.id), c.id).toBe(true)
   })
 })

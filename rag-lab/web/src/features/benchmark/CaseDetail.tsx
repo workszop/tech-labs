@@ -51,8 +51,12 @@ export function CaseDetail({ c, info, result, tech }: { c?: BenchmarkCase; info?
             <ul className="flex flex-wrap gap-1.5" data-testid="bench-facts">
               {result.answer.facts.map((f, i) => (
                 <li key={i} data-found={f.found}>
-                  <Badge variant={f.found ? 'ok' : 'danger'}>
-                    {f.found ? <Check strokeWidth={3} /> : <X strokeWidth={3} />} {f.group.join(' | ')} · {f.found ? tx.found : tx.notFound}
+                  {/* A fact can have a dozen spellings: Students read the first one and how many more count, Tech all of them, wrapped. */}
+                  <Badge variant={f.found ? 'ok' : 'danger'} className="h-auto whitespace-normal rounded-xl text-left" title={f.group.join(' | ')}>
+                    {f.found ? <Check strokeWidth={3} /> : <X strokeWidth={3} />}
+                    <span>
+                      {tech ? f.group.join(' | ') : f.group[0]} {!tech && f.group.length > 1 && <span className="font-normal opacity-80">({tx.otherSpellings(f.group.length - 1)})</span>} · {f.found ? tx.found : tx.notFound}
+                    </span>
                   </Badge>
                 </li>
               ))}
