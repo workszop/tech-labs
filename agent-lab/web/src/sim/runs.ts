@@ -21,6 +21,8 @@ export interface StoredConversation {
   items: ChatItem[]
   /** Model transcript of the conversation (user, assistant and tool messages). */
   history: AgentMessage[]
+  /** Chat model that answered in it; missing in conversations saved before 2026-12-29. */
+  model?: string | null
 }
 
 /** The language is not here: it is needed before IndexedDB opens, so it lives in localStorage (`state/store.ts`). */

@@ -467,6 +467,20 @@ describe('POST /api/agent with a reasoning model', () => {
     expect(sent).toHaveLength(1)
   })
 
+  it('drops the oldest reasoning blocks instead of refusing a request that is too long', async () => {
+    const { token } = await newSession()
+    const { sent, f } = upstream([finalReply('Done.')])
+    const turn = (id: string): AgentMessage[] => [
+      { role: 'assistant', content: '', toolCalls: [{ id, name: 'get_customer_orders', arguments: {} }], reasoningDetails: [{ type: 'reasoning.encrypted', data: id.repeat(15_000) }] },
+      { role: 'tool', toolCallId: id, name: 'get_customer_orders', content: '{}' },
+    ]
+    const messages: AgentMessage[] = [{ role: 'user', content: 'x' }, ...['a', 'b', 'c', 'd', 'e', 'f'].flatMap(turn)]
+    expect((await post(token, request({ messages }), REASONING_ENV, f)).status).toBe(200)
+    const kept = sent[0]!.messages.filter((m: { role: string }) => m.role === 'assistant').map((m: object) => 'reasoning_details' in m)
+    expect(kept[0]).toBe(false)
+    expect(kept.at(-1)).toBe(true)
+  })
+
   it('an answer cut off by the output limit is billed and reported as cut off, also when reasoning used it all', async () => {
     const { token, code } = await newSession()
     const { f } = upstream([{ choices: [{ message: { content: null }, finish_reason: 'length' }], usage: { prompt_tokens: 900, completion_tokens: 4000 } }])

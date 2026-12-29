@@ -11,7 +11,6 @@ import { noticeKeyFor, type RunRecord } from '@/agent/types'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { cn, formatMs, formatNumber } from '@/lib/utils'
-import { useProvider } from '@/state/store'
 import { useT } from '@/i18n'
 import { openRecord, openRecordById } from '@/features/systems/recordNav'
 import { Alert } from '../common'
@@ -40,7 +39,7 @@ function since(trace: TraceView, at: number): string {
 
 // ---------------------------------------------------------------- tool call
 
-function ToolCallDetails({ call, trace }: { call: CallView; trace: TraceView }) {
+function ToolCallDetails({ call, trace, demo }: { call: CallView; trace: TraceView; demo: boolean }) {
   const tx = useT().flow
   const t = tx.inspector
   const r = call.result
@@ -121,7 +120,7 @@ function ToolCallDetails({ call, trace }: { call: CallView; trace: TraceView }) 
         <JsonBlock text={argsText} label="JSON" testId="tool-args" />
       </Section>
 
-      {hits && <KnowledgeChunks hits={hits} />}
+      {hits && <KnowledgeChunks hits={hits} demo={demo} />}
 
       {sent && (
         <Section title={t.result} hint={t.resultHint}>
@@ -139,10 +138,9 @@ function ToolCallDetails({ call, trace }: { call: CallView; trace: TraceView }) 
   )
 }
 
-function KnowledgeChunks({ hits }: { hits: KnowledgeHit[] }) {
+function KnowledgeChunks({ hits, demo }: { hits: KnowledgeHit[]; demo: boolean }) {
   const tx = useT()
   const t = tx.flow.inspector
-  const demo = useProvider() === 'mock'
   return (
     <Section title={t.chunks(hits.length)} hint={t.chunksHint} tip="score">
       {demo && <p className="mb-2 text-[12px] font-semibold leading-snug" data-testid="demo-search-note">{t.demoSearch}</p>}
@@ -278,7 +276,7 @@ function FinalDetails({ item }: { item: Extract<TimelineItem, { kind: 'final' }>
 }
 
 /** Inspector body of a timeline item (shown under its row). */
-export function ItemDetails({ item, trace }: { item: TimelineItem; trace: TraceView }) {
+export function ItemDetails({ item, trace, demo }: { item: TimelineItem; trace: TraceView; demo: boolean }) {
   switch (item.kind) {
     case 'customer':
       return <CustomerDetails item={item} />
@@ -286,7 +284,7 @@ export function ItemDetails({ item, trace }: { item: TimelineItem; trace: TraceV
       return <ModelTurnDetails turn={item.turn} trace={trace} />
     case 'tool':
     case 'confirm':
-      return <ToolCallDetails call={item.call} trace={trace} />
+      return <ToolCallDetails call={item.call} trace={trace} demo={demo} />
     case 'final':
       return <FinalDetails item={item} />
   }

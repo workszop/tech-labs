@@ -61,7 +61,7 @@ export function persistenceIdle(): Promise<void> {
 
 function persistConversation() {
   const s = getState()
-  const snapshot = { conversationId: s.conversationId, customerId: s.activeCustomerId, lang: s.settings.lang, items: s.conversation, history: s.history }
+  const snapshot = { conversationId: s.conversationId, customerId: s.activeCustomerId, lang: s.settings.lang, items: s.conversation, history: s.history, model: s.conversationModel }
   persist(() => saveConversation(snapshot))
 }
 
@@ -103,6 +103,7 @@ async function restoreState(): Promise<void> {
       conversationId: same ? same.conversationId : newConversationId(),
       conversation: same ? restoreConversationItems(same.items, interrupted, Date.now()) : [],
       history: same ? same.history : [],
+      conversationModel: same?.model ?? null,
     })
   } catch {
     // IndexedDB unavailable or partly unreadable: the simulated systems cannot run.
@@ -165,9 +166,15 @@ export async function activate(code: string): Promise<SessionInfo> {
   return session
 }
 
-/** A valid session starts (or retries, after a failure) the knowledge base index. */
+/**
+ * A valid session starts (or retries, after a failure) the knowledge base index. A conversation
+ * of another model is not continued: this one would take the other's answers for its own.
+ */
 export function activateSession(session: SessionInfo): Promise<void> {
-  setState({ auth: { status: 'active', session, notice: null }, usage: session.usage })
+  const { conversation, conversationModel } = getState()
+  const model = session.capabilities.chatModel
+  setState({ auth: { status: 'active', session, notice: null }, usage: session.usage, conversationModel: model })
+  if (conversation.length && conversationModel !== model) startNewConversation()
   return ensureKbIndex()
 }
 

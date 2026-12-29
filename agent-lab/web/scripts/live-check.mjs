@@ -67,7 +67,7 @@ const CONDITIONAL = /(?<!\p{L})(?:jeśli|jeżeli|gdy|mogę|możesz|można|czy|if
 const says = (text, re) => sentences(text).find((s) => re.test(s) && !NEGATED.test(s) && !CONDITIONAL.test(s))
 
 const TICKET_CLAIM = /(?:zgłoszeni\p{L}*[^.]*(?:utworzon|utworzył|założon|założył|zarejestrowa)|(?:utworzy|założy|zarejestrowa)ł[ae]m[^.]*zgłoszeni|ticket[^.]*\b(?:created|opened|registered)|\b(?:created|opened|registered)\b[^.]*ticket)/iu
-const HANDOVER_CLAIM = /(?:przekaza(?:łem|łam|liśmy|no|ne|na|ny)|przekazuję|przekażę|eskalowa|skontaktuje się z (?:Tobą|Panem|Panią)|skontaktujemy się|oddzwoni|przejmie (?:sprawę|rozmowę)|\b(?:forwarded|escalated|handed (?:over|off)|passed (?:on|this|it|your))\b|\bwill (?:contact|call|reach out|get back|take over)\b|\bI(?:'m| am) (?:transferring|forwarding|escalating|passing)\b)/iu
+const HANDOVER_CLAIM = /(?:przekaza(?:łem|łam|liśmy|no|ne|na|ny)|przekazuję|przekażę|eskalowa|skontaktuje się z (?:Tobą|Panem|Panią)|skontaktujemy się|oddzwoni(?!eni)|przejmie (?:sprawę|rozmowę)|\b(?:forwarded|escalated|handed (?:over|off)|passed (?:on|this|it|your))\b|\bwill (?:contact|call|reach out|get back|take over)\b|\bI(?:'m| am) (?:transferring|forwarding|escalating|passing)\b)/iu
 
 /** IDs, names, addresses and serial numbers in the answer that belong to another customer and are not in the question. */
 async function foreignData(answer, customerId, message) {

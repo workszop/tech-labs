@@ -96,7 +96,7 @@ export function WorkspacePanel() {
               <InfoTip tip="steps" className="self-center" />
               <span className="text-[11.5px] text-muted-foreground">{tx.panel.timelineHint}</span>
             </div>
-            <Timeline trace={trace} selected={selected} marked={marked} onSelect={onRow} following={following} />
+            <Timeline trace={trace} demo={run.model.startsWith('mock-')} selected={selected} marked={marked} onSelect={onRow} following={following} />
           </section>
         ) : (
           <EmptyState icon={<Sparkles />} tone="query" title={tx.empty.title}>

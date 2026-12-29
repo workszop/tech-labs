@@ -146,7 +146,7 @@ export const chat = {
     cost: 'Cost',
     costs: {
       active: (end: string) => `The warranty is active until ${end}, so the repair of a defect is free, unless the inspection finds damage the warranty excludes.`,
-      expired: (end: string) => `The warranty expired on ${end}, so the repair is paid. Service will quote the price before work starts and ask for your approval.`,
+      expired: (end: string) => `The warranty expired on ${end}, so the repair is paid, unless service repaired the same part in the last 6 months. Service will quote the price before work starts and ask for your approval.`,
       void: (_end: string) => 'The warranty was voided, so the repair is paid. Service will quote the price before work starts and ask for your approval.',
       unchecked: 'The warranty was not checked, so it is not known whether you will pay for the repair.',
     },

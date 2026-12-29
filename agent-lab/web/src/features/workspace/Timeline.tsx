@@ -21,11 +21,13 @@ export interface TimelineProps {
   /** Rows that belong to the selected graph node. */
   marked: ReadonlySet<string>
   onSelect: (id: string) => void
+  /** The run was answered by the offline demo model, whatever the lab uses now. */
+  demo: boolean
   /** Keeps the newest row in view while following a live run or a replay. */
   following: boolean
 }
 
-export function Timeline({ trace, selected, marked, onSelect, following }: TimelineProps) {
+export function Timeline({ trace, demo, selected, marked, onSelect, following }: TimelineProps) {
   const tx = useT().flow
   const list = useRef<HTMLOListElement>(null)
 
@@ -52,13 +54,13 @@ export function Timeline({ trace, selected, marked, onSelect, following }: Timel
   return (
     <ol ref={list} className="space-y-1.5" aria-label={tx.panel.timelineLabel} onKeyDown={onKeyDown} data-testid="timeline">
       {trace.items.map((item) => (
-        <Row key={item.id} item={item} trace={trace} selected={selected === item.id} marked={marked.has(item.id)} onSelect={onSelect} />
+        <Row key={item.id} item={item} trace={trace} demo={demo} selected={selected === item.id} marked={marked.has(item.id)} onSelect={onSelect} />
       ))}
     </ol>
   )
 }
 
-function Row({ item, trace, selected, marked, onSelect }: { item: TimelineItem; trace: TraceView; selected: boolean; marked: boolean; onSelect: (id: string) => void }) {
+function Row({ item, trace, demo, selected, marked, onSelect }: { item: TimelineItem; trace: TraceView; demo: boolean; selected: boolean; marked: boolean; onSelect: (id: string) => void }) {
   const t = useT().flow.timeline
   const panelId = `inspector-${item.id.replace(/[^\w-]/g, '_')}`
   const state = rowState(item)
@@ -84,7 +86,7 @@ function Row({ item, trace, selected, marked, onSelect }: { item: TimelineItem; 
       </button>
       {selected && (
         <div id={panelId} role="region" aria-label={rowTitle(item, t)} className="border-t border-hairline px-2.5 pb-3 pt-2.5">
-          <ItemDetails item={item} trace={trace} />
+          <ItemDetails item={item} trace={trace} demo={demo} />
         </div>
       )}
     </li>

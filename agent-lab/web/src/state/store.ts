@@ -61,6 +61,8 @@ export interface AppState {
   conversation: ChatItem[]
   /** Model transcript of the conversation, sent (bounded) with the next message. */
   history: AgentMessage[]
+  /** Chat model of the conversation; null until a session is active or when it is not known. */
+  conversationModel: string | null
   /** Id of the run in progress. */
   currentRun: string | null
   /** The last runs, oldest first (the run in progress included). */
@@ -129,6 +131,7 @@ let state: AppState = {
   conversationId: newConversationId(),
   conversation: [],
   history: [],
+  conversationModel: null,
   currentRun: null,
   runs: [],
   pendingConfirmation: null,

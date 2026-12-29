@@ -264,7 +264,15 @@ export async function handleAgent(c: RequestContext): Promise<Response> {
 
   const system = buildAgentSystemPrompt({ lang: req.lang, customer: req.customer, today: SIM_TODAY, enabledTools: req.enabledTools })
   const allTools = enabledToolDefs(req.enabledTools)
-  const inputEstimate = estimateTokens(system) + estimateTokens(JSON.stringify(req.messages)) + upstreamToolsSize(allTools)
+  const fixedSize = estimateTokens(system) + upstreamToolsSize(allTools)
+  let inputEstimate = fixedSize + estimateTokens(JSON.stringify(req.messages))
+  // Reasoning blocks only help the model along: the oldest go first when the request gets too long.
+  for (const m of req.messages) {
+    if (inputEstimate <= L.maxInputTokens) break
+    if (m.role !== 'assistant' || !m.reasoningDetails) continue
+    delete m.reasoningDetails
+    inputEstimate = fixedSize + estimateTokens(JSON.stringify(req.messages))
+  }
   if (inputEstimate > L.maxInputTokens) {
     throw new ApiError('payload_too_large', `The conversation is too long (about ${inputEstimate} tokens, at most ${L.maxInputTokens}). Start a new conversation.`)
   }

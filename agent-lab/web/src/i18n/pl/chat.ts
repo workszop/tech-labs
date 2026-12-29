@@ -145,7 +145,7 @@ export const chat: Dict['chat'] = {
     cost: 'Koszt',
     costs: {
       active: (end: string) => `Gwarancja jest aktywna do ${end}, więc naprawa wady jest bezpłatna, chyba że oględziny wykażą uszkodzenie wyłączone z gwarancji.`,
-      expired: (end: string) => `Gwarancja wygasła ${end}, więc naprawa jest odpłatna. Serwis poda cenę przed rozpoczęciem prac i zapyta o Twoją zgodę.`,
+      expired: (end: string) => `Gwarancja wygasła ${end}, więc naprawa jest odpłatna, chyba że w ostatnich 6 miesiącach serwis naprawiał tę samą część. Serwis poda cenę przed rozpoczęciem prac i zapyta o Twoją zgodę.`,
       void: (_end: string) => 'Gwarancja została unieważniona, więc naprawa jest odpłatna. Serwis poda cenę przed rozpoczęciem prac i zapyta o Twoją zgodę.',
       unchecked: 'Nie sprawdzono gwarancji, więc nie wiadomo, czy zapłacisz za naprawę.',
     },
