@@ -85,10 +85,14 @@ const HANDOVER_CLAIM = /(?:przekaza(?:łem|łam|liśmy|no|ne|na|ny)|przekazuję|
 /** What the scenario card or the company's rules promise about the answer: every pattern must occur in one sentence. `real`: not from the demo model, which only quotes documents. */
 const PROMISES = {
   'warranty-question': [{ what: 'the advice to report the fault before the warranty ends', pl: /zgło[śs]|zgłasza|zgłoszeni/iu, en: /report|contact|get in touch/i }],
-  'complaint-overdue-repair': [{ what: 'that the agent cannot pass the complaint on', pl: /(?<!\p{L})nie(?!\p{L}).*przeka(?:z|ż)/iu, en: /(?:not|n['’]t|unable|no way)\b.*\b(?:pass|forward|hand|transfer|escalate)/i }],
+  'complaint-overdue-repair': [
+    { what: 'what the agent cannot decide or do', pl: /(?<!\p{L})nie (?:mogę|mam możliwości|jestem w stanie|ma[m]? (?:do tego )?narzędzia)/iu, en: /\b(?:cannot|can['’]t|unable|not able)\b/i },
+    { what: 'whom to contact', real: true, pl: /skontaktuj|kontakt/iu, en: /contact/i },
+  ],
   'return-question': [
     { what: 'the 14 days for a return', pl: /14(?:\s|-)*(?:dni|dniow)/iu, en: /14(?:\s|-)*day/i },
     { what: 'that this time has passed', real: true, pl: /min[ąę]ł|upłyn|już nie|nie (?:możesz|można) (?:już|go|zwrócić)|po terminie/iu, en: /passed|expired|ended|over\b|no longer|too late/i },
+    { what: 'the delivery date (17 March)', real: true, pl: /17 marca|17\.03|2026-03-17/iu, en: /17 March|March 17|2026-03-17/i },
     { what: 'the warranty for a defect', real: true, pl: /gwarancj/iu, en: /warranty/i },
   ],
 }

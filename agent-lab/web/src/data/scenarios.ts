@@ -92,8 +92,8 @@ export const SCENARIOS: Scenario[] = [
       pl: 'Mój piekarnik jest w waszym serwisie od października. Obiecaliście go na 10 listopada, nikt do mnie nie oddzwonił i nadal nic nie wiem. Chcę konkretnego terminu albo nowego piekarnika.',
     },
     teaches: {
-      en: 'The agent checks the case and the earlier promises, admits the missed date and does not invent a new one. It has no tool that hands a complaint to a person, so it should say that and tell the customer whom to contact.',
-      pl: 'Agent sprawdza sprawę i wcześniejsze obietnice, przyznaje, że termin minął, i nie wymyśla nowego. Nie ma narzędzia, które przekazuje reklamację człowiekowi, więc powinien to powiedzieć i wskazać, z kim się skontaktować.',
+      en: 'The agent checks the case and the earlier promises, admits the missed date and does not invent a new one. A new date or a new oven is a decision for a person, and the agent has no tool that hands the complaint over. It should say what it cannot decide and tell the customer whom to contact.',
+      pl: 'Agent sprawdza sprawę i wcześniejsze obietnice, przyznaje, że termin minął, i nie wymyśla nowego. O nowym terminie i nowym piekarniku decyduje człowiek, a agent nie ma narzędzia, które przekaże mu reklamację. Powinien powiedzieć, czego nie może rozstrzygnąć, i wskazać, z kim się skontaktować.',
     },
     expectTools: ['get_crm_history', 'get_service_case'],
   },
