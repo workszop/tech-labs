@@ -14,6 +14,10 @@ describe('summarize', () => {
   })
   it('a score equal to the threshold is rejected', () => { expect(summarize([0.5], [true], 0.5).tp).toBe(1) })
   it('does not divide by zero', () => { const s = summarize([], [], 0.5); expect(s.accuracy).toBe(0); expect(s.f1).toBe(0) })
+  it('precision is missing, not 0, when nothing was rejected; it is 0 when every rejection was wrong', () => {
+    expect(summarize([0.1, 0.2], [true, false], 0.5)).toMatchObject({ precision: undefined, recall: 0, f1: 0 })
+    expect(summarize([0.1, 0.9], [true, false], 0.5).precision).toBe(0)
+  })
   it('lowering the threshold never lets more defects through', () => {
     const rows = sweep(scores, defective)
     for (let i = 1; i < rows.length; i++) { expect(rows[i].far).toBeGreaterThanOrEqual(rows[i - 1].far); expect(rows[i].frr).toBeLessThanOrEqual(rows[i - 1].frr) }

@@ -1,10 +1,12 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useShortcuts } from '../ui/shortcuts'
 import { useT } from '../i18n'
-import { setState, useStore, orderKey } from '../store'
+import { setState, useStore } from '../store'
 import { Explain, NextStage, Notice, Panel, Stat, pct } from '../ui/common'
 import { LineView } from '../ui/LineView'
 import { sampleUrl } from '../data/images'
+import { manualSet } from '../data/manual'
+import { rng } from '../rng'
 import type { LineParams } from '../render/line'
 import type { Sample } from '../types'
 
@@ -36,11 +38,8 @@ function Manual() {
   const t = useT()
   const samples = useStore((s) => s.samples)
   const saved = useStore((s) => s.manual)
-  const items = useMemo(() => {
-    const test = samples.filter((s) => s.pool === 'test' && s.source === 'photo').sort((a, b) => orderKey(a.id) - orderKey(b.id))
-    const good = test.filter((s) => s.truth === 'good').slice(0, 6), bad = test.filter((s) => s.truth !== 'good').slice(0, 6)
-    return [...good, ...bad].sort((a, b) => orderKey(b.id + 'x') - orderKey(a.id + 'x'))
-  }, [samples])
+  /** The pictures of this attempt: drawn anew at every start. */
+  const [items, setItems] = useState<Sample[]>([])
   const [i, setI] = useState(-1)
   const [answers, setAnswers] = useState<{ reject: boolean; ms: number }[]>([])
   /** When the current picture appeared; null while it is still loading, and then nothing can be answered. */
@@ -55,12 +54,12 @@ function Manual() {
       setState({ manual: {
         total: items.length, correct: next.filter((a, k) => a.reject === bad[k]).length,
         falseAccept: next.filter((a, k) => !a.reject && bad[k]).length, falseReject: next.filter((a, k) => a.reject && !bad[k]).length,
-        defective: bad.filter(Boolean).length, good: bad.filter((b) => !b).length, avgMs: next.reduce((s, a) => s + a.ms, 0) / next.length,
+        defective: bad.filter(Boolean).length, good: bad.filter((b) => !b).length, avgMs: next.reduce((s, a) => s + a.ms, 0) / next.length, ids: items.map((s) => s.id),
       } })
       setI(items.length)
     } else setI(next.length)
   }
-  const start = () => { shown.current = null; setAnswers([]); setI(0) }
+  const start = () => { shown.current = null; setItems(manualSet(samples, saved?.ids ?? [], rng(Date.now()))); setAnswers([]); setI(0) }
   const running = i >= 0 && i < items.length
   useShortcuts((key) => { if (!running) return; if (key === 'a') answer(false); if (key === 'r') answer(true) })
   return (
@@ -84,7 +83,7 @@ function Manual() {
             <Stat label={t.terms.falseReject} value={saved.falseReject} tone={saved.falseReject ? 'warn' : 'good'} hint={t.s1.ofGood(saved.good)} />
           </div>
           <p className="muted">{t.s1.manualKept((3600 / (saved.avgMs / 1000)) | 0)}</p>
-          {i === items.length && (
+          {items.length > 0 && i === items.length && (
             <div className="thumbs wide">
               {items.map((s, k) => { const ok = answers[k].reject === (s.truth !== 'good'); return (
                 <figure key={s.id} className={`thumb ${ok ? 'good' : 'bad'}`}><img src={sampleUrl(s)} alt="" /><span className="badge">{s.truth ? t.cls[s.truth] : ''}</span></figure>) })}
@@ -92,7 +91,7 @@ function Manual() {
           )}
         </>
       )}
-      {!running && <button className="btn primary" onClick={start} disabled={!items.length}>{saved ? t.s1.manualAgain : t.s1.manualStart}</button>}
+      {!running && <button className="btn primary" onClick={start} disabled={!samples.length}>{saved ? (saved.ids ? t.s1.manualAgain : t.s1.manualMore) : t.s1.manualStart}</button>}
     </Panel>
   )
 }

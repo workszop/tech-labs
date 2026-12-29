@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import type { Sample } from '../types'
 import { sampleUrl } from '../data/images'
 import { useT } from '../i18n'
@@ -75,6 +75,28 @@ export function Thumb({ s, badge, tone, selected, onClick, dim, title }: { s: Sa
       <img src={sampleUrl(s)} alt="" loading="lazy" />
       {badge && <span className="badge">{badge}</span>}
     </button>
+  )
+}
+
+/** A wide table that scrolls sideways, and says so: a note and a shadow on the side with hidden columns. */
+export function ScrollX({ label, children }: { label: string; children: ReactNode }) {
+  const t = useT()
+  const ref = useRef<HTMLDivElement>(null)
+  const [hidden, setHidden] = useState({ left: false, right: false })
+  const measure = () => {
+    const b = ref.current; if (!b) return
+    const left = b.scrollLeft > 1, right = b.scrollLeft + b.clientWidth < b.scrollWidth - 1
+    setHidden((h) => (h.left === left && h.right === right ? h : { left, right }))
+  }
+  useEffect(() => { const o = new ResizeObserver(measure); o.observe(ref.current!); o.observe(ref.current!.firstElementChild!); return () => o.disconnect() }, [])
+  const wide = hidden.left || hidden.right
+  return (
+    <div className="scroll-x">
+      {wide && <p className="muted">{t.common.scrollTable} ↔</p>}
+      <div className={`scroll-box ${hidden.left ? 'more-left' : ''} ${hidden.right ? 'more-right' : ''}`}>
+        <div ref={ref} className="table-wrap" role="region" aria-label={label} tabIndex={wide ? 0 : undefined} onScroll={measure}>{children}</div>
+      </div>
+    </div>
   )
 }
 

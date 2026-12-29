@@ -13,10 +13,10 @@ export function summarize(scores: number[], defective: boolean[], threshold: num
     const reject = scores[i] >= threshold
     if (defective[i]) { if (reject) tp++; else fn++ } else { if (reject) fp++; else tn++ }
   }
-  const n = scores.length, precision = div(tp, tp + fp), recall = div(tp, tp + fn)
+  const n = scores.length, precision = tp + fp ? tp / (tp + fp) : undefined, recall = div(tp, tp + fn)
   return {
     n, good: tn + fp, defective: tp + fn, tp, fp, tn, fn,
-    accuracy: div(tp + tn, n), precision, recall, f1: div(2 * precision * recall, precision + recall),
+    accuracy: div(tp + tn, n), precision, recall, f1: div(2 * tp, 2 * tp + fp + fn),
     far: div(fn, tp + fn), frr: div(fp, tn + fp),
     meanConfidence: confidences.length ? confidences.reduce((a, b) => a + b, 0) / confidences.length : 0,
   }
@@ -30,7 +30,7 @@ export function confusion(actual: number[], predicted: number[], n: number): num
 }
 
 /** Precision / recall trade-off curve over thresholds 0.02 .. 0.98. */
-export function sweep(scores: number[], defective: boolean[]): { threshold: number; far: number; frr: number; precision: number; recall: number }[] {
+export function sweep(scores: number[], defective: boolean[]): { threshold: number; far: number; frr: number; precision?: number; recall: number }[] {
   const out = []
   for (let t = 2; t <= 98; t += 2) { const s = summarize(scores, defective, t / 100); out.push({ threshold: t / 100, far: s.far, frr: s.frr, precision: s.precision, recall: s.recall }) }
   return out

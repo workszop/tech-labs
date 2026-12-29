@@ -1,6 +1,7 @@
 // Small SVG charts. One y-scale per chart, 2px lines, legend plus direct end labels,
 // crosshair with tooltip, values in text ink (colour only on the marks).
 import { useRef, useState, type ReactNode } from 'react'
+import { ScrollX } from './common'
 
 // edulab chart series: ink, then blue-600 (literal hex: SVG attributes do not resolve var()).
 export const SERIES = ['#1C1917', '#177AA8'] as const
@@ -125,14 +126,14 @@ export function ScoreHistogram({ counts, threshold, label, tone, unit }: { count
 }
 
 /** Horizontal bars for counts per category. */
-export function Bars({ rows, max, unit }: { rows: { label: ReactNode; value: number; tone?: 'good' | 'bad' | 'warn' | 'muted' | 'b' ; note?: ReactNode }[]; max?: number; unit?: string }) {
+export function Bars({ rows, max, unit }: { rows: { label: ReactNode; value: number; tone?: 'good' | 'bad' | 'warn' | 'muted' | 'b' ; note?: ReactNode; /** A reference value, drawn as a line across the bar. */ mark?: number }[]; max?: number; unit?: string }) {
   const m = max ?? Math.max(1, ...rows.map((r) => r.value))
   return (
     <div className="bars">
       {rows.map((r, i) => (
         <div className="bar-row" key={i} title={`${r.value}${unit ? ' ' + unit : ''}`}>
           <span className="bar-label">{r.label}</span>
-          <span className="bar-track"><span className={`bar-fill ${r.tone ?? ''}`} style={{ width: `${Math.max(r.value > 0 ? 1.5 : 0, (r.value / m) * 100)}%` }} /></span>
+          <span className="bar-track"><span className={`bar-fill ${r.tone ?? ''}`} style={{ width: `${Math.max(r.value > 0 ? 1.5 : 0, (r.value / m) * 100)}%` }} />{r.mark !== undefined && <span className="bar-mark" style={{ left: `${(r.mark / m) * 100}%` }} />}</span>
           <span className="bar-value">{r.note ?? r.value}</span>
         </div>
       ))}
@@ -144,7 +145,7 @@ export function Bars({ rows, max, unit }: { rows: { label: ReactNode; value: num
 export function ConfusionMatrix({ matrix, labels, actual, predicted }: { matrix: number[][]; labels: string[]; actual: string; predicted: string }) {
   const max = Math.max(1, ...matrix.flat())
   return (
-    <div className="cm-wrap">
+    <ScrollX label={`${actual} / ${predicted}`}>
       <table className="cm">
         <thead><tr><th className="cm-corner">{actual} ↓ / {predicted} →</th>{labels.map((l) => <th key={l}>{l}</th>)}</tr></thead>
         <tbody>{matrix.map((row, i) => (
@@ -153,6 +154,6 @@ export function ConfusionMatrix({ matrix, labels, actual, predicted }: { matrix:
           ))}</tr>
         ))}</tbody>
       </table>
-    </div>
+    </ScrollX>
   )
 }

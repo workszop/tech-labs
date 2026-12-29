@@ -1,14 +1,45 @@
 import { useMemo, useState } from 'react'
 import { useT } from '../i18n'
-import { heldOut, setState, setThreshold, summaryFor, useStore, type EvalSet } from '../store'
+import { DEFAULT_THRESHOLD, DEFAULT_TRAIN, heldOut, setState, setThreshold, summaryFor, useStore, type EvalSet } from '../store'
 import { useEvaluation } from '../ui/evaluation'
 import { Explain, Field, NextStage, Notice, Panel, ProgressBar, Range, Seg, Stat, Thumb, pct } from '../ui/common'
 import { Bars, ConfusionMatrix, ScoreHistogram, ThresholdChart } from '../ui/charts'
 import { confusion, histogram, sweep } from '../ml/metrics'
+import { ADVICE_STAGE, SEVERITY, adviceFor, findingOf, guessLevel, nearGuess } from '../ml/verdict'
+import { classIndex, isActive } from '../data/dataset'
 import { CLASSES, STRESS_KINDS, type Sample } from '../types'
 import { sampleUrl } from '../data/images'
 
 type Show = 'all' | 'fa' | 'fr' | 'ok'
+
+/** What the same decision for every tin, and the same class for every tin, would score on these images. */
+const guessesFor = (rows: Sample[]) => ({ guess: guessLevel(rows.map((s) => (s.truth === 'good' ? 'good' : 'defect'))), classGuess: guessLevel(rows.map((s) => s.truth!)) })
+
+/** The result in one sentence, and the way to the stage that can improve it. */
+function Verdict({ rows, testRows, setId }: { rows: Sample[]; testRows: Sample[]; setId: EvalSet }) {
+  const t = useT()
+  const threshold = useStore((s) => s.threshold)
+  const run = useStore((s) => s.runs.find((r) => r.id === s.classifier?.runId))
+  const unlabelled = useStore((s) => s.samples.filter((x) => isActive(x) && x.selected && !x.meta.lowQuality && classIndex(x.label, s.mode) === null).length)
+  const find = (list: Sample[], at: number) => { const s = summaryFor(list, at), g = guessesFor(list); return s && findingOf(s, g.guess, g.classGuess) }
+  const sum = summaryFor(rows, threshold), finding = find(rows, threshold)
+  if (!sum || !finding) return null
+  const { guess, classGuess } = guessesFor(rows)
+  const testNow = setId === 'test' ? undefined : find(testRows, threshold), test = testNow && { now: testNow, atDefault: find(testRows, DEFAULT_THRESHOLD)! }
+  const advice = adviceFor(finding, { atDefault: find(rows, DEFAULT_THRESHOLD)!, test, run, unlabelled, standard: DEFAULT_TRAIN })
+  // another set is shown, but the cause is general: say how the test set fits in
+  const link = test && test.now !== 'good' && advice !== 'thresholdTest' && advice !== 'threshold' ? (finding === 'good' ? t.s5.testWorse : t.s5.testToo) + ' ' : ''
+  const to = ADVICE_STAGE[advice]
+  const n = { ...sum, accuracy: pct(sum.accuracy), guess: pct(guess), classAccuracy: pct(sum.classAccuracy), classGuess: pct(classGuess) }
+  return (
+    <Notice tone={(['good', 'warn', 'bad'] as const)[SEVERITY[finding]]}>
+      <div className="verdict-text" data-finding={finding} data-advice={advice}>
+        <p><b>{t.s5.finding[finding](n)}</b> {link}{advice === 'conditions' && setId === 'occluded' ? t.s5.adviceOccluded : t.s5.advice[advice]}</p>
+        <button className="btn small" onClick={() => { if (to === null) return setThreshold(DEFAULT_THRESHOLD); setState({ stage: to }); window.scrollTo(0, 0) }}>{to === null ? t.s5.resetThreshold(DEFAULT_THRESHOLD.toFixed(2)) : t.nav.goTo(to, t.nav.stages[to - 1])}</button>
+      </div>
+    </Notice>
+  )
+}
 
 export default function Stage5() {
   const t = useT()
@@ -32,7 +63,11 @@ export default function Stage5() {
   const rows = all.filter((s) => inSet(s) && predictions.has(s.id))
   const preds = rows.map((s) => predictions.get(s.id)!)
   const sum = summaryFor(rows, threshold)
-  const test = summaryFor(all.filter((s) => s.pool === 'test'), threshold)
+  const testRows = all.filter((s) => s.pool === 'test' && predictions.has(s.id)), test = summaryFor(testRows, threshold)
+  const { guess, classGuess } = guessesFor(rows), testGuess = guessesFor(all.filter((s) => s.pool === 'test')).guess
+  const conditions = STRESS_KINDS.map((k) => { const list = all.filter((s) => s.stress === k); return { k, s: summaryFor(list, threshold), guess: list.length ? guessesFor(list).guess : undefined } })
+  // empty when the generated images are missing
+  const stressGuess = [...new Set(conditions.filter((x) => x.guess !== undefined).map((x) => pct(x.guess)))].sort()
   const scores = preds.map((p) => p.score), defective = rows.map((s) => s.truth !== 'good')
   const kind = (s: Sample, i: number): Show => { const rej = preds[i].score >= threshold, bad = s.truth !== 'good'; return bad && !rej ? 'fa' : !bad && rej ? 'fr' : 'ok' }
   const listed = rows.map((s, i) => ({ s, k: kind(s, i), p: preds[i] })).filter((r) => show === 'all' || r.k === show)
@@ -59,15 +94,16 @@ export default function Stage5() {
           <Panel title={t.s5.metricsTitle(setName(setId))} meta={sum ? t.s5.images(sum.n) : undefined}>
             {sum ? (
               <>
+                <Verdict rows={rows} testRows={testRows} setId={setId} />
                 <div className="stats">
-                  <Stat label={t.terms.accuracy} value={pct(sum.accuracy)} hint={t.s5.hintAccuracy} />
-                  <Stat label={t.terms.precision} value={pct(sum.precision)} hint={t.s5.hintPrecision} />
+                  <Stat label={t.terms.accuracy} value={pct(sum.accuracy)} hint={t.s5.hintAccuracy(pct(guess))} />
+                  <Stat label={t.terms.precision} value={pct(sum.precision)} hint={sum.precision === undefined ? t.s5.nothingRejected : t.s5.hintPrecision} />
                   <Stat label={t.terms.recall} value={pct(sum.recall)} hint={t.s5.hintRecall} />
                   <Stat label="F1" value={pct(sum.f1)} hint={t.s5.hintF1} />
                   <Stat label={t.terms.far} value={pct(sum.far)} tone={sum.fn ? 'bad' : 'good'} hint={t.s5.hintFar(sum.fn, sum.defective)} />
                   <Stat label={t.terms.frr} value={pct(sum.frr)} tone={sum.fp ? 'warn' : 'good'} hint={t.s5.hintFrr(sum.fp, sum.good)} />
                   <Stat label={t.terms.confidence} value={pct(sum.meanConfidence)} hint={t.s5.hintConfidence} />
-                  {sum.classAccuracy !== undefined && <Stat label={t.s5.classAccuracy} value={pct(sum.classAccuracy)} hint={t.s5.hintClassAccuracy} />}
+                  {sum.classAccuracy !== undefined && <Stat label={t.s5.classAccuracy} value={pct(sum.classAccuracy)} hint={t.s5.hintClassAccuracy(pct(classGuess))} />}
                 </div>
                 <h4>{t.s5.matrixTitle}</h4>
                 <table className="cm2">
@@ -115,9 +151,10 @@ export default function Stage5() {
             <Bars max={1} rows={[
               ...(trainAcc !== undefined ? [{ label: t.s5.accTrain, value: trainAcc, note: pct(trainAcc), tone: 'muted' as const }] : []),
               ...(valAcc !== undefined && Number.isFinite(valAcc) ? [{ label: t.s5.accVal, value: valAcc, note: pct(valAcc), tone: 'muted' as const }] : []),
-              ...(test ? [{ label: t.s5.testSet, value: test.accuracy, note: pct(test.accuracy), tone: 'b' as const }] : []),
-              ...STRESS_KINDS.map((k) => { const s = summaryFor(all.filter((x) => x.stress === k), threshold); return { label: t.stress[k], value: s?.accuracy ?? 0, note: s ? pct(s.accuracy) : '–', tone: 'b' as const } }),
+              ...(test ? [{ label: t.s5.testSet, value: test.accuracy, note: pct(test.accuracy), mark: testGuess, tone: nearGuess(test.accuracy, testGuess) ? 'warn' as const : 'b' as const }] : []),
+              ...conditions.map(({ k, s, guess: g }) => ({ label: t.stress[k], value: s?.accuracy ?? 0, note: pct(s?.accuracy), mark: g, tone: s && g !== undefined && nearGuess(s.accuracy, g) ? 'warn' as const : 'b' as const })),
             ]} />
+            <p className="mark-note"><i aria-hidden="true" />{t.s5.guessNote(pct(testGuess), !stressGuess.length ? null : stressGuess.length > 1 ? `${stressGuess[0]}-${stressGuess.at(-1)}` : stressGuess[0])}</p>
             <p className="muted">{t.s5.stressText}</p>
           </Panel>
           <Panel title={t.s5.conceptsTitle}>

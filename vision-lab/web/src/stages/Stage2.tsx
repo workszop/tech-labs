@@ -4,7 +4,7 @@ import { addSamples, exportDataset, importDataset, removeSamples, renderScenes, 
 import { Explain, Field, NextStage, Notice, Panel, ProgressBar, Range, Seg, Thumb, Toast, useToast } from '../ui/common'
 import { Bars } from '../ui/charts'
 import { BACKGROUNDS, CLASSES, DESIGNS, LIGHTINGS, type ClassId, type Sample, type Source } from '../types'
-import { countBy, imbalance, isActive } from '../data/dataset'
+import { classIndex, countBy, imbalance, isActive } from '../data/dataset'
 import { DEFAULT_VARIATION, randomTin, randomView, loadStudio, canvasBlob, type Scene, type Variation } from '../data/seed'
 import { toInput } from '../ml/input'
 import { rng } from '../rng'
@@ -93,6 +93,7 @@ export default function Stage2() {
   const progress = useStore((s) => s.progress)
   const found = useStore((s) => s.lowQualityFound)
   const seedFailed = useStore((s) => s.seedFailed)
+  const mode = useStore((s) => s.mode)
   const [src, setSrc] = useState<SourceFilter>('all')
   const [status, setStatus] = useState<StatusFilter>('all')
   const [openId, setOpenId] = useState<string | null>(null)
@@ -151,6 +152,7 @@ export default function Stage2() {
             <button className="btn ghost" onClick={() => dsRef.current?.click()}>{t.s2.loadDataset}</button>
             <input ref={dsRef} type="file" accept="application/json" hidden onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) importDataset(f).then((r) => say(t.s2.loaded(r.loaded, r.skipped)), () => say(t.s2.loadFailed)) }} />
           </div>
+          <p><b>{t.s2.poolCount(chosen.length, chosen.filter((s) => classIndex(s.label, mode) !== null).length)}</b></p>
           <p className="muted">{t.s2.poolHint}</p>
           <div className="thumbs scroll">
             {shown.map((s) => <Thumb key={s.id} s={s} selected={s.selected && !s.removed} dim={!s.selected || s.removed} onClick={() => setOpenId(s.id)} badge={s.selected && !s.removed ? '✓' : undefined} tone={openId === s.id ? 'warn' : undefined} />)}

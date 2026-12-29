@@ -8,6 +8,9 @@ import { classIndex, classesFor, countBy, imbalance, isActive, isWrong } from '.
 import { sampleUrl } from '../data/images'
 import type { Label } from '../types'
 
+/** So many own answers are worth having before the shortcut: enough to compare with the quality team. */
+const OWN_FIRST = 20
+
 export default function Stage3() {
   const t = useT()
   const samples = useStore((s) => s.samples)
@@ -23,6 +26,9 @@ export default function Stage3() {
   const [view, setView] = useState<Label | 'todo'>('todo')
   const current = pool.find((s) => s.id === currentId) ?? todo[0] ?? null
   const wrong = pool.filter((s) => isWrong(s, mode))
+  /** The answer on the buttons of this mode: in basic mode a named defect is simply "defective". */
+  const answer = (label: Label): Label => { const i = classIndex(label, mode); return i === null ? label : classes[i] }
+  const describe = (label: Label) => (answer(label) === label ? t.cls[label] : t.s3.withDefect(t.cls[answer(label)], t.cls[label].toLowerCase()))
   const counts = countBy(pool, (s) => { const i = classIndex(s.label, mode); return i === null ? null : classes[i] })
   const ratio = imbalance(counts)
   const assign = (label: Label) => {
@@ -51,10 +57,10 @@ export default function Stage3() {
             <div className="annotate">
               <img src={sampleUrl(current)} alt={t.s3.imageAlt} />
               <div className="annotate-side">
-                <p className="muted">{current.label ? t.s3.currentLabel(t.cls[current.label]) : t.s3.noLabel}{current.truth === null && ` · ${t.s3.noReference}`}</p>
+                <p className="muted">{current.label ? t.s3.currentLabel(describe(current.label)) : t.s3.noLabel}{current.truth === null && ` · ${t.s3.noReference}`}</p>
                 <div className="class-buttons">
                   {classes.map((c, i) => (
-                    <button key={c} className={`btn class ${c === 'good' ? 'good' : 'bad'} ${current.label === c ? 'on' : ''}`} onClick={() => assign(c)}><kbd>{i + 1}</kbd> {t.cls[c]}<small>{t.clsHint[c]}</small></button>
+                    <button key={c} className={`btn class ${c === 'good' ? 'good' : 'bad'} ${current.label && answer(current.label) === c ? 'on' : ''}`} onClick={() => assign(c)}><kbd>{i + 1}</kbd> {t.cls[c]}<small>{t.clsHint[c]}</small></button>
                   ))}
                 </div>
                 <div className="toolbar">
@@ -67,7 +73,7 @@ export default function Stage3() {
           {todo.length > 0 && known === 0 && <Notice>{t.s3.autoLeft(todo.length)}</Notice>}
           {known > 0 && (
             <div className="assist">
-              <div><b>{t.s3.autoTitle}</b><p className="muted">{t.s3.autoText}</p></div>
+              <div><b>{t.s3.autoTitle}</b>{done < OWN_FIRST && <p>{t.s3.ownFirst(OWN_FIRST, done)}</p>}<p className="muted">{t.s3.autoText}</p></div>
               <button className="btn" onClick={autoLabel}>{t.s3.autoButton(known)}</button>
             </div>
           )}
@@ -92,7 +98,7 @@ export default function Stage3() {
               <button className="btn" onClick={() => setAudit(!audit)}>{audit ? t.s3.auditHide : t.s3.auditShow}</button>
               {wrong.length > 0 && <button className="btn" onClick={restoreLabels}>{t.s3.restore}</button>}
             </div>
-            {audit && wrong.length > 0 && <div className="thumbs short scroll">{wrong.map((s) => <Thumb key={s.id} s={s} tone="bad" onClick={() => setCurrentId(s.id)} badge={s.label ? t.clsShort[s.label] : ''} />)}</div>}
+            {audit && wrong.length > 0 && <div className="thumbs short scroll">{wrong.map((s) => <Thumb key={s.id} s={s} tone="bad" onClick={() => setCurrentId(s.id)} badge={s.label ? t.clsShort[answer(s.label)] : ''} />)}</div>}
           </Panel>
           <Panel title={t.s3.noiseTitle}>
             <p className="muted">{t.s3.noiseText}</p>

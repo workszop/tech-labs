@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
 import { useT } from './i18n'
-import { resetLab, retryRestore, setLang, setState, trainingSet, useStore, warmUp, type StageId } from './store'
+import { resetLab, retryRestore, setLang, setState, useStore, warmUp, type StageId } from './store'
 import { ErrorBoundary } from './ui/ErrorBoundary'
 import { Notice } from './ui/common'
+import { ExperimentStrip } from './ui/ExperimentStrip'
 import { classIndex } from './data/dataset'
 import Stage1 from './stages/Stage1'
 import Stage2 from './stages/Stage2'
@@ -43,17 +44,17 @@ export default function App() {
   useEffect(() => { document.documentElement.lang = s.lang; document.title = t.app.title }, [s.lang, t])
   // the training part of the lab downloads the machine-learning library: start one stage early
   useEffect(() => { if (s.ready && !s.error && s.stage >= 3) warmUp() }, [s.ready, s.error, s.stage])
+  const hasModel = !!s.classifier
+  useEffect(() => { if (hasModel && (s.stage === 5 || s.stage === 7)) setState((x) => (x.seen.includes(s.stage) ? {} : { seen: [...x.seen, s.stage] })) }, [hasModel, s.stage])
   if (!s.ready) return <div className="boot">{t.app.loading}</div>
   if (s.error) return <div className="boot"><p>{t.app.error}</p><pre>{s.error}</pre><p>{t.app.startFailed}</p><div className="toolbar"><button className="btn primary" onClick={() => location.reload()}>{t.app.retry}</button><button className="btn ghost" onClick={() => setConfirm(true)}>{t.app.reset}</button></div>{confirm && <ResetDialog onClose={() => setConfirm(false)} />}</div>
   const Stage = STAGES[s.stage - 1]
-  const run = s.runs.find((r) => r.id === s.currentRunId)
   // The model really in memory. It may have no training run here (imported), or be missing although the last run is known.
   const model = s.classifier && { name: s.runs.find((r) => r.id === s.classifier!.runId)?.name ?? (s.classifier.name || t.app.imported), mode: s.classifier.mode }
-  const usable = trainingSet(s)
   const labelPool = s.samples.filter((x) => x.pool === 'dev' && !x.removed && x.selected)
   const done: Record<number, boolean> = {
     1: !!s.manual, 2: s.seeded && s.lowQualityFound > 0, 3: labelPool.length > 0 && labelPool.filter((x) => !x.meta.lowQuality && x.truth !== null).every((x) => classIndex(x.label, s.mode) !== null),
-    4: !!model, 5: s.predictions.size > 0 || !!run?.test, 6: s.lineStats.inspected > 0 && !!model, 7: false, 8: s.runs.length > 1,
+    4: !!model, 5: !!model && s.seen.includes(5), 6: s.lineStats.inspected > 0 && !!model, 7: !!model && s.seen.includes(7), 8: s.runs.some((r) => r.experiment),
   }
   const go = (stage: StageId) => { setState({ stage }); window.scrollTo(0, 0) }
   return (
@@ -66,8 +67,8 @@ export default function App() {
           <span className="brand-app">RYBEX Vision Lab</span>
         </div>
         <div className="status">
-          <span className="chip-status" title={t.app.statusData}>{t.app.images(usable.length)}</span>
-          <span className={`chip-status model ${model ? 'ok' : ''}`} title={t.app.statusModel}><span className="wide">{model ? t.app.model(model.name, model.mode === 'basic' ? t.s3.basic : t.s3.advanced) : s.restoring ? t.s5.restoring : t.app.noModel}</span><span className="narrow" role="img" aria-label={model ? `${t.app.statusModel}: ${model.name}` : t.app.noModel}>{model ? `✓ ${model.name}` : 'AI –'}</span></span>
+          <span className="chip-status" title={t.app.statusData}>{t.app.images(labelPool.filter((x) => classIndex(x.label, s.mode) !== null).length, labelPool.length)}</span>
+          <span className={`chip-status model ${model ? 'ok' : ''}`} title={t.app.statusModel}><span className="wide">{model ? t.app.model(model.name, model.mode === 'basic' ? t.s3.basic : t.s3.advanced) : s.restoring ? t.s5.restoring : t.app.noModel}</span><span className="narrow" role="img" aria-label={model ? `${t.app.statusModel}: ${model.name}` : t.app.noModel}>{model ? `✓ ${model.name}` : t.app.noModel}</span></span>
           {s.backend && <span className="chip-status" title={t.app.statusBackend}>{s.backend === 'webgl' ? 'GPU (WebGL)' : 'CPU'}</span>}
         </div>
         <div className="top-actions">
@@ -96,6 +97,7 @@ export default function App() {
           {s.modelSaveFailed && <Notice tone="bad">{t.app.modelSaveFailed}</Notice>}
           {s.restoreFailed && <Notice tone="bad">{t.app.restoreFailed} <button className="link" onClick={retryRestore}>{t.app.retry}</button></Notice>}
           {s.gpuLost && <Notice tone="warn">{t.app.gpuLost}</Notice>}
+          <ExperimentStrip />
           <ErrorBoundary key={s.stage}><Stage /></ErrorBoundary>
         </main>
       </div>

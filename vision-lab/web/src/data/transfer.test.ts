@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { csvCell, datasetFile, parseDataset, runsCsv } from './transfer'
 import { run, sample } from '../testutil'
+import { summarize } from '../ml/metrics'
 
 const DATA = 'data:image/jpeg;base64,AAAA'
 const existing = [sample('red-1', 'good', null, { source: 'photo' }), sample('syn-dev-1', 'dent', null), sample('syn-test-1', 'dent', 'dent', { pool: 'test', group: 'gt' })]
@@ -42,6 +43,10 @@ describe('CSV', () => {
     for (const c of ['=1+1', '+1', '-1', '@x']) expect(csvCell(c)).toBe(`'${c}`)
     expect(csvCell('=A1,B1')).toBe('"\'=A1,B1"')
     expect(csvCell(-1.5)).toBe('-1.5'); expect(csvCell(NaN)).toBe(''); expect(csvCell(undefined)).toBe('')
+  })
+  it('a model that rejected nothing has an empty precision, not 0', () => {
+    const [head, row] = runsCsv([run('a', { test: summarize([0.1, 0.2], [true, false], 0.5) })]).split('\r\n').map((l) => l.split(','))
+    expect(row[head.indexOf('test_precision')]).toBe(''); expect(row[head.indexOf('test_recall')]).toBe('0')
   })
   it('every row has the columns of the header, whatever a run is called', () => {
     const [head, row] = runsCsv([run('a', { name: '=HYPERLINK("x")' })]).split('\r\n')

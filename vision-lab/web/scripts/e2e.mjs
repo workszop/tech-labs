@@ -50,6 +50,11 @@ await page.getByRole('button', { name: 'Start the inspection' }).click()
 for (let i = 0; i < 12; i++) { await page.locator('.manual img').waitFor(); await page.waitForFunction(() => { const i = document.querySelector('.manual img'); return i && i.complete }); await page.waitForTimeout(60); await page.keyboard.press('a') }
 check(await state('s => s.manual && s.manual.total === 12 && s.manual.falseAccept === 6'), 'manual inspection recorded')
 
+const firstSet = await state('s => s.manual.ids')
+await page.getByRole('button', { name: 'Inspect 12 other tins' }).click()
+for (let i = 0; i < 12; i++) { await page.waitForFunction(() => { const i = document.querySelector('.manual img'); return i && i.complete }); await page.waitForTimeout(60); await page.keyboard.press('a') }
+check(await state(`s => s.manual.ids.length === 12 && !s.manual.ids.some(x => ${JSON.stringify(firstSet)}.includes(x))`), 'second manual inspection shows other tins')
+
 // Stage 2: remove one low-quality image, generate four more
 await stage(2)
 const lowId = await state('s => s.samples.find(x => x.meta.lowQuality).id')
@@ -92,6 +97,7 @@ await shot('4-train')
 await stage(5)
 await page.locator('.cm2').waitFor()
 const far0 = run.test.far
+check(await page.locator('[data-finding]').count() === 1, 'verdict shown', await page.locator('[data-finding]').getAttribute('data-finding') ?? '')
 await page.locator('.field input[type=range]').first().fill('0.1')
 const far1 = await state('s => s.runs[0].test.far'), frr1 = await state('s => s.runs[0].test.frr')
 check(far1 <= far0 && frr1 >= run.test.frr, 'lower threshold: fewer false acceptances, more false rejections', `FAR ${pct(far0)} -> ${pct(far1)}, FRR ${pct(run.test.frr)} -> ${pct(frr1)}`)
@@ -119,6 +125,7 @@ check(true, 'camera frame captured into the training pool (unlabelled)')
 // Stage 7
 await stage(7)
 check(await page.locator('table.num tbody tr.total td').count() >= 3, 'business comparison shows manual and AI scenarios')
+check(await state('s => s.business.humanFarPct === 10 && s.business.humanFrrPct === 5 && s.manual.falseReject === 0'), 'human mistakes are assumptions, not the stage 1 result')
 await shot('7-business')
 
 // Experiments
@@ -126,6 +133,10 @@ await stage(8)
 check(await page.locator('.exp').count() === 9, 'nine experiments listed')
 await page.locator('.exp').first().getByRole('button').click()
 check(await state('s => s.train.maxImages === 20 && s.stage === 4 && s.experiment === "few"'), 'experiment "few images" configures training')
+const strip = page.locator('.strip')
+check(await strip.innerText().then((t) => t.includes('Experiment 1: Very few images')), 'the task of the experiment stays visible')
+await strip.getByRole('button', { name: 'End the experiment' }).click()
+check(await state('s => s.train.maxImages === 0 && s.experiment === null'), 'ending the experiment restores the settings')
 await stage(8); await shot('8-experiments')
 await page.getByRole('button', { name: 'Restore the standard setup' }).click()
 

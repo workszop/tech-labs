@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useT } from '../i18n'
-import { deleteRun, exportRuns, renameRun, restoreStandard, setState, startExperiment, useStore, type StageId } from '../store'
-import { Notice, Panel, Seg, Toast, pct, useToast } from '../ui/common'
+import { deleteRun, endExperiment, exportRuns, renameRun, restoreStandard, setState, startExperiment, useStore, type StageId } from '../store'
+import { Notice, Panel, ScrollX, Seg, Toast, pct, useToast } from '../ui/common'
 import { Bars } from '../ui/charts'
 import { EXPERIMENT_IDS, type ExperimentId } from '../data/experiments'
 import { STRESS_KINDS, type Run } from '../types'
@@ -36,6 +36,7 @@ export default function Stage8() {
         <div className="toolbar">
           <button className="btn" disabled={training} onClick={restoreStandard}>{t.s8.restore}</button>
           {active && <span className="tag on">{t.s8.active}: {t.s8.exp[active as ExperimentId]?.name}</span>}
+          {active && <button className="btn" disabled={training} onClick={() => { endExperiment(); window.scrollTo(0, 0) }}>{t.s8.end}</button>}
         </div>
       </Panel>
       <div className="exp-grid">
@@ -59,7 +60,7 @@ export default function Stage8() {
               <button className="btn" onClick={() => exportRuns('json')}>{t.s8.exportJson}</button>
               <button className="btn" onClick={() => exportRuns('csv')}>{t.s8.exportCsv}</button>
             </div>
-            <div className="table-wrap"><table className="table num">
+            <ScrollX label={t.s8.resultsTitle}><table className="table num">
               <thead><tr><th>{t.s8.colRun}</th><th>{t.s8.colExperiment}</th><th>{t.s8.colImages}</th><th>{t.s8.colWrong}</th><th>{t.s8.settings}</th><th>{t.s8.colEpochs}</th><th>{t.s8.colTrain}</th><th>{t.s8.colVal}</th><th>{t.s8.colTest}</th><th>{t.terms.far}</th><th>{t.terms.frr}</th><th>{t.s8.colStress}</th><th>{t.s8.colLine}</th><th /></tr></thead>
               <tbody>{runs.map((r) => (
                 <tr key={r.id} className={r.id === loadedId ? 'current' : ''}>
@@ -72,7 +73,7 @@ export default function Stage8() {
                   <td>{r.id !== currentId && <button className="btn small ghost" onClick={() => remove(r)}>{asked === r.id ? t.s8.deleteSaved : t.common.delete}</button>}</td>
                 </tr>
               ))}</tbody>
-            </table></div>
+            </table></ScrollX>
             <h4>{t.s8.compare}</h4>
             <div className="toolbar"><Seg label={t.s8.compareBy} value={metric} onChange={setMetric} options={[{ value: 'accuracy', label: t.s8.mAccuracy }, { value: 'recall', label: t.terms.recall }, { value: 'far', label: t.terms.far }, { value: 'frr', label: t.terms.frr }, { value: 'stress', label: t.s8.colStress }]} /></div>
             <Bars max={1} rows={runs.map((r) => { const v = metricOf(r, metric); return { label: `${r.name}${r.experiment ? ' · ' + (t.s8.exp[r.experiment as ExperimentId]?.name ?? '') : ''}`, value: v ?? 0, note: pct(v), tone: badTone ? 'bad' as const : 'b' as const } })} />

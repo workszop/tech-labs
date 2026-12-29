@@ -1,5 +1,5 @@
 // Estimated business outcome. Inputs: measured decision rates of the model (from the line session
-// or the test set), measured or assumed human accuracy, and cost assumptions typed in by the student.
+// or the test set), and assumptions about human mistakes and costs typed in by the student.
 import type { BusinessConfig, LineStats } from './types'
 import { decide } from './ml/metrics'
 
@@ -11,6 +11,9 @@ export interface Scenario {
   /** Who made the mistakes: the model on the tins it decided, the person on the tins sent to them. */
   escapedModel: number; escapedHuman: number; falseRejectsModel: number; falseRejectsHuman: number
 }
+
+/** The mistakes of a person are an assumption: the 12 tins of stage 1 are far too few to measure them. */
+export const humanOf = (cfg: BusinessConfig): Human => ({ far: cfg.humanFarPct / 100, frr: cfg.humanFrrPct / 100 })
 
 const share = (a: number, b: number) => (b > 0 ? a / b : 0)
 

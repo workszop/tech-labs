@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest'
-import { lineIsMeasured, RATES_MANUAL, RATES_NONE, ratesFromLine, ratesFromScores, scenario } from './business'
+import { humanOf, lineIsMeasured, RATES_MANUAL, RATES_NONE, ratesFromLine, ratesFromScores, scenario } from './business'
 import type { BusinessConfig, LineStats } from './types'
 
-const cfg: BusinessConfig = { dailyVolume: 10000, productValue: 5, falseRejectCost: 6, complaintCost: 95, manualCost: 0.5, defectPct: 2, source: 'test' }
+const cfg: BusinessConfig = { dailyVolume: 10000, productValue: 5, falseRejectCost: 6, complaintCost: 95, manualCost: 0.5, defectPct: 2, humanFarPct: 10, humanFrrPct: 5, source: 'test' }
 const perfect = { far: 0, frr: 0 }
 
 describe('scenario', () => {
@@ -15,6 +15,11 @@ describe('scenario', () => {
     expect(s.manual).toBe(10000); expect(s.manualCost).toBe(5000)
     expect(s.escaped).toBeCloseTo(20); expect(s.falseRejects).toBeCloseTo(490)
     expect(s.escapedModel).toBe(0); expect(s.falseRejectsHuman).toBeCloseTo(490)
+  })
+  it('the mistakes of a person come from the assumptions', () => {
+    expect(humanOf(cfg)).toEqual({ far: 0.1, frr: 0.05 })
+    const good = scenario({ ...cfg, humanFarPct: 0, humanFrrPct: 0 }, RATES_MANUAL, humanOf({ ...cfg, humanFarPct: 0, humanFrrPct: 0 }))
+    expect(scenario(cfg, RATES_MANUAL, humanOf(cfg)).total).toBeGreaterThan(good.total); expect(good.total).toBe(5000)
   })
   it('AI + person splits the errors between the model and the person', () => {
     const rates = { def: { reject: 0.7, accept: 0.1, review: 0.2 }, good: { reject: 0.05, accept: 0.85, review: 0.1 }, n: 100 }

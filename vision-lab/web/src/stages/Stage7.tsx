@@ -1,9 +1,9 @@
 import { useT } from '../i18n'
 import { heldOut, setState, summaryFor, useStore } from '../store'
 import { useEvaluation } from '../ui/evaluation'
-import { Explain, Field, NextStage, Notice, Num, Panel, Seg, Stat, pct } from '../ui/common'
+import { Explain, Field, NextStage, Notice, Num, Panel, ScrollX, Seg, Stat, pct } from '../ui/common'
 import { Bars } from '../ui/charts'
-import { RATES_MANUAL, RATES_NONE, lineIsMeasured, ratesFromLine, ratesFromScores, scenario, type Human } from '../business'
+import { RATES_MANUAL, RATES_NONE, humanOf, lineIsMeasured, ratesFromLine, ratesFromScores, scenario } from '../business'
 import type { BusinessConfig } from '../types'
 
 export default function Stage7() {
@@ -26,8 +26,7 @@ export default function Stage7() {
   // A line session with the human station on says nothing about "AI alone", so that column is then left out.
   const rAi = source === 'line' ? (reviewed ? { ...RATES_NONE, n: 0 } : ratesFromLine(stats)) : ratesFromScores(scores, bad, threshold, 0, false)
   const rHuman = source === 'line' ? ratesFromLine(stats) : ratesFromScores(scores, bad, threshold, line.band, true)
-  // a person: measured in Stage 1, otherwise an assumption
-  const human: Human = manual ? { far: manual.defective ? manual.falseAccept / manual.defective : 0, frr: manual.good ? manual.falseReject / manual.good : 0 } : { far: 0.1, frr: 0.05 }
+  const human = humanOf(cfg)
   const rows = [
     { key: 'none', name: t.s7.scNone, s: scenario(cfg, RATES_NONE, human) },
     { key: 'manual', name: t.s7.scManual, s: scenario(cfg, RATES_MANUAL, human) },
@@ -41,7 +40,7 @@ export default function Stage7() {
   const manualRow = rows.find((r) => r.key === 'manual')!, ai = rows.find((r) => r.key === 'ai'), hybrid = rows.find((r) => r.key === 'hybrid')
   const defects = cfg.dailyVolume * (cfg.defectPct / 100)
   const hybridShare = hybrid ? pct(hybrid.s.manual / Math.max(1, cfg.dailyVolume)) : ''
-  // One line under each column name: who decides about a tin.
+  // Who decides about a tin in each scenario.
   const colNote: Record<string, string> = { none: t.s7.colNone, manual: t.s7.colManual, ai: t.s7.colAi, hybrid: t.s7.colHybrid(hybridShare) }
   // In the AI + person column both make mistakes, so the count is split between them.
   const split = (key: string, model: number, person: number) => key === 'hybrid' && model + person >= 0.5
@@ -78,6 +77,8 @@ export default function Stage7() {
         <Panel title={t.s7.assumptionsTitle} meta={<span className="tag">{t.s7.tagAssumption}</span>}>
           {num('dailyVolume', t.s7.volume, 1000, t.s7.unitTins)}
           {num('defectPct', t.s7.defectPct, 0.5, '%', 100)}
+          {num('humanFarPct', t.s7.humanFar, 1, '%', 100)}
+          {num('humanFrrPct', t.s7.humanFrr, 1, '%', 100)}
           {num('productValue', t.s7.value, 0.5, 'zł')}
           {num('falseRejectCost', t.s7.rejectCost, 0.5, 'zł')}
           {num('complaintCost', t.s7.complaintCost, 10, 'zł')}
@@ -88,8 +89,8 @@ export default function Stage7() {
         </Panel>
         <div className="stack">
           <Panel title={t.s7.estimateTitle} meta={<span className="tag">{t.s7.tagEstimate}</span>}>
-            <div className="table-wrap"><table className="table num biz">
-              <thead><tr><th>{t.s7.perDay}</th>{rows.map((r) => <th key={r.key} className={r === best ? 'best' : ''}>{r.name}<small>{colNote[r.key]}</small></th>)}</tr></thead>
+            <ScrollX label={t.s7.estimateTitle}><table className="table num biz">
+              <thead><tr><th>{t.s7.perDay}</th>{rows.map((r) => <th key={r.key} className={r === best ? 'best' : ''}>{r.name}</th>)}</tr></thead>
               <tbody>
                 <tr className="section"><th colSpan={rows.length + 1}>{t.s7.secTins}</th></tr>
                 <tr><th>{t.s7.rowEscaped}</th>{rows.map((r) => <td key={r.key}>{n0(r.s.escaped)}{split(r.key, r.s.escapedModel, r.s.escapedHuman)}</td>)}</tr>
@@ -101,12 +102,30 @@ export default function Stage7() {
                 <tr><th>{t.s7.rowManualCost}<small>{t.s7.subManualCost(unit(cfg.manualCost))}</small></th>{rows.map((r) => <td key={r.key}>{money(r.s.manualCost)}</td>)}</tr>
                 <tr className="total"><th>{t.s7.rowTotal}</th>{rows.map((r) => <td key={r.key} className={r === best ? 'best' : ''}>{money(r.s.total)}</td>)}</tr>
               </tbody>
-            </table></div>
+            </table></ScrollX>
+            <div className="biz-cards">{rows.map((r) => (
+              <article key={r.key} className="biz-card">
+                <h4 className={r === best ? 'best' : ''}>{r.name}</h4>
+                <dl>
+                  <dt>{t.s7.rowEscaped}</dt><dd>{n0(r.s.escaped)}{split(r.key, r.s.escapedModel, r.s.escapedHuman)}</dd>
+                  <dt>{t.s7.rowFalseRejects}</dt><dd>{n0(r.s.falseRejects)}{split(r.key, r.s.falseRejectsModel, r.s.falseRejectsHuman)}</dd>
+                  <dt>{t.s7.rowManual}</dt><dd>{n0(r.s.manual)}</dd>
+                  <dt>{t.s7.rowComplaints}</dt><dd>{money(r.s.complaints)}</dd>
+                  <dt>{t.s7.rowRejectCost}</dt><dd>{money(r.s.rejectCost)}</dd>
+                  <dt>{t.s7.rowManualCost}</dt><dd>{money(r.s.manualCost)}</dd>
+                  <dt className="total">{t.s7.rowTotal}</dt><dd className="total">{money(r.s.total)}</dd>
+                </dl>
+              </article>
+            ))}</div>
+            <div className="how">
+              <h4>{t.s7.whoTitle}</h4>
+              <ul className="list">{rows.map((r) => <li key={r.key}><b>{r.name}</b>: {colNote[r.key]}</li>)}</ul>
+            </div>
             <div className="how">
               <h4>{t.s7.howTitle}</h4>
               <ul className="list">
                 <li>{t.s7.howVolume(n0(cfg.dailyVolume), n0(defects), `${cfg.defectPct}%`, n0(cfg.dailyVolume - defects))}</li>
-                <li>{t.s7.howHuman(pct(human.far, 0), pct(human.frr, 0), !!manual)}</li>
+                <li>{t.s7.howHuman(`${cfg.humanFarPct}%`, `${cfg.humanFrrPct}%`)} {manual ? t.s7.ownResult(manual.falseAccept + manual.falseReject, manual.total) : t.s7.noOwnResult}</li>
                 {ai && <li>{t.s7.howModel(pct(rAi.def.accept), pct(rAi.good.reject), source === 'line' ? t.s7.srcLine : t.s7.srcTest(threshold.toFixed(2)))}</li>}
                 {hybrid && <li>{source === 'line' ? t.s7.howHybridLine(hybridShare) : t.s7.howHybrid(Math.max(0, threshold - line.band).toFixed(2), Math.min(1, threshold + line.band).toFixed(2), hybridShare)}</li>}
               </ul>
@@ -118,6 +137,7 @@ export default function Stage7() {
               <Stat label={t.s7.escapedYear} value={n0(ai.s.escaped * 250)} hint={t.s7.perYear} />
               {inspectors !== null && <Stat label={t.s7.inspectors} value={inspectors.toFixed(1)} hint={t.s7.inspectorsHint} />}
             </div>}
+            {ai && <p>{t.s7.dependsOn}</p>}
             <Notice>{t.s7.disclaimer}</Notice>
           </Panel>
         </div>

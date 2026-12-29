@@ -68,7 +68,8 @@ export interface EvalSummary {
   defective: number
   tp: number; fp: number; tn: number; fn: number
   accuracy: number
-  precision: number
+  /** Missing when nothing was rejected: there is nothing to be right about. */
+  precision?: number
   recall: number
   f1: number
   /** False acceptance rate: share of defective products that are accepted. */
@@ -140,6 +141,9 @@ export interface BusinessConfig {
   complaintCost: number
   manualCost: number
   defectPct: number
+  /** Assumed mistakes of a person, in percent: missed defects and good tins thrown away. */
+  humanFarPct: number
+  humanFrrPct: number
   source: 'line' | 'test'
 }
 
@@ -151,6 +155,8 @@ export interface ManualResult {
   defective: number
   good: number
   avgMs: number
+  /** The pictures of this attempt, so that the next one shows others. */
+  ids?: string[]
 }
 
 export interface Prediction {

@@ -6,7 +6,7 @@ import { dbAll, dbDeleteMany, dbGet, dbPut, dbPutMany, dbWipe, whenDeletedElsewh
 import { classIndex, classesFor, countBy, injectNoise, isActive, isUsable, isWrong, limitImages, splitByGroup } from './data/dataset'
 import { canvasBlob, isStarterScene, loadStudio, photoSamples, renderScene, starterScenes, type Scene } from './data/seed'
 import { blobToDataUrl, dataUrlToBlob, download, loadable, releaseUrl } from './data/images'
-import { applyExperiment, undoExperiment, type ExperimentId, type ExperimentUndo, type Setup } from './data/experiments'
+import { applyExperiment, dropExperimentValues, undoExperiment, type ExperimentId, type ExperimentUndo, type Setup } from './data/experiments'
 import { datasetFile, parseDataset, runsCsv, runsJson } from './data/transfer'
 import { batch } from './render/load'
 import { loadEngine } from './ml/load'
@@ -16,12 +16,13 @@ import { slotsOf, toPrediction, type Classifier } from './ml/classifier'
 import { summarize } from './ml/metrics'
 import { createPersister } from './persist'
 import { startLang, writeSharedLang, type Lang } from './lang'
-import { hashString } from './rng'
 
 export type StageId = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8
 export interface Progress { key: 'seed' | 'features' | 'augment' | 'evaluate' | 'model'; done: number; total: number }
 /** prepare: features are extracted; fit: epochs run; finish: the model is saved and tested. */
 export interface Training { phase: 'prepare' | 'fit' | 'finish'; epoch: number; epochs: number; live: EpochInfo[]; stop: boolean }
+/** recorded: the lab knew exactly what to take back. reselected (only without a record): all pictures were selected again. */
+export interface ExperimentEnd { recorded: boolean; reselected: boolean; labelsLeft: boolean }
 export type EvalSet = 'test' | StressKind
 
 export interface State {
@@ -49,6 +50,8 @@ export interface State {
   business: BusinessConfig
   experiment: string | null
   experimentUndo: ExperimentUndo | null
+  /** What to say about the experiment that has just ended. Not saved, and gone with the next stage. */
+  experimentEnded: ExperimentEnd | null
   backend: string
   /** The graphics card dropped the page; calculations moved to the CPU. */
   gpuLost: boolean
@@ -62,18 +65,21 @@ export interface State {
   progress: Progress | null
   training: Training | null
   lowQualityFound: number
+  /** Stages 5 and 7 count as done once they were opened with a model. */
+  seen: StageId[]
 }
 
 export const DEFAULT_TRAIN: TrainConfig = { epochs: 30, learningRate: 0.001, batchSize: 16, valSplit: 0.2, augment: false, maxImages: 0, balance: false, seed: 7 }
+export const DEFAULT_THRESHOLD = 0.5
 export const DEFAULT_LINE: LineSettings = { running: true, speed: 40, defectRate: 20, lighting: 'normal', elevation: 27, pan: 0, designs: ['szprot', 'makrela'], yawJitter: 0.3, human: false, band: 0.2 }
 export const emptyLineStats = (): LineStats => ({ inspected: 0, tn: 0, tp: 0, fn: 0, fp: 0, reviewGood: 0, reviewDefective: 0, uninspected: 0, uninspectedDefective: 0, inferenceMsSum: 0, inferenceCount: 0, startedAt: Date.now(), activeMs: 0 })
-export const DEFAULT_BUSINESS: BusinessConfig = { dailyVolume: 40000, productValue: 6, falseRejectCost: 7, complaintCost: 250, manualCost: 0.4, defectPct: 2, source: 'test' }
+export const DEFAULT_BUSINESS: BusinessConfig = { dailyVolume: 40000, productValue: 6, falseRejectCost: 7, complaintCost: 250, manualCost: 0.4, defectPct: 2, humanFarPct: 10, humanFrrPct: 5, source: 'test' }
 
 const initial: State = {
   ready: false, error: null, lang: 'pl', stage: 1, mode: 'basic', samples: [], seeded: false, manual: null, train: DEFAULT_TRAIN, runs: [], currentRunId: null,
-  classifier: null, predictions: new Map(), restoring: false, evalSet: 'test', threshold: 0.5, line: DEFAULT_LINE, lineStats: emptyLineStats(), business: DEFAULT_BUSINESS, experiment: null, experimentUndo: null, backend: '', gpuLost: false, seedFailed: false, saveFailed: false, modelSaveFailed: false, restoreFailed: false, progress: null, training: null, lowQualityFound: 0,
+  classifier: null, predictions: new Map(), restoring: false, evalSet: 'test', threshold: DEFAULT_THRESHOLD, line: DEFAULT_LINE, lineStats: emptyLineStats(), business: DEFAULT_BUSINESS, experiment: null, experimentUndo: null, experimentEnded: null, backend: '', gpuLost: false, seedFailed: false, saveFailed: false, modelSaveFailed: false, restoreFailed: false, progress: null, training: null, lowQualityFound: 0, seen: [],
 }
-const PERSISTED = ['lang', 'stage', 'mode', 'seeded', 'manual', 'train', 'runs', 'currentRunId', 'threshold', 'line', 'lineStats', 'business', 'experiment', 'experimentUndo'] as const
+const PERSISTED = ['lang', 'stage', 'mode', 'seeded', 'manual', 'train', 'runs', 'currentRunId', 'threshold', 'line', 'lineStats', 'business', 'experiment', 'experimentUndo', 'seen'] as const
 
 let state = initial
 const listeners = new Set<() => void>()
@@ -104,12 +110,25 @@ export function setLang(lang: Lang) { writeSharedLang(lang); setState({ lang }) 
 
 // ---------- start-up ----------
 const SEED_VERSION = 1
+/** A state saved by an earlier version of the lab gets the fields added since then. */
+export function fromStorage(kv: Partial<State> | undefined): Partial<State> {
+  // a model that rejected nothing used to be stored with a precision of 0
+  const clean = (s: EvalSummary): EvalSummary => (s.tp + s.fp ? s : { ...s, precision: undefined })
+  const runs = (kv?.runs ?? []).map((r) => ({
+    ...r, test: r.test && clean(r.test),
+    stress: r.stress && Object.fromEntries(Object.entries(r.stress).map(([k, v]) => [k, clean(v)])),
+  }))
+  return {
+    ...kv, runs, seen: kv?.seen ?? (runs.some((r) => r.test) ? [5] : []),
+    line: { ...DEFAULT_LINE, ...kv?.line, running: true }, train: { ...DEFAULT_TRAIN, ...kv?.train }, business: { ...DEFAULT_BUSINESS, ...kv?.business },
+  }
+}
 export async function init() {
   whenDeletedElsewhere(() => { void persister.stop(); location.reload() })
   try {
     const [kv, stored, version] = await Promise.all([dbGet<Partial<State>>('kv', 'state'), dbAll<Sample>('samples'), dbGet<number>('kv', 'seedVersion')])
     const fresh = version !== SEED_VERSION || !stored.length
-    const restored: Partial<State> = fresh ? {} : { ...kv, line: { ...DEFAULT_LINE, ...kv?.line, running: true }, train: { ...DEFAULT_TRAIN, ...kv?.train }, business: { ...DEFAULT_BUSINESS, ...kv?.business } }
+    const restored: Partial<State> = fresh ? {} : fromStorage(kv)
     restored.lang = startLang(location.search, kv?.lang)
     let samples = fresh ? [] : stored
     if (fresh) { samples = await photoSamples(); await dbPut('kv', 'seedVersion', SEED_VERSION) }
@@ -330,29 +349,41 @@ export async function activateClassifier(c: Classifier) {
 }
 
 // ---------- experiments ----------
-/** An experiment started before the lab recorded what it changed: go back to the standard for what it can have touched. */
+/**
+ * An experiment started before the lab recorded what it changed. Settings an experiment may have left go back to the standard and
+ * deselected pictures are selected again. Labels stay: nobody knows which ones it flipped, and the others are the student's work.
+ */
 function standardAfter(s: State): Setup {
-  const reselect = s.experiment === 'imbalance' || s.experiment === 'lighting', relabel = s.experiment === 'noise'
+  const reselect = s.experiment === 'imbalance' || s.experiment === 'lighting'
   return {
-    train: DEFAULT_TRAIN, line: { ...DEFAULT_LINE, running: s.line.running },
-    samples: !reselect && !relabel ? s.samples : s.samples.map((x) => {
-      if (!isActive(x)) return x
-      return { ...x, selected: x.selected || reselect, label: relabel && x.truth !== null && x.label !== null ? x.truth : x.label }
-    }),
+    train: dropExperimentValues(s.train, DEFAULT_TRAIN), line: dropExperimentValues(s.line, DEFAULT_LINE),
+    samples: reselect ? s.samples.map((x) => (isActive(x) && !x.selected ? { ...x, selected: true } : x)) : s.samples,
   }
 }
+const unrecorded = (s: State) => !!s.experiment && !s.experimentUndo
+/** The setup without what the active experiment changed. */
+const withoutExperiment = (s: State): Setup => (unrecorded(s) ? standardAfter(s) : undoExperiment(s.experiment as ExperimentId | null, s, s.experimentUndo))
+/** Labels flipped by an experiment without a record are still there. */
+const labelsLeft = (s: State) => (s.experimentUndo?.labelsLeft || (unrecorded(s) && s.experiment === 'noise')) && s.samples.some((x) => isActive(x) && isWrong(x, s.mode))
 /** Takes back the previous experiment, then sets up this one. False = images have to be labelled first. */
 export function startExperiment(id: ExperimentId): boolean {
-  const r = applyExperiment(id, state.experiment && !state.experimentUndo ? standardAfter(state) : undoExperiment(state, state.experimentUndo), state.mode, Date.now() & 0xffff)
+  const r = applyExperiment(id, withoutExperiment(state), state.mode, Date.now() & 0xffff)
   if (!r) return false
-  setState({ ...r.setup, experiment: id, experimentUndo: r.undo, evalSet: id === 'packaging' ? 'packaging' : 'test' })
+  const undo: ExperimentUndo = { ...r.undo, at: Date.now(), ...(labelsLeft(state) && { labelsLeft: true }) }
+  setState({ ...r.setup, experiment: id, experimentUndo: undo, experimentEnded: null, evalSet: id === 'packaging' ? 'packaging' : 'test' })
   return true
+}
+/** Takes back only what the experiment changed; the student's own work stays. */
+export function endExperiment() {
+  const { samples, train, line } = withoutExperiment(state)
+  const ended: ExperimentEnd = { recorded: !unrecorded(state), reselected: unrecorded(state) && samples !== state.samples, labelsLeft: !!labelsLeft(state) }
+  setState({ samples, train, line, experiment: null, experimentUndo: null, experimentEnded: ended, evalSet: 'test' })
 }
 /** Everything selected, labels as noted by the quality team, default settings. */
 export function restoreStandard() {
   setState((s) => ({ samples: s.samples.map((x) => (isActive(x) && !x.selected ? { ...x, selected: true } : x)) }))
   restoreLabels()
-  setState((s) => ({ train: DEFAULT_TRAIN, line: { ...DEFAULT_LINE, running: s.line.running }, experiment: null, experimentUndo: null, evalSet: 'test' }))
+  setState((s) => ({ train: DEFAULT_TRAIN, line: { ...DEFAULT_LINE, running: s.line.running }, experiment: null, experimentUndo: null, experimentEnded: null, evalSet: 'test' }))
 }
 
 // ---------- line ----------
@@ -423,6 +454,3 @@ export async function resetLab() {
   clearFeatureCache()
   location.reload()
 }
-
-/** Stable pseudo-random order for galleries. */
-export const orderKey = (id: string) => hashString(id)

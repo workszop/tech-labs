@@ -1,14 +1,15 @@
 // The guided experiments of stage 8. Each one changes exactly one thing. What it changed is recorded,
 // so that starting the next experiment first takes it back and experiments never pile up.
 import { rng, shuffled } from '../rng'
-import { DESIGNS, type Label, type LineSettings, type Mode, type Sample, type TrainConfig } from '../types'
+import { DESIGNS, type Label, type LineSettings, type Mode, type Run, type Sample, type TrainConfig } from '../types'
+import type { StageId } from '../store'
 import { injectNoise, isActive } from './dataset'
 
 export const EXPERIMENT_IDS = ['few', 'imbalance', 'noise', 'lighting', 'packaging', 'epochs', 'threshold', 'speed', 'human'] as const
 export type ExperimentId = (typeof EXPERIMENT_IDS)[number]
 
 export interface Setup { samples: Sample[]; train: TrainConfig; line: LineSettings }
-export interface ExperimentUndo { deselected: string[]; labels: { id: string; from: Label | null; to: Label | null }[]; train: Partial<TrainConfig>; line: Partial<LineSettings> }
+export interface ExperimentUndo { deselected: string[]; labels: { id: string; from: Label | null; to: Label | null }[]; train: Partial<TrainConfig>; line: Partial<LineSettings>; /** When it started. */ at?: number; /** An older experiment, without a record, may have left flipped labels. */ labelsLeft?: boolean }
 
 const TRAIN: Partial<Record<ExperimentId, Partial<TrainConfig>>> = { few: { maxImages: 20 }, epochs: { epochs: 250, maxImages: 60 } }
 const LINE: Partial<Record<ExperimentId, Partial<LineSettings>>> = { packaging: { designs: [...DESIGNS] }, speed: { speed: 600 }, human: { human: true } }
@@ -45,15 +46,45 @@ export function applyExperiment(id: ExperimentId, s: Setup, mode: Mode, seed: nu
   return { setup: { samples, train: { ...s.train, ...TRAIN[id] }, line: { ...s.line, ...LINE[id] } }, undo }
 }
 
-/** Takes back what the experiment changed. Labels the student has corrected since then stay corrected. */
-export function undoExperiment(s: Setup, undo: ExperimentUndo | null): Setup {
-  if (!undo) return s
+const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b)
+/** The old values of the settings that still are as the experiment set them. What the student has changed since then is theirs. */
+const untouched = <T extends object>(now: T, old: Partial<T>, set: Partial<T> = {}): Partial<T> => Object.fromEntries(Object.entries(old).filter(([k]) => same(now[k as keyof T], set[k as keyof T]))) as Partial<T>
+
+/** For experiments started before the lab recorded them: every setting that has a value some experiment sets goes back to the standard. */
+export function dropExperimentValues<T extends TrainConfig | LineSettings>(now: T, standard: T): T {
+  const sets = [...Object.values(TRAIN), ...Object.values(LINE)] as Partial<T>[]
+  const back = Object.keys(now).filter((k) => sets.some((e) => k in e && same(e[k as keyof T], now[k as keyof T])))
+  return { ...now, ...Object.fromEntries(back.map((k) => [k, standard[k as keyof T]])) }
+}
+
+/** Takes back what the experiment changed. Labels and settings the student has changed since then stay. */
+export function undoExperiment(id: ExperimentId | null, s: Setup, undo: ExperimentUndo | null): Setup {
+  if (!undo || !id) return s
   const off = new Set(undo.deselected), labels = new Map(undo.labels.map((l) => [l.id, l]))
   return {
-    train: { ...s.train, ...undo.train }, line: { ...s.line, ...undo.line },
+    train: { ...s.train, ...untouched(s.train, undo.train, TRAIN[id]) }, line: { ...s.line, ...untouched(s.line, undo.line, LINE[id]) },
     samples: s.samples.map((x) => {
       const l = labels.get(x.id), relabel = !!l && x.label === l.to, reselect = off.has(x.id) && !x.selected
       return relabel || reselect ? { ...x, label: relabel ? l!.from : x.label, selected: reselect || x.selected } : x
     }),
   }
+}
+
+/** The stages where the effect shows, in order of visit. */
+const ROUTE: Record<ExperimentId, StageId[]> = { few: [5], imbalance: [5], noise: [5], lighting: [5], packaging: [5, 6], epochs: [4], threshold: [5, 7], speed: [6], human: [6, 7] }
+const RETRAIN: readonly ExperimentId[] = ['few', 'imbalance', 'noise', 'lighting', 'epochs']
+
+/** What the student does now, and the stage to go to (null = already there). `trained`: a model was trained in this experiment. */
+export function nextStep(id: ExperimentId, stage: StageId, s: { trained: boolean; model: boolean; labelled: boolean }): { step: 'label' | 'train' | 'observe'; go: StageId | null } {
+  if (RETRAIN.includes(id) ? !s.trained : !s.model) return s.labelled ? { step: 'train', go: stage === 4 ? null : 4 } : { step: 'label', go: stage === 3 ? null : 3 }
+  const route = ROUTE[id]
+  return { step: 'observe', go: route[route.indexOf(stage) + 1] ?? null }
+}
+
+const COMPARE = { few: 'accuracy', imbalance: 'recall', noise: 'accuracy', lighting: 'lighting' } as const
+/** The number of the last normal model to compare with. null = this experiment is not about comparing two models. */
+export function baselineOf(id: ExperimentId, runs: Run[], mode: Mode) {
+  if (!(id in COMPARE)) return null
+  const metric = COMPARE[id as keyof typeof COMPARE], r = runs.filter((x) => !x.experiment && x.mode === mode && x.test).at(-1)
+  return { metric, name: r?.name ?? '', value: metric === 'lighting' ? r?.stress?.lighting?.accuracy : r?.test?.[metric] }
 }

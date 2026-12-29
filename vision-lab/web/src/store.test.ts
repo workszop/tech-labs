@@ -2,6 +2,7 @@ import 'fake-indexeddb/auto'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type { Classifier } from './ml/classifier'
 import type { Sample } from './types'
+import { summarize } from './ml/metrics'
 import { putTfModels, run, sample, tfModels } from './testutil'
 
 // The machine-learning engine is replaced: these tests are about the order of events in the store.
@@ -28,7 +29,7 @@ const samples: Sample[] = [
   ...Array.from({ length: 30 }, (_, i) => sample(`d${i}`, i % 2 ? 'dent' : 'good')),
   ...Array.from({ length: 6 }, (_, i) => sample(`t${i}`, i % 2 ? 'dent' : 'good', undefined, { pool: 'test' })),
 ]
-beforeEach(() => { net.down = false; vi.clearAllMocks(); vi.spyOn(console, 'error').mockImplementation(() => undefined); vi.spyOn(console, 'warn').mockImplementation(() => undefined); S.setState({ samples, runs: [], currentRunId: null, classifier: null, predictions: new Map(), training: null, progress: null, saveFailed: false, modelSaveFailed: false, restoreFailed: false, train: S.DEFAULT_TRAIN, experiment: null, experimentUndo: null, line: S.DEFAULT_LINE }) })
+beforeEach(() => { net.down = false; vi.clearAllMocks(); vi.spyOn(console, 'error').mockImplementation(() => undefined); vi.spyOn(console, 'warn').mockImplementation(() => undefined); S.setState({ samples, runs: [], currentRunId: null, classifier: null, predictions: new Map(), training: null, progress: null, saveFailed: false, modelSaveFailed: false, restoreFailed: false, train: S.DEFAULT_TRAIN, experiment: null, experimentUndo: null, experimentEnded: null, line: S.DEFAULT_LINE }) })
 
 describe('training', () => {
   it('stop during preparation ends it without a run', async () => {
@@ -122,9 +123,49 @@ describe('experiments', () => {
     expect(S.getState().train).toEqual(S.DEFAULT_TRAIN); expect(S.getState().line).toEqual({ ...S.DEFAULT_LINE, human: true })
     expect(S.getState().samples.every((s) => s.selected)).toBe(true)
   })
+  it('ending one takes back what it changed and keeps the work done meanwhile', () => {
+    S.setState({ train: { ...S.DEFAULT_TRAIN, epochs: 45 } })
+    S.startExperiment('noise')
+    const { experimentUndo } = S.getState(), flipped = experimentUndo!.labels.map((l) => l.id)
+    expect(flipped.length).toBeGreaterThan(0); expect(experimentUndo!.at).toBeGreaterThan(0)
+    const own = S.getState().samples.find((s) => s.pool === 'dev' && !flipped.includes(s.id))!.id
+    S.setLabel([own], null); S.endExperiment()
+    expect(S.getState()).toMatchObject({ experiment: null, experimentUndo: null, evalSet: 'test', train: { epochs: 45 } })
+    expect(S.getState().samples.map((s) => s.label)).toEqual(samples.map((s) => (s.id === own ? null : s.label)))
+  })
+  it('ending one without a record never touches the labels and keeps other settings', () => {
+    const mine = samples.map((s, i) => (i < 4 ? { ...s, label: s.truth === 'good' ? 'dent' as const : 'good' as const } : s))
+    S.setState({ experiment: 'noise', experimentUndo: null, samples: mine, train: { ...S.DEFAULT_TRAIN, learningRate: 0.003, epochs: 250 }, line: { ...S.DEFAULT_LINE, speed: 90 } }); S.endExperiment()
+    expect(S.getState().samples.map((s) => s.label)).toEqual(mine.map((s) => s.label))
+    expect(S.getState()).toMatchObject({ train: { ...S.DEFAULT_TRAIN, learningRate: 0.003 }, line: { speed: 90 }, experimentEnded: { recorded: false, reselected: false, labelsLeft: true } })
+  })
+  it('the warning about flipped labels goes with the next experiment, until they are corrected', () => {
+    S.setState({ experiment: 'noise', experimentUndo: null, samples: samples.map((s, i) => (i ? s : { ...s, label: 'dent' as const })) })
+    S.startExperiment('few'); expect(S.getState().experimentUndo!.labelsLeft).toBe(true)
+    S.startExperiment('speed'); expect(S.getState().experimentUndo!.labelsLeft).toBe(true)
+    S.restoreLabels(); S.endExperiment(); expect(S.getState().experimentEnded).toEqual({ recorded: true, reselected: false, labelsLeft: false })
+  })
+  it('ending one from before the update goes back to the standard', () => {
+    S.setState({ experiment: 'speed', experimentUndo: null, line: { ...S.DEFAULT_LINE, speed: 600 } }); S.endExperiment()
+    expect(S.getState()).toMatchObject({ experiment: null, line: S.DEFAULT_LINE })
+  })
   it('packaging opens its own test, the next experiment goes back to the test set', () => {
     S.startExperiment('packaging'); expect(S.getState().evalSet).toBe('packaging')
     S.startExperiment('few'); expect(S.getState()).toMatchObject({ evalSet: 'test', experiment: 'few', line: S.DEFAULT_LINE })
+  })
+})
+
+describe('a state saved by an earlier version', () => {
+  const none = { ...summarize([0.1, 0.2], [true, false], 0.5), precision: 0 }, some = summarize([0.9, 0.2], [true, false], 0.5)
+  it('gets the assumptions about people and keeps the costs the student typed in', () => {
+    const { humanFarPct: _a, humanFrrPct: _b, ...old } = { ...S.DEFAULT_BUSINESS, complaintCost: 90 }
+    expect(S.fromStorage({ business: old as typeof S.DEFAULT_BUSINESS }).business).toEqual({ ...S.DEFAULT_BUSINESS, complaintCost: 90 })
+    expect(S.fromStorage({ business: { ...S.DEFAULT_BUSINESS, humanFarPct: 0 } }).business!.humanFarPct).toBe(0)
+  })
+  it('a precision of 0 from a model that rejected nothing becomes missing; tested models keep the tick of stage 5', () => {
+    const s = S.fromStorage({ runs: [run('a', { test: none, stress: { glare: none } }), run('b', { test: some })] })
+    expect(s.runs![0].test!.precision).toBeUndefined(); expect(s.runs![0].stress!.glare!.precision).toBeUndefined(); expect(s.runs![1].test).toEqual(some)
+    expect(s.seen).toEqual([5]); expect(S.fromStorage(undefined)).toMatchObject({ seen: [], runs: [], business: S.DEFAULT_BUSINESS })
   })
 })
 
