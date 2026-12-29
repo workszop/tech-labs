@@ -4,6 +4,7 @@ import { useCorpus } from '@/data/corpus'
 import type { BenchmarkCase, CaseResult } from '@/rag/benchmark'
 import { useStore, type BenchCaseInfo } from '@/state/store'
 import { useT } from '@/i18n'
+import { AnswerText } from '../AnswerText'
 import { ContextList } from '../ContextList'
 import { decidedByDocuments } from './verdict'
 import { RunDetails } from '../RetrievalView'
@@ -37,7 +38,7 @@ export function CaseDetail({ c, info, result, tech }: { c?: BenchmarkCase; info?
         {result?.status === 'done' && (
           <div className="min-w-0">
             <div className={H}>{tx.realAnswer}</div>
-            <p className="whitespace-pre-wrap rounded-lg border border-hairline bg-card p-2.5 text-[13px] leading-relaxed" data-testid="bench-answer-text">{result.answerText}</p>
+            <p className="whitespace-pre-wrap rounded-lg border border-hairline bg-card p-2.5 text-[13px] leading-relaxed" data-testid="bench-answer-text"><AnswerText text={result.answerText} /></p>
           </div>
         )}
       </div>

@@ -12,6 +12,7 @@ import { setUi, useStore, type ContextDoc, type GenerationResult, type QueryRun 
 import { goTo, showRunDetails } from '@/state/nav'
 import { answerMode } from '@/state/answerMode'
 import { chatBusy, chatRunsById } from '@/state/chatRuns'
+import { AnswerText } from './AnswerText'
 import { ContextList } from './ContextList'
 import { Alert, Explain, IconBadge, ScoreBar, StatusIcon, docFlag, isOutdatedDoc } from './common'
 
@@ -262,7 +263,7 @@ function AnswerCard({ run, gen, title, baseline }: { run: QueryRun; gen: Generat
       <div className="px-3.5 py-3">
         {pending && <div className="flex items-center gap-2 text-[13px] text-muted-foreground"><Loader2 className="size-3.5 animate-spin" /> {run.ragEnabled && !baseline ? tx.reading : tx.thinking}</div>}
         {outdatedTitles.length > 0 && gen.status !== 'processing' && <Alert tone="warn" className="mb-2.5" data-testid="outdated-warning">{tx.outdatedInContext(outdatedTitles.join(', '))}</Alert>}
-        {gen.answer && <AnswerText text={gen.answer} sources={sources} baseline={baseline} />}
+        {gen.answer && <CitedAnswer text={gen.answer} sources={sources} baseline={baseline} />}
         {gen.error && <Alert tone="danger" className={cn(gen.answer && 'mt-2.5')}>{gen.error}</Alert>}
         {!baseline && sources.length > 0 && gen.status === 'completed' && (
           <div className="mt-3 flex flex-wrap gap-1.5">
@@ -275,7 +276,7 @@ function AnswerCard({ run, gen, title, baseline }: { run: QueryRun; gen: Generat
                 title={cited.has(s.n) ? tx.cited : tx.notCited}
               >
                 <span className="font-mono font-medium">[{s.n}]</span> <span className="truncate">{s.title}</span>
-                {s.docId && isOutdatedDoc(s.docId) && <span className="rounded bg-warn px-1 text-[10px] font-semibold text-white">{docFlag(s.docId) === 'draft' ? tx.draft : tx.outdated}</span>}
+                {s.docId && isOutdatedDoc(s.docId) && <span className="rounded bg-warn px-1 text-[10px] font-semibold text-[var(--yellow-ink)]">{docFlag(s.docId) === 'draft' ? tx.draft : tx.outdated}</span>}
               </button>
             ))}
           </div>
@@ -315,23 +316,21 @@ function openSource(src: Source) {
 }
 
 /** Render the answer with [n] citations turned into clickable chips. */
-function AnswerText({ text, sources, baseline }: { text: string; sources: Source[]; baseline?: boolean }) {
-  const parts = text.split(/(\[\d+\])/g)
+function CitedAnswer({ text, sources, baseline }: { text: string; sources: Source[]; baseline?: boolean }) {
   const tx = useT().lab.chat
+  const cite = (n: number) => {
+    const src = sources.find((s) => s.n === n)
+    return src ? (
+      <button onClick={() => openSource(src)} className="mx-0.5 inline-flex h-4 min-w-4 items-center justify-center rounded-[var(--r-xs)] bg-ok px-1 align-text-top font-mono text-[10.5px] font-medium text-white transition-colors hover:bg-foreground cursor-pointer" title={tx.openSource(src.id)}>
+        {n}
+      </button>
+    ) : (
+      <span className="font-semibold text-danger" title={tx.badCitation}>[{n}]</span>
+    )
+  }
   return (
     <div className="whitespace-pre-wrap text-[13.5px] leading-relaxed">
-      {parts.map((p, i) => {
-        const m = /^\[(\d+)\]$/.exec(p)
-        if (!m || baseline) return <span key={i}>{p}</span>
-        const src = sources.find((s) => s.n === Number(m[1]))
-        return src ? (
-          <button key={i} onClick={() => openSource(src)} className="mx-0.5 inline-flex h-4 min-w-4 items-center justify-center rounded-[var(--r-xs)] bg-ok px-1 align-text-top font-mono text-[10.5px] font-medium text-white transition-colors hover:bg-foreground cursor-pointer" title={tx.openSource(src.id)}>
-            {m[1]}
-          </button>
-        ) : (
-          <span key={i} className="font-semibold text-danger" title={tx.badCitation}>{p}</span>
-        )
-      })}
+      <AnswerText text={text} cite={baseline ? undefined : cite} />
     </div>
   )
 }

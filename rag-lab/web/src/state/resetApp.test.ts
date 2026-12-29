@@ -92,7 +92,7 @@ async function seedWork() {
   setTicked(getState().bench.customCases[0].id, true)
   setState((s) => ({
     settings: { ...s.settings, chunkSize: 800, overlap: 120, labelSection: true, labelMeta: true, topK: 5, threshold: 0.4, temperature: 0.9, maxTokens: 900, streaming: false, ragEnabled: false, compareMode: true, colorBy: 'document', showConnections: false, showLabels: true },
-    ui: { ...s.ui, part: 'benchmark', caseTechTab: 'guide', openFolders: ['procesy'], mapFocusDoc: 'proces-04', mapFolders: ['procesy'], guideDone: ['sources', 'split'], guideStep: 4, benchExported: true, learnTopic: 'chunking', accountOpen: true, inspectChunkId: 'proces-04#0', previewDocId: 'proces-04', pipelineNode: 'llm' },
+    ui: { ...s.ui, part: 'benchmark', caseTechTab: 'guide', openFolders: ['procesy'], mapFocusDoc: 'proces-04', mapFolders: ['procesy'], guideDone: ['sources', 'split'], guideTries: ['size:0'], guideShown: ['size'], splitAnswer: { previewId: 'p', same: true }, guideStep: 4, benchExported: true, learnTopic: 'chunking', accountOpen: true, inspectChunkId: 'proces-04#0', previewDocId: 'proces-04', pipelineNode: 'llm' },
   }))
   // The seed really reached both stores.
   expect(getState().bench.runs).toHaveLength(1)
@@ -138,7 +138,7 @@ describe('resetApp: start the exercise again', () => {
     expect(s.ui).toEqual(DEFAULT_UI)
     // The guide is back at its first step.
     expect(s.ui.guideStep).toBe(0)
-    expect(s.ui).toMatchObject({ part: 'case', guideDone: [], caseTechTab: 'retrieval', openFolders: [], mapFocusDoc: null, mapFolders: null, accountOpen: false, benchExported: false })
+    expect(s.ui).toMatchObject({ part: 'case', guideDone: [], guideTries: [], guideShown: [], splitAnswer: null, caseTechTab: 'retrieval', openFolders: [], mapFocusDoc: null, mapFolders: null, accountOpen: false, benchExported: false })
     // Kept
     expect(s.auth).toMatchObject({ status: 'active', session })
     expect(s.usage).toEqual(usage)
@@ -157,14 +157,14 @@ describe('resetApp: start the exercise again', () => {
     // and the membership marker still set (the old-version migration must not tick documents again).
     const prefs = loadPrefsFrom(localStorage.getItem(PREFS_KEY))
     // The guide is back at step 1 with no ticks after a reload too.
-    expect(prefs).toEqual({ settings: { ...DEFAULT_SETTINGS, lang: 'pl', view: 'tech' }, selection: [], selectionIsMembership: true, guide: { step: 0, done: [], benchExported: false } })
+    expect(prefs).toEqual({ settings: { ...DEFAULT_SETTINGS, lang: 'pl', view: 'tech' }, selection: [], selectionIsMembership: true, guide: { step: 0, done: [], tries: [], benchExported: false } })
   })
 
   it('stores the guide position and its ticks with the preferences, so a reload keeps them', async () => {
     await seedWork()
-    expect(loadPrefsFrom(localStorage.getItem(PREFS_KEY)).guide).toEqual({ step: 4, done: ['sources', 'split'], benchExported: true })
+    expect(loadPrefsFrom(localStorage.getItem(PREFS_KEY)).guide).toEqual({ step: 4, done: ['sources', 'split'], tries: ['size:0'], benchExported: true })
     await resetApp()
-    expect(loadPrefsFrom(localStorage.getItem(PREFS_KEY)).guide).toEqual({ step: 0, done: [], benchExported: false })
+    expect(loadPrefsFrom(localStorage.getItem(PREFS_KEY)).guide).toEqual({ step: 0, done: [], tries: [], benchExported: false })
   })
 
   it('a benchmark run in progress is stopped and never written back', async () => {

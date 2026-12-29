@@ -9,7 +9,7 @@ import type { ChunkConfig, TextChunk } from '@/rag/chunker'
 import type { ChunkLabelOptions } from '@/rag/chunkHeader'
 import type { ChunkRecord, IndexMeta, IndexedDocRecord } from '@/rag/db'
 import type { BenchmarkCase, BenchmarkRun, CaseResult, IndexSnapshot } from '@/rag/benchmark'
-import { GUIDE_CLOSING, STEP_IDS } from './guideIds'
+import { GUIDE_CLOSING, STEP_IDS, TRY_KEYS } from './guideIds'
 // The benchmark run types live with the scoring (rag/benchmark.ts, also read by rag/db.ts); re-exported for existing imports.
 export type { BenchCaseInfo, BenchmarkRun, IndexSnapshot } from '@/rag/benchmark'
 
@@ -46,6 +46,8 @@ export interface IndexJob {
   labels: ChunkLabelOptions
   fullRebuild: boolean
   notes: string[]
+  /** How many documents that were in the index this build splits again; its note turns into the past tense when it is done. */
+  resplit?: number
   /** Unticked documents this build removes once everything new is stored. */
   remove?: string[]
   selection: {
@@ -216,9 +218,15 @@ export interface AppState {
     openFolders: string[]
     /**
      * Guide steps that were completed at least once (they stay ticked). Stored with the preferences, like
-     * `guideStep` and `benchExported`, so a reload keeps the place and the ticks; Reset clears all three.
+     * `guideStep`, `guideTries` and `benchExported`, so a reload keeps the place and the ticks; Reset clears them all.
      */
     guideDone: string[]
+    /** Finished attempts of the steps that have several ("size:1", see state/guideIds.ts). */
+    guideTries: string[]
+    /** Steps whose expected result was opened with "show" before the answer came (kept until a reload). */
+    guideShown: string[]
+    /** The answer to the question of step "split": are both passages in one fragment of that preview? */
+    splitAnswer: { previewId: string; same: boolean } | null
     /**
      * The one guide step on screen: an index into the eleven workshop steps, then the three extras, or the
      * closing card after them (see state/guideSteps.ts). A reset brings it back to 0.
@@ -272,6 +280,9 @@ export const DEFAULT_UI: AppState['ui'] = {
   mapFolders: null,
   openFolders: [],
   guideDone: [],
+  guideTries: [],
+  guideShown: [],
+  splitAnswer: null,
   guideStep: 0,
   benchExported: false,
 }
@@ -279,17 +290,17 @@ export const DEFAULT_UI: AppState['ui'] = {
 const PREFS_KEY = 'rag-lab-prefs-v1'
 
 const VIEWS: View[] = ['students', 'tech']
-const KNOWN_STEPS: readonly string[] = STEP_IDS
 /** Settings older versions stored that no longer exist (the retrieval-detail toggles of the removed settings dialog). */
 const DROPPED_SETTINGS = ['showAllScores', 'showRetrievalDetails']
 
-/** The guide's place and ticks as stored with the preferences (in `ui` as guideStep, guideDone, benchExported). */
+/** The guide's place and ticks as stored with the preferences (in `ui` as guideStep, guideDone, guideTries, benchExported). */
 export interface StoredGuide {
   step: number
   done: string[]
+  tries: string[]
   benchExported: boolean
 }
-const NO_GUIDE: StoredGuide = { step: 0, done: [], benchExported: false }
+const NO_GUIDE: StoredGuide = { step: 0, done: [], tries: [], benchExported: false }
 
 /**
  * Stored preferences. `selectionIsMembership` marks prefs written by a version where a tick means
@@ -303,20 +314,29 @@ export interface StoredPrefs {
   guide: StoredGuide
 }
 
-/** A stored guide, or step 1 with no ticks: an unknown step or tick is dropped, never guessed. */
+/** The known strings of a stored list, each once. */
+function knownOf(list: unknown, known: readonly string[]): string[] {
+  return Array.isArray(list) ? [...new Set(list.filter((x): x is string => typeof x === 'string' && known.includes(x)))] : []
+}
+
+/**
+ * A stored guide, or step 1 with no ticks: an unknown step, tick or attempt is dropped, never guessed.
+ * A step ticked by an earlier version (with fewer attempts) stays ticked.
+ */
 function guideFrom(g: unknown): StoredGuide {
   if (!g || typeof g !== 'object') return NO_GUIDE
-  const { step, done, benchExported } = g as Record<string, unknown>
+  const { step, done, tries, benchExported } = g as Record<string, unknown>
   return {
     step: Number.isInteger(step) && (step as number) >= 0 && (step as number) <= GUIDE_CLOSING ? (step as number) : 0,
-    done: Array.isArray(done) ? [...new Set(done.filter((x): x is string => typeof x === 'string' && KNOWN_STEPS.includes(x)))] : [],
+    done: knownOf(done, STEP_IDS),
+    tries: knownOf(tries, TRY_KEYS),
     benchExported: benchExported === true,
   }
 }
 
 /** What is written to localStorage: settings, selection, the membership marker and the guide's place and ticks. */
 export function prefsJson(s: AppState, membership: boolean): string {
-  const guide: StoredGuide = { step: s.ui.guideStep, done: s.ui.guideDone, benchExported: s.ui.benchExported }
+  const guide: StoredGuide = { step: s.ui.guideStep, done: s.ui.guideDone, tries: s.ui.guideTries, benchExported: s.ui.benchExported }
   return JSON.stringify({ settings: s.settings, selection: s.selection, selectionIsMembership: membership, guide })
 }
 
@@ -399,7 +419,7 @@ let state: AppState = {
   settings: prefs.settings,
   resetCount: 0,
   // The guide opens where it was left: a restored tick is the same as one earned now (GuideTracker only adds).
-  ui: { ...DEFAULT_UI, guideStep: prefs.guide.step, guideDone: prefs.guide.done, benchExported: prefs.guide.benchExported },
+  ui: { ...DEFAULT_UI, guideStep: prefs.guide.step, guideDone: prefs.guide.done, guideTries: prefs.guide.tries, benchExported: prefs.guide.benchExported },
 }
 
 const listeners = new Set<() => void>()
@@ -412,7 +432,7 @@ export function setState(update: Partial<AppState> | ((s: AppState) => Partial<A
   const patch = typeof update === 'function' ? update(state) : update
   const prev = state
   state = { ...state, ...patch }
-  const guideMoved = prev.ui.guideStep !== state.ui.guideStep || prev.ui.guideDone !== state.ui.guideDone || prev.ui.benchExported !== state.ui.benchExported
+  const guideMoved = prev.ui.guideStep !== state.ui.guideStep || prev.ui.guideDone !== state.ui.guideDone || prev.ui.guideTries !== state.ui.guideTries || prev.ui.benchExported !== state.ui.benchExported
   if (prev.settings !== state.settings || prev.selection !== state.selection || guideMoved) {
     try {
       localStorage.setItem(PREFS_KEY, prefsJson(state, selectionIsMembership))

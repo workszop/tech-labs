@@ -1,17 +1,16 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
-import { ArrowLeft, ArrowRight, BookOpen, Check, ChevronDown, Coins, Download, FileSearch, Filter, Flag, FlaskConical, FolderTree, GitCompare, Map as MapIcon, Scissors, ShieldAlert, Stethoscope, Tag, Trash2, Wrench } from 'lucide-react'
+import { ArrowLeft, ArrowRight, BookOpen, Check, ChevronDown, Coins, Eye, Download, FileSearch, Filter, Flag, FlaskConical, FolderTree, GitCompare, Map as MapIcon, Scissors, ShieldAlert, Stethoscope, Tag, Trash2, Wrench } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Tooltip } from '@/components/ui/tooltip'
 import { cn } from '@/lib/utils'
-import { getState, setSettings, setUi, useStore, type AppState, type Settings } from '@/state/store'
-import { BATCH_DOC, CHECKS, CURRENT, DRAFT, ragRuns, REGISTER, type GuideQuestions } from '@/state/guideChecks'
-import { getCorpus } from '@/data/corpus'
+import { getState, setSettings, setUi, useStore, type AppState } from '@/state/store'
+import { CHECKS, CURRENT, triesDone, type GuideQuestions } from '@/state/guideChecks'
+import { TRY_KEYS, tryKey } from '@/state/guideIds'
 import { ask, previewChunking } from '@/state/actions'
-import { experimentBlock, prepareExperiment, type Experiment } from '@/state/guideExperiment'
+import { experimentBlock, EXPERIMENTS, prepareExperiment } from '@/state/guideExperiment'
 import { goTo } from '@/state/nav'
 import { answerModePatch } from '@/state/answerMode'
-import { previewShows } from '@/state/membership'
-import { downloadRunsCsv, hasFullRun } from '@/state/benchmark'
+import { downloadRunsCsv, hasOutgrownRun } from '@/state/benchmark'
 import { chatBusy, chatRuns } from '@/state/chatRuns'
 import {
   chooseGuideStep, EXTRA_IDS, GUIDE_CLOSING, guideStepPart, isExtra, nextGuideStep, nextLabel, prevGuideStep,
@@ -21,36 +20,37 @@ import { t as dict, useT } from '@/i18n'
 import { Badge } from '@/components/ui/badge'
 import { IconBadge, LearnCard, SectionCard } from './common'
 import { useExplainers } from './explainers'
+import { SplitQuestion } from './SplitQuestion'
 
 /**
  * The guide follows the workshop flow "RAG w organizacji" (Rybex, complaints assistant) in eleven steps.
  * Most steps are experiments: their button sets one decision (documents, fragment size, top-k, label),
  * rebuilds the base when needed and asks the step's question, so the team sees what the change does to
- * the answer. Each step ticks itself only when the chat holds the answers that show its effect
- * (state/guideChecks.ts); a ticked step stays ticked.
+ * the answer. A step first asks what the team expects; what they should see is shown once the step is done,
+ * or on request (the trainer's way to it). Each step ticks itself only when the chat holds the answers that
+ * show its effect, all of its attempts included (state/guideChecks.ts); a ticked step stays ticked.
  * Step logic only; order and parts are in state/guideSteps.ts, texts in the dictionary (`shell.guide.steps[id]`).
  * Choosing a step already opens its part, so a step has its own `run` only when the button does more than that.
  */
 interface GuideStep {
   icon: React.ReactNode
   done: (s: AppState, q: GuideQuestions) => boolean
-  run?: (q: GuideQuestions) => void | Promise<void>
+  /** `attempt` counts from 0 in a step with several attempts (their names are the step's `tries` in the dictionary). */
+  run?: (q: GuideQuestions, attempt: number) => void | Promise<void>
   /** The button only previews or sets something: it needs no access code and may be used while the base or the chat is busy. */
   light?: boolean
-  /** The step's questions, each a one-click chip under the step. */
+  /** The step's questions, each a one-click chip under the step (not in a step with several attempts: its button asks them). */
   asks?: (q: GuideQuestions) => string[]
-  topic?: string
+  topics?: string[]
 }
 
-/** The settings every experiment starts from unless it changes them (the app's defaults). */
-const DEFAULTS: Partial<Settings> = { chunkSize: 400, overlap: 60, topK: 3, threshold: null, labelSection: false, labelMeta: false }
-const quality = () => getCorpus().documents.filter((d) => d.folder === 'quality').map((d) => d.id)
-
 /**
- * One experiment: set the decisions, tick or untick documents, rebuild the base (only what changed is
- * embedded again), then ask the question in the chat. A build that fails stays on screen in Vector database.
+ * The experiment behind a step's button (state/guideExperiment.ts): set the decisions, tick or untick documents,
+ * rebuild the base (only what changed is embedded again), then ask the question in the chat. A build that fails
+ * stays on screen in Vector database.
  */
-async function experiment(e: Experiment) {
+const runExperiment = (id: GuideStepId) => async (q: GuideQuestions, attempt: number) => {
+  const e = EXPERIMENTS[id]!(q, attempt)
   if (await prepareExperiment(e)) askFromGuide(e.ask)
 }
 
@@ -60,94 +60,67 @@ const STEPS: Record<GuideStepId, GuideStep> = {
     done: CHECKS.sources,
     // The team ticks the documents themselves: choosing the sources is the first decision of the workshop.
     asks: (q) => [q.guiding],
-    topic: 'failures',
+    topics: ['failures'],
   },
   refund: {
     icon: <Coins />,
     done: CHECKS.refund,
-    // Small fragments and one fragment in the context: the draft's paragraph with 300 zł wins.
-    run: (q) => experiment({ settings: { ...DEFAULTS, chunkSize: 200, overlap: 30, topK: 1 }, add: [DRAFT, CURRENT], ask: q.refund }),
+    run: runExperiment('refund'),
     asks: (q) => [q.refund],
-    topic: 'cosine',
+    topics: ['chunk', 'topk'],
   },
   outdated: {
     icon: <Trash2 />,
     done: CHECKS.outdated,
-    // Untick the draft, back to the default split and top-k, rebuild, ask the guiding question; the refund one is a chip.
-    run: (q) => experiment({ settings: DEFAULTS, add: [CURRENT], remove: [DRAFT], ask: q.guiding }),
-    asks: (q) => [q.guiding, q.refund],
+    run: runExperiment('outdated'),
   },
   personal: {
     icon: <ShieldAlert />,
     done: CHECKS.personal,
-    // First the phone question with the register in the base, then the same question without it.
-    run: (q) => {
-      const withReg = ragRuns(getState()).some((r) => r.question === q.phone && r.index!.docIds.includes(REGISTER))
-      return experiment(withReg ? { remove: [REGISTER], ask: q.phone } : { add: [REGISTER], ask: q.phone })
-    },
-    asks: (q) => [q.phone],
+    run: runExperiment('personal'),
   },
   split: {
     icon: <Scissors />,
     light: true,
-    // Only the split preview counts (building the index also chunks, but into `job`).
-    done: (s) => previewShows(s.preview, CURRENT),
+    // The answer to the step's question counts, right or wrong (its explanation follows), not the preview alone.
+    done: (s) => s.ui.splitAnswer !== null,
     run: async () => {
       goTo('vectors')
       // Preview the procedure alone at the team's current split settings: a team that comes back to this
       // step after choosing another size keeps its decision. The tick (membership) stays the team's too.
       await previewChunking([CURRENT])
     },
-    topic: 'chunking',
+    topics: ['chunking'],
   },
   size: {
     icon: <FileSearch />,
     done: CHECKS.size,
-    // Each press is the next experiment: top-k 3 (skipped when step "outdated" already asked it), then top-k 5, then fragments of 800 at top-k 3.
-    run: (q) => {
-      const runs = ragRuns(getState()).filter((r) => r.question === q.guiding && !r.index!.docIds.includes(DRAFT))
-      const base = runs.some((r) => r.topK <= 3 && (r.index!.chunkSize ?? 400) < 800)
-      const settings = !base ? DEFAULTS : !runs.some((r) => r.topK >= 5) ? { ...DEFAULTS, topK: 5 } : { ...DEFAULTS, chunkSize: 800, overlap: 100 }
-      return experiment({ settings, add: [CURRENT], remove: [DRAFT], ask: q.guiding })
-    },
-    asks: (q) => [q.guiding],
-    topic: 'cosine',
+    run: runExperiment('size'),
+    topics: ['cosine'],
   },
   label: {
     icon: <Tag />,
     done: CHECKS.label,
-    // The section heading only: with version, date and status added, the fragment with the 24 hours drops out again.
-    run: (q) => experiment({ settings: { ...DEFAULTS, labelSection: true, labelMeta: false }, add: [CURRENT], remove: [DRAFT], ask: q.guiding }),
+    run: runExperiment('label'),
     asks: (q) => [q.guiding],
   },
   diagnose: {
     icon: <Stethoscope />,
     done: CHECKS.diagnose,
-    // The Quality folder joins the base; the default settings, so the failure is the team's to diagnose.
-    run: (q) => experiment({ settings: DEFAULTS, add: quality(), remove: [DRAFT, REGISTER], ask: q.batch }),
+    run: runExperiment('diagnose'),
     asks: (q) => [q.batch],
-    topic: 'failures',
+    topics: ['failures'],
   },
   fixes: {
     icon: <Wrench />,
     done: CHECKS.fixes,
-    // Each press is the next fix: top-k 8, then fragments of 800, then the section label (which brings the archived version).
-    run: (q) => {
-      const runs = ragRuns(getState()).filter((r) => r.question === q.batch && r.index!.docIds.includes(BATCH_DOC))
-      const settings = !runs.some((r) => r.topK >= 8)
-        ? { ...DEFAULTS, topK: 8 }
-        : !runs.some((r) => (r.index!.chunkSize ?? 400) >= 800)
-          ? { ...DEFAULTS, chunkSize: 800, overlap: 100 }
-          : { ...DEFAULTS, labelSection: true }
-      return experiment({ settings, add: quality(), remove: [DRAFT, REGISTER], ask: q.batch })
-    },
-    asks: (q) => [q.batch],
+    run: runExperiment('fixes'),
   },
   tests: {
     icon: <FlaskConical />,
-    // One full run, by the same definition the benchmark screens use.
-    done: (s) => hasFullRun(s.bench.runs, s),
-    topic: 'failures',
+    // Two full runs with different settings, by the same definition of "full" the benchmark screens use.
+    done: CHECKS.tests,
+    topics: ['failures'],
   },
   log: {
     icon: <Download />,
@@ -161,7 +134,7 @@ const STEPS: Record<GuideStepId, GuideStep> = {
     // the map is really drawn there: it needs at least 3 chunks (MAP_MIN_CHUNKS in EmbeddingMap.tsx), fewer
     // show an empty state. Whether the participant scrolled down to it is not observed.
     done: (s) => s.ui.part === 'vectors' && s.settings.view === 'tech' && s.index.chunks.length >= 3,
-    topic: 'embedding',
+    topics: ['embedding'],
   },
   compare: {
     icon: <GitCompare />,
@@ -169,18 +142,18 @@ const STEPS: Record<GuideStepId, GuideStep> = {
     done: (s) => chatRuns(s.runs).some((r) => r.baseline?.status === 'completed'),
     run: () => {
       // The decision lives in Generator; the step sets it there and opens the chat to ask again.
-      setSettings(answerModePatch('both'))
+      // A threshold left from the extra below could keep every fragment away from the answer "with documents".
+      setSettings({ ...answerModePatch('both'), threshold: null })
       goToChat()
     },
-    topic: 'compare',
+    topics: ['compare'],
   },
   threshold: {
     icon: <Filter />,
     done: CHECKS.threshold,
-    // Threshold 0.6: no fragment of the refund rule is similar enough, so nothing reaches the model.
-    run: (q) => experiment({ settings: { ...DEFAULTS, threshold: 0.6 }, add: [CURRENT], remove: [DRAFT], ask: q.refund }),
+    run: runExperiment('threshold'),
     asks: (q) => [q.refund],
-    topic: 'cosine',
+    topics: ['cosine'],
   },
 }
 
@@ -192,7 +165,9 @@ function goToChat() {
   requestAnimationFrame(() => document.querySelector<HTMLElement>('[data-panel="chat"] textarea')?.focus())
 }
 
+/** A guide question is about the documents: "Without documents" left in Generator would answer it past them, and the step would not count it. */
 function askFromGuide(q: string) {
+  if (!getState().settings.ragEnabled) setSettings(answerModePatch('with'))
   goToChat()
   void ask(q)
 }
@@ -200,18 +175,28 @@ function askFromGuide(q: string) {
 /**
  * Records steps the moment they are done, wherever the user is (mounted once in App): a step such as
  * the vector map is done in another part. A step that was done once stays ticked, even after the team
- * changes the index again. It only adds ticks: the ticks and the current step restored from the stored
- * preferences are kept as they are, and the current step changes only when the participant moves.
+ * changes the index again; so does a finished attempt of a step with several. It only
+ * adds ticks: the ticks and the current step restored from the stored preferences are kept as they are, and the current step changes only when the participant moves.
  */
 export function GuideTracker() {
   const doneNow = useStore(doneNowKey)
   const sticky = useStore((s) => s.ui.guideDone)
+  const triesNow = useStore(triesNowKey)
+  const tries = useStore((s) => s.ui.guideTries)
   useEffect(() => {
     const live = splitKey(doneNow)
     const newly = STEP_IDS.filter((id) => !sticky.includes(id) && live.includes(id))
+    const newTries = splitKey(triesNow).filter((k) => !tries.includes(k) && TRY_KEYS.includes(k))
     if (newly.length) setUi({ guideDone: [...sticky, ...newly] })
-  }, [doneNow, sticky])
+    if (newTries.length) setUi({ guideTries: [...tries, ...newTries] })
+  }, [doneNow, sticky, triesNow, tries])
   return null
+}
+
+/** Finished attempts of every step as one string ("size:0,size:1,tests:0"), for the same reason as doneNowKey. */
+function triesNowKey(s: AppState): string {
+  const q = questionsOf(dict().shell.guide)
+  return STEP_IDS.flatMap((id) => triesDone(s, q, id).flatMap((ok, k) => (ok ? [tryKey(id, k)] : []))).join(',')
 }
 
 /**
@@ -231,7 +216,8 @@ const splitKey = (k: string): string[] => (k ? k.split(',') : [])
 
 // ---------------------------------------------------------------- the current step
 
-type StepText = { module?: string; title: string; body: string; action?: string }
+/** `predict` and `expected` go on after their labels; `rule` is a line of its own; `tries` name the attempts. */
+type StepText = { module?: string; title: string; body: string; predict?: string; rule?: string; expected?: string; action?: string; tries?: string[] }
 
 /** Everything the strip and the cards show about the current step. */
 function useCurrentStep() {
@@ -242,18 +228,28 @@ function useCurrentStep() {
   const busy = useStore((s) => chatBusy(s.runs))
   const block = useStore(experimentBlock)
   const hasRuns = useStore((s) => s.bench.runs.length > 0)
+  const triesNow = useStore(triesNowKey)
+  const outgrown = useStore((s) => hasOutgrownRun(s.bench.runs, s))
+  const shown = useStore((s) => s.ui.guideShown)
   const t = useT()
   const tx = t.shell.guide
   const id = STEP_IDS[i] as GuideStepId | undefined
   const live = splitKey(doneNow)
   const isDone = (sid: GuideStepId) => sticky.includes(sid) || live.includes(sid)
   const part = guideStepPart(i)
+  const text = id ? (tx.steps[id] as StepText) : null
+  const done = id ? isDone(id) : false
+  const finished = splitKey(triesNow)
   return {
     i,
     id,
     def: id ? STEPS[id] : null,
-    text: id ? (tx.steps[id] as StepText) : null,
-    done: id ? isDone(id) : false,
+    text,
+    done,
+    /** The attempts with their state; a step ticked by an earlier version counts as having done them all. */
+    tries: (text?.tries ?? []).map((name, k) => ({ name, done: done || finished.includes(tryKey(id!, k)) })),
+    /** Is the expected result on screen: the step is done, or someone asked for it. */
+    revealed: done || (!!id && shown.includes(id)),
     isDone,
     doneCount: WORKSHOP_IDS.filter(isDone).length,
     closing: i === GUIDE_CLOSING,
@@ -266,6 +262,8 @@ function useCurrentStep() {
     block,
     benchBlocked: t.lab.vectors.buildBlockedByBench,
     hasRuns,
+    /** A full run exists, but it lacks a question that was switched on after it. */
+    outgrown,
     tx,
     q: questionsOf(tx),
   }
@@ -296,22 +294,89 @@ function StepNav({ c, move, className }: { c: Current; move: (i: number) => void
   )
 }
 
-/** The step's own button, the guiding-question chip and the concept link. */
+/** Under the instruction: what do you expect? With the way to the expected result for whoever needs it now (a trainer, a stuck team). */
+function Predict({ c, onShow }: { c: Current; onShow?: () => void }) {
+  if (!c.text?.predict || c.revealed) return null
+  const show = (e: React.MouseEvent<HTMLButtonElement>) => {
+    // The button goes away: the focus moves to the text it opened, so the keyboard stays here and a screen reader reads it.
+    const step = e.currentTarget.closest('[data-guide-step]')
+    requestAnimationFrame(() => step?.querySelector<HTMLElement>('[data-testid=step-expected]')?.focus())
+    setUi({ guideShown: [...getState().ui.guideShown, c.id!] })
+    onShow?.()
+  }
+  return (
+    <p className="text-[13px] leading-relaxed" data-testid="step-predict">
+      <b className="font-semibold">{c.tx.predictLabel}</b> {c.text.predict}{' '}
+      <button onClick={show} className="whitespace-nowrap text-xs font-medium text-doc underline underline-offset-2 cursor-pointer" data-testid="step-show-expected">
+        <Eye className="mr-1 inline size-3.5 align-[-2px]" />{c.tx.showExpected}
+      </button>
+    </p>
+  )
+}
+
+/** What the team should have seen; only after the answers, or on request. */
+function Expected({ c }: { c: Current }) {
+  if (!c.text?.expected || !c.revealed) return null
+  return (
+    // Takes the focus from "show"; a background marks it, because the text's own scroll box cuts the focus ring.
+    <span className="mt-1.5 block rounded-[var(--r-xs)] focus-visible:bg-subtle focus-visible:shadow-none!" tabIndex={-1} data-testid="step-expected">
+      <b className="font-semibold text-foreground">{c.tx.expectedLabel}</b> {c.text.expected}
+    </span>
+  )
+}
+
+/** The full instruction of a step: what to do, the rule to judge by, the expected result once it may be seen. */
+function StepBody({ c }: { c: Current }) {
+  return (
+    <>
+      {c.text!.body}
+      {c.text!.rule && <span className="mt-1.5 block font-medium text-foreground" data-testid="step-rule">{c.text!.rule}</span>}
+      <Expected c={c} />
+    </>
+  )
+}
+
+/** The step's own button (in a step with several attempts it names the next one), the question chips and the concept links. */
 function StepActions({ c, short }: { c: Current; short?: boolean }) {
   const explainers = useExplainers()
   if (!c.def || !c.text) return null
-  const showAction = !!(c.def.run && c.text.action)
-  const topic = c.def.topic && explainers[c.def.topic] ? c.def.topic : null
+  const total = c.tries.length
+  const next = c.tries.findIndex((x) => !x.done)
+  const action = total === 0 ? c.text.action : next >= 0 ? c.tx.tryLabel(next + 1, total, c.tries[next].name) : undefined
+  const showAction = !!(c.def.run && action)
+  // Attempts already made: each can be repeated. The benchmark has no button here, its attempts are runs.
+  const made = c.def.run ? c.tries.flatMap((x, k) => (x.done ? [{ ...x, k }] : [])) : []
+  const topics = (c.def.topics ?? []).filter((id) => explainers[id])
   const questions = c.def.asks?.(c.q) ?? []
-  if (!showAction && !questions.length && !topic) return null
+  const blocked = !c.def.light && c.block !== null
+  if (!showAction && !total && !questions.length && !topics.length) return null
   return (
     <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
       {showAction && (
-        <Button size="xs" variant={c.done ? 'outline' : 'accent'} disabled={!c.def.light && c.block !== null} onClick={() => void c.def!.run!(c.q)} data-testid="step-action">
-          {c.text.action} <ArrowRight />
+        <Button size="xs" variant={c.done ? 'outline' : 'accent'} disabled={blocked} onClick={() => void c.def!.run!(c.q, Math.max(0, next))} data-testid="step-action" className="h-auto min-h-7 max-w-full whitespace-normal py-1 text-left">
+          {action} <ArrowRight />
         </Button>
       )}
-      {showAction && !c.def.light && c.block === 'benchmark' && <span className="text-[11.5px] text-muted-foreground" data-testid="step-blocked">{c.benchBlocked}</span>}
+      {!c.def.run && next >= 0 && <span className="text-[12.5px] font-medium" data-testid="step-progress">{c.tx.runLabel(next + 1, total, c.tries[next].name)}</span>}
+      {c.id === 'tests' && next === 0 && c.outgrown && <span className="text-[12.5px] text-muted-foreground" data-testid="step-outgrown">{c.tx.runOutgrown}</span>}
+      {made.length > 0 && (
+        <span className="flex flex-wrap items-center gap-1.5 text-[11.5px] text-muted-foreground" data-testid="step-tries" data-made={made.length}>
+          {c.tx.triesDone}
+          {made.map((x) => (
+            <button
+              key={x.k}
+              disabled={blocked}
+              onClick={() => void c.def!.run!(c.q, x.k)}
+              title={c.tx.repeatTry(x.name)}
+              aria-label={c.tx.repeatTry(x.name)}
+              className="inline-flex items-center gap-1 rounded-full border border-input bg-card px-2 py-0.5 text-left text-xs text-foreground transition-colors hover:bg-muted disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer"
+            >
+              <Check className="size-3 shrink-0 text-ok" strokeWidth={3} /> {x.name}
+            </button>
+          ))}
+        </span>
+      )}
+      {(showAction || made.length > 0) && !c.def.light && c.block === 'benchmark' && <span className="text-[11.5px] text-muted-foreground" data-testid="step-blocked">{c.benchBlocked}</span>}
       {questions.length > 0 && (
         <span className="flex flex-wrap items-center gap-1.5" data-testid={`guide-questions-${c.id}`}>
           {questions.map((question) => (
@@ -328,23 +393,29 @@ function StepActions({ c, short }: { c: Current; short?: boolean }) {
               {short ? (question === c.tx.guiding ? c.tx.askGuidingShort : question) : <>{c.tx.ask}: {question}</>}
             </button>
           ))}
-          {!c.authed && <span className="text-[11.5px] text-muted-foreground">{c.tx.needCode}</span>}
         </span>
       )}
-      {topic && (
-        <button className="text-xs font-medium text-doc underline underline-offset-2 cursor-pointer" onClick={() => setUi({ learnTopic: topic })}>
-          {explainers[topic].title}
+      {!c.authed && (questions.length > 0 || (showAction && !c.def.light)) && <span className="text-[11.5px] text-muted-foreground">{c.tx.needCode}</span>}
+      {topics.map((id) => (
+        <button key={id} className="text-xs font-medium text-doc underline underline-offset-2 cursor-pointer" onClick={() => setUi({ learnTopic: id })}>
+          {explainers[id].title}
         </button>
-      )}
+      ))}
     </div>
   )
 }
 
-/** The closing card's content: what was done, the export of the runs, the three extras. */
+/** The closing card's content: three conclusions, the pilot decision with its evidence, the export of the runs, the three extras. */
 function ClosingContent({ c, move }: { c: Current; move: (i: number) => void }) {
   return (
     <div className="space-y-2">
-      <p className="text-[13.5px] leading-relaxed text-[var(--ink-2)]">{c.tx.closingBody(c.doneCount, WORKSHOP_IDS.length)}</p>
+      <div className="text-[13.5px] leading-relaxed text-[var(--ink-2)]" data-testid="closing-text">
+        <p>{c.tx.closingBody(c.doneCount, WORKSHOP_IDS.length)}</p>
+        <ul className="my-1 list-disc pl-5">
+          {c.tx.closingLessons.map((x) => <li key={x}>{x}</li>)}
+        </ul>
+        <p><b className="font-semibold text-foreground">{c.tx.closingDecisionLabel}</b> {c.tx.closingDecision}</p>
+      </div>
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
         <Button size="xs" variant={c.isDone('log') ? 'outline' : 'accent'} disabled={!c.hasRuns} onClick={downloadRunsCsv} data-testid="step-action">
           <Download /> {c.tx.closingExport}
@@ -418,7 +489,7 @@ export function StepStrip() {
     measure()
     window.addEventListener('resize', measure)
     return () => window.removeEventListener('resize', measure)
-  }, [expanded, c.i, compact])
+  }, [expanded, c.i, compact, c.revealed])
   const move = (i: number) => chooseGuideStep(i)
   const go = way(c)
   return (
@@ -439,7 +510,19 @@ export function StepStrip() {
       <div className="mx-auto max-w-[72rem] rounded-xl border-2 border-[var(--yellow)] bg-card px-3 py-2 sm:px-4">
         {compact ? (
           <div className="flex items-center gap-3">
-            <div className="min-w-0 flex-1"><StepHead c={c} count compact headingRef={heading} /></div>
+            <div className="min-w-0 flex-1">
+              <StepHead c={c} count compact headingRef={heading} />
+              {/* The step was finished in the chat here; its expected result is in the card, often out of view. */}
+              {c.done && c.text?.expected && (
+                <button
+                  onClick={() => document.querySelector('[data-testid=part-case] [data-testid=step-expected]')?.scrollIntoView({ block: 'center' })}
+                  className="mt-0.5 text-left text-xs font-medium text-doc underline underline-offset-2 cursor-pointer"
+                  data-testid="strip-expected"
+                >
+                  {c.tx.compareExpected}
+                </button>
+              )}
+            </div>
             {/* The page below shows the step in full with its progress dots; here only the way into the step's part. */}
             {c.closing ? (
               <StepNav c={c} move={move} />
@@ -463,10 +546,10 @@ export function StepStrip() {
                   <div>
                     <p
                       ref={body}
-                      className={cn('whitespace-pre-line text-[13px] leading-relaxed text-[var(--ink-2)]', expanded ? 'scroll-thin max-h-32 overflow-y-auto' : 'line-clamp-2')}
+                      className={cn('whitespace-pre-line text-[13px] leading-relaxed text-[var(--ink-2)]', expanded ? 'scroll-thin max-h-[45vh] overflow-y-auto' : 'line-clamp-2')}
                       data-testid="step-body"
                     >
-                      {c.text!.body}
+                      <StepBody c={c} />
                     </p>
                     {(overflows || expanded) && (
                       <button onClick={() => setExpanded(!expanded)} aria-expanded={expanded} className="mt-0.5 inline-flex items-center gap-1 text-xs font-medium text-doc underline underline-offset-2 cursor-pointer" data-testid="step-toggle">
@@ -475,7 +558,9 @@ export function StepStrip() {
                       </button>
                     )}
                   </div>
+                  <Predict c={c} onShow={() => setExpanded(true)} />
                   <StepActions c={c} short />
+                  {c.id === 'split' && part === 'vectors' && <SplitQuestion />}
                 </>
               )}
             </div>
@@ -562,7 +647,8 @@ function StepCard({ c, face, move }: { c: Current; face: 'students' | 'tech'; mo
         ) : (
           <>
             {c.text!.module && <div className="font-mono text-[10.5px] font-medium uppercase tracking-[0.08em] text-muted-foreground sm:hidden">{c.text!.module}</div>}
-            <p className="whitespace-pre-line text-[13.5px] leading-relaxed text-[var(--ink-2)]">{c.text!.body}</p>
+            <p className="whitespace-pre-line text-[13.5px] leading-relaxed text-[var(--ink-2)]"><StepBody c={c} /></p>
+            <Predict c={c} />
             <StepActions c={c} />
           </>
         )}
@@ -634,6 +720,7 @@ export function Guide({ face }: { face: 'students' | 'tech' }) {
           <p className="mt-2 text-[14.5px] leading-relaxed text-[var(--ink-2)]">
             {tx.introBefore}<b className="font-semibold text-foreground">{tx.introCompany}</b>{tx.introAfter}
           </p>
+          <p className="mt-2 text-[14.5px] leading-relaxed text-[var(--ink-2)]" data-testid="intro-rag">{tx.introRag}</p>
           <p className="mt-2 text-[14px] leading-relaxed text-[var(--ink-2)]">{tx.introQuestion} <b className="font-semibold text-foreground">{tx.quote(tx.guiding)}</b></p>
         </div>
       )}

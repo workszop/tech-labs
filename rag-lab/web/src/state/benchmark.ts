@@ -40,6 +40,16 @@ export function plannedCases(filter: RunFilter = {}, s: AppState = getState()): 
 }
 
 /**
+ * Planned cases that cannot pass on this knowledge base, because a document they expect is not in it, and those
+ * documents in corpus order. Read from the cases themselves, so the user's own cases count too.
+ */
+export function missingDocuments(cases: BenchmarkCase[], s: AppState = getState()): { cases: number; docIds: string[] } {
+  const lacking = cases.map((c) => c.expectedDocIds.filter((id) => !(id in s.index.documents))).filter((ids) => ids.length > 0)
+  const ids = new Set(lacking.flat())
+  return { cases: lacking.length, docIds: getCorpus(s.settings.lang).documents.map((d) => d.id).filter((id) => ids.has(id)) }
+}
+
+/**
  * Requests a run of `n` cases costs: one query embedding and one chat answer per case. A pause for the
  * per-minute limit adds none: the Worker refuses before it charges, and a case refused at the answer
  * stage is asked again with the vector it already has.
@@ -330,20 +340,32 @@ export function setTicked(id: string, on: boolean): void {
   setState((s) => ({ bench: { ...s.bench, ticked: on ? [...new Set([...s.bench.ticked, id])] : s.bench.ticked.filter((x) => x !== id) } }))
 }
 
+/** Full when it ran, by the rule the screens use: every case active at its start planned and finished (a case in error makes it partial even when it ended 'done'). */
+const fullAtStart = (r: BenchmarkRun) => r.status === 'done' && scoreRun(r.results, () => 'ordinary', r.caseIds.length, r.totalActive).full
+
 /**
- * Has any run asked every case active now to the end (guide step "tests")? A run counts when it is full by the
- * rule the screens use (scoreRun: every case active at its start planned and finished; a case in error makes
- * it partial even when it ended 'done') and it finished every case that is active now. So switching a case
- * off after a full run keeps it full, while a stored run of an earlier version (4 cases) or a run from before
- * a case was added or switched back on does not count.
+ * The settings of every full run, each different set once (guide step "tests" needs two of them to compare).
+ * A run must also have finished every built-in case that is active now: a stored run of an earlier version
+ * (4 cases), or one made before a case was switched back on, does not count. A question of the team's own added
+ * after a run does not take that run away.
  */
-export function hasFullRun(runs: BenchmarkRun[], s: AppState = getState()): boolean {
-  const active = activeCases(s).map((c) => c.id)
-  return runs.some((r) => {
-    if (r.status !== 'done' || !scoreRun(r.results, () => 'ordinary', r.caseIds.length, r.totalActive).full) return false
+export function fullRunSettings(runs: BenchmarkRun[], s: AppState = getState()): string[] {
+  const active = activeCases(s).filter((c) => c.builtIn).map((c) => c.id)
+  const full = runs.filter((r) => {
+    if (!fullAtStart(r)) return false
     const finished = new Set(r.results.filter((x) => x.status === 'done').map((x) => x.caseId))
     return active.every((id) => finished.has(id))
   })
+  return [...new Set(full.map((r) => JSON.stringify([[...r.index.docIds].sort(), r.index.chunkSize, r.index.overlap, r.index.labels, r.topK, r.threshold, r.temperature, r.maxTokens])))]
+}
+
+/** Runs that were full when they ran, but none counts today: a built-in question was switched on since. The guide says why it asks again. */
+export function hasOutgrownRun(runs: BenchmarkRun[], s: AppState = getState()): boolean {
+  return runs.some(fullAtStart) && !hasFullRun(runs, s)
+}
+
+export function hasFullRun(runs: BenchmarkRun[], s: AppState = getState()): boolean {
+  return fullRunSettings(runs, s).length > 0
 }
 
 export function toggleCase(id: string, active: boolean): void {

@@ -24,6 +24,7 @@ const Loading = () => (
  */
 export function VectorsPart() {
   const view = useStore((s) => s.settings.view)
+  const previewed = useStore((s) => s.preview !== null)
   const tx = useT().lab.vectors
   return (
     <div data-testid="part-vectors" data-view={view}>
@@ -40,6 +41,8 @@ export function VectorsPart() {
         <>
           <div className="mx-auto max-w-4xl space-y-4 p-4 sm:p-5">
             <Decisions />
+            {/* The guide's step "split" works in this face too: its preview is shown once it was asked for. */}
+            {previewed && <SplitPreview />}
             <Embedder />
             <IndexOverview />
             <BuildControls />

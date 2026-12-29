@@ -152,6 +152,14 @@ await step('guide: one step at a time, leading into its part; parts bar without 
   await strip.getByTestId('step-next').click()
   assert((await strip.getAttribute('data-guide-step')) === 'outdated', 'Next moves to step 3')
   assert((await page.getByTestId('nav-data').getAttribute('aria-current')) === 'page', 'step 3 lands on Data')
+  // The step asks for a prediction; the expected result is hidden until the step is done or someone opens it.
+  await strip.getByTestId('step-predict').waitFor()
+  assert((await strip.getByTestId('step-expected').count()) === 0, 'the expected result should be hidden before the answers')
+  assert(/Try 1 of 2/.test(await strip.getByTestId('step-action').innerText()), 'step 3 starts with try 1 of 2')
+  await strip.getByTestId('step-show-expected').click()
+  await strip.getByTestId('step-expected').waitFor()
+  await page.waitForFunction(() => document.activeElement?.getAttribute('data-testid') === 'step-expected', null, { timeout: 3000 })
+  assert((await strip.getAttribute('data-done')) === 'false', 'opening the expected result does not complete the step')
   // Back to the first step for the rest of the run; nothing was done, so nothing is ticked.
   await strip.getByTestId('step-prev').click()
   await strip.getByTestId('step-prev').click()
@@ -272,6 +280,9 @@ await step('b: untick a document → stale alert (also in Data · Tech); the Tec
 
 await step('c: a benchmark run gives every built-in case a verdict mark (pass, fail, or waiting for the participant); the build waits; the CSV downloads', async () => {
   await nav('benchmark')
+  // Two documents in the base: the bar says, from the cases, which questions cannot pass.
+  const lacking = Number(await page.getByTestId('bench-missing').getAttribute('data-cases'))
+  assert(lacking > 0 && lacking < 20, `questions without their document before the run: ${lacking}`)
   await page.getByTestId('bench-cost').filter({ hasText: /questions = \d+ requests, you have \d+ left/ }).waitFor()
   // The mock answers in milliseconds: slow each answer down so the run is still going while we look.
   const slow = (route) => setTimeout(() => route.continue().catch(() => {}), 2500)
@@ -329,6 +340,11 @@ await step('c: a benchmark run gives every built-in case a verdict mark (pass, f
   assert(verdicts.length >= 20, `expected the 20 built-in cases, got ${verdicts.length}`)
   // 'waiting' is a verdict mark too: the case waits for the participant's own verdict.
   assert(verdicts.every((v) => v === 'pass' || v === 'fail' || v === 'waiting'), `every case needs a verdict mark: ${verdicts.join(',')}`)
+  // The failures are counted apart, and the missing documents are the ones announced before the run.
+  const causes = await page.getByTestId('bench-causes').evaluate((el) => ({ ...el.dataset }))
+  assert(Number(causes.missing) === lacking, `missing after the run ${causes.missing}, before it ${lacking}`)
+  assert(Number(causes.missing) + Number(causes.retrieval) + Number(causes.answer) === verdicts.filter((v) => v === 'fail').length, `the causes should add up to the failures: ${JSON.stringify(causes)}`)
+  assert((await page.getByTestId('bench-not-in-base').count()) === lacking, 'each of those rows says that a document is not in the base')
   await nav('vectors')
   assert((await page.getByTestId('build-blocked-bench').count()) === 0, 'the build-blocked note should go away when the run ends')
   await nav('benchmark')
@@ -507,6 +523,103 @@ await step('A2: at 390 px the strip arrives closed and the part\'s main control 
   } finally {
     await page.setViewportSize({ width: 1440, height: 900 })
   }
+})
+
+await step('S: step 5 is done by answering its question about the split on screen', async () => {
+  await face('students')
+  await nav('case')
+  await page.locator('[data-testid=part-case] [data-dot=split]').click()
+  const strip = page.getByTestId('step-strip')
+  assert((await strip.getByTestId('split-question').count()) === 0, 'no question before the split is shown')
+  await strip.getByTestId('step-action').click()
+  await strip.getByTestId('split-question').waitFor()
+  assert((await strip.getAttribute('data-done')) === 'false', 'showing the split does not complete the step')
+  assert((await page.locator('[data-testid=split-preview-chunks] [data-hit]').count()) >= 2, 'both sentences are highlighted')
+  await page.waitForFunction(() => {
+    const r = document.querySelector('[data-hit]').getBoundingClientRect()
+    return r.top >= 0 && r.bottom <= innerHeight
+  }, null, { timeout: 3000 })
+  // English at 400/60 keeps both in one fragment: "No" gets the explanation, and still completes the step.
+  assert((await strip.getByTestId('split-question').getAttribute('data-same')) === 'true', 'English: one fragment')
+  await strip.getByTestId('split-no').click()
+  assert(/Check the highlighted.*Both sentences are in chunk 6/.test(await strip.getByTestId('split-result').innerText()), await strip.getByTestId('split-result').innerText())
+  await page.waitForFunction(() => document.querySelector('[data-testid=step-strip]').dataset.done === 'true')
+})
+
+await step('S2: the same question in the Tech face, in view under the sentences; the page itself does not scroll', async () => {
+  await face('tech')
+  await nav('case')
+  await page.getByTestId('tab-guide').click()
+  await page.locator('[data-testid=guide-step-card]').getByTestId('step-action').click()
+  await page.locator('[data-testid=split-preview-chunks]').getByTestId('split-question').waitFor()
+  await page.waitForTimeout(500)
+  const r = await page.evaluate(() => {
+    const q = document.querySelector('[data-testid=split-question]').getBoundingClientRect()
+    return { top: q.top, bottom: q.bottom, h: innerHeight, header: document.querySelector('header').getBoundingClientRect().top, over: document.documentElement.scrollHeight - innerHeight }
+  })
+  assert(r.top >= 0 && r.bottom <= r.h, `the question should be in view: ${JSON.stringify(r)}`)
+  assert(r.header === 0 && r.over <= 0, `the page scrolled under the header: ${JSON.stringify(r)}`)
+  await face('students')
+})
+
+await step('T: a step with three tries counts them; a failed answer and a reload lose nothing', async () => {
+  const strip = page.getByTestId('step-strip')
+  await nav('vectors')
+  // The chat is on the Case part: there the step's card carries the button and the texts, the strip is one line.
+  const card = page.locator('[data-testid=part-case] [data-testid=guide-step-card]')
+  const action = () => page.getByTestId('step-action')
+  const tryNo = (n) => page.waitForFunction((k) => new RegExp(`Try ${k} of 3`).test(document.querySelector('[data-testid=step-action]:not([disabled])')?.innerText ?? ''), n, { timeout: 60000 })
+  await strip.getByTestId('step-next').click()
+  assert((await strip.getAttribute('data-guide-step')) === 'size', 'step 6')
+  await tryNo(1)
+  await action().click()
+  await tryNo(2)
+  // The answer fails: still try 2, and its button works again.
+  const broken = (route) => route.fulfill({ status: 502, contentType: 'application/json', body: JSON.stringify({ error: { code: 'upstream_unavailable', message: 'Model down.' } }) })
+  await page.route('**/api/chat', broken)
+  await action().click()
+  await page.getByTestId('answer').last().getByText('Model down.').waitFor({ timeout: 30000 }).catch(() => page.waitForTimeout(3000))
+  await page.unroute('**/api/chat', broken)
+  await tryNo(2)
+  await action().click()
+  await tryNo(3)
+  assert((await strip.getAttribute('data-done')) === 'false' && (await card.getByTestId('step-expected').count()) === 0, 'two of three: not done, nothing revealed')
+  await page.reload()
+  await activateWith(code)
+  await page.getByTestId('parts-bar').waitFor({ timeout: 5000 })
+  await nav('case')
+  await tryNo(3)
+  await action().click()
+  await page.waitForFunction(() => document.querySelector('[data-testid=step-strip]').dataset.done === 'true', null, { timeout: 60000 })
+  await card.getByTestId('step-expected').waitFor()
+  assert((await action().count()) === 0 && (await card.getByTestId('step-tries').getAttribute('data-made')) === '3', 'all three tries made, each can be repeated')
+})
+
+await step('N: step 4 from an empty base with "Without documents" chosen: both tries are asked with documents and count', async () => {
+  await nav('data')
+  await page.getByTestId('reset-app').click()
+  await page.getByTestId('reset-confirm').click()
+  await page.getByTestId('reset-dialog').waitFor({ state: 'detached', timeout: 10000 })
+  await nav('generator')
+  await page.getByTestId('answer-mode').getByRole('button').nth(1).click()
+  assert((await page.getByTestId('answer-mode').getAttribute('data-mode')) === 'without', 'answers without documents')
+  await nav('case')
+  await page.locator('[data-testid=part-case] [data-dot=personal]').click()
+  await nav('case')
+  for (const n of [1, 2]) {
+    await page.waitForFunction((k) => new RegExp(`Try ${k} of 2`).test(document.querySelector('[data-testid=step-action]:not([disabled])')?.innerText ?? ''), n, { timeout: 60000 })
+    await page.getByTestId('step-action').click()
+  }
+  await page.waitForFunction(() => document.querySelector('[data-testid=step-strip]').dataset.done === 'true', null, { timeout: 60000 })
+  await nav('generator')
+  assert((await page.getByTestId('answer-mode').getAttribute('data-mode')) === 'with', 'the guide turned the documents on')
+})
+
+await step('M: the benchmark adds its missing documents with one button', async () => {
+  await nav('benchmark')
+  await page.getByTestId('bench-add-missing').click()
+  await page.waitForFunction(() => document.querySelector('[data-testid=nav-benchmark]').getAttribute('aria-current') === 'page' && !document.querySelector('[data-testid=bench-missing]'), null, { timeout: 60000 })
+  await page.getByTestId('bench-run').waitFor()
 })
 
 await step('no uncaught page errors', async () => assert(errors.length === 0, errors.join('\n')))

@@ -1,6 +1,6 @@
 import type { Settings } from './store'
 
-/** The Generator decision: answer with the documents, without them, or both side by side. */
+/** The Generator decision: answer with the documents, without them, or both, one below the other. */
 export type AnswerMode = 'with' | 'without' | 'both'
 
 /** One decision from the two stored flags. Comparing needs documents, so RAG off always means 'without'. */

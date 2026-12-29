@@ -3,8 +3,13 @@
  * (only what changed is embedded again). The caller (features/Guide.tsx) asks the step's question when this
  * says the knowledge base is ready for it.
  */
+import { getCorpus } from '@/data/corpus'
 import { benchmarkRunning, buildIndex, currentBuildPlan, toggleSelect } from './actions'
+import { answerModePatch } from './answerMode'
 import { chatBusy } from './chatRuns'
+import { CURRENT, DRAFT, REGISTER, type GuideQuestions } from './guideChecks'
+import type { GuideStepId } from './guideIds'
+import { goTo } from './nav'
 import { isStale } from './membership'
 import { getState, setSettings, type AppState, type Settings } from './store'
 
@@ -13,6 +18,34 @@ export interface Experiment {
   add?: string[]
   remove?: string[]
   ask: string
+}
+
+/**
+ * What every experiment starts from: the default split, top-k 3, no threshold, no label, answers with documents.
+ * All of it is set each time: a threshold, a label or "without documents" left from an extra or from the team's
+ * own test would change the answer the step describes, or keep the step from counting it.
+ */
+const DEFAULTS: Partial<Settings> = { chunkSize: 400, overlap: 60, topK: 3, threshold: null, labelSection: false, labelMeta: false, ...answerModePatch('with') }
+const quality = () => getCorpus().documents.filter((d) => d.folder === 'quality').map((d) => d.id)
+
+/** The experiment behind each step's button; `k` is the attempt, from 0. Each one names every document its answer needs, so it works on an empty base too. */
+export const EXPERIMENTS: Partial<Record<GuideStepId, (q: GuideQuestions, k: number) => Experiment>> = {
+  // Small fragments and one fragment in the context: the draft's paragraph with 300 zł wins.
+  refund: (q) => ({ settings: { ...DEFAULTS, chunkSize: 200, overlap: 30, topK: 1 }, add: [DRAFT, CURRENT], ask: q.refund }),
+  // Untick the draft, rebuild, ask the guiding question, then the refund one.
+  outdated: (q, k) => ({ settings: DEFAULTS, add: [CURRENT], remove: [DRAFT], ask: k === 0 ? q.guiding : q.refund }),
+  // First the phone question with the register in the base, then the same question without it.
+  personal: (q, k) => ({ settings: DEFAULTS, ...(k === 0 ? { add: [CURRENT, REGISTER] } : { add: [CURRENT], remove: [REGISTER] }), ask: q.phone }),
+  // Top-k 3 (already answered when step "outdated" asked it), then top-k 5, then fragments of 800 at top-k 3.
+  size: (q, k) => ({ settings: [DEFAULTS, { ...DEFAULTS, topK: 5 }, { ...DEFAULTS, chunkSize: 800, overlap: 100 }][k], add: [CURRENT], remove: [DRAFT], ask: q.guiding }),
+  // The section heading only: with version, date and status added, the fragment with the 24 hours drops out again.
+  label: (q) => ({ settings: { ...DEFAULTS, labelSection: true }, add: [CURRENT], remove: [DRAFT], ask: q.guiding }),
+  // The Quality folder joins the base; the default settings, so the failure is the team's to diagnose.
+  diagnose: (q) => ({ settings: DEFAULTS, add: quality(), remove: [DRAFT, REGISTER], ask: q.batch }),
+  // Top-k 8, then fragments of 800, then the section label (which brings the change history instead of the rule).
+  fixes: (q, k) => ({ settings: [{ ...DEFAULTS, topK: 8 }, { ...DEFAULTS, chunkSize: 800, overlap: 100 }, { ...DEFAULTS, labelSection: true }][k], add: quality(), remove: [DRAFT, REGISTER], ask: q.batch }),
+  // Threshold 0.6: no fragment of the refund rule is similar enough, so nothing reaches the model.
+  threshold: (q) => ({ settings: { ...DEFAULTS, threshold: 0.6 }, add: [CURRENT], remove: [DRAFT], ask: q.refund }),
 }
 
 /** Why an experiment cannot start now: it would rebuild the base under a benchmark, a build or an answer, or has no code to pay with. */
@@ -27,7 +60,7 @@ export function experimentBlock(s: AppState): ExperimentBlock {
 let preparing = false
 
 /** True when the base matches the experiment's decisions; false when it could not start, failed, or was cancelled or reset. */
-export async function prepareExperiment(e: Experiment): Promise<boolean> {
+export async function prepareExperiment(e: Omit<Experiment, 'ask'>): Promise<boolean> {
   if (preparing || experimentBlock(getState())) return false
   preparing = true
   try {
@@ -41,4 +74,9 @@ export async function prepareExperiment(e: Experiment): Promise<boolean> {
   // Judged by the base itself, not by the last job: an old cancelled build says nothing about this one.
   const s = getState()
   return s.index.chunks.length > 0 && !isStale(currentBuildPlan(s))
+}
+
+/** The benchmark's "add the missing documents": tick them, build, then back to the benchmark. A build that fails stays on screen. */
+export async function addDocumentsForBenchmark(docIds: string[]): Promise<void> {
+  if ((await prepareExperiment({ add: docIds })) && getState().ui.part === 'vectors') goTo('benchmark')
 }

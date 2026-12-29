@@ -20,7 +20,7 @@ import { getCorpus } from '@/data/corpus'
 import { CASE_KINDS, containsTerm, type BenchmarkCase } from '@/rag/benchmark'
 import { openVectorStore, type ChunkRecord, type IndexedDocRecord } from '@/rag/db'
 import { benchmarkRunning, buildIndex, docHash, docText, initApp, resetKnowledgeBase, setLang, toggleSelect } from './actions'
-import { activeCases, allCases, canRun, cancelBenchmark, deleteCase, hasFullRun, pausesForRateLimit, plannedCases, RATE_WAIT_DEFAULT_S, RATE_WAITS_PER_CASE, runBenchmark, runCost, saveCase, setOverride, setTicked, toggleCase } from './benchmark'
+import { activeCases, allCases, canRun, cancelBenchmark, deleteCase, fullRunSettings, hasFullRun, hasOutgrownRun, missingDocuments, pausesForRateLimit, plannedCases, RATE_WAIT_DEFAULT_S, RATE_WAITS_PER_CASE, runBenchmark, runCost, saveCase, setOverride, setTicked, toggleCase } from './benchmark'
 import { pl } from '@/i18n/pl'
 import { partMark } from './nav'
 import { DEFAULT_SETTINGS, getState, setState, type BenchmarkRun } from './store'
@@ -553,14 +553,31 @@ describe('a full run (guide step "tests")', () => {
     setState((s) => ({ bench: { ...s.bench, runs: [old] } }))
     expect(hasFullRun(getState().bench.runs)).toBe(false)
   })
-  it('stays full when a case is switched off after the run, and is not full once a case is added after it', async () => {
+  it('two full runs count as two only when a setting or the documents differ', async () => {
+    await runBenchmark()
+    const run = getState().bench.runs.at(-1)!
+    expect(fullRunSettings([run, { ...run, id: 'again' }])).toHaveLength(1)
+    expect(fullRunSettings([run, { ...run, id: 'k5', topK: run.topK + 2 }])).toHaveLength(2)
+    expect(fullRunSettings([run, { ...run, id: 'docs', index: { ...run.index, docIds: ['proces-04'] } }])).toHaveLength(2)
+    expect(fullRunSettings([run, { ...run, id: 'part', topK: 8, results: run.results.slice(0, 3) }])).toHaveLength(1)
+  })
+  it('stays full when a case is switched off or a question is added after it, not when a built-in case is switched on', async () => {
+    toggleCase('b-ordinary-2', false)
     await runBenchmark()
     toggleCase('b-ordinary-1', false)
     expect(hasFullRun(getState().bench.runs)).toBe(true)
     toggleCase('b-ordinary-1', true)
+    expect(hasOutgrownRun(getState().bench.runs)).toBe(false)
     await saveCase({ kind: 'ordinary', question: 'Nowe pytanie?', expectedDocIds: ['proces-04'], expectedAnswer: '14 dni.', keyFacts: [['14 dni']], mustNotContain: [] })
-    expect(hasFullRun(getState().bench.runs)).toBe(false)
+    expect(hasFullRun(getState().bench.runs)).toBe(true)
+    // The second run, with the new question and another setting, completes the comparison.
+    setState((s) => ({ settings: { ...s.settings, topK: 5 } }))
+    await runBenchmark()
+    expect(fullRunSettings(getState().bench.runs)).toHaveLength(2)
     await deleteCase(getState().bench.customCases.at(-1)!.id)
+    toggleCase('b-ordinary-2', true)
+    expect(hasFullRun(getState().bench.runs)).toBe(false)
+    expect(hasOutgrownRun(getState().bench.runs)).toBe(true)
   })
 })
 
@@ -646,5 +663,29 @@ describe('clearing runs', () => {
     expect((await (await openVectorStore()).loadBenchmark()).cases.map((x) => x.id)).toEqual([c.id])
     await setLang('pl')
     await deleteCase(c.id)
+  })
+})
+
+describe('documents the planned questions need and the base does not have', () => {
+  it('are read from the cases: count, documents in corpus order, own cases too', async () => {
+    const cases = plannedCases()
+    const inBase = new Set(Object.keys(getState().index.documents))
+    const lacking = cases.filter((c) => c.expectedDocIds.some((id) => !inBase.has(id)))
+    const missing = missingDocuments(cases)
+    expect(missing.cases).toBe(lacking.length)
+    expect(missing.cases).toBeGreaterThan(0)
+    expect([...missing.docIds].sort()).toEqual([...new Set(lacking.flatMap((c) => c.expectedDocIds))].filter((id) => !inBase.has(id)).sort())
+    const order = getCorpus('pl').documents.map((d) => d.id)
+    expect(missing.docIds).toEqual(order.filter((id) => missing.docIds.includes(id)))
+    // A case that expects no document (an answer outside the procedures) lacks nothing.
+    expect(missingDocuments(cases.filter((c) => c.expectedDocIds.length === 0))).toEqual({ cases: 0, docIds: [] })
+    const own = { ...cases[0], id: 'own', expectedDocIds: ['proces-04', 'rejestr-reklamacji'] }
+    expect(missingDocuments([own])).toEqual({ cases: 1, docIds: ['rejestr-reklamacji'] })
+  })
+  it('nothing is missing once they are in the base', () => {
+    const { docIds } = missingDocuments(plannedCases())
+    const any = Object.values(getState().index.documents)[0]
+    setState((s) => ({ index: { ...s.index, documents: { ...s.index.documents, ...Object.fromEntries(docIds.map((id) => [id, { ...any, docId: id }])) } } }))
+    expect(missingDocuments(plannedCases())).toEqual({ cases: 0, docIds: [] })
   })
 })

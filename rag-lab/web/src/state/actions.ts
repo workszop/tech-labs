@@ -382,6 +382,7 @@ export async function buildIndex() {
     labels,
     fullRebuild: !!spaceChanged || !meta,
     notes,
+    resplit: plan.resplit.length,
     remove: plan.remove,
     selection: {
       docs: docs.map((d, i) => ({
@@ -708,6 +709,8 @@ async function runStoring(jobId: string) {
       step: 'summary',
       status: removeError ? 'error' : incomplete.length ? 'partial' : 'done',
       ...(removeError ? { error: removeError } : {}),
+      // The note announced the re-split; a finished build says that it happened, not that it will.
+      ...(!incomplete.length && j.resplit ? { notes: [t().lab.actions.settingsApplied(j.resplit)] } : {}),
       storing: { status: 'completed', storedChunks: records.length, storedDocs: docs.length, incompleteDocs: incomplete, ms: performance.now() - t0 },
     }))
   } catch (e) {

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { AnswerScore, CaseKind, CaseResult, RetrievalScore } from '@/rag/benchmark'
-import { caseVerdict, decidedByDocuments, rowWarningFlags, runSummary, verdictLines } from './verdict'
+import { caseVerdict, decidedByDocuments, failureCauses, rowWarningFlags, runSummary, verdictLines } from './verdict'
 import { en } from '@/i18n/en'
 import { pl } from '@/i18n/pl'
 
@@ -48,7 +48,7 @@ describe('run summary', () => {
   it('a full run with failures names the failing kinds, and the waiting count too', () => {
     const s = runSummary([done('o', true, false), done('e', true, true), done('m', true, null), done('r', false, true)], kindOf, 4, 4)
     expect(s.failedKinds).toEqual(['ordinary', 'restricted'])
-    expect(verdictLines(s)).toEqual([{ key: 'notYet', kinds: ['ordinary', 'restricted'] }, { key: 'waiting', n: 1 }])
+    expect(verdictLines(s)).toEqual([{ key: 'notYet', kinds: ['ordinary', 'restricted'], passed: 1, total: 4 }, { key: 'waiting', n: 1 }])
   })
   it('a full run where every case passes is good enough', () => {
     const s = runSummary([done('o', true, true), done('e', true, true), done('m', true, null, 'pass'), done('r', true, true)], kindOf, 4, 4)
@@ -81,6 +81,29 @@ describe('run summary', () => {
     expect(pl.lab.benchmark.partial({ asked: 1, total: 4, errors: 0, skipped: 0 })).toBe('Częściowy przebieg: zadano 1 z 4 włączonych pytań, więc nie ma werdyktu.')
     expect(en.lab.benchmark.partial({ asked: 4, total: 4, errors: 1, skipped: 2 })).toBe('Partial run: 1 question ended in an error, 2 were not asked, so there is no verdict.')
     expect(pl.lab.benchmark.partial({ asked: 4, total: 4, errors: 0, skipped: 2 })).toBe('Częściowy przebieg: 2 pytania nie zostały zadane, więc nie ma werdyktu.')
+  })
+})
+
+describe('why the failed cases failed', () => {
+  const withDocs = (r: CaseResult, docs: [id: string, indexed: boolean, inContext: boolean][]): CaseResult => ({
+    ...r, retrieval: { ...r.retrieval!, expected: docs.map(([docId, indexed, inContext]) => ({ docId, indexed, inContext, bestRank: null, bestScore: null })) },
+  })
+  it('counts a missing document, the retrieval and the answer apart', () => {
+    expect(failureCauses([
+      withDocs(done('a', false, false), [['proces-07', false, false]]),
+      // One document reached the model, the other is not in the base: it could not pass.
+      withDocs(done('b', false, true), [['proces-04', true, true], ['proces-07', false, false], ['proces-08', false, false]]),
+      withDocs(done('c', false, false), [['proces-06', true, false]]),
+      withDocs(done('d', true, false), [['proces-04', true, true]]),
+      done('e', true, false),
+      done('f', true, true, 'fail'),
+      // Not failures: passed, passed by hand, waiting, errored.
+      done('g', true, true), withDocs(done('h', false, false, 'pass'), [['proces-01', false, false]]), done('i', true, null), other('j', 'error'),
+    ])).toEqual({ missing: 2, docIds: ['proces-07', 'proces-08'], retrieval: 1, answer: 3 })
+  })
+  it('says it in both languages with the documents by title', () => {
+    expect(pl.lab.benchmark.whyMissing(5, ['A', 'B'])).toMatch(/^5 pytań: brak dokumentu\. Nie mogło przejść.*„A”, „B”.*Dołóżcie je/)
+    expect(en.lab.benchmark.whyMissing(1, ['A'])).toMatch(/^1 question: missing document\. It could not pass.*“A”.*Add it/)
   })
 })
 

@@ -11,6 +11,7 @@ import { setSettings, useStore, type IndexJob, type IndexStep, type StageStatus 
 import { goTo } from '@/state/nav'
 import { CHUNK_LIMITS } from '@/rag/chunker'
 import { labelKey } from '@/rag/chunkHeader'
+import { approxWords } from '@/rag/wordsPerToken'
 import { useT } from '@/i18n'
 import { approximateIndexBytes } from '@/rag/db'
 import { Alert, ChunkText, EmptyState, Explain, FolderDot, IconBadge, LearnCard, SectionCard, Stat, StatusBadge, VectorPreview, folderLabel } from './common'
@@ -51,7 +52,7 @@ export function ChunkSettings({ compact }: { compact?: boolean }) {
           <span className="font-mono text-xs">{tx.tokens(settings.chunkSize)}</span>
         </div>
         <Slider min={CHUNK_LIMITS.minSize} max={CHUNK_LIMITS.maxSize} step={20} value={[settings.chunkSize]} onValueChange={([v]) => setSettings({ chunkSize: v, overlap: Math.min(settings.overlap, Math.floor(v * CHUNK_LIMITS.maxOverlapRatio)) })} aria-label={tx.chunkSizeAria} />
-        <div className="mt-1 text-[11.5px] text-muted-foreground">{tx.wordsPerChunk(Math.round(settings.chunkSize * 0.75))}</div>
+        <div className="mt-1 text-[11.5px] text-muted-foreground">{tx.wordsPerChunk(approxWords(settings.chunkSize, settings.lang))}</div>
       </div>
       <div>
         <div className="mb-1.5 flex items-center justify-between gap-2">

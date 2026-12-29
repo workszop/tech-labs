@@ -1,12 +1,14 @@
 import { useEffect, useMemo, useState } from 'react'
-import { ArrowRight, Loader2, Play, Square } from 'lucide-react'
+import { ArrowRight, FilePlus2, Loader2, Play, Square } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { CASE_KINDS, type CaseKind } from '@/rag/benchmark'
-import { canRun, cancelBenchmark, pausesForRateLimit, plannedCases, runBenchmark, type RunFilter } from '@/state/benchmark'
+import { canRun, cancelBenchmark, missingDocuments, pausesForRateLimit, plannedCases, runBenchmark, type RunFilter } from '@/state/benchmark'
+import { addDocumentsForBenchmark, experimentBlock } from '@/state/guideExperiment'
 import { goTo } from '@/state/nav'
 import { useStore, type AppState } from '@/state/store'
 import { useT } from '@/i18n'
-import { SEG, SectionCard, segItem } from '../common'
+import { useCorpus } from '@/data/corpus'
+import { Alert, SEG, SectionCard, segItem } from '../common'
 import { clockFor, secondsLeft, type Clock } from './countdown'
 
 const runningRun = (st: AppState) => (st.bench.currentRunId ? st.bench.runs.find((r) => r.id === st.bench.currentRunId) : undefined)
@@ -42,6 +44,11 @@ export function RunBar({ onStart }: { onStart: () => void }) {
   })
   const [ok, reason, requests, left, cases] = JSON.parse(checkKey) as [boolean, ReturnType<typeof canRun>['reason'] | null, number, number | null, number]
   const check = { ok, reason: reason ?? undefined, requests, left }
+  // Questions that cannot pass on this base, known before the run. An empty base has its own message.
+  const missingKey = useStore((st) => (st.index.chunks.length ? JSON.stringify(missingDocuments(plannedCases(filter, st), st)) : null))
+  const missing = missingKey ? (JSON.parse(missingKey) as ReturnType<typeof missingDocuments>) : null
+  const block = useStore(experimentBlock)
+  const { docById } = useCorpus()
   const done = useStore((st) => runningRun(st)?.results.length ?? null)
   const total = useStore((st) => runningRun(st)?.caseIds.length ?? null)
   const current = done !== null && total !== null ? { done, total } : null
@@ -88,6 +95,19 @@ export function RunBar({ onStart }: { onStart: () => void }) {
           </div>
         ) : (
           <div className="space-y-2">
+            {missing && missing.cases > 0 && (
+              <Alert
+                tone="warn"
+                title={tx.missingTitle}
+              >
+                <span data-testid="bench-missing" data-cases={missing.cases} data-docs={missing.docIds.length}>
+                  {tx.missing(missing.cases, cases, missing.docIds.map((id) => docById[id]?.title ?? id))} {tx.missingDecide}
+                </span>
+                <Button variant="outline" size="xs" className="mt-2 flex" disabled={block !== null} onClick={() => void addDocumentsForBenchmark(missing.docIds)} data-testid="bench-add-missing">
+                  <FilePlus2 /> {tx.addMissing(missing.docIds.length)}
+                </Button>
+              </Alert>
+            )}
             <div className="flex flex-wrap items-center gap-3">
               <Button
                 variant="accent"

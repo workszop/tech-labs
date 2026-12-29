@@ -297,25 +297,33 @@ export function EmptyState({ icon, title, children, action }: { icon: React.Reac
   )
 }
 
-/** Render chunk text with the overlapping prefix/suffix highlighted. */
 /** The label line in front of a chunk (see rag/chunkHeader.ts), shown apart from the chunk's own text. */
 export function ChunkLabelLine({ label }: { label: string }) {
   if (!label) return null
   return <span data-testid="chunk-label" className="mb-0.5 block font-mono text-[11px] leading-snug text-doc">{label}</span>
 }
 
-export function ChunkText({ text, labelChars = 0, overlapPrevChars = 0, overlapNextChars = 0, className }: { text: string; labelChars?: number; overlapPrevChars?: number; overlapNextChars?: number; className?: string }) {
+/** Render chunk text with the overlapping prefix/suffix highlighted. */
+export function ChunkText({ text, labelChars = 0, overlapPrevChars = 0, overlapNextChars = 0, hits, className }: { text: string; labelChars?: number; overlapPrevChars?: number; overlapNextChars?: number; hits?: { start: number; end: number }[]; className?: string }) {
   const label = labelChars > 0 ? text.slice(0, labelChars).trimEnd() : ''
   const body = labelChars > 0 ? text.slice(labelChars) : text
   const a = Math.min(overlapPrevChars, body.length)
   const b = Math.max(a, body.length - overlapNextChars)
+  // Cut at every edge of an overlap or a highlight (`hits`: offsets in the chunk's own text, without the label).
+  const at = (n: number) => Math.min(Math.max(0, n), body.length)
+  const cuts = [...new Set([0, a, b, body.length, ...(hits ?? []).flatMap((h) => [at(h.start), at(h.end)])])].sort((x, y) => x - y)
+  const segments = cuts.slice(1).map((to, i) => [cuts[i], to])
   const tx = useT().shell.common
   return (
     <p className={cn('whitespace-pre-wrap text-[13px] leading-relaxed', className)}>
       <ChunkLabelLine label={label} />
-      {a > 0 && <mark className="mark-overlap text-inherit" title={tx.overlapPrev}>{body.slice(0, a)}</mark>}
-      {body.slice(a, b)}
-      {b < body.length && <mark className="mark-overlap text-inherit" title={tx.overlapNext}>{body.slice(b)}</mark>}
+      {segments.map(([from, to]) => {
+        const part = body.slice(from, to)
+        if (hits?.some((h) => h.start <= from && h.end >= to)) return <mark key={from} className="mark-hit" data-hit>{part}</mark>
+        if (to <= a) return <mark key={from} className="mark-overlap text-inherit" title={tx.overlapPrev}>{part}</mark>
+        if (from >= b) return <mark key={from} className="mark-overlap text-inherit" title={tx.overlapNext}>{part}</mark>
+        return part
+      })}
     </p>
   )
 }

@@ -18,9 +18,10 @@ vi.mock('@/rag/compute', () => ({
 import { api, ApiError } from '@/api/client'
 import { compute } from '@/rag/compute'
 import { getCorpus } from '@/data/corpus'
+import { t } from '@/i18n'
 import { buildIndex, cancelIndexing, currentBuildPlan, docHash, initApp, langSwitchLosesWork, resetKnowledgeBase, retryFailedBatches, setLang, toggleSelect, vectorStore } from './actions'
 import { canRun, tokenNeed } from './benchmark'
-import { experimentBlock, prepareExperiment } from './guideExperiment'
+import { addDocumentsForBenchmark, experimentBlock, prepareExperiment } from './guideExperiment'
 import { isStale } from './membership'
 import { DEFAULT_SETTINGS, getState, loadPrefsFrom, readSiteLang, setSettings, setState, type BenchmarkRun, type QueryRun } from './store'
 
@@ -251,5 +252,37 @@ describe('the token limit of a benchmark run', () => {
     await build([A])
     setSettings({ threshold: 0.9 })
     expect(tokenNeed(1, getState())).toBe(700)
+  })
+})
+
+describe('the note about documents that are split again', () => {
+  it('announces it during the build and says it happened once the build is done', async () => {
+    const tx = t().lab.actions
+    await build([A, B])
+    expect(getState().job?.notes).toEqual([])
+    setSettings({ chunkSize: 200, overlap: 30 })
+    let during: string[] | undefined
+    vi.mocked(compute.chunk).mockImplementationOnce(async (docs) => {
+      during = getState().job?.notes
+      return docs.map((d) => ({ docId: d.id, chunks: [{ index: 0, text: d.text.slice(0, 20), start: 0, end: 20, tokens: 5, overlapPrevChars: 0, overlapNextChars: 0 }] })) as never
+    })
+    await build([A, B])
+    expect(during).toEqual([tx.settingsChanged(2)])
+    expect(getState().job).toMatchObject({ status: 'done', notes: [tx.settingsApplied(2)] })
+  })
+})
+
+describe('the benchmark adds its missing documents', () => {
+  it('ticks and builds them, keeps the others and comes back to the benchmark', async () => {
+    await build([A])
+    await addDocumentsForBenchmark([B])
+    expect(indexed()).toEqual([A, B])
+    expect(getState().ui.part).toBe('benchmark')
+  })
+  it('a build that fails stays on screen', async () => {
+    await build([A])
+    vi.mocked(api.embed).mockRejectedValue(new ApiError('quota_exceeded', 'no quota'))
+    await addDocumentsForBenchmark([B])
+    expect(getState().ui.part).toBe('vectors')
   })
 })

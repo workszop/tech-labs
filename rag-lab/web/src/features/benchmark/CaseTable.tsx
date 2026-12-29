@@ -4,6 +4,7 @@ import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Switch } from '@/components/ui/switch'
+import { useCorpus } from '@/data/corpus'
 import type { BenchmarkCase, CaseResult } from '@/rag/benchmark'
 import { allCases, setOverride, setTicked, toggleCase } from '@/state/benchmark'
 import { getState, useStore, type BenchmarkRun } from '@/state/store'
@@ -13,7 +14,7 @@ import { SectionCard, fmtDateTime } from '../common'
 import { CaseDetail } from './CaseDetail'
 import { KindBadge, VerdictMark } from './shared'
 import { kindLookup } from '@/state/kinds'
-import { caseVerdict, decidedByDocuments, rowWarningFlags, runSummary, verdictLines } from './verdict'
+import { absentDocuments, caseVerdict, decidedByDocuments, failureCauses, rowWarningFlags, runSummary, verdictLines, type FailureCauses } from './verdict'
 
 /** One row per case; the marks come from `run` (the latest run, or the one picked in the runs table). */
 export function CaseTable({ run, onOpenCase }: { run: BenchmarkRun | null; onOpenCase: (c: BenchmarkCase) => void }) {
@@ -31,6 +32,7 @@ export function CaseTable({ run, onOpenCase }: { run: BenchmarkRun | null; onOpe
   const ticked = useMemo(() => new Set(tickedIds), [tickedIds])
   const byCase = useMemo(() => new Map((run?.results ?? []).map((r) => [r.caseId, r])), [run])
   const summary = useMemo(() => (run ? runSummary(run.results, kindLookup(run, getState()), run.caseIds.length, run.totalActive) : null), [run, lang, customCases])
+  const causes = useMemo(() => (run && run.status !== 'running' ? failureCauses(run.results) : null), [run])
   const lines = summary && run?.status !== 'running' ? verdictLines(summary) : []
   return (
     <SectionCard
@@ -50,9 +52,10 @@ export function CaseTable({ run, onOpenCase }: { run: BenchmarkRun | null; onOpe
             </p>
             {lines.map((l) => (
               <p key={l.key} data-line={l.key} className={cn('text-[13.5px] font-medium', l.key === 'goodEnough' ? 'text-ok' : l.key === 'notYet' ? 'text-danger' : 'text-[var(--ink-2)]')}>
-                {l.key === 'goodEnough' ? tx.goodEnough : l.key === 'partial' ? tx.partial(l) : l.key === 'notYet' ? tx.notYet(l.kinds.map((k) => tx.kinds[k])) : tx.waiting(l.n)}
+                {l.key === 'goodEnough' ? tx.goodEnough : l.key === 'partial' ? tx.partial(l) : l.key === 'notYet' ? tx.notYet(l.kinds.map((k) => tx.kinds[k]), l.passed, l.total) : tx.waiting(l.n)}
               </p>
             ))}
+            {causes && <Causes causes={causes} />}
             {run?.error && <p className="text-[12.5px] text-danger" data-testid="bench-run-error">{run.error}</p>}
           </>
         ) : (
@@ -101,6 +104,23 @@ export function CaseTable({ run, onOpenCase }: { run: BenchmarkRun | null; onOpe
   )
 }
 
+/** Why the failed questions failed: a missing document, the retrieval or the answer, each with its count. */
+function Causes({ causes }: { causes: FailureCauses }) {
+  const tx = useT().lab.benchmark
+  const { docById } = useCorpus()
+  if (causes.missing + causes.retrieval + causes.answer === 0) return null
+  return (
+    <div className="text-[13px] leading-relaxed text-[var(--ink-2)]" data-testid="bench-causes" data-missing={causes.missing} data-retrieval={causes.retrieval} data-answer={causes.answer}>
+      <p className="font-medium text-foreground">{tx.whyTitle}</p>
+      <ul className="list-disc space-y-0.5 pl-5">
+        {causes.missing > 0 && <li>{tx.whyMissing(causes.missing, causes.docIds.map((id) => docById[id]?.title ?? id))}</li>}
+        {causes.retrieval > 0 && <li>{tx.whyRetrieval(causes.retrieval)}</li>}
+        {causes.answer > 0 && <li>{tx.whyAnswer(causes.answer)}</li>}
+      </ul>
+    </div>
+  )
+}
+
 /** Retrieval mark with the share, answer mark, the case verdict and the override buttons (finished cases only). */
 function Marks({ r }: { r?: CaseResult }) {
   const tx = useT().lab.benchmark
@@ -116,6 +136,7 @@ function Marks({ r }: { r?: CaseResult }) {
           <span className="flex items-center gap-1 text-[11.5px] text-muted-foreground" title={tx.cols.retrieval}>
             {tx.cols.retrieval}:
             {ret?.applicable ? <Badge variant={ret.pass ? 'ok' : 'danger'} data-testid="bench-retrieval">{found}/{ret.expected.length}</Badge> : <Badge data-testid="bench-retrieval">{tx.mark.na}</Badge>}
+            {v === 'fail' && absentDocuments(r).length > 0 && <Badge variant="outline" data-testid="bench-not-in-base">{tx.mark.notInBase}</Badge>}
           </span>
           <span className="flex items-center gap-1 text-[11.5px] text-muted-foreground" title={tx.cols.answer}>
             {tx.cols.answer}:

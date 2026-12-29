@@ -209,11 +209,11 @@ export const lab: Dict['lab'] = {
     noModel: 'widoczny po aktywacji',
     decisionTitle: 'Odpowiadać z dokumentami, bez nich czy na oba sposoby?',
     answerModeAria: 'Sposób odpowiadania',
-    modes: { with: 'Z dokumentami', without: 'Bez dokumentów', both: 'Oba obok siebie' },
+    modes: { with: 'Z dokumentami', without: 'Bez dokumentów', both: 'Obie odpowiedzi' },
     modeHints: {
       with: 'Asystent odpowiada z fragmentów dokumentów Rybex i podaje źródła.',
       without: 'Ten sam model odpowiada bez żadnych dokumentów, z samej ogólnej wiedzy.',
-      both: 'Każde pytanie dostaje dwie odpowiedzi obok siebie: z dokumentami i bez nich.',
+      both: 'Każde pytanie dostaje dwie odpowiedzi, jedną pod drugą: z dokumentami i bez nich.',
     },
     settingsTitle: 'Ustawienia odpowiedzi',
     temperature: 'Temperatura',
@@ -493,7 +493,17 @@ export const lab: Dict['lab'] = {
     score: (passed, done, total) => (done === total ? `${passed}/${total}` : `${passed}/${done} z ${total}`),
     scoreLabel: 'Wynik',
     goodEnough: 'Wystarczająco dobrze: każde włączone pytanie przeszło.',
-    notYet: (kinds) => `Jeszcze nie. Nie przechodzą pytania: ${kinds.join(', ')}.`,
+    notYet: (kinds, passed, total) => `Jeszcze nie: ${passed} z ${total}. Nie przechodzą pytania: ${kinds.join(', ')}.`,
+    whyTitle: 'Dlaczego nie przeszły:',
+    whyMissing: (n, titles) =>
+      `${n} ${plural(n, 'pytanie', 'pytania', 'pytań')}: brak dokumentu. ${plural(n, 'Nie mogło', 'Nie mogły', 'Nie mogło')} przejść, bo ${titles.length === 1 ? 'potrzebnego dokumentu' : 'potrzebnych dokumentów'} nie ma w bazie (${titles.map((x) => `„${x}”`).join(', ')}). Dołóżcie ${titles.length === 1 ? 'go' : 'je'} albo uznajcie, że asystent ma na takie pytania nie odpowiadać.`,
+    whyRetrieval: (n) => `${n} ${plural(n, 'pytanie', 'pytania', 'pytań')}: wyszukiwanie. Potrzebne dokumenty są w bazie, ale nie z każdego dotarł fragment do modelu.`,
+    whyAnswer: (n) => `${n} ${plural(n, 'pytanie', 'pytania', 'pytań')}: odpowiedź. Brakuje w niej oczekiwanych faktów, jest w niej niedozwolona treść albo sami oceniliście ją na „nie przeszło”. W „Szczegółach” sprawdźcie, czy do modelu dotarł właściwy fragment.`,
+    missing: (n, asked, titles) =>
+      `${n} z ${asked} ${plural(asked, 'pytania', 'pytań', 'pytań')} nie może przejść: ${titles.length === 1 ? 'potrzebnego dokumentu' : 'potrzebnych dokumentów'} nie ma w bazie wiedzy (${titles.map((x) => `„${x}”`).join(', ')}).`,
+    missingTitle: 'Brakuje dokumentów',
+    missingDecide: 'Zdecydujcie przed startem: dołóżcie je albo uznajcie, że asystent ma na te pytania nie odpowiadać.',
+    addMissing: (n) => `Dołóż ${n} ${plural(n, 'dokument', 'dokumenty', 'dokumentów')} i zbuduj bazę`,
     partial: ({ asked, total, errors, skipped }) => {
       const why: string[] = []
       if (asked < total) why.push(`zadano ${asked} z ${total} włączonych pytań`)
@@ -507,7 +517,7 @@ export const lab: Dict['lab'] = {
     cols: { tick: 'Zaznacz', active: 'Włączone', kind: 'Rodzaj', question: 'Pytanie', retrieval: 'Dokumenty', answer: 'Odpowiedź', verdict: 'Wynik', override: 'Wasza ocena' },
     tickAria: (q) => `Zaznacz pytanie: ${q}`,
     activeAria: (q) => `Włącz pytanie: ${q}`,
-    mark: { pass: 'przeszło', fail: 'nie przeszło', yourVerdict: 'Wasza ocena', byDocuments: 'nie sprawdzono: rozstrzygnęły dokumenty', waiting: 'czeka na Waszą ocenę', notRun: 'nie zadano', error: 'błąd', na: 'nie dotyczy', warning: (n) => (n === 1 ? 'ostrzeżenie' : `${n} ostrzeżenia`) },
+    mark: { notInBase: 'brak dokumentu w bazie', pass: 'przeszło', fail: 'nie przeszło', yourVerdict: 'Wasza ocena', byDocuments: 'nie sprawdzono: rozstrzygnęły dokumenty', waiting: 'czeka na Waszą ocenę', notRun: 'nie zadano', error: 'błąd', na: 'nie dotyczy', warning: (n) => (n === 1 ? 'ostrzeżenie' : `${n} ostrzeżenia`) },
     passBtn: 'Przeszło',
     failBtn: 'Nie przeszło',
     overridden: 'zmienione ręcznie',
@@ -615,7 +625,8 @@ export const lab: Dict['lab'] = {
       `Twój indeks powstał z modelem „${indexModel}”, a serwer używa teraz „${serverModel}”. Wektory z różnych modeli leżą w różnych przestrzeniach i nie da się ich porównać. Zbuduj indeks od nowa.`,
     dimensionsChanged: (indexDims, serverDims) => `Wektory w twoim indeksie mają ${indexDims} wymiarów, a obecny model zwraca ${serverDims}. Zbuduj indeks od nowa.`,
     settingsChanged: (docs) =>
-      `Od ostatniej budowy zmieniły się ustawienia (rozmiar fragmentu, nakładanie albo model embeddingów), więc dokumenty, które już są w indeksie (${docs}), też zostaną podzielone od nowa. Fragmenty o niezmienionym tekście dostaną wektory z pamięci podręcznej.`,
+      `Od ostatniej budowy zmieniły się ustawienia (rozmiar fragmentu, nakładanie, etykieta albo model embeddingów), więc dokumenty, które już są w indeksie (${docs}), też zostaną podzielone od nowa. Fragmenty o niezmienionym tekście dostaną wektory z pamięci podręcznej.`,
+    settingsApplied: (docs) => `Zmieniły się ustawienia (rozmiar fragmentu, nakładanie, etykieta albo model embeddingów), więc dokumenty, które już były w indeksie (${docs}), zostały podzielone od nowa.`,
     needCodeForEmbeddings: 'Żeby utworzyć wektory, aktywuj RAG Lab kodem dostępu. Sam podział na fragmenty możesz obejrzeć poniżej.',
     previewOnly: 'Tylko podgląd: fragmenty powstały lokalnie, nic nie trafiło do modelu embeddingów.',
     unexpectedModel: (model, dims, gotModel, gotDims) => `Serwer miał użyć modelu ${model} (${dims} wymiarów), a odpowiedział model ${gotModel} (${gotDims} wymiarów).`,

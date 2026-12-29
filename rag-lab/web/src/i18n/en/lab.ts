@@ -209,11 +209,11 @@ export const lab = {
     noModel: 'shown after activation',
     decisionTitle: 'Answer with the documents, without them, or both?',
     answerModeAria: 'Answer mode',
-    modes: { with: 'With documents', without: 'Without documents', both: 'Both side by side' },
+    modes: { with: 'With documents', without: 'Without documents', both: 'Both answers' },
     modeHints: {
       with: 'The assistant answers from chunks of the Rybex documents and names its sources.',
       without: 'The same model answers without any documents, from general knowledge only.',
-      both: 'Every question gets two answers side by side: with the documents and without them.',
+      both: 'Every question gets two answers, one below the other: with the documents and without them.',
     },
     settingsTitle: 'Answer settings',
     temperature: 'Temperature',
@@ -494,7 +494,17 @@ export const lab = {
     score: (passed: number, done: number, total: number) => (done === total ? `${passed}/${total}` : `${passed}/${done} of ${total}`),
     scoreLabel: 'Score',
     goodEnough: 'Good enough: every active question passed.',
-    notYet: (kinds: string[]) => `Not yet. Failing: ${kinds.join(', ')}.`,
+    notYet: (kinds: string[], passed: number, total: number) => `Not yet: ${passed} of ${total}. Failing: ${kinds.join(', ')}.`,
+    whyTitle: 'Why they failed:',
+    whyMissing: (n: number, titles: string[]) =>
+      `${n} ${n === 1 ? 'question' : 'questions'}: missing document. ${n === 1 ? 'It' : 'They'} could not pass, because ${titles.length === 1 ? 'the document needed is' : 'the documents needed are'} not in the knowledge base (${titles.map((x) => `“${x}”`).join(', ')}). Add ${titles.length === 1 ? 'it' : 'them'}, or decide that the assistant should not answer such questions.`,
+    whyRetrieval: (n: number) => `${n} ${n === 1 ? 'question' : 'questions'}: retrieval. The documents needed are in the knowledge base, but not each of them had a chunk that reached the model.`,
+    whyAnswer: (n: number) => `${n} ${n === 1 ? 'question' : 'questions'}: the answer. It lacks the expected facts, has forbidden content, or you marked it as failed yourselves. In “Details” check whether the right chunk reached the model.`,
+    missing: (n: number, asked: number, titles: string[]) =>
+      `${n} of ${asked} ${asked === 1 ? 'question' : 'questions'} cannot pass: ${titles.length === 1 ? 'the document needed is' : 'the documents needed are'} not in the knowledge base (${titles.map((x) => `“${x}”`).join(', ')}).`,
+    missingTitle: 'Documents are missing',
+    missingDecide: 'Decide before you start: add them, or accept that the assistant should not answer these questions.',
+    addMissing: (n: number) => `Add ${n} ${n === 1 ? 'document' : 'documents'} and build the base`,
     partial: ({ asked, total, errors, skipped }: { asked: number; total: number; errors: number; skipped: number }) => {
       const why: string[] = []
       if (asked < total) why.push(`${asked} of ${total} active questions were asked`)
@@ -508,7 +518,7 @@ export const lab = {
     cols: { tick: 'Tick', active: 'Active', kind: 'Kind', question: 'Question', retrieval: 'Documents', answer: 'Answer', verdict: 'Verdict', override: 'Your verdict' },
     tickAria: (q: string) => `Tick question: ${q}`,
     activeAria: (q: string) => `Switch on question: ${q}`,
-    mark: { pass: 'passed', fail: 'failed', yourVerdict: 'your verdict', byDocuments: 'not checked: the documents decided', waiting: 'your verdict needed', notRun: 'not run', error: 'error', na: 'n/a', warning: (n: number) => (n === 1 ? 'warning' : `${n} warnings`) },
+    mark: { notInBase: 'document not in the base', pass: 'passed', fail: 'failed', yourVerdict: 'your verdict', byDocuments: 'not checked: the documents decided', waiting: 'your verdict needed', notRun: 'not run', error: 'error', na: 'n/a', warning: (n: number) => (n === 1 ? 'warning' : `${n} warnings`) },
     passBtn: 'Pass',
     failBtn: 'Fail',
     overridden: 'overridden',
@@ -614,7 +624,8 @@ export const lab = {
       `Your index was built with "${indexModel}", but the server now uses "${serverModel}". Vectors from different models live in different spaces and cannot be compared – rebuild the index.`,
     dimensionsChanged: (indexDims: number, serverDims: number) => `Your index has ${indexDims}-dimensional vectors, the current model returns ${serverDims}. Rebuild the index.`,
     settingsChanged: (docs: number) =>
-      `Settings changed since the last build (chunk size, overlap or embedding model), so the ${docs} document(s) already in the index are re-chunked too. Unchanged chunk texts reuse their cached embeddings.`,
+      `Settings changed since the last build (chunk size, overlap, label or embedding model), so the ${docs} document(s) already in the index are re-chunked too. Unchanged chunk texts reuse their cached embeddings.`,
+    settingsApplied: (docs: number) => `The settings changed (chunk size, overlap, label or embedding model), so the documents already in the index (${docs}) were split again.`,
     needCodeForEmbeddings: 'Activate RAG Lab with your access code to create embeddings. You can still preview chunking below.',
     previewOnly: 'Preview only: chunks were created locally, nothing was sent to the embedding model.',
     unexpectedModel: (model: string, dims: number, gotModel: string, gotDims: number) => `Expected ${model} (${dims} dims) but got ${gotModel} (${gotDims} dims).`,

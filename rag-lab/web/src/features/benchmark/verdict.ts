@@ -31,6 +31,37 @@ export function rowWarningFlags(r: CaseResult): DocWarning[] {
   return [...new Set((r.retrieval?.warnings ?? []).map((w) => w.flag))]
 }
 
+/** Why the failed cases failed, counted apart: more settings help only with the last two. */
+export interface FailureCauses {
+  /** An expected document was not in the knowledge base: the case could not pass. */
+  missing: number
+  /** Those documents, each once, in the order met. */
+  docIds: string[]
+  /** Every expected document was in the base, but not all of them reached the model. */
+  retrieval: number
+  /** The documents were fine; the answer failed (or the student marked it as failed). */
+  answer: number
+}
+
+export function failureCauses(results: CaseResult[]): FailureCauses {
+  const out: FailureCauses = { missing: 0, docIds: [], retrieval: 0, answer: 0 }
+  for (const r of results) {
+    if (r.status !== 'done' || caseVerdict(r) !== 'fail') continue
+    const absent = absentDocuments(r)
+    if (absent.length) {
+      out.missing++
+      out.docIds.push(...absent.filter((id) => !out.docIds.includes(id)))
+    } else if (r.retrieval?.pass === false) out.retrieval++
+    else out.answer++
+  }
+  return out
+}
+
+/** The expected documents that were not in the knowledge base when the case was asked. */
+export function absentDocuments(r: CaseResult): string[] {
+  return (r.retrieval?.expected ?? []).filter((e) => !e.indexed).map((e) => e.docId)
+}
+
 export interface RunSummary extends RunScore {
   /** Finished cases that wait for the student's verdict. */
   waiting: number
@@ -56,14 +87,14 @@ export function runSummary(results: CaseResult[], kindOf: (caseId: string) => Ca
 /** Why a run is partial: fewer questions planned than active, and how many planned ones errored or were not asked. */
 export interface PartialWhy { asked: number; total: number; errors: number; skipped: number }
 
-export type VerdictLine = { key: 'goodEnough' } | ({ key: 'partial' } & PartialWhy) | { key: 'notYet'; kinds: CaseKind[] } | { key: 'waiting'; n: number }
+export type VerdictLine = { key: 'goodEnough' } | ({ key: 'partial' } & PartialWhy) | { key: 'notYet'; kinds: CaseKind[]; passed: number; total: number } | { key: 'waiting'; n: number }
 
 /** The verdict line under the score: good enough only for a full run where every case passed. */
 export function verdictLines(s: RunSummary): VerdictLine[] {
   if (s.goodEnough) return [{ key: 'goodEnough' }]
   const lines: VerdictLine[] = []
   if (!s.full) lines.push({ key: 'partial', asked: s.planned, total: s.totalActive, errors: s.errors, skipped: s.skipped })
-  else if (s.failedKinds.length) lines.push({ key: 'notYet', kinds: s.failedKinds })
+  else if (s.failedKinds.length) lines.push({ key: 'notYet', kinds: s.failedKinds, passed: s.passed, total: s.totalActive })
   if (s.waiting) lines.push({ key: 'waiting', n: s.waiting })
   return lines
 }
