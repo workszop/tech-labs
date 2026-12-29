@@ -11,18 +11,19 @@ import { RunExperiments } from '../learn/RunExperiments'
 export function RunBar({ view }: { view: RunView }) {
   const tx = useT().flow
   const { runs, run, live, replay } = view
-  if (!run) return null
-  const canReplay = !live && run.events.length > 0 && !replay
+  if (!runs.length) return null
+  const canReplay = run && !live && run.events.length > 0 && !replay
   return (
     <div className="flex flex-wrap items-center gap-x-2 gap-y-1.5">
       <label className="flex min-w-[min(100%,15rem)] flex-1 items-center gap-2">
         <span className="shrink-0 font-mono text-[10.5px] font-medium uppercase tracking-[0.08em]">{tx.runs.label}</span>
         <select
-          value={run.id}
+          value={run?.id ?? ''}
           onChange={(e) => view.pickRun(e.target.value)}
           className="h-8 min-w-0 flex-1 cursor-pointer truncate rounded-full border border-input bg-card px-3 text-[12.5px] text-foreground"
           data-testid="run-select"
         >
+          {!run && <option value="" disabled>{tx.runs.pick}</option>}
           {runs.map((r) => {
             const state = r.outcome ? tx.runs.outcome[r.outcome] : tx.runs.live
             return (
@@ -47,7 +48,7 @@ export function RunBar({ view }: { view: RunView }) {
           </Button>
         </Tooltip>
       )}
-      {!replay && <RunExperiments run={run} live={live} />}
+      {run && !replay && <RunExperiments run={run} live={live} />}
     </div>
   )
 }

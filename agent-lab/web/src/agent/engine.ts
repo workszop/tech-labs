@@ -16,6 +16,7 @@ import { isToolName, getTool, type ToolName } from '@shared/tools'
 import { errorSummary } from '@/sim/summaries'
 import { toolResultForModel, type ToolErrorCode, type ToolResult } from '@/sim/tools'
 import { callKey } from './callKey'
+import { withoutStrayTail } from './strayTail'
 import {
   DEFAULT_MAX_STEPS,
   MAX_IDENTICAL_CALLS,
@@ -202,6 +203,8 @@ export async function runAgent(input: RunInput, deps: EngineDeps, signal: AbortS
       if (res.assistantMessage.toolCalls?.length) {
         assistant.toolCalls = res.assistantMessage.toolCalls
         if (res.assistantMessage.reasoningDetails) assistant.reasoningDetails = res.assistantMessage.reasoningDetails
+      } else {
+        assistant.content = withoutStrayTail(assistant.content, input.message)
       }
       transcript.push(assistant)
       const at = deps.now()

@@ -37,7 +37,7 @@ export const chat: Dict['chat'] = {
     teaches: 'Czego uczy',
     pick: (title: string) => `Wybierz scenariusz: ${title}`,
     confirmTitle: (title: string) => `Uruchomić scenariusz „${title}”?`,
-    confirmBody: (name: string) => `Obecna rozmowa się zakończy i zacznie się nowa, jako ${name}. W panelu agenta zostaje 20 ostatnich przebiegów.`,
+    confirmBody: (name: string) => `Obecna rozmowa się zakończy i zacznie się nowa, jako ${name}. 20 ostatnich przebiegów znajdziesz na liście „Przebieg” w panelu agenta.`,
     confirm: 'Uruchom scenariusz',
     cancel: 'Anuluj',
   },
@@ -71,8 +71,8 @@ export const chat: Dict['chat'] = {
   },
 
   steps: {
-    title: 'Kroki narzędzi',
-    count: (n: number) => `${n} ${pluralPl(n, 'krok', 'kroki', 'kroków')}`,
+    title: 'Użyte narzędzia',
+    count: (n: number) => `${n} ${pluralPl(n, 'wywołanie', 'wywołania', 'wywołań')}`,
     issues: (n: number) => `${n} z problemem`,
     open: (tool: string) => `Pokaż ${tool} w panelu agenta`,
     status: {
@@ -107,7 +107,8 @@ export const chat: Dict['chat'] = {
   },
 
   sources: {
-    label: 'Źródła',
+    label: 'Co agent odczytał',
+    superseded: 'zastąpiony',
     more: (n: number) => `+${n} więcej`,
     less: 'Pokaż mniej',
     open: (id: string) => `Otwórz ${id}`,

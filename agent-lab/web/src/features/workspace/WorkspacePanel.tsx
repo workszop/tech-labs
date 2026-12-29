@@ -62,12 +62,12 @@ export function WorkspacePanel() {
 
   return (
     <section data-panel="workspace" aria-label={tx.panel.title} className="relative flex h-full min-h-0 flex-col bg-background max-[1099px]:overflow-y-auto">
-      <div className="shrink-0 space-y-2 border-b border-hairline bg-subtle px-3 pb-2.5 pt-3 max-[1099px]:pt-2.5">
+      <div className="shrink-0 space-y-2 border-b border-hairline bg-subtle px-3 pb-2 pt-2.5">
         <div className="flex items-center gap-2.5 max-[1099px]:hidden">
           <IconBadge tone="query"><Bot /></IconBadge>
           <div className="min-w-0">
             <h2 className="truncate font-display text-[15px] font-bold leading-tight">{tx.panel.title}</h2>
-            <div className="truncate font-mono text-[10.5px] uppercase tracking-[0.06em] text-muted-foreground">{tx.panel.subtitle}</div>
+            <div className="truncate font-mono text-[10.5px] uppercase tracking-[0.06em] text-muted-foreground [@media(max-height:800px)]:hidden">{tx.panel.subtitle}</div>
           </div>
         </div>
         <RunBar view={view} />
@@ -76,11 +76,11 @@ export function WorkspacePanel() {
       <ToolsPanel />
       <div className="sr-only" aria-live="polite" data-testid="live-announcer">{announcement}</div>
 
-      <div className="relative h-[clamp(300px,48vh,460px)] shrink-0 border-b border-hairline bg-card min-[1100px]:min-h-[360px] min-[1100px]:shrink">
+      <div className="relative h-[clamp(300px,48vh,460px)] shrink-0 border-b border-hairline bg-card min-[1100px]:aspect-[13/6] min-[1100px]:h-auto min-[1100px]:max-h-[345px]">
         <FlowGraph trace={trace} model={run?.model ?? ''} highlighted={highlighted} onSelect={onNode} />
       </div>
 
-      <div className="scroll-thin shrink-0 space-y-3 px-3 py-3 min-[1100px]:min-h-[96px] min-[1100px]:flex-1 min-[1100px]:overflow-y-auto">
+      <div className="scroll-thin shrink-0 space-y-3 px-3 py-3 min-[1100px]:min-h-[96px] min-[1100px]:py-2 min-[1100px]:flex-1 min-[1100px]:overflow-y-auto">
         {selectedNode && selectedNode !== 'customer' && selectedNode !== 'final' && (
           <div ref={details}>
             <NodeDetails node={selectedNode} trace={trace} run={run} onSelectItem={(id) => select(id)} onClose={() => (run ? select(null) : setIdleNode(null))} />

@@ -4,11 +4,11 @@
  * lives in the store (`selectedTraceItem`) so the chat can select a step too;
  * the shown run and the replay are local to the panel.
  */
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import type { RunRecord } from '@/agent/types'
 import { selectTraceItem } from '@/state/actions'
-import { getState, useStore } from '@/state/store'
-import { listRuns, pickShownRun } from './runSelection'
+import { useStore } from '@/state/store'
+import { pickShownRun } from './runSelection'
 import { deriveTrace, type TraceView } from './trace'
 
 export const REPLAY_SPEEDS = [0.5, 1, 2] as const
@@ -25,7 +25,7 @@ export interface ReplayState {
 }
 
 export interface RunView {
-  /** Runs of the current conversation (the run in progress included), oldest first. */
+  /** All stored runs (the run in progress included), oldest first. */
   runs: RunRecord[]
   run: RunRecord | null
   live: boolean
@@ -46,19 +46,13 @@ export interface RunView {
 }
 
 export function useRunView(): RunView {
-  const allRuns = useStore((s) => s.runs)
+  const runs = useStore((s) => s.runs)
   const conversation = useStore((s) => s.conversation)
   const currentRun = useStore((s) => s.currentRun)
   const storeSel = useStore((s) => s.selectedTraceItem)
   const enabledTools = useStore((s) => s.enabledTools)
   const [picked, setPicked] = useState<string | null>(null)
   const [replay, setReplayState] = useState<ReplayState | null>(null)
-
-  const selectedRunId = storeSel?.runId ?? null
-  const runs = useMemo(
-    () => listRuns({ allRuns, conversationRunIds: conversation.map((i) => i.runId), currentRun, selectedRunId }),
-    [allRuns, conversation, currentRun, selectedRunId],
-  )
 
   // A new conversation forgets the run picked in the previous one.
   const conversationId = useStore((s) => s.conversationId)
@@ -72,7 +66,7 @@ export function useRunView(): RunView {
     if (storeSel?.runId) setPicked(storeSel.runId)
   }, [storeSel?.runId])
 
-  const run = pickShownRun(runs, picked, currentRun)
+  const run = pickShownRun({ runs, conversationRunIds: conversation.map((i) => i.runId), picked, currentRun })
   const live = !!run && run.id === currentRun
   const activeReplay = replay && run && replay.runId === run.id && !live ? replay : null
 
@@ -95,17 +89,6 @@ export function useRunView(): RunView {
     const id = window.setTimeout(() => setReplayState((r) => (r ? { ...r, pos: Math.min(r.pos + 1, events.length) } : r)), REPLAY_STEP_MS / activeReplay.speed)
     return () => window.clearTimeout(id)
   }, [activeReplay, events])
-
-  // When the followed live run ends, its final row stays selected instead of the selection vanishing.
-  const liveRunId = live ? run!.id : null
-  const wasLive = useRef<string | null>(null)
-  useEffect(() => {
-    const ended = wasLive.current
-    wasLive.current = liveRunId
-    if (!ended || liveRunId || run?.id !== ended) return
-    const sel = getState().selectedTraceItem
-    if (!sel || sel.runId !== ended) selectTraceItem({ runId: ended, itemId: 'final' })
-  }, [liveRunId, run?.id])
 
   const own = storeSel && run && storeSel.runId === run.id ? storeSel.itemId : null
   const ownValid = own && (own.startsWith('node:') || trace.items.some((i) => i.id === own)) ? own : null

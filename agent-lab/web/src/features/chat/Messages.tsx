@@ -106,7 +106,7 @@ function Sources({ sources }: { sources: Source[] }) {
   )
 }
 
-/** A record or document the run's tools returned, as a solid blue chip (company systems colour). */
+/** A record or document the run's tools returned, as a solid blue chip (company systems colour); a superseded document is grey and says so. */
 function SourceChip({ source }: { source: Source }) {
   const tx = useT()
   const Icon = source.kind === 'document' ? FileText : KIND_ICON[source.kind]
@@ -115,13 +115,18 @@ function SourceChip({ source }: { source: Source }) {
     <button
       type="button"
       onClick={() => openRecord({ kind: source.kind, id: source.id })}
-      className="inline-flex max-w-full cursor-pointer items-center gap-1 rounded-full bg-doc px-2 py-0.5 text-[11.5px] leading-5 text-[var(--blue-ink)] transition-colors hover:bg-[var(--doc-press)] [&_svg]:size-3 [&_svg]:shrink-0"
-      aria-label={`${tx.systems.record.kinds[source.kind]} ${doc && source.label ? source.label : source.id}. ${tx.chat.sources.open(source.id)}`}
+      className={cn(
+        'inline-flex max-w-full cursor-pointer items-center gap-1 rounded-full px-2 py-0.5 text-[11.5px] leading-5 transition-colors [&_svg]:size-3 [&_svg]:shrink-0',
+        source.superseded ? 'bg-muted text-foreground hover:bg-[var(--line)]' : 'bg-doc text-[var(--blue-ink)] hover:bg-[var(--doc-press)]',
+      )}
+      aria-label={`${tx.systems.record.kinds[source.kind]} ${doc && source.label ? source.label : source.id}${source.superseded ? `, ${tx.chat.sources.superseded}` : ''}. ${tx.chat.sources.open(source.id)}`}
       data-source={source.id}
+      data-superseded={source.superseded}
     >
       <Icon aria-hidden="true" />
       {doc && source.label ? <span className="truncate font-medium">{source.label}</span> : <span className="truncate font-mono font-medium">{source.id}</span>}
       {!doc && source.label && <span className="truncate opacity-90">· {source.label}</span>}
+      {source.superseded && <span className="shrink-0 font-semibold">· {tx.chat.sources.superseded}</span>}
     </button>
   )
 }

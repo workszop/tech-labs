@@ -10,7 +10,7 @@ export const shell = {
   langSwitch: {
     label: 'Language',
     confirmTitle: 'Switch to Polish?',
-    confirmBody: 'The agent works in one language per conversation, so the current conversation ends and a new one starts. The agent workspace keeps the last 20 runs.',
+    confirmBody: 'The agent works in one language per conversation, so the current conversation ends and a new one starts. The last 20 runs stay in the “Run” list of the agent workspace.',
     confirm: 'Switch language',
     cancel: 'Cancel',
   },

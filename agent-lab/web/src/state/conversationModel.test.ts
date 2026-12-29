@@ -34,3 +34,16 @@ it('continues a conversation of the same model', async () => {
   expect(state.conversationId).toBe('c1')
   expect(state.history).toHaveLength(1)
 })
+
+it('keeps the model when the code is entered before the saved state is read', async () => {
+  vi.resetModules()
+  const { getState } = await import('./store')
+  const { loadConversation } = await import('@/sim/runs')
+  const { activateSession, initApp, persistenceIdle } = await import('./actions')
+  const reading = initApp()
+  void activateSession({ capabilities: { provider: 'openai-compatible', embeddingModel: 'e', chatModel: REAL }, usage: null } as unknown as SessionInfo).catch(() => undefined)
+  await reading
+  await persistenceIdle()
+  expect(getState().conversationModel).toBe(REAL)
+  expect(await loadConversation()).toMatchObject({ model: REAL })
+})

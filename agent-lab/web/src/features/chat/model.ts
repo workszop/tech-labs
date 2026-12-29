@@ -31,6 +31,8 @@ export interface Source {
   kind: RecordKind
   id: string
   label?: string
+  /** A document that a newer one replaced: the agent found it, but should not rely on it. */
+  superseded?: true
 }
 
 export interface RunView {
@@ -117,14 +119,15 @@ function sourcesOf(name: string, data: unknown): Source[] {
       return ids('ticket', [d?.ticket_id])
     case 'search_service_knowledge': {
       const hits = list(data)
-      return ids('document', hits.map((h) => h.docId), (i) => str(hits[i]!.docTitle) ?? undefined)
+      const old = new Set(hits.filter((h) => h.status === 'superseded').map((h) => h.docId))
+      return ids('document', hits.map((h) => h.docId), (i) => str(hits[i]!.docTitle) ?? undefined).map((s) => (old.has(s.id) ? { ...s, superseded: true } : s))
     }
     default:
       return []
   }
 }
 
-/** The "Sources" row of a reply: records and documents the run's tools actually returned. */
+/** The "What the agent read" row of a reply: records and documents the run's tools actually returned. */
 export function runSources(events: readonly TraceEvent[]): Source[] {
   const seen = new Set<string>()
   const out: Source[] = []

@@ -93,7 +93,9 @@ async function restoreState(): Promise<void> {
     const activeCustomerId = customerOk ? prefs!.activeCustomerId : DEFAULT_CUSTOMER_ID
     const enabledTools = prefs ? TOOL_NAMES.filter((n) => prefs.enabledTools.includes(n)) : [...DEFAULT_TOOLS]
     // Model history is per conversation, customer and language: a mismatch starts a new conversation.
-    const same = conv && conv.customerId === activeCustomerId && conv.lang === lang ? conv : null
+    // So does another model, when the code was entered before this read finished (see `activateSession`).
+    const activeModel = getState().auth.session?.capabilities.chatModel ?? null
+    const same = conv && conv.customerId === activeCustomerId && conv.lang === lang && (!activeModel || conv.model === activeModel) ? conv : null
     setState({
       ready: true,
       seedOutdated: outdated,
@@ -103,7 +105,7 @@ async function restoreState(): Promise<void> {
       conversationId: same ? same.conversationId : newConversationId(),
       conversation: same ? restoreConversationItems(same.items, interrupted, Date.now()) : [],
       history: same ? same.history : [],
-      conversationModel: same?.model ?? null,
+      conversationModel: activeModel ?? same?.model ?? null,
     })
   } catch {
     // IndexedDB unavailable or partly unreadable: the simulated systems cannot run.

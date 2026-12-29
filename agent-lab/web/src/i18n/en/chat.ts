@@ -38,7 +38,7 @@ export const chat = {
     teaches: 'What it shows',
     pick: (title: string) => `Use scenario: ${title}`,
     confirmTitle: (title: string) => `Start the scenario “${title}”?`,
-    confirmBody: (name: string) => `The current conversation ends and a new one starts, signed in as ${name}. The agent workspace keeps the last 20 runs.`,
+    confirmBody: (name: string) => `The current conversation ends and a new one starts, signed in as ${name}. The last 20 runs stay in the “Run” list of the agent workspace.`,
     confirm: 'Start scenario',
     cancel: 'Cancel',
   },
@@ -72,8 +72,8 @@ export const chat = {
   },
 
   steps: {
-    title: 'Tool steps',
-    count: (n: number) => `${n} ${n === 1 ? 'step' : 'steps'}`,
+    title: 'Tools used',
+    count: (n: number) => `${n} ${n === 1 ? 'call' : 'calls'}`,
     issues: (n: number) => `${n} not OK`,
     open: (tool: string) => `Show ${tool} in the agent workspace`,
     status: {
@@ -108,7 +108,8 @@ export const chat = {
   },
 
   sources: {
-    label: 'Sources',
+    label: 'What the agent read',
+    superseded: 'superseded',
     more: (n: number) => `+${n} more`,
     less: 'Show less',
     open: (id: string) => `Open ${id}`,

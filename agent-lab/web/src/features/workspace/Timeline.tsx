@@ -10,6 +10,7 @@ import { noticeKeyFor } from '@/agent/types'
 import { Badge } from '@/components/ui/badge'
 import { cn, formatNumber } from '@/lib/utils'
 import { useT } from '@/i18n'
+import { plainText } from '../systems/DocumentView'
 import { SYSTEM_ICON } from './FlowGraph'
 import { ItemDetails } from './Inspector'
 import { CallDuration, CallStatusChip, fmtDuration, reveal } from './ui'
@@ -231,7 +232,7 @@ function RowBody({ item, trace }: { item: TimelineItem; trace: TraceView }) {
             <Badge variant={answered ? 'ok' : item.outcome === 'error' ? 'danger' : 'warn'}>{tx.flow.inspector.outcomeLabel[item.outcome]}</Badge>
           </span>
           {notice && <span className="mt-0.5 block text-[12px] leading-snug text-foreground">{notice}</span>}
-          {item.answer && <span className="mt-0.5 line-clamp-2 text-[12px] leading-snug text-[var(--ink-2)]">{item.answer}</span>}
+          {item.answer && <span className="mt-0.5 line-clamp-2 text-[12px] leading-snug text-[var(--ink-2)]">{plainText(item.answer)}</span>}
         </span>
       )
     }

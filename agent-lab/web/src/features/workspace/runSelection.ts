@@ -2,16 +2,11 @@
 import type { RunRecord } from '@/agent/types'
 
 /**
- * Runs listed in the selector: the runs of the current conversation, the run in
- * progress and a run whose step was selected elsewhere (the chat). A run shown
- * earlier is not kept: after "New conversation" the list starts empty.
+ * The run shown: the picked one (from the list or by a step in the chat), else the run in
+ * progress, else the newest run of the current conversation. After "New conversation"
+ * nothing is shown until the learner picks an earlier run or sends a message.
  */
-export function listRuns(p: { allRuns: readonly RunRecord[]; conversationRunIds: readonly string[]; currentRun: string | null; selectedRunId: string | null }): RunRecord[] {
-  const ids = new Set(p.conversationRunIds)
-  return p.allRuns.filter((r) => ids.has(r.id) || r.id === p.currentRun || r.id === p.selectedRunId)
-}
-
-/** The run shown: the picked one if it is listed, else the run in progress, else the newest listed run. */
-export function pickShownRun(runs: readonly RunRecord[], picked: string | null, currentRun: string | null): RunRecord | null {
-  return runs.find((r) => r.id === picked) ?? runs.find((r) => r.id === currentRun) ?? runs.at(-1) ?? null
+export function pickShownRun(p: { runs: readonly RunRecord[]; conversationRunIds: readonly string[]; picked: string | null; currentRun: string | null }): RunRecord | null {
+  const byId = (id: string | null) => p.runs.find((r) => r.id === id)
+  return byId(p.picked) ?? byId(p.currentRun) ?? p.runs.filter((r) => p.conversationRunIds.includes(r.id)).at(-1) ?? null
 }

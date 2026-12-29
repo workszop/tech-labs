@@ -7,7 +7,7 @@ export const shell = {
   langSwitch: {
     label: 'Język',
     confirmTitle: 'Przełączyć na angielski?',
-    confirmBody: 'Agent prowadzi całą rozmowę w jednym języku, więc obecna rozmowa się zakończy i zacznie się nowa. W panelu agenta zostaje 20 ostatnich przebiegów.',
+    confirmBody: 'Agent prowadzi całą rozmowę w jednym języku, więc obecna rozmowa się zakończy i zacznie się nowa. 20 ostatnich przebiegów znajdziesz na liście „Przebieg” w panelu agenta.',
     confirm: 'Zmień język',
     cancel: 'Anuluj',
   },

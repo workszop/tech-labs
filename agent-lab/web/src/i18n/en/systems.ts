@@ -166,7 +166,7 @@ export const systems = {
     signIn: 'Sign in to the chat as this customer',
     signedIn: 'Signed in to the chat',
     confirmTitle: (name: string) => `Switch the chat to ${name}?`,
-    confirmBody: 'The agent will serve another customer, so the current conversation ends and a new one starts. Earlier runs stay in the workspace.',
+    confirmBody: 'The agent will serve another customer, so the current conversation ends and a new one starts. The last 20 runs stay in the “Run” list of the agent workspace.',
     confirm: 'Switch customer',
     cancel: 'Cancel',
   },

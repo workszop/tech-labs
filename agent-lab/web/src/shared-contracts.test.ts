@@ -178,5 +178,7 @@ describe('what the prompt promises the customer', () => {
     expect(en).toContain('you do not see such a record')
     expect(pl).toMatch(/obsług\p{L}* klienta/iu)
     expect(pl).toContain('nie widzisz takiego rekordu')
+    expect(en).toContain('You cannot pass anything on to a person from this chat')
+    expect(pl).toContain('Z tego czatu nie możesz niczego przekazać człowiekowi')
   })
 })

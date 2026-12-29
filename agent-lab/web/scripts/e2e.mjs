@@ -14,7 +14,7 @@
 //   AGENT_LAB_ADMIN_TOKEN    ADMIN_TOKEN of the Worker         [dev-admin-token-change-me-0123456789]
 //   AGENT_LAB_E2E_LANG       language of the main flow, pl|en  [pl] (the check then switches to the other)
 //   AGENT_LAB_DIST           build output scanned for secrets  [agent-lab/web/dist]
-//   AGENT_LAB_E2E_TIMEOUT_MS whole-run deadline                [180000]
+//   AGENT_LAB_E2E_TIMEOUT_MS whole-run deadline                [300000]
 //   CHROME_BIN               Chrome / Chromium executable      [google-chrome-stable]
 //
 // Flow: activate with a fresh code, wait for the knowledge-base index, scenario 1 (at least
@@ -22,13 +22,14 @@
 // scenario 9 (access denied step), reload (conversation and data survive), four more reloads
 // with the same code (max 3 sessions: every re-activation opens the lab), language switch
 // (UI and a document title change, scenario 1 again in the other language), no uncaught
-// errors, no secrets in the bundle or web storage. Exits 1 with the list of failed checks.
+// errors, no secrets in the bundle or web storage, eleven scenario changes in each of two window
+// sizes (every tile of the agent map stays visible), an earlier run opened from the list. Exits 1 with the list of failed checks.
 //
-// Each run creates one access code (max 3 sessions) and makes about 35 Worker requests.
+// Each run creates one access code (max 3 sessions) and makes about 120 Worker requests.
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { CHAT, CODE_INPUT, KB_TIMEOUT_MS, acceptConfirmationIfAny, activate, cdp, cleanup, click, countInChat, ev, idb, inChat, key, launchChrome, procs, q, runScenario, waitFor, waitKbReady } from './browser.mjs'
+import { CHAT, CODE_INPUT, KB_TIMEOUT_MS, acceptConfirmationIfAny, activate, cdp, cleanup, click, countInChat, ev, idb, inChat, key, launchChrome, pickScenario, procs, q, runScenario, sleep, waitFor, waitKbReady } from './browser.mjs'
 
 const env = process.env
 const API = (env.AGENT_LAB_API ?? 'http://localhost:8787').replace(/\/+$/, '')
@@ -37,7 +38,7 @@ const ADMIN = env.AGENT_LAB_ADMIN_TOKEN ?? 'dev-admin-token-change-me-0123456789
 const LANG = env.AGENT_LAB_E2E_LANG === 'en' ? 'en' : 'pl'
 const OTHER = LANG === 'pl' ? 'en' : 'pl'
 const DIST = env.AGENT_LAB_DIST ?? fileURLToPath(new URL('../dist/', import.meta.url))
-const DEADLINE_MS = Number(env.AGENT_LAB_E2E_TIMEOUT_MS ?? 180_000)
+const DEADLINE_MS = Number(env.AGENT_LAB_E2E_TIMEOUT_MS ?? 300_000)
 const shotsArg = process.argv.indexOf('--shots')
 const SHOTS = shotsArg > 0 ? process.argv[shotsArg + 1] : null
 
@@ -90,6 +91,48 @@ async function openSourceTitle(id) {
   await key('Escape', 'Escape', 27)
   await waitFor(`!document.querySelector('[data-testid=record-dialog]')`, 'the record dialog to close')
   return title
+}
+
+/** What is wrong with the agent map now: tiles that are missing, hidden or cut off, and missing arrows. */
+const mapProblems = () =>
+  ev(`(() => {
+    const map = document.querySelector('[data-testid=flow-graph]'), box = map.getBoundingClientRect(), out = []
+    const tiles = [...map.querySelectorAll('[data-node]')]
+    if (tiles.length !== 10) out.push(tiles.length + ' tiles of 10')
+    for (const t of tiles) {
+      const r = t.getBoundingClientRect()
+      if (getComputedStyle(t).visibility !== 'visible') out.push(t.dataset.node + ' hidden')
+      else if (r.left < box.left || r.top < box.top || r.right > box.right || r.bottom > box.bottom) out.push(t.dataset.node + ' cut off')
+    }
+    const arrows = map.querySelectorAll('.react-flow__edge, .xyflow__edge').length
+    if (arrows !== 10) out.push(arrows + ' arrows of 10')
+    return out
+  })()`)
+
+/** Goes through eleven scenarios and looks at the map after each choice, at an approval card and after each run. */
+async function checkMap(width, height) {
+  await cdp.send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: false })
+  const bad = []
+  const look = async (when) => {
+    await sleep(300)
+    const p = await mapProblems()
+    if (p.length) bad.push(`${when}: ${p.join(', ')}`)
+  }
+  const ids = ['repeated-failure', 'troubleshooting-s2', 'complaint-overdue-repair', 'multiple-products', 'paid-repair-ticket', 'access-control', 'product-failure-e04', 'delayed-shipment', 'warranty-question', 'repeated-failure', 'troubleshooting-s2']
+  const pending = inChat('[data-testid=confirmation-card][data-state=pending] [data-testid=confirm-approve]')
+  for (const [i, id] of ids.entries()) {
+    await pickScenario(id)
+    await look(`${i + 1} ${id} chosen`)
+    await click('[data-testid=composer-send]', CHAT)
+    await waitFor(`!!${pending} || (!!${lastAgent} && !${inChat('[data-testid=composer-stop]')})`, `scenario ${id} to answer or ask`, RUN_TIMEOUT_MS)
+    if (await ev(`!!${pending}`)) {
+      await look(`${i + 1} ${id} approval`)
+      await click('[data-testid=confirmation-card][data-state=pending] [data-testid=confirm-approve]', CHAT)
+      await waitIdle(`scenario ${id} to finish`)
+    }
+    await look(`${i + 1} ${id} answered`)
+  }
+  check(`agent map ${width}x${height}: every tile and arrow visible through ${ids.length} scenario changes`, bad.length === 0, bad.join('\n       '))
 }
 
 // ---------------------------------------------------------------- the run
@@ -245,6 +288,20 @@ async function main() {
   const docTitleAfter = sameDoc ? await openSourceTitle(docId) : ''
   check(`language switch: the title of ${docId} changed`, docTitleBefore.length > 3 && docTitleAfter.length > 3 && docTitleAfter !== docTitleBefore, `"${docTitleBefore}" -> "${docTitleAfter}"`)
   await shot(`${OTHER}-07-s1`)
+
+  // -- the agent map keeps all its tiles when the scenario changes
+  await checkMap(1366, 768)
+  await shot(`${OTHER}-08-map-1366`)
+
+  // -- a new scenario shows no run, and the timeline of an earlier one can be opened from the list
+  await pickScenario('product-failure-e04')
+  const RUNS = `document.querySelector('[data-testid=run-select]')`
+  const listedRuns = await ev(`({ value: ${RUNS}.value, runs: [...${RUNS}.options].filter((o) => o.value).length })`)
+  await ev(`(() => { const s = ${RUNS}; Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value').set.call(s, s.options[1].value); s.dispatchEvent(new Event('change', { bubbles: true })); return true })()`)
+  await sleep(300)
+  const rows = await ev(`document.querySelectorAll('[data-testid=timeline] [data-row]').length`)
+  check('earlier runs: listed after a scenario change, and their timeline opens', listedRuns.value === '' && listedRuns.runs > 10 && rows > 2, `${JSON.stringify(listedRuns)}, ${rows} rows`)
+  await checkMap(1440, 900)
 
   // -- hygiene
   const storage = await ev(`JSON.stringify({ ...localStorage }) + JSON.stringify({ ...sessionStorage }) + document.cookie`)

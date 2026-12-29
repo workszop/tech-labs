@@ -90,6 +90,15 @@ describe('sources', () => {
     expect(sources.find((s) => s.id === 'PRD-COFFEE-1')).toEqual({ kind: 'product', id: 'PRD-COFFEE-1', label: 'Barista Pro 500' })
   })
 
+  it('mark a document that a newer one replaced', () => {
+    const old = { ...HIT('DOC-s2-old', 'Stara procedura'), status: 'superseded' as const }
+    const sources = runSources([started('a', 'search_service_knowledge', 'knowledge'), finished('a', ok([old, HIT('DOC-s2-new', 'Biuletyn'), old]))])
+    expect(sources).toEqual([
+      { kind: 'document', id: 'DOC-s2-old', label: 'Stara procedura', superseded: true },
+      { kind: 'document', id: 'DOC-s2-new', label: 'Biuletyn' },
+    ])
+  })
+
   it('ignore malformed data and IDs that are not Northstar record IDs', () => {
     const sources = runSources([
       started('a', 'get_customer_orders'), finished('a', ok({ orders: [{ order_id: 'nonsense' }, null, 7] })),

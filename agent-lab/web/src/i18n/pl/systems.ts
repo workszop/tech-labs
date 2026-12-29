@@ -165,7 +165,7 @@ export const systems: Dict['systems'] = {
     signIn: 'Zaloguj w czacie jako ten klient',
     signedIn: 'Zalogowany w czacie',
     confirmTitle: (name: string) => `Przełączyć czat na klienta ${name}?`,
-    confirmBody: 'Agent zacznie obsługiwać innego klienta, więc obecna rozmowa się zakończy i zacznie nowa. Wcześniejsze przebiegi zostaną w przestrzeni agenta.',
+    confirmBody: 'Agent zacznie obsługiwać innego klienta, więc obecna rozmowa się zakończy i zacznie nowa. 20 ostatnich przebiegów znajdziesz na liście „Przebieg” w panelu agenta.',
     confirm: 'Przełącz klienta',
     cancel: 'Anuluj',
   },

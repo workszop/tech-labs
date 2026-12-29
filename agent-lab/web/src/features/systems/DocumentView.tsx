@@ -140,6 +140,17 @@ export function Markdown({ text }: { text: string }) {
 /** `code` first, so stars inside it stay; a single star needs a word next to it, so "2 * 3 * 4" stays as it is. */
 const INLINE_RE = /(`[^`]+`|\*\*[^*]+\*\*|(?<![\w*])\*[^\s*](?:[^*]*[^\s*])?\*(?![\w*]))/g
 
+/** The same text without its markup, on one line: for previews that cut it off. */
+export function plainText(text: string): string {
+  return text
+    .replace(/^\s*(?:#{2,3}|[-*])\s+/gm, '')
+    .split(INLINE_RE)
+    .map((part, i) => (i % 2 === 0 ? part : part.replace(/^(?:`|\*{1,2})|(?:`|\*{1,2})$/g, '')))
+    .join('')
+    .replace(/\s+/g, ' ')
+    .trim()
+}
+
 function inline(s: string): React.ReactNode {
   return s.split(INLINE_RE).map((part, i) => {
     // split() puts the captured markup at the odd positions.

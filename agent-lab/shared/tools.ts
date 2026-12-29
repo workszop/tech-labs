@@ -182,7 +182,7 @@ export const TOOLS: readonly ToolDef[] = [
       {
         customer_id: customerId,
         product_id: productId,
-        issue_description: { type: 'string', description: 'Short description of the fault and what was already tried.', maxLength: 600 },
+        issue_description: { type: 'string', description: "Short description of the fault, in the language of the customer's latest message: the customer reads it before approving. Only what the customer said or a tool returned; never mention advice or steps that have not been given or tried.", maxLength: 600 },
         priority: { type: 'string', description: 'Ticket priority.', maxLength: DEFAULT_MAX, enum: ['low', 'normal', 'high', 'urgent'] },
       },
       ['customer_id', 'product_id', 'issue_description', 'priority'],

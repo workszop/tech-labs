@@ -186,7 +186,7 @@ export const flow = {
     noCalls: 'The agent did not call this system in this run.',
     rejectedCalls: 'Calls rejected before any system was asked',
     modelName: 'Model',
-    steps: 'Model turns',
+    steps: 'Model steps',
     totalTokens: 'Tokens in this run',
     showCall: (seq: number) => `Show call #${seq}`,
     pending: 'Not finished yet.',
@@ -194,10 +194,11 @@ export const flow = {
 
   runs: {
     label: 'Run',
+    pick: 'Choose an earlier run',
     option: (n: number, time: string, message: string) => `#${n} · ${time} · ${message}`,
     live: 'in progress',
     outcome: { answered: 'answered', cancelled: 'stopped', limit: 'limit', error: 'error' },
-    followLive: 'Follow the newest step',
+    followLive: 'Follow live',
   },
 
   live: {

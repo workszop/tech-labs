@@ -96,7 +96,7 @@ cd agent-lab/web    && npm run typecheck && npm test && npm run build
 cd agent-lab/worker && npm run typecheck && npm test
 ```
 
-**End-to-end check** (`web/scripts/e2e.mjs`): drives headless Chrome through the raw DevTools Protocol (no Playwright needed) against a running Worker with the mock provider and a built app. It activates with a fresh code, waits for the knowledge-base index, runs scenario 1 (at least three tool rows, a reply with sources), scenario 8 rejected and then approved (the ticket count in IndexedDB), scenario 9 (an access-denied step), reloads (conversation and data survive), reloads four more times with the same code (it allows 3 sessions, and the lab must open after every re-activation), switches the language (interface and document titles change) and checks for page errors and leaked secrets. It takes well under a minute.
+**End-to-end check** (`web/scripts/e2e.mjs`): drives headless Chrome through the raw DevTools Protocol (no Playwright needed) against a running Worker with the mock provider and a built app. It activates with a fresh code, waits for the knowledge-base index, runs scenario 1 (at least three tool rows, a reply with sources), scenario 8 rejected and then approved (the ticket count in IndexedDB), scenario 9 (an access-denied step), reloads (conversation and data survive), reloads four more times with the same code (it allows 3 sessions, and the lab must open after every re-activation), switches the language (interface and document titles change) and checks for page errors and leaked secrets. It also goes through eleven scenarios at 1366x768 and at 1440x900 and checks that every tile and arrow of the agent map stays visible. It takes about half a minute.
 
 ```sh
 cd agent-lab/web
@@ -122,7 +122,7 @@ An installation of its own: remove the `services` block from `wrangler.jsonc` an
 - An answer cut off by the output limit ends the run with a notice, not as a success.
 - The OpenAI API itself (`https://api.openai.com/v1`) accepts function calling for GPT-6 Luna on Chat Completions only with `CHAT_REASONING_EFFORT=none`. OpenRouter translates the call, so `low` works there.
 
-**Live check** (`web/scripts/live-check.mjs`): runs all nine scenarios in Polish and three in English through the web app and prints, for each, the tools called compared with the expected ones, the status, time, tokens and answer, and checks the answer for a ticket or handover that did not happen, tool names and another customer's data. Run it after every change of model or prompt. It needs an access code in a file (never printed) and the web app that belongs to the Worker:
+**Live check** (`web/scripts/live-check.mjs`): runs all nine scenarios in Polish, three in English and a question about a return in both languages through the web app and prints, for each, the tools called compared with the expected ones, the status, time, tokens and answer, and checks the answer for a ticket or handover that did not happen, tool names, another customer's data, stray characters, what the scenario card promises, and the language and content of ticket descriptions. `--repeat 3` runs everything three times, `--only <id,id>` only some scenarios. Run it after every change of model or prompt. It needs an access code in a file (never printed) and the web app that belongs to the Worker:
 
 ```sh
 cd agent-lab/web

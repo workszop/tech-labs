@@ -16,6 +16,7 @@ import { openRecord, openRecordById } from '@/features/systems/recordNav'
 import { Alert } from '../common'
 import { InfoTip } from '../learn/InfoTip'
 import type { TipId } from '../learn/topics'
+import { Markdown } from '@/features/systems/DocumentView'
 import { SYSTEM_ICON } from './FlowGraph'
 import { CallDuration, CallStatusChip, Fields, JsonBlock, Label, RecordChips, fmtDuration, sentToModel } from './ui'
 import { recordIds } from '@/features/systems/recordNav'
@@ -213,7 +214,7 @@ function ModelTurnDetails({ turn, trace }: { turn: ModelTurnView; trace: TraceVi
       {turn.status === 'done' && (
         <Section title={t.modelText}>
           {turn.text ? (
-            <p className="whitespace-pre-wrap rounded-lg border border-hairline bg-card px-3 py-2 text-[13px] leading-relaxed" data-testid="model-text">{turn.text}</p>
+            <div className="break-words rounded-lg border border-hairline bg-card px-3 py-2 text-[13px] leading-relaxed [&>*:last-child]:mb-0" data-testid="model-text"><Markdown text={turn.text} /></div>
           ) : (
             <p className="text-[12.5px] text-[var(--ink-2)]">{t.noModelText}</p>
           )}
@@ -269,7 +270,7 @@ function FinalDetails({ item }: { item: Extract<TimelineItem, { kind: 'final' }>
       <Fields rows={[[t.outcome, <Badge key="o" variant={item.outcome === 'answered' ? 'ok' : item.outcome === 'error' ? 'danger' : 'warn'}>{t.outcomeLabel[item.outcome]}</Badge>]]} />
       {notice && <Alert tone={item.outcome === 'error' ? 'danger' : 'warn'}>{notice}</Alert>}
       <Section title={t.answer}>
-        {item.answer ? <p className="whitespace-pre-wrap rounded-lg border border-hairline bg-card px-3 py-2 text-[13px] leading-relaxed" data-testid="final-answer">{item.answer}</p> : <p className="text-[12.5px] text-[var(--ink-2)]">{t.noAnswer}</p>}
+        {item.answer ? <div className="break-words rounded-lg border border-hairline bg-card px-3 py-2 text-[13px] leading-relaxed [&>*:last-child]:mb-0" data-testid="final-answer"><Markdown text={item.answer} /></div> : <p className="text-[12.5px] text-[var(--ink-2)]">{t.noAnswer}</p>}
       </Section>
     </div>
   )

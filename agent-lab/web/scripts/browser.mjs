@@ -280,9 +280,8 @@ export async function acceptConfirmationIfAny(waitMs = 800) {
   return false
 }
 
-/** Picks a predefined scenario (empty-state card or the scenario dialog) and sends its message. */
-export async function runScenario(id) {
-  const before = await countInChat('[data-testid=customer-message]')
+/** Picks a predefined scenario (empty-state card or the scenario dialog): its message waits in the composer. */
+export async function pickScenario(id) {
   if (await ev(`!!${inChat(`[data-testid=chat-empty] [data-scenario="${id}"]`)}`)) {
     await click(`[data-testid=chat-empty] [data-scenario="${id}"]`, CHAT)
   } else {
@@ -293,6 +292,12 @@ export async function runScenario(id) {
     await acceptConfirmationIfAny()
   }
   await waitFor(`(${inChat('[data-testid=composer-input]')}?.value ?? '').trim().length > 10`, `the message of scenario ${id} in the composer`)
+}
+
+/** Picks a predefined scenario and sends its message. */
+export async function runScenario(id) {
+  const before = await countInChat('[data-testid=customer-message]')
+  await pickScenario(id)
   await waitFor(`!${inChat('[data-testid=composer-send]')}?.disabled`, 'the send button to be enabled')
   const sent = await countInChat('[data-testid=customer-message]')
   await click('[data-testid=composer-send]', CHAT)

@@ -100,7 +100,7 @@ export const flow: typeof en = {
 
   timeline: {
     customer: 'Wiadomość klienta',
-    modelTurn: (n: number) => `Model, tura ${n}`,
+    modelTurn: (n: number) => `Model, krok ${n}`,
     modelRunning: 'Czekam na model…',
     modelInterrupted: 'Brak zapisanej odpowiedzi',
     askedTools: (n: number) => `poprosił o ${n} ${pluralPl(n, 'narzędzie', 'narzędzia', 'narzędzi')}`,
@@ -184,7 +184,7 @@ export const flow: typeof en = {
     noCalls: 'W tym przebiegu agent nie pytał tego systemu.',
     rejectedCalls: 'Wywołania odrzucone, zanim zapytano jakikolwiek system',
     modelName: 'Model',
-    steps: 'Tury modelu',
+    steps: 'Kroki modelu',
     totalTokens: 'Tokeny w tym przebiegu',
     showCall: (seq: number) => `Pokaż wywołanie #${seq}`,
     pending: 'Jeszcze się nie zakończyło.',
@@ -192,10 +192,11 @@ export const flow: typeof en = {
 
   runs: {
     label: 'Przebieg',
+    pick: 'Wybierz wcześniejszy przebieg',
     option: (n: number, time: string, message: string) => `#${n} · ${time} · ${message}`,
     live: 'w toku',
     outcome: { answered: 'odpowiedź', cancelled: 'zatrzymany', limit: 'limit', error: 'błąd' },
-    followLive: 'Śledź najnowszy krok',
+    followLive: 'Śledź na bieżąco',
   },
 
   live: {
