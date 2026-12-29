@@ -139,6 +139,27 @@ export function runSources(events: readonly TraceEvent[]): Source[] {
   return out
 }
 
+/** What the approval card says about the cost: the warranty the agent looked up for this product, or that it did not. */
+export type RepairCost = { status: 'active' | 'expired' | 'void'; endDate: string } | { status: 'unchecked' }
+
+/**
+ * The last successful `check_warranty` result for the product before the call
+ * `callId` was proposed. `events`: the events of the conversation's runs in
+ * order (the agent may have checked the warranty for an earlier message).
+ */
+export function repairCost(events: readonly TraceEvent[], callId: string, productId: string): RepairCost {
+  const until = events.findIndex((e) => e.type === 'confirmation_requested' && e.callId === callId)
+  let cost: RepairCost = { status: 'unchecked' }
+  for (const { name, data } of successes(until < 0 ? events : events.slice(0, until))) {
+    const d = obj(data)
+    if (name !== 'check_warranty' || str(d?.product_id) !== productId.toUpperCase()) continue
+    const status = d?.status
+    const endDate = str(d?.end_date)
+    if (endDate && (status === 'active' || status === 'expired' || status === 'void')) cost = { status, endDate }
+  }
+  return cost
+}
+
 /** The ticket a successful `create_service_ticket` call created in this run, if any. */
 export function ticketIdOf(events: readonly TraceEvent[]): string | null {
   for (const { name, data } of successes(events)) {

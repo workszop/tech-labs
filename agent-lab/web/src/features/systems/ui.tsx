@@ -21,6 +21,10 @@ export function fmtDate(iso: string | null | undefined): string {
   if (Number.isNaN(t)) return iso
   return new Intl.DateTimeFormat(currentLocale(), { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }).format(t)
 }
+/** `2026-02-10` -> "10 lutego 2026" / "February 10, 2026", for running text. */
+export function fmtDateLong(iso: string): string {
+  return new Intl.DateTimeFormat(currentLocale(), { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(Date.parse(`${iso.slice(0, 10)}T00:00:00Z`))
+}
 /** `2026-11-14T09:30` -> "14 lis 2026, 09:30" / "Nov 14, 2026, 9:30 AM" (wall-clock time of the record, no time zone shift). */
 export function fmtDateTime(iso: string): string {
   const t = Date.parse(`${iso}:00Z`)

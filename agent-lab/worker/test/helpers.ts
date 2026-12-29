@@ -80,18 +80,20 @@ export async function expectError(res: Response, status: number, code: string): 
   return body
 }
 
+export type Overrides = Partial<Record<Exclude<keyof Env, 'MODELS'>, string>> & Pick<Env, 'MODELS'>
+
 /**
  * Calls the worker's handler directly with env overrides (and optionally a fake
- * upstream fetch). Shares the same D1 database as SELF.
+ * upstream fetch). The MODELS binding is off unless given. Shares the same D1 database as SELF.
  */
 export async function callWith(
-  overrides: Partial<Record<keyof Env, string>>,
+  overrides: Overrides,
   path: string,
   init: RequestInit = {},
   fetchImpl?: FetchLike,
 ): Promise<Response> {
   const ctx = createExecutionContext()
-  const res = await handleRequest(new Request(BASE + path, init), { ...env, ...overrides } as Env, ctx, { fetch: fetchImpl })
+  const res = await handleRequest(new Request(BASE + path, init), { ...env, MODELS: undefined, ...overrides } as Env, ctx, { fetch: fetchImpl })
   // Body may be a stream that the waitUntil'd pump writes into; read it before waiting.
   const text = await res.text()
   await waitOnExecutionContext(ctx)

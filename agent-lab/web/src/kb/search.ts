@@ -8,6 +8,10 @@
  * or to that model; see `productModel.ts` for inexact and unknown names); there is no lookup table from error codes to answers, so
  * what the agent gets is exactly what retrieval finds. Superseded documents stay
  * searchable and are returned flagged, so the agent has to notice the newer one.
+ *
+ * With an error code the search also returns the other sections of the best current
+ * document written for the model (`completesDocument`): the passage that names the code
+ * ranks first, while the steps to follow stand in the sections after it.
  */
 import type { Lang } from '@shared/api-types'
 import type { KnowledgeHit } from '@/data/kb/types'
@@ -71,7 +75,19 @@ export async function searchKnowledge(
       return applies.length === 0 || applies.some((m) => models.has(m))
     })
 
-  return selectTopK(rankBySimilarity(queryVector, items), opts.k ?? KB_DEFAULT_K).map(({ item: { chunk }, score }) => {
+  const ranked = rankBySimilarity(queryVector, items)
+  const top = selectTopK(ranked, opts.k ?? KB_DEFAULT_K)
+  const isGuide = (docId: string) => {
+    const doc = corpus.docs.get(docId)!
+    return doc.status === 'current' && (doc.authority === 'model_specific' || doc.authority === 'service_bulletin')
+  }
+  const guide = q.errorCode?.trim() ? top.find(({ item }) => isGuide(item.chunk.docId))?.item.chunk.docId : undefined
+  const rest = ranked
+    .filter((r) => r.item.chunk.docId === guide && !top.includes(r))
+    .sort((a, b) => a.item.chunk.index - b.item.chunk.index)
+
+  return [...top, ...rest].map((r) => {
+    const { chunk } = r.item
     const doc = corpus.docs.get(chunk.docId)!
     return {
       chunkId: chunk.chunkId,
@@ -79,10 +95,11 @@ export async function searchKnowledge(
       docTitle: doc.title,
       section: chunk.section,
       text: chunk.text,
-      score: Math.round(score * 1e4) / 1e4,
+      score: Math.round(r.score * 1e4) / 1e4,
       authority: doc.authority,
       status: doc.status,
       ...(doc.supersededBy ? { supersededBy: doc.supersededBy } : {}),
+      ...(rest.includes(r) ? { completesDocument: true as const } : {}),
       appliesTo: doc.appliesTo,
       effectiveDate: doc.effectiveDate,
     }

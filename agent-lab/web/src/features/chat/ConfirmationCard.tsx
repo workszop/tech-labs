@@ -10,13 +10,14 @@ import type { Customer, Product } from '@/data/company/types'
 import { useT } from '@/i18n'
 import { resolveConfirmation } from '@/state/actions'
 import { IconBadge } from '../common'
-import { StatusChip } from '@/features/systems/ui'
+import { StatusChip, fmtDateLong } from '@/features/systems/ui'
+import type { RepairCost } from './model'
 
 type Confirmation = Extract<ChatItem, { kind: 'confirmation' }>
 
 const PRIORITY_TONE: Record<string, 'danger' | 'warn' | 'stone'> = { urgent: 'danger', high: 'warn', normal: 'stone', low: 'stone' }
 
-export function ConfirmationCard({ item, live, customers, products, onDecided }: { item: Confirmation; live: boolean; customers: Customer[]; products: Product[]; onDecided: () => void }) {
+export function ConfirmationCard({ item, live, cost, customers, products, onDecided }: { item: Confirmation; live: boolean; cost: RepairCost; customers: Customer[]; products: Product[]; onDecided: () => void }) {
   const tx = useT().chat.confirmation
   const ref = useRef<HTMLElement>(null)
   const args = item.call.arguments
@@ -52,6 +53,7 @@ export function ConfirmationCard({ item, live, customers, products, onDecided }:
     [tx.product, <span>{product ? product.model.replace(/^Northstar\s+/, '') : productId} <span className="font-mono text-[11.5px] text-muted-foreground">{productId}</span></span>],
     [tx.issue, <span className="whitespace-pre-wrap">{str('issue_description')}</span>],
     [tx.priority, <StatusChip tone={PRIORITY_TONE[priority] ?? 'stone'}>{tx.priorities[priority] ?? priority}</StatusChip>],
+    [tx.cost, <span data-testid="confirmation-cost" data-cost={cost.status}>{cost.status === 'unchecked' ? tx.costs.unchecked : tx.costs[cost.status](fmtDateLong(cost.endDate))}</span>],
     [tx.expected, tx.expectedValue],
   ]
 

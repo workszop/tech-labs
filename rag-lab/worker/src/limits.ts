@@ -7,6 +7,8 @@ export const LIMITS = {
   maxChatBodyBytes: 128 * 1024,
   maxActivateBodyBytes: 4 * 1024,
   maxAdminBodyBytes: 32 * 1024,
+  /** Model calls of the other labs (src/gateway.ts): a whole agent transcript, or a batch of texts to embed. */
+  maxGatewayBodyBytes: 1024 * 1024,
 
   maxEmbeddingBatch: 64,
   maxEmbeddingInputTokens: 2000,

@@ -87,7 +87,7 @@ The **mock provider** (`PROVIDER=mock`) is for development, tests and workshops 
 - **Embeddings:** word-hash vectors with 256 dimensions (`mock-hash-embedding-256`). Texts that share wording really are similar.
 - **Agent:** `mock-rule-based-agent`, a rule-based stand-in for a tool-calling model. It reads the customer's message (keyword rules in Polish and English) and the tool results already in the transcript, requests the next sensible tools (never more than 3 per turn, never a call that already has a result) and writes its answer from the results, quoting one or two whole sentences of the best current knowledge-base document (a model-specific document or service bulletin first, by design). It is a teaching aid that makes the loop visible, not a language model, and it says so in every answer.
 
-The UI shows an **"Offline demo models"** badge while the mock provider is active, so mock results are never presented as a real AI model.
+The mock understands only the kinds of questions listed under its greeting; to any other it answers with a hint and an example. While it is active, the UI shows an **"Offline demo models"** badge and a permanent notice of what is real and what is not, so mock results are never presented as a real AI model. With a real model the notice says instead that it can make mistakes and may answer differently each time. Before activation the app reads the provider from the public `GET /api/health`.
 
 **Checks:**
 
@@ -109,15 +109,25 @@ Its settings come from environment variables (`AGENT_LAB_API`, `AGENT_LAB_WEB`, 
 
 ### Real models
 
-Set in `worker/.dev.vars` (locally) or in `wrangler.jsonc` plus a secret (deployed):
+Production uses the same models as RAG Lab, through OpenRouter: `openai/gpt-6-luna` with reasoning effort `low` for the agent and `openai/text-embedding-3-small` (1536 dimensions) for the search (`worker/wrangler.jsonc`).
 
-- `PROVIDER=openai-compatible`
-- `PROVIDER_API_KEY=...` (a secret: `npx wrangler secret put PROVIDER_API_KEY`)
-- `CHAT_MODEL`: a chat model that supports **function calling** (tool calls, `tool_choice`, parallel tool calls), for example `gpt-4o-mini`
-- `EMBEDDING_MODEL` and `EMBEDDING_DIMENSIONS`: an embedding model, for example `text-embedding-3-small` with 1536 dimensions
-- both models listed in `ALLOWED_MODELS`; `PROVIDER_BASE_URL` for another OpenAI-compatible endpoint; prices in `*_PRICE_PER_MTOK`
+**No key is needed for `agent-lab-api`.** Its model calls go through the service binding `MODELS` to the `ModelGateway` entrypoint of `rag-lab-api`, which holds the provider key, adds it and forwards the call. The gateway has no public URL. Access codes, limits, quotas and costs of Service Agent Lab stay in its own Worker. `PROVIDER_BASE_URL` and the models of both Workers must match: the gateway calls RAG Lab's provider and only models on RAG Lab's `ALLOWED_MODELS`.
 
-- The Worker sends `max_tokens` and `temperature: 0.2` with every agent turn. Reasoning-model families that refuse these parameters on the Chat Completions API (for example OpenAI's o-series) do not work here; use a non-reasoning chat model with function calling, such as `gpt-4o-mini` or `gpt-4.1-mini`.
+To try the real path locally, set `PROVIDER=openai-compatible` in the `.dev.vars` of both Workers and `PROVIDER_API_KEY` in RAG Lab's, then run both from `agent-lab/worker`: `npx wrangler dev -c wrangler.jsonc -c ../../rag-lab/worker/wrangler.jsonc --port 8787`.
+
+An installation of its own: remove the `services` block from `wrangler.jsonc` and set the secret `PROVIDER_API_KEY`. The chat model must support **function calling**; list both models in `ALLOWED_MODELS` and set the prices in `*_PRICE_PER_MTOK`.
+
+- With `CHAT_REASONING_EFFORT` set, a turn may use 4,000 output tokens, because reasoning counts as output; `temperature` and `parallel_tool_calls` are not sent (reasoning models do not take them), and the provider's reasoning blocks are passed back unchanged between the tool turns of a run. They are never shown or stored.
+- Without it (a model that does not reason), a turn may use 700 output tokens at `temperature: 0.2`.
+- An answer cut off by the output limit ends the run with a notice, not as a success.
+- The OpenAI API itself (`https://api.openai.com/v1`) accepts function calling for GPT-6 Luna on Chat Completions only with `CHAT_REASONING_EFFORT=none`. OpenRouter translates the call, so `low` works there.
+
+**Live check** (`web/scripts/live-check.mjs`): runs all nine scenarios in Polish and three in English through the web app and prints, for each, the tools called compared with the expected ones, the status, time, tokens and answer, and checks the answer for a ticket or handover that did not happen, tool names and another customer's data. Run it after every change of model or prompt. It needs an access code in a file (never printed) and the web app that belongs to the Worker:
+
+```sh
+cd agent-lab/web
+node scripts/live-check.mjs https://agent-lab-api.<account>.workers.dev <file-with-code> --web https://tech-labs.warsztaty-ai.com/agent-lab/
+```
 
 After switching the embedding model the browser re-indexes the knowledge base on the next activation: vectors of different models are never mixed, and a search against an index built with another model is refused with a clear error.
 
@@ -138,8 +148,8 @@ Merging to `main` publishes the labs index card and `/agent-lab/` at once, so th
 
 1. Create the D1 database (`npx wrangler d1 create agent-lab`) and commit its `database_id` over `REPLACE_WITH_D1_ID` in `worker/wrangler.jsonc` on the branch.
 2. Apply the migrations: `npm run db:migrate:remote` in `agent-lab/worker`.
-3. Set the secrets `CODE_PEPPER`, `ADMIN_TOKEN` (and `PROVIDER_API_KEY` for real models) with `npx wrangler secret put`.
-4. Deploy the Worker from the branch (`npm run deploy`) and check `GET /api/health`.
+3. Set the secrets `CODE_PEPPER` and `ADMIN_TOKEN` with `npx wrangler secret put`.
+4. For real models deploy `rag-lab-api` first (see [section 3](#3-cloudflare-worker-deployment)). Deploy the Worker from the branch (`npm run deploy`) and check `GET /api/health`.
 5. Set the repository variable `AGENT_LAB_API_BASE_URL` to the Worker's URL.
 6. Open a pull request: the `pull_request` trigger runs every check job and the site assembly once, without deploying. Neither workflow has run on GitHub before, so this is their rehearsal.
 7. Merge the pull request: the Pages workflow publishes the site with the Worker URL in the bundle.
@@ -157,14 +167,17 @@ npx wrangler d1 create agent-lab             # paste its database_id over REPLAC
 npm run db:migrate:remote                    # 0001_init.sql and 0002_agent_runs.sql
 npx wrangler secret put CODE_PEPPER          # long random string; HMAC key of the access codes
 npx wrangler secret put ADMIN_TOKEN          # >= 24 random chars, for the admin API/CLI
-npx wrangler secret put PROVIDER_API_KEY     # only with PROVIDER=openai-compatible
 # edit wrangler.jsonc vars: PROVIDER, ALLOWED_ORIGINS, CHAT_MODEL, EMBEDDING_MODEL, prices...
 npm run deploy
 ```
 
+**Order:** deploy `rag-lab-api` first (it must contain the `ModelGateway` entrypoint and have the secret `PROVIDER_API_KEY`), then `agent-lab-api`.
+
+**Rolling back:** roll `agent-lab-api` back first, then `rag-lab-api` if needed. Rolling `rag-lab-api` back to a version without the entrypoint breaks every model call of Service Agent Lab, while its health check still says `ok` (it checks only that the binding exists). To take the lab off the real model without a rollback, deploy it with `PROVIDER` set to `mock`.
+
 Then set the repository variable `AGENT_LAB_API_BASE_URL` to the Worker's URL and run the Pages workflow again.
 
-`ALLOWED_ORIGINS` holds **origins** only, without paths: `https://tech-labs.warsztaty-ai.com` (and `https://workszop.github.io` if the github.io address is used). `wrangler.jsonc` ships with `PROVIDER=mock`, so a fresh deployment works without a key; switch to `openai-compatible` when the key is set.
+`ALLOWED_ORIGINS` holds **origins** only, without paths: `https://tech-labs.warsztaty-ai.com` (and `https://workszop.github.io` if the github.io address is used). `wrangler.jsonc` ships with the real models of production; set `PROVIDER` to `mock` for a deployment without `rag-lab-api` and without a key.
 
 Later deployments can use the manual workflow **Service Agent Lab -> Cloudflare Worker** (`.github/workflows/agent-lab-worker-deploy.yml`). It needs the repository secrets `CLOUDFLARE_API_TOKEN` (Workers and D1 edit) and `CLOUDFLARE_ACCOUNT_ID`, runs the Worker tests, applies the D1 migrations and then deploys. Always apply migrations before deploying a new Worker version: migration `0002` rebuilds `usage_events` so that it accepts `agent` usage events.
 
@@ -182,7 +195,7 @@ A daily cron job (`17 3 * * *` UTC) removes old sessions, agent runs and rate-li
 
 | Secret | Purpose |
 |--------|---------|
-| `PROVIDER_API_KEY` | Upstream model API key. Only the Worker reads it; it is never returned to clients. Not needed with `PROVIDER=mock`. |
+| `PROVIDER_API_KEY` | Upstream model API key. Only the Worker reads it; it is never returned to clients. Not needed when the calls go through `rag-lab-api` (the `MODELS` binding) or with `PROVIDER=mock`. |
 | `CODE_PEPPER` | HMAC key for access-code hashes and hashed client IPs. If it changes, every existing code becomes invalid. |
 | `ADMIN_TOKEN` | Bearer token for `/api/admin/*`. Leave it unset if you only use Cloudflare Access. |
 
@@ -222,22 +235,22 @@ The Worker enforces its limits; the browser adds its own run guards. The UI only
 | Model turns per run | 8 (the last one without tools) | `AGENT_MAX_STEPS` |
 | Tool calls per run / per turn | 12 / 5 (then one last turn without tools) | `AGENT_MAX_TOOL_CALLS` / Worker constant |
 | Tokens per run | 80,000 (the turn whose estimate would cross it runs without tools) | `AGENT_MAX_RUN_TOKENS` |
-| One agent request | 60 messages, customer message ≤ 1,000 chars, tool result ≤ 16,000 chars, ≤ 24,000 estimated input tokens, 700 output tokens, temperature 0.2 | Worker constants |
+| One agent request | 60 messages, customer message ≤ 1,000 chars, tool result ≤ 16,000 chars, ≤ 24,000 estimated input tokens, 4,000 output tokens (700 at temperature 0.2 for a model that does not reason) | Worker constants |
 | Embedding batch | 64 inputs, ≤ 2,000 tokens each | Worker constants |
-| Model turn / tool / whole run | 60 s / 20 s / 180 s | browser (`web/src/agent/limits.ts`) |
+| Model turn / tool / whole run | 70 s / 20 s / 180 s | browser (`web/src/agent/limits.ts`) |
 | Identical tool calls | the third identical call (same tool and arguments) ends the run | browser |
 
 A run that reaches a limit always ends with a visible notice and an honest final message: the step, tool-call and token limits of a run all end the same way, with one last model turn without tools (`forcedFinal`), so the customer still gets an answer. `run_limit_exceeded` (409) only refuses a client that keeps calling after that turn.
 
-Quotas are reserved **atomically** before each upstream call and reconciled to the provider's token counts afterwards. Parallel requests therefore cannot overshoot the code's request and token limits or a run's step limit. A run's token budget can be exceeded by at most one model turn (its forced final turn, at most about 24,700 estimated tokens), and its tool-call budget by at most the calls of one step per parallel request.
+Quotas are reserved **atomically** before each upstream call and reconciled to the provider's token counts afterwards. Parallel requests therefore cannot overshoot the code's request and token limits or a run's step limit. A run's token budget can be exceeded by at most one model turn (its forced final turn, at most about 28,000 estimated tokens), and its tool-call budget by at most the calls of one step per parallel request.
 
 The estimate used for reservations and limits counts about 4 characters per token, and every non-ASCII character (Polish letters with diacritics) as 2.5 tokens. Polish text therefore reaches the estimated limits earlier than English text of the same length; a completed request is still charged by the provider's own count.
 
-**What a code needs with a real model** (estimates for `gpt-4o-mini`, Polish or English): indexing the knowledge base costs about 25,000-35,000 tokens per language. Every model turn re-sends the system prompt (about 1,000 tokens), the tool definitions (about 1,300 tokens), the conversation and all earlier tool results, so a typical run of 3-4 turns costs about 15,000-25,000 tokens, and a follow-up question in a long conversation more. A workshop code with the defaults (1,500,000 tokens, 600 requests) therefore covers indexing both languages plus about 60 typical runs (each run is 3-4 requests, so the token budget runs out first), at the default prices about USD 0.25. For a longer workshop raise `--tokens`; to size codes exactly, run the nine scenarios once with one code and read its usage with `admin list`.
+**What a code needs with a real model** (estimates, Polish or English): indexing the knowledge base costs about 25,000-35,000 tokens per language. Every model turn re-sends the system prompt (about 1,000 tokens), the tool definitions (about 1,300 tokens), the conversation and all earlier tool results, so a typical run of 3-4 turns costs about 15,000-25,000 tokens, and a follow-up question in a long conversation more. A workshop code with the defaults (1,500,000 tokens, 600 requests) therefore covers indexing both languages plus about 60 typical runs (each run is 3-4 requests, so the token budget runs out first), at the prices of `openai/gpt-6-luna` (USD 0.10 per million input and 0.50 per million output tokens) about USD 0.20. Reasoning tokens count as output and come on top of these estimates. For a longer workshop raise `--tokens`; to size codes exactly, run the nine scenarios once with one code and read its usage with `admin list`.
 
 ## 7. Security notes
 
-- **No secrets in the browser.** The provider key exists only as a Worker secret; the bundle contains only the Worker's public URL. The browser cannot choose models, upstream URLs, the system prompt or the tool definitions; a request that tries is refused.
+- **No secrets in the browser.** The provider key exists only as a secret of `rag-lab-api`; the bundle contains only the Worker's public URL. The browser cannot choose models, upstream URLs, the system prompt or the tool definitions; a request that tries is refused.
 - **Sessions use bearer tokens, not cookies.** 256-bit random token, only its SHA-256 is stored, kept **in browser memory only** (reloading the page means entering the code again; the simulated data and the conversation are kept in IndexedDB). On reload or when the tab closes, the browser sends a best-effort logout (`keepalive`, bearer header, never the token in a URL), so the session slot is freed at once.
 - **One code, at most `max_sessions` sessions.** An activation beyond the limit ends the code's least recently used session instead of failing, so a reload never locks a learner out. A code shared by more people than its session limit therefore makes them log each other out: give every learner (or every pair) their own code. CORS allows only the configured origins and is not treated as authentication.
 - **The Worker validates every tool call** of the model: unknown tools, disabled tools, malformed or schema-violating arguments and calls beyond the limits are rejected and reported to the model as errors, so the run goes on and the trace shows the rejection.

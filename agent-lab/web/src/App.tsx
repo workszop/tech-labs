@@ -12,6 +12,7 @@ import { RecordDialogHost } from '@/features/systems/RecordDialog'
 import { WorkspacePanel } from '@/features/workspace/WorkspacePanel'
 import { ChatPanel } from '@/features/chat/ChatPanel'
 import { Banners } from '@/features/Banners'
+import { ModelNotice } from '@/features/ModelNotice'
 import { ExplorerDataProvider } from '@/features/systems/ui'
 
 /** Three resizable panels from this width; below it the app shows one panel at a time with tabs. */
@@ -55,6 +56,7 @@ export default function App() {
           <div className="flex h-full flex-col">
             <Header />
             <Banners />
+            {(desktop || mobileTab === 'chat') && <ModelNotice />}
             {desktop ? (
               <Group orientation="horizontal" className="min-h-0 flex-1">
                 <Panel defaultSize="30" minSize="320px" maxSize="50" className="bg-card">{systems}</Panel>

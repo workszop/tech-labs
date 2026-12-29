@@ -6,10 +6,10 @@
 import { Fragment, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { ArrowDown, ListChecks, MessagesSquare } from 'lucide-react'
 import type { ChatItem } from '@/agent/types'
-import { SCENARIOS, type Scenario } from '@/data/scenarios'
+import { SCENARIOS, numberedTitle, type Scenario } from '@/data/scenarios'
 import { useLang, useT } from '@/i18n'
 import { cancelRun, retryKbIndex, sendMessage, setActiveCustomer, showActivation, startNewConversation } from '@/state/actions'
-import { getState, useStore } from '@/state/store'
+import { getState, useProvider, useStore } from '@/state/store'
 import { useExplorerData } from '../systems/ui'
 import { IconBadge } from '../common'
 import { ChatHeader, type AgentStatus } from './ChatHeader'
@@ -18,7 +18,7 @@ import { ConfirmationCard } from './ConfirmationCard'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { AgentBubble, AgentRow, CustomerBubble, Escalation, NoticeItem, RunSteps, TypingIndicator, noticeContent } from './Messages'
-import { draftKeepsScenario, runView, type RunView } from './model'
+import { draftKeepsScenario, repairCost, runView, type RunView } from './model'
 import { ScenarioList } from './Scenarios'
 import { useShowHandler } from '../learn/bus'
 
@@ -51,11 +51,17 @@ export function ChatPanel() {
     for (const r of runs) m.set(r.id, runView(r))
     return m
   }, [runs])
+  const costOf = (item: Extract<ChatItem, { kind: 'confirmation' }>) => {
+    const ids = new Set(conversation.map((i) => i.runId))
+    const productId = item.call.arguments.product_id
+    return repairCost(runs.filter((r) => ids.has(r.id)).flatMap((r) => r.events), item.callId, typeof productId === 'string' ? productId : '')
+  }
   const viewOf = useCallback((runId: string) => views.get(runId) ?? EMPTY_VIEW, [views])
   const reasonOf = useCallback((runId: string) => viewOf(runId).endReason, [viewOf])
 
   // ---- why the composer cannot send now
   const active = authStatus === 'active'
+  const demo = useProvider() === 'mock'
   const block: BlockReason | null = !active
     ? { kind: 'inactive' }
     : storage === 'unavailable'
@@ -180,6 +186,7 @@ export function ChatPanel() {
             <ConfirmationCard
               item={item}
               live={pending?.runId === item.runId && pending.call.id === item.callId}
+              cost={costOf(item)}
               customers={customers}
               products={products}
               onDecided={focusInput}
@@ -217,6 +224,7 @@ export function ChatPanel() {
                 <div className="min-w-0">
                   <h2 className="font-display text-[17px] font-bold leading-tight">{tx.chat.empty.title}</h2>
                   <p className="mt-1 text-[13.5px] leading-relaxed text-[var(--ink-2)]">{tx.chat.empty.body}</p>
+                  {demo && <p className="mt-1.5 text-[13px] leading-relaxed text-[var(--ink-2)]" data-testid="demo-hint">{tx.chat.empty.demoHint}</p>}
                 </div>
               </div>
               <ScenarioList customers={customers} onPick={requestScenario} />
@@ -245,7 +253,7 @@ export function ChatPanel() {
       <Dialog open={confirmScenario !== null} onOpenChange={(o) => !o && setConfirmScenario(null)}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>{confirmScenario ? tx.chat.scenarios.confirmTitle(confirmScenario.title[lang]) : ''}</DialogTitle>
+            <DialogTitle>{confirmScenario ? tx.chat.scenarios.confirmTitle(numberedTitle(confirmScenario, lang)) : ''}</DialogTitle>
             <DialogDescription>
               {confirmScenario ? tx.chat.scenarios.confirmBody(`${customers.find((c) => c.id === confirmScenario.customerId)?.name ?? confirmScenario.customerId}, ${confirmScenario.customerId}`) : ''}
             </DialogDescription>

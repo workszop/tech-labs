@@ -427,12 +427,40 @@ describe('runAgent: failures and limits', () => {
   })
 })
 
+describe('runAgent: a reasoning model', () => {
+  const details = [{ type: 'reasoning.encrypted', data: 'opaque' }]
+  const thinking = () => {
+    const t = toolTurn(1, [call('c1', 'get_customer_orders', { customer_id: 'CUST-1042' })])
+    return { ...t, assistantMessage: { ...t.assistantMessage, reasoningDetails: details } } as AgentResponse
+  }
+
+  it('sends the reasoning blocks back within the run and keeps them out of the conversation', async () => {
+    const { deps, requests, events } = setup([thinking(), finalTurn(2, 'ok')])
+    const res = await runAgent(input(), deps, new AbortController().signal)
+    expect(requests[1]!.messages[1]).toMatchObject({ role: 'assistant', reasoningDetails: details })
+    expect(res.outcome).toBe('answered')
+    expect(JSON.stringify([res.transcript, events])).not.toContain('opaque')
+  })
+
+  it('an answer cut off by the output limit is not a success; its text is still shown', async () => {
+    for (const text of ['', 'Your warranty is']) {
+      const { deps } = setup([finalTurn(1, text, { finishReason: 'length' })])
+      expect(await runAgent(input(), deps, new AbortController().signal)).toMatchObject({ outcome: 'limit', reason: 'output_limit', answer: text })
+    }
+  })
+
+  it('an empty answer is an error', async () => {
+    const { deps } = setup([finalTurn(1, '  ')])
+    expect(await runAgent(input(), deps, new AbortController().signal)).toMatchObject({ outcome: 'error', reason: 'empty_answer' })
+  })
+})
+
 describe('runAgent: timeouts (fake timers)', () => {
-  it('a model call over 60 s ends the run with limit model_timeout', async () => {
+  it('a model call over 70 s ends the run with limit model_timeout', async () => {
     vi.useFakeTimers()
     const { deps, requests } = setup([() => new Promise<AgentResponse>(() => undefined)])
     const run = runAgent(input(), deps, new AbortController().signal)
-    await vi.advanceTimersByTimeAsync(59_000)
+    await vi.advanceTimersByTimeAsync(69_000)
     expect(requests).toHaveLength(1)
     await vi.advanceTimersByTimeAsync(1_500)
     const res = await run

@@ -13,6 +13,8 @@ export default defineConfig(async () => {
         main: './src/index.ts',
         wrangler: { configPath: './wrangler.jsonc' },
         miniflare: {
+          // rag-lab-api does not run in the tests; they pass their own MODELS where it matters.
+          serviceBindings: { MODELS: () => new Response('no gateway in tests', { status: 500 }) },
           // Test bindings override wrangler.jsonc vars (and any local .dev.vars).
           bindings: {
             TEST_MIGRATIONS: migrations,

@@ -5,45 +5,26 @@ import {
   ApiError,
   type ChatOptions,
   OpenAICompatibleBase,
-  type OpenAICompatibleOptions,
   type TokenUsage,
   badResponse,
   deadline,
   logUpstream,
   parseUsage,
+  reasoningField,
   transportError,
   upstreamHttpError,
 } from '../../../../packages/worker-core'
 import type { ChatResult, ChatStreamChunk, Provider } from './types'
 
-/** OpenRouter takes `reasoning: { effort }`, the OpenAI API itself `reasoning_effort`. */
-function reasoningField(baseUrl: string, effort: string): Record<string, unknown> {
-  let host = ''
-  try {
-    host = new URL(baseUrl).hostname
-  } catch {
-    // Not a URL: the request itself will fail with a clear error.
-  }
-  return host === 'openrouter.ai' || host.endsWith('.openrouter.ai') ? { reasoning: { effort } } : { reasoning_effort: effort }
-}
-
 export class OpenAICompatibleProvider extends OpenAICompatibleBase implements Provider {
-  /** `reasoningEffort` keeps a thinking model from spending the whole output budget on thinking; empty = not sent. */
-  constructor(
-    opts: OpenAICompatibleOptions,
-    private readonly reasoningEffort = '',
-  ) {
-    super(opts)
-  }
-
   private chatBody(messages: ChatMessage[], opts: ChatOptions, stream: boolean): Record<string, unknown> {
     const body: Record<string, unknown> = {
       model: opts.model,
       messages,
       temperature: opts.temperature,
       max_tokens: opts.maxTokens,
+      ...reasoningField(this.opts.baseUrl, this.opts.reasoningEffort),
     }
-    if (this.reasoningEffort) Object.assign(body, reasoningField(this.opts.baseUrl, this.reasoningEffort))
     if (stream) {
       body.stream = true
       body.stream_options = { include_usage: true }

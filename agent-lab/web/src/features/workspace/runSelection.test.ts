@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import type { RunRecord } from '@/agent/types'
 import { listRuns, pickShownRun } from './runSelection'
 
-const run = (id: string): RunRecord => ({ id, scenarioId: null, customerId: 'C', message: id, enabledTools: [], startedAt: 0, events: [], model: 'm', lang: 'pl' })
+const run = (id: string): RunRecord => ({ id, number: 1, scenarioId: null, customerId: 'C', message: id, enabledTools: [], startedAt: 0, events: [], model: 'm', lang: 'pl' })
 const all = [run('a'), run('b'), run('c')]
 
 describe('run selection', () => {

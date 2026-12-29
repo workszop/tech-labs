@@ -85,6 +85,7 @@ export type RunEndReason =
   | 'forced_final' // the Worker removed the tools because a run limit was reached
   | 'run_limit_exceeded' // Worker 409
   | 'quota_exceeded' // Worker 402
+  | 'output_limit' // the model hit its output limit: the text is cut off or empty
   | 'empty_answer' // the model finished without any text
   | (string & {})
 
@@ -125,6 +126,8 @@ export interface EngineDeps {
 /** A run as kept in the store and in IndexedDB (last 20). */
 export interface RunRecord {
   id: string
+  /** The number the run is shown with: given once, never reused until everything is reset. */
+  number: number
   scenarioId: string | null
   customerId: string
   message: string
@@ -152,10 +155,12 @@ export type RunNoticeKey =
   | 'forced_final'
   | 'run_limit_exceeded'
   | 'quota_exceeded'
+  | 'output_limit'
+  | 'empty_answer'
   | 'error'
 
 export const NOTICE_KEYS: readonly RunNoticeKey[] = [
-  'cancelled', 'auth_lost', 'reload', 'max_steps', 'run_timeout', 'model_timeout', 'tool_loop', 'forced_final', 'run_limit_exceeded', 'quota_exceeded', 'error',
+  'cancelled', 'auth_lost', 'reload', 'max_steps', 'run_timeout', 'model_timeout', 'tool_loop', 'forced_final', 'run_limit_exceeded', 'quota_exceeded', 'output_limit', 'empty_answer', 'error',
 ]
 
 export function noticeKeyFor(reason: RunEndReason | undefined, outcome: RunOutcome): RunNoticeKey {

@@ -9,6 +9,16 @@ Worker handles:
 - rate limits, quotas, usage and cost accounting (D1)
 - admin operations (create / list / update / revoke codes)
 
+It also holds the provider key for the other labs: the named entrypoint `ModelGateway`
+(`src/gateway.ts`) takes model calls from Workers that bind it as a service (`agent-lab-api`
+does). It has no public URL, accepts only `POST /chat/completions` and `/embeddings` (at most
+1 MB) for models in `ALLOWED_MODELS`, replaces any incoming `Authorization` with this Worker's
+key and returns the provider's status and body. It applies no access codes, quotas or cost
+accounting: the calling Worker does. Content is not logged. **Deploy this Worker before
+`agent-lab-api`; rolling it back to a version without the entrypoint breaks Service Agent Lab's
+model calls.** The compatibility flag `enable_request_signal` is needed so that a call the
+other Worker aborts is also cancelled at the provider.
+
 The API contract is `../shared/api-types.ts`. The chat prompt is always built
 server-side with `../shared/prompt.ts` (`buildChatMessages`) and echoed back as
 `PromptEcho`. Both are imported by relative path; wrangler/esbuild bundles them

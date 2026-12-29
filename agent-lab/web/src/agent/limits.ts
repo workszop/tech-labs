@@ -5,8 +5,8 @@
  */
 import { estimateTokens, type AgentMessage } from '@shared/api-types'
 
-/** One POST /api/agent call (one model turn). */
-export const MODEL_CALL_TIMEOUT_MS = 60_000
+/** One POST /api/agent call (one model turn). Longer than the Worker's own CHAT_TIMEOUT_MS (60 s), so its clearer error arrives first. */
+export const MODEL_CALL_TIMEOUT_MS = 70_000
 /** One tool execution in the browser. */
 export const TOOL_TIMEOUT_MS = 20_000
 /** The whole run, without the time the user spends deciding on a confirmation. */

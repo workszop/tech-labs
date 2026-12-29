@@ -126,6 +126,11 @@ export const api = {
     sessionToken = data.token
     return data.session
   },
+  /** The provider named by the public health check; it needs no access code. */
+  async provider(): Promise<SessionInfo['capabilities']['provider'] | null> {
+    const { provider } = (await (await request('/api/health', { auth: false })).json()) as { provider?: unknown }
+    return provider === 'mock' || provider === 'openai-compatible' ? provider : null
+  },
   async session(): Promise<SessionInfo> {
     return (await request('/api/session')).json()
   },

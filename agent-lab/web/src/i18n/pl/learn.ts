@@ -31,7 +31,7 @@ export const learn: typeof en = {
       lead: 'Agent AI to model językowy, który nie tylko pisze, ale też działa. Pracuje krok po kroku, aż będzie mógł odpowiedzieć.',
       points: ['Ustala, czego musi się dowiedzieć.', 'Prosi o narzędzie i czyta jego wynik.', 'Potem decyduje znowu: kolejne narzędzie albo odpowiedź.'],
       example: 'W scenariuszu 1 agent sprawdza zamówienie, gwarancję i instrukcje serwisowe, zanim odpowie. Każdy krok widać w środkowym panelu agenta.',
-      more: 'Gdy w nagłówku widać plakietkę Demo offline, agenta zastępuje program działający według stałych reguł: te same narzędzia, ale decyzji nie podejmuje model językowy.',
+      demo: 'To wersja demo: agenta zastępuje program działający według stałych reguł: te same narzędzia, ale decyzji nie podejmuje model językowy.',
       showMe: 'Pokaż panel agenta',
     },
     toolCalling: {
@@ -46,7 +46,7 @@ export const learn: typeof en = {
       lead: 'Przy każdym zapytaniu model dostaje krótki opis każdego włączonego narzędzia. Wybiera te, których opis pasuje do pytania.',
       points: ['Wybór wynika ze wzorców, których model się nauczył, a nie ze sztywnych reguł.', 'Wyłączonego narzędzia model w ogóle nie zna, więc nie może go wybrać.'],
       example: 'Wyłącz check_warranty i powtórz scenariusz 3: agent musi odpowiedzieć bez sprawdzenia gwarancji.',
-      more: 'Dopóki widać plakietkę Demo offline, o wyborze decydują stałe reguły napisane pod te scenariusze, a nie model językowy.',
+      demo: 'W tej wersji demo o wyborze decydują stałe reguły napisane pod te scenariusze, a nie model językowy.',
       showMe: 'Pokaż przełączniki narzędzi',
     },
     loop: {
@@ -67,7 +67,7 @@ export const learn: typeof en = {
       title: 'Czym jest CRM?',
       lead: 'CRM (system do zarządzania relacjami z klientami) przechowuje historię każdego klienta: dane kontaktowe, rozmowy i maile, reklamacje oraz złożone obietnice.',
       points: ['Pracownicy zaglądają do niego, zanim odpowiedzą.', 'Bez niego każda rozmowa zaczyna się od zera.'],
-      example: 'W scenariuszu 4 CRM pokazuje dwie wcześniejsze naprawy tego samego wycieku, więc agent może dostrzec wzorzec i przekazać sprawę dalej. Włącz zestaw Bez CRM i zobacz różnicę.',
+      example: 'W scenariuszu 4 CRM pokazuje dwie wcześniejsze naprawy tego samego wycieku, więc agent może dostrzec wzorzec i zaproponować pilniejsze zgłoszenie. Włącz zestaw Bez CRM i zobacz różnicę.',
       showMe: 'Otwórz CRM',
     },
     rag: {
@@ -75,7 +75,7 @@ export const learn: typeof en = {
       lead: 'RAG (generowanie wspomagane wyszukiwaniem) oznacza: najpierw znajdź właściwe fragmenty we własnych dokumentach, potem pozwól modelowi odpowiedzieć na ich podstawie.',
       points: ['Dokumenty są dzielone na fragmenty, a każdy fragment zamienia się w listę liczb oddającą jego znaczenie (tzw. embedding).', 'Pytanie porównuje się z każdym fragmentem, a najbliższe trafiają do modelu.'],
       example: 'Status bazy wiedzy w nagłówku pokazuje budowanie takiego indeksu w Twojej przeglądarce. Szczegóły wiersza wyszukiwania na osi czasu pokazują każdy znaleziony fragment z jego wynikiem podobieństwa.',
-      more: 'Dopóki widać plakietkę Demo offline, liczby powstają z samych słów, a nie z modelu: wyszukiwanie dopasowuje wspólne słowa, a nie znaczenie.',
+      demo: 'W tej wersji demo liczby powstają z samych słów, a nie z modelu: wyszukiwanie dopasowuje wspólne słowa, a nie znaczenie.',
       showMe: 'Otwórz bazę wiedzy',
     },
     kbUse: {
@@ -129,7 +129,7 @@ export const learn: typeof en = {
     learnMore: 'Dowiedz się więcej',
     toolCall: { label: 'O wywołaniach narzędzi', text: 'Model pisze tylko prośbę: nazwę narzędzia i argumenty. Aplikacja ją sprawdza i uruchamia narzędzie na symulowanych systemach.' },
     markers: { label: 'O narzędziach do odczytu i zmieniających dane', text: 'Narzędzia do odczytu tylko sprawdzają dane. Narzędzie, które zmienia dane, na przykład tworzy zgłoszenie, najpierw czeka na zgodę klienta: w tym laboratorium Twoją, bo grasz klienta.' },
-    score: { label: 'O wyniku podobieństwa', text: 'Jak bliski znaczeniem jest fragment wyszukiwanemu tekstowi, od 0 do 1. Wyższy znaczy bardziej podobny, niekoniecznie bardziej trafny.' },
+    score: { label: 'O wyniku podobieństwa', text: 'Jak bardzo fragment jest podobny do wyszukiwanego tekstu, od 0 do 1. Wyższy znaczy bardziej podobny, niekoniecznie bardziej trafny.' },
     steps: { label: 'O krokach', text: 'Krok to jedna runda pętli: model prosi o narzędzia albo pisze odpowiedź. Laboratorium {byDefault}zatrzymuje przebieg po {steps} krokach.' },
     identity: { label: 'O zalogowanym kliencie', text: 'Narzędzia zwracają tylko rekordy tego klienta. Pytanie o cudze zamówienie odrzuca samo narzędzie.' },
     tools: { label: 'O przełącznikach narzędzi', text: 'Wyłącz narzędzie i zobacz, jak agent radzi sobie bez niego. Zmiana działa od następnej wiadomości.' },

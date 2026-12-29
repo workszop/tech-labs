@@ -26,6 +26,7 @@ export const chat: Dict['chat'] = {
   empty: {
     title: 'W czym możemy pomóc?',
     body: 'Jesteś klientem Northstar. Napisz własne pytanie albo zacznij od jednego ze scenariuszy.',
+    demoHint: 'Zacznij od scenariusza. W trybie demo agent rozumie tylko niektóre własne pytania: o usterkę z kodem błędu, gwarancję, przesyłkę, Twoje zamówienia, zwrot, reklamację i naprawę. Przykład: „Do kiedy mam gwarancję na ekspres Barista Pro 500?”.',
   },
 
   scenarios: {
@@ -36,7 +37,7 @@ export const chat: Dict['chat'] = {
     teaches: 'Czego uczy',
     pick: (title: string) => `Wybierz scenariusz: ${title}`,
     confirmTitle: (title: string) => `Uruchomić scenariusz „${title}”?`,
-    confirmBody: (name: string) => `Obecna rozmowa się zakończy i zacznie się nowa, jako ${name}. Wcześniejsze przebiegi zostają w panelu agenta.`,
+    confirmBody: (name: string) => `Obecna rozmowa się zakończy i zacznie się nowa, jako ${name}. W panelu agenta zostaje 20 ostatnich przebiegów.`,
     confirm: 'Uruchom scenariusz',
     cancel: 'Anuluj',
   },
@@ -141,6 +142,13 @@ export const chat: Dict['chat'] = {
     product: 'Produkt',
     issue: 'Opis problemu',
     priority: 'Priorytet',
+    cost: 'Koszt',
+    costs: {
+      active: (end: string) => `Gwarancja jest aktywna do ${end}, więc naprawa wady jest bezpłatna, chyba że oględziny wykażą uszkodzenie wyłączone z gwarancji.`,
+      expired: (end: string) => `Gwarancja wygasła ${end}, więc naprawa jest odpłatna. Serwis poda cenę przed rozpoczęciem prac i zapyta o Twoją zgodę.`,
+      void: (_end: string) => 'Gwarancja została unieważniona, więc naprawa jest odpłatna. Serwis poda cenę przed rozpoczęciem prac i zapyta o Twoją zgodę.',
+      unchecked: 'Nie sprawdzono gwarancji, więc nie wiadomo, czy zapłacisz za naprawę.',
+    },
     expected: 'Oczekiwany rezultat',
     expectedValue: 'W systemie zgłoszeń pojawi się nowe zgłoszenie, a zespół serwisu skontaktuje się z Tobą.',
     priorities: { low: 'Niski', normal: 'Normalny', high: 'Wysoki', urgent: 'Pilny' },

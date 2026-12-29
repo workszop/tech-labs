@@ -273,3 +273,28 @@ describe('search', () => {
     })
   }
 })
+
+describe('a query with an error code', () => {
+  it('returns the whole procedure of the best current document: safety and numbered steps included', async () => {
+    for (const lang of ['pl', 'en'] as const) {
+      await indexKnowledgeBase(lang, mockEmbed())
+      for (const [errorCode, productModel] of [['E04', 'Northstar Barista Pro 500'], ['S2', 'Northstar PureAir 300']] as const) {
+        const hits = await searchKnowledge({ query: `${productModel} ${errorCode}`, productModel, errorCode }, { lang, embed: mockEmbed() })
+        const added = hits.filter((h) => h.completesDocument)
+        expect(added.length, `${lang} ${errorCode}`).toBeGreaterThan(0)
+        const doc = added[0]!.docId
+        expect(added.every((h) => h.docId === doc && h.status === 'current')).toBe(true)
+        const all = await chunksOf(doc, lang)
+        expect(hits.filter((h) => h.docId === doc).map((h) => h.chunkId).sort()).toEqual(all.map((c) => c.chunkId).sort())
+        expect(new Set(hits.map((h) => h.chunkId)).size).toBe(hits.length)
+      }
+    }
+  })
+
+  it('a query without a code returns only the ranked fragments', async () => {
+    await indexKnowledgeBase('en', mockEmbed())
+    const hits = await searchKnowledge({ query: 'machine will not brew' }, { lang: 'en', embed: mockEmbed() })
+    expect(hits.length).toBeLessThanOrEqual(5)
+    expect(hits.some((h) => h.completesDocument)).toBe(false)
+  })
+})

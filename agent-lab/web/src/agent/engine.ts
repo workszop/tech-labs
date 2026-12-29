@@ -154,6 +154,8 @@ export async function runAgent(input: RunInput, deps: EngineDeps, signal: AbortS
 
   const finish = (outcome: RunOutcome, answer: string, stop?: Stop): RunResult => {
     closeTranscript()
+    // Reasoning blocks are only good between the tool turns of one run; the history does not keep them.
+    for (const m of transcript) if (m.role === 'assistant') delete m.reasoningDetails
     deps.emit({ type: 'run_finished', at: deps.now(), outcome, ...(stop ? { detail: stop.reason } : {}), answer })
     return { transcript, outcome, answer, ...(stop ? { reason: stop.reason } : {}), ...(stop?.detail ? { detail: stop.detail } : {}) }
   }
@@ -197,7 +199,10 @@ export async function runAgent(input: RunInput, deps: EngineDeps, signal: AbortS
 
       if (res.limits?.maxSteps) maxSteps = res.limits.maxSteps
       const assistant: Extract<AgentMessage, { role: 'assistant' }> = { role: 'assistant', content: res.assistantMessage.content ?? '' }
-      if (res.assistantMessage.toolCalls?.length) assistant.toolCalls = res.assistantMessage.toolCalls
+      if (res.assistantMessage.toolCalls?.length) {
+        assistant.toolCalls = res.assistantMessage.toolCalls
+        if (res.assistantMessage.reasoningDetails) assistant.reasoningDetails = res.assistantMessage.reasoningDetails
+      }
       transcript.push(assistant)
       const at = deps.now()
       deps.emit({
@@ -206,8 +211,10 @@ export async function runAgent(input: RunInput, deps: EngineDeps, signal: AbortS
 
       if (res.kind === 'final' || !assistant.toolCalls?.length) {
         const answer = assistant.content.trim()
-        if (res.forcedFinal) return stopWith({ outcome: 'limit', reason: 'forced_final', answer })
+        // The output limit ended the reply: a cut-off or empty text is not a finished answer.
+        if (res.finishReason === 'length') return stopWith({ outcome: 'limit', reason: 'output_limit', answer })
         if (!answer) return stopWith({ outcome: 'error', reason: 'empty_answer' })
+        if (res.forcedFinal) return stopWith({ outcome: 'limit', reason: 'forced_final', answer })
         return finish('answered', answer)
       }
 

@@ -12,6 +12,8 @@ export interface KnowledgeHit {
   authority: 'manual' | 'model_specific' | 'warranty_policy' | 'service_bulletin' | 'support_procedure'
   status: 'current' | 'superseded'
   supersededBy?: string
+  /** Not among the best matches: returned because it completes the best document for an error code. */
+  completesDocument?: true
   appliesTo: string[]
   effectiveDate: string
 }

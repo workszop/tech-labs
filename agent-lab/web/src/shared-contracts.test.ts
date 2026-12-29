@@ -160,3 +160,23 @@ describe('helpers moved from prompt.ts', () => {
     expect(isLang('de')).toBe(false)
   })
 })
+
+describe('what the prompt promises the customer', () => {
+  const customer = { id: 'CUST-1042', name: 'Emma Wilson' }
+  const prompt = (lang: 'pl' | 'en', enabledTools: ToolName[]) => buildAgentSystemPrompt({ lang, customer, today: SIM_TODAY, enabledTools })
+
+  it('never names a tool that is switched off', () => {
+    for (const lang of ['pl', 'en'] as const) {
+      for (const off of TOOL_NAMES) expect(prompt(lang, TOOL_NAMES.filter((n) => n !== off)), `${lang} ${off}`).not.toContain(off)
+    }
+  })
+
+  it('forbids claiming a handover, and hides whether a refused record exists', () => {
+    const [pl, en] = [prompt('pl', [...TOOL_NAMES]), prompt('en', [...TOOL_NAMES])]
+    expect(en).not.toMatch(/human support will take over/i)
+    expect(en).toMatch(/customer service/i)
+    expect(en).toContain('you do not see such a record')
+    expect(pl).toMatch(/obsług\p{L}* klienta/iu)
+    expect(pl).toContain('nie widzisz takiego rekordu')
+  })
+})

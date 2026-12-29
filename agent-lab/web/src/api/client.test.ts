@@ -128,3 +128,16 @@ describe('error messages follow the language', () => {
     for (const v of [...Object.values(pl.shell.errors.byCode), ...Object.values(en.shell.errors.byCode)]) expect(v.length).toBeGreaterThan(0)
   })
 })
+
+describe('api.provider', () => {
+  it('reads the provider from the public health check, without credentials', async () => {
+    __setApiBaseForTests('https://api.test')
+    const fetchMock = vi.fn(async (_url: string, _init?: RequestInit) => Response.json({ provider: 'mock' }))
+    vi.stubGlobal('fetch', fetchMock)
+    expect(await api.provider()).toBe('mock')
+    expect(fetchMock.mock.calls[0]![0]).toBe('https://api.test/api/health')
+    expect(new Headers(fetchMock.mock.calls[0]![1]?.headers).has('Authorization')).toBe(false)
+    fetchMock.mockResolvedValue(Response.json({ provider: 'something new' }))
+    expect(await api.provider()).toBeNull()
+  })
+})

@@ -229,9 +229,9 @@ export async function indexKnowledgeBase(
     const first = await kbDb.vectors.get([lang, model, allHashes[0]])
     dimensions = first?.vector.length ?? 0
   }
-  // Drop vectors of this language and model that no current chunk uses any more.
+  // Drop vectors of this language that no current chunk uses any more, and those of another model (the lab was switched).
   const keep = new Set(allHashes)
-  const unused = (await kbDb.vectors.where('[lang+model]').equals([lang, model]).primaryKeys()).filter((k) => !keep.has(k[2]))
+  const unused = (await kbDb.vectors.toCollection().primaryKeys()).filter((k) => k[0] === lang && (k[1] !== model || !keep.has(k[2])))
   if (unused.length) await kbDb.vectors.bulkDelete(unused)
 
   const meta: KbIndexMeta = { lang, model, dimensions, corpusHash: corpus.corpusHash, documents: corpus.docs.size, chunks: total, indexedAt: Date.now() }

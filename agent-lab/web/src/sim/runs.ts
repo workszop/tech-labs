@@ -101,19 +101,28 @@ export async function pruneRuns(keep = MAX_STORED_RUNS): Promise<void> {
 
 /**
  * The stored runs, oldest first. Runs without an outcome are restored as
- * cancelled (and saved that way); `interrupted` lists their ids.
+ * cancelled, runs stored before runs had numbers get one (oldest first); both
+ * are saved that way. `interrupted` lists the ids of the restored runs.
  */
 export async function loadRuns(): Promise<{ runs: RunRecord[]; interrupted: Set<string> }> {
   await pruneRuns()
   const stored = await simDb.runs.orderBy('startedAt').toArray()
   const interrupted = new Set<string>()
+  let last = Math.max(0, ...stored.map((r) => r.number ?? 0))
   const runs = stored.map((r) => {
-    if (r.outcome) return r
+    const numbered = r.number ? r : { ...r, number: ++last }
+    if (r.outcome) return numbered
     interrupted.add(r.id)
-    return restoreInterruptedRun(r)
+    return restoreInterruptedRun(numbered)
   })
-  if (interrupted.size) await simDb.runs.bulkPut(runs.filter((r) => interrupted.has(r.id)))
+  const changed = runs.filter((r, i) => r !== stored[i])
+  if (changed.length) await simDb.runs.bulkPut(changed)
   return { runs, interrupted }
+}
+
+/** The highest run number in use, also by another tab. The newest run is never pruned, so numbers are not reused. */
+export async function lastRunNumber(): Promise<number> {
+  return Math.max(0, ...(await simDb.runs.toArray()).map((r) => r.number ?? 0))
 }
 
 export async function clearRuns(): Promise<void> {

@@ -13,12 +13,28 @@ import type { EmbedResult, EmbeddingProvider, FetchLike, TokenUsage } from './ty
 export interface OpenAICompatibleOptions {
   baseUrl: string
   apiKey: string
+  /** `fetch` reaches a gateway that adds the key: none is needed or sent here. */
+  keyless?: boolean
   embeddingModel: string
   chatModel: string
   embeddingDimensions: number
   embedTimeoutMs: number
   chatTimeoutMs: number
+  /** Keeps a reasoning model from spending the whole output budget on reasoning; empty = not sent. */
+  reasoningEffort?: string
   fetch?: FetchLike
+}
+
+/** The request field for a reasoning effort: OpenRouter takes `reasoning: { effort }`, the OpenAI API itself `reasoning_effort`. */
+export function reasoningField(baseUrl: string, effort: string | undefined): Record<string, unknown> {
+  if (!effort) return {}
+  let host = ''
+  try {
+    host = new URL(baseUrl).hostname
+  } catch {
+    // Not a URL: the request itself will fail with a clear error.
+  }
+  return host === 'openrouter.ai' || host.endsWith('.openrouter.ai') ? { reasoning: { effort } } : { reasoning_effort: effort }
 }
 
 export interface Deadline {
@@ -74,6 +90,7 @@ export async function upstreamHttpError(op: string, res: Response): Promise<ApiE
   if (res.status === 401 || res.status === 403) {
     return new ApiError('upstream_unavailable', 'The AI provider rejected the server credentials. Please tell the workshop organiser.')
   }
+  if (kind === 'provider_not_configured') return new ApiError('upstream_unavailable', 'The AI provider is not configured on the server.')
   if (res.status >= 500) return new ApiError('upstream_unavailable', 'The AI provider is unavailable. Please try again later.')
   return new ApiError('upstream_unavailable', `The AI provider could not process the request (HTTP ${res.status}).`)
 }
@@ -122,11 +139,11 @@ export class OpenAICompatibleBase implements EmbeddingProvider {
   }
 
   protected headers(): Record<string, string> {
-    return { Authorization: `Bearer ${this.opts.apiKey}`, 'Content-Type': 'application/json' }
+    return { ...(this.opts.keyless ? {} : { Authorization: `Bearer ${this.opts.apiKey}` }), 'Content-Type': 'application/json' }
   }
 
   protected requireKey(op: string): void {
-    if (!this.opts.apiKey) {
+    if (!this.opts.apiKey && !this.opts.keyless) {
       logUpstream(op, { error: 'missing_api_key' })
       throw new ApiError('upstream_unavailable', 'The AI provider is not configured on the server.')
     }
@@ -186,13 +203,15 @@ export class OpenAICompatibleBase implements EmbeddingProvider {
 export function providerOptions(cfg: CoreConfig, fetchImpl?: FetchLike): OpenAICompatibleOptions {
   return {
     baseUrl: cfg.providerBaseUrl,
-    apiKey: cfg.providerApiKey,
+    apiKey: cfg.modelGateway ? '' : cfg.providerApiKey,
+    keyless: !!cfg.modelGateway,
     embeddingModel: cfg.embeddingModel,
     chatModel: cfg.chatModel,
     embeddingDimensions: cfg.embeddingDimensions,
     embedTimeoutMs: cfg.embedTimeoutMs,
     chatTimeoutMs: cfg.chatTimeoutMs,
-    fetch: fetchImpl,
+    reasoningEffort: cfg.chatReasoningEffort,
+    fetch: fetchImpl ?? cfg.modelGateway,
   }
 }
 

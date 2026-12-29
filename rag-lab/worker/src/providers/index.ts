@@ -7,5 +7,5 @@ import type { Provider } from './types'
 export function createProvider(cfg: Config, fetchImpl?: FetchLike): Provider {
   assertModelsAllowed(cfg)
   if (cfg.provider === 'mock') return new MockProvider(cfg.mockStreamDelayMs)
-  return new OpenAICompatibleProvider(providerOptions(cfg, fetchImpl), cfg.chatReasoningEffort)
+  return new OpenAICompatibleProvider(providerOptions(cfg, fetchImpl))
 }

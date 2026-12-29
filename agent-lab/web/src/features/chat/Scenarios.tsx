@@ -1,7 +1,7 @@
 /** The nine scenario cards: title, what the scenario teaches, and the customer it signs in as. */
 import { Coffee, KeyRound, Megaphone, PackageSearch, Repeat2, ShieldCheck, Wind, Wrench, HelpCircle, UserRoundCheck, type LucideIcon } from 'lucide-react'
 import type { Customer } from '@/data/company/types'
-import { SCENARIOS, type Scenario } from '@/data/scenarios'
+import { SCENARIOS, numberedTitle, type Scenario } from '@/data/scenarios'
 import { useLang, useT } from '@/i18n'
 import { IconBadge } from '../common'
 
@@ -30,13 +30,13 @@ export function ScenarioList({ customers, onPick }: { customers: Customer[]; onP
             <button
               type="button"
               onClick={() => onPick(s)}
-              aria-label={tx.pick(s.title[lang])}
+              aria-label={tx.pick(numberedTitle(s, lang))}
               className="group flex h-full w-full cursor-pointer flex-col overflow-hidden rounded-lg border border-border bg-card text-left shadow-sm transition-colors hover:border-[var(--line-strong)]"
               data-scenario={s.id}
             >
               <span className="flex items-center gap-2.5 border-b border-hairline bg-subtle px-3 py-2 transition-colors group-hover:bg-muted">
                 <IconBadge size="sm"><Icon /></IconBadge>
-                <span className="min-w-0 font-display text-[14px] font-bold leading-snug text-foreground">{s.title[lang]}</span>
+                <span className="min-w-0 font-display text-[14px] font-bold leading-snug text-foreground">{numberedTitle(s, lang)}</span>
               </span>
               <span className="flex-1 px-3 py-2 text-[12.5px] leading-relaxed text-[var(--ink-2)]">
                 <span className="mb-0.5 block font-mono text-[10px] font-medium uppercase tracking-[0.08em] text-foreground">{tx.teaches}</span>

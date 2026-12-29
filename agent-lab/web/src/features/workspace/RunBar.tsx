@@ -4,17 +4,13 @@ import { Button } from '@/components/ui/button'
 import { Tooltip } from '@/components/ui/tooltip'
 import { cn } from '@/lib/utils'
 import { useT } from '@/i18n'
-import { useStore } from '@/state/store'
 import { fmtTime, truncate } from '../common'
 import { REPLAY_SPEEDS, type RunView } from './useRunView'
-import { runNumber } from '../learn/compare'
 import { RunExperiments } from '../learn/RunExperiments'
 
 export function RunBar({ view }: { view: RunView }) {
   const tx = useT().flow
   const { runs, run, live, replay } = view
-  // Numbered over all stored runs, as in the comparison: "#4" means the same run in both places.
-  const allRuns = useStore((s) => s.runs)
   if (!run) return null
   const canReplay = !live && run.events.length > 0 && !replay
   return (
@@ -31,7 +27,7 @@ export function RunBar({ view }: { view: RunView }) {
             const state = r.outcome ? tx.runs.outcome[r.outcome] : tx.runs.live
             return (
               <option key={r.id} value={r.id}>
-                {tx.runs.option(runNumber(allRuns, r.id), fmtTime(r.startedAt, true), truncate(r.message, 48))} · {state}
+                {tx.runs.option(r.number, fmtTime(r.startedAt, true), truncate(r.message, 48))} · {state}
               </option>
             )
           })}

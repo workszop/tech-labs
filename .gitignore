@@ -18,3 +18,6 @@ review*.md
 *.plan.md
 *.draft.*
 scratch/
+
+# /test reports
+student-test/

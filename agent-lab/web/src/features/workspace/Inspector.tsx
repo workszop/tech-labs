@@ -11,6 +11,7 @@ import { noticeKeyFor, type RunRecord } from '@/agent/types'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { cn, formatMs, formatNumber } from '@/lib/utils'
+import { useProvider } from '@/state/store'
 import { useT } from '@/i18n'
 import { openRecord, openRecordById } from '@/features/systems/recordNav'
 import { Alert } from '../common'
@@ -141,8 +142,10 @@ function ToolCallDetails({ call, trace }: { call: CallView; trace: TraceView }) 
 function KnowledgeChunks({ hits }: { hits: KnowledgeHit[] }) {
   const tx = useT()
   const t = tx.flow.inspector
+  const demo = useProvider() === 'mock'
   return (
     <Section title={t.chunks(hits.length)} hint={t.chunksHint} tip="score">
+      {demo && <p className="mb-2 text-[12px] font-semibold leading-snug" data-testid="demo-search-note">{t.demoSearch}</p>}
       <ol className="space-y-2" data-testid="knowledge-chunks">
         {hits.map((h, i) => {
           const score = Math.max(0, Math.min(1, h.score))
@@ -174,6 +177,7 @@ function KnowledgeChunks({ hits }: { hits: KnowledgeHit[] }) {
                 <div className="flex flex-wrap items-center gap-1.5">
                   <Badge>{tx.systems.enums.authorityOne[h.authority]}</Badge>
                   <Badge variant={h.status === 'current' ? 'ok' : 'warn'}>{tx.systems.enums.docStatus[h.status]}</Badge>
+                  {h.completesDocument && <Badge>{t.completesDocument}</Badge>}
                   {h.supersededBy && (
                     <button type="button" onClick={() => openRecordById(h.supersededBy!)} className="cursor-pointer font-mono text-[11px] text-doc underline decoration-[var(--line-strong)] underline-offset-2">
                       {t.supersededBy(h.supersededBy)}

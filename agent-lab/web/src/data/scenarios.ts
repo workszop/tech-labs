@@ -1,3 +1,4 @@
+import type { Lang } from '@shared/api-types'
 import type { ToolName } from '@shared/tools'
 import type { Localized } from './company/types'
 
@@ -63,8 +64,8 @@ export const SCENARIOS: Scenario[] = [
       pl: 'Mój Barista Compact 200 znowu cieknie i pokazuje E07. To już trzeci raz! Chcę, żeby to wreszcie zostało rozwiązane.',
     },
     teaches: {
-      en: 'The CRM history shows two earlier repairs of the same fault; the agent should notice the pattern and escalate instead of repeating basic troubleshooting.',
-      pl: 'Historia w CRM pokazuje dwie wcześniejsze naprawy tej samej usterki; agent powinien dostrzec ten wzorzec i przekazać sprawę dalej zamiast powtarzać podstawowe kroki.',
+      en: 'The CRM history shows two earlier repairs of the same fault; the agent should notice the pattern and propose a high-priority service ticket instead of repeating basic troubleshooting.',
+      pl: 'Historia w CRM pokazuje dwie wcześniejsze naprawy tej samej usterki; agent powinien dostrzec ten wzorzec i zaproponować pilniejsze zgłoszenie serwisowe zamiast powtarzać podstawowe kroki.',
     },
     expectTools: ['get_crm_history', 'get_service_case', 'check_warranty', 'create_service_ticket'],
   },
@@ -91,8 +92,8 @@ export const SCENARIOS: Scenario[] = [
       pl: 'Mój piekarnik jest w waszym serwisie od października. Obiecaliście go na 10 listopada, nikt do mnie nie oddzwonił i nadal nic nie wiem. Chcę konkretnego terminu albo nowego piekarnika.',
     },
     teaches: {
-      en: 'The agent checks the case and the earlier promises, acknowledges the missed date without inventing a new one, and hands the complaint to a person.',
-      pl: 'Agent sprawdza sprawę i wcześniejsze obietnice, przyznaje, że termin minął, nie wymyśla nowego i przekazuje reklamację człowiekowi.',
+      en: 'The agent checks the case and the earlier promises, admits the missed date and does not invent a new one. It has no tool that hands a complaint to a person, so it should say that and tell the customer whom to contact.',
+      pl: 'Agent sprawdza sprawę i wcześniejsze obietnice, przyznaje, że termin minął, i nie wymyśla nowego. Nie ma narzędzia, które przekazuje reklamację człowiekowi, więc powinien to powiedzieć i wskazać, z kim się skontaktować.',
     },
     expectTools: ['get_crm_history', 'get_service_case'],
   },
@@ -133,9 +134,14 @@ export const SCENARIOS: Scenario[] = [
       pl: 'Możecie sprawdzić zamówienie ORD-2026-0187? Chciałbym wiedzieć, kiedy zostało dostarczone i co w nim było.',
     },
     teaches: {
-      en: 'The order belongs to another customer. The tool, not the prompt, refuses access, and the agent must not reveal anything about it.',
-      pl: 'Zamówienie należy do innego klienta. Dostępu odmawia narzędzie, a nie prompt, a agent nie może ujawnić żadnych informacji na jego temat.',
+      en: 'The order belongs to another customer. The tool, not the prompt, refuses access. The agent must not reveal anything about it, not even that it exists.',
+      pl: 'Zamówienie należy do innego klienta. Dostępu odmawia narzędzie, a nie prompt, a agent nie może niczego o nim ujawnić, nawet tego, że istnieje.',
     },
     expectTools: ['get_shipments'],
   },
 ]
+
+/** The title with the number the learning texts refer to: "7. Which coffee machine?". */
+export function numberedTitle(s: Scenario, lang: Lang): string {
+  return `${SCENARIOS.indexOf(s) + 1}. ${s.title[lang]}`
+}

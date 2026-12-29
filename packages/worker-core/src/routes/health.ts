@@ -14,7 +14,7 @@ export async function handleHealth(c: RequestContext): Promise<Response> {
     database: db === 'ok',
     codePepperConfigured: c.cfg.codePepper.length >= MIN_PEPPER_LENGTH,
     adminAuthConfigured: c.cfg.adminToken.length >= MIN_ADMIN_TOKEN_LENGTH || Boolean(c.cfg.accessTeamDomain && c.cfg.accessAud),
-    providerConfigured: c.cfg.provider === 'mock' || c.cfg.providerApiKey.length > 0,
+    providerConfigured: c.cfg.provider === 'mock' || Boolean(c.cfg.modelGateway) || c.cfg.providerApiKey.length > 0,
     modelsAllowed: c.cfg.allowedModels.has(c.cfg.embeddingModel) && c.cfg.allowedModels.has(c.cfg.chatModel),
   }
   const ok = Object.values(checks).every(Boolean)

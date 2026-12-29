@@ -17,8 +17,9 @@ function provider(fetchImpl: (url: string, init?: RequestInit) => Promise<Respon
     embeddingDimensions: opts.dims ?? 3,
     embedTimeoutMs: opts.embedTimeoutMs ?? 2000,
     chatTimeoutMs: opts.chatTimeoutMs ?? 2000,
+    reasoningEffort: opts.reasoningEffort,
     fetch: fetchImpl,
-  }, opts.reasoningEffort)
+  })
 }
 
 function sseResponse(chunks: string[]): Response {

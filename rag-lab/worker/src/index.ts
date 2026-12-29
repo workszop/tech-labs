@@ -8,6 +8,8 @@ import { LAB } from './lab'
 import { handleChat } from './routes/chat'
 
 export type { Env } from './env'
+/** Only for service bindings of the other labs; the public URL runs the default export. */
+export { ModelGateway } from './gateway'
 
 const { worker, handleRequest } = createWorker({ lab: LAB, loadConfig, routes: [route('POST', '/api/chat', handleChat)] })
 

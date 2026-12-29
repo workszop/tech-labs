@@ -6,7 +6,7 @@
   "name": "rag-lab-api",
   "main": "src/index.ts",
   "compatibility_date": "2026-08-01",
-  // request.signal fires when the browser disconnects (on by default only from 2026-11-17).
+  // request.signal fires when the browser, or a Worker that calls ModelGateway, disconnects (on by default only from 2026-11-17).
   "compatibility_flags": ["enable_request_signal"],
   "workers_dev": true,
   "observability": { "enabled": true },

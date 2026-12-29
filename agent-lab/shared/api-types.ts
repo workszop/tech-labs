@@ -149,7 +149,11 @@ export interface ToolCall {
 
 export type AgentMessage =
   | { role: 'user'; content: string }
-  | { role: 'assistant'; content: string; toolCalls?: ToolCall[] }
+  /**
+   * reasoningDetails: opaque blocks of a reasoning model, only next to tool calls. Send them
+   * back unchanged with the tool results of the same run; never show or store them.
+   */
+  | { role: 'assistant'; content: string; toolCalls?: ToolCall[]; reasoningDetails?: Record<string, unknown>[] }
   /** content = JSON text of the tool result. */
   | { role: 'tool'; toolCallId: string; name: string; content: string }
 
@@ -204,6 +208,7 @@ export interface AgentResponse {
   rejected: RejectedToolCall[]
   /** True when the Worker removed the tools because a run limit (steps, tool calls or tokens) was reached. */
   forcedFinal: boolean
+  /** 'length' = the model hit its output limit: the text is cut off, or empty when reasoning used it all. */
   finishReason: string | null
   usage: ChatUsage
   durationMs: number

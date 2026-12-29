@@ -3,7 +3,7 @@ import type { RunRecord, TraceEvent } from '@/agent/types'
 import type { SystemId } from '@shared/tools'
 import type { ToolResult } from '@/sim/tools'
 import type { KnowledgeHit } from '@/data/kb/types'
-import { draftKeepsScenario, runSources, runSteps, runView, ticketIdOf, handsOver } from './model'
+import { draftKeepsScenario, runSources, runSteps, runView, ticketIdOf, handsOver, repairCost } from './model'
 import { statusOfResult } from '@/features/workspace/trace'
 
 let seq = 0
@@ -19,7 +19,7 @@ const runStart: TraceEvent = { type: 'run_started', runId: 'r1', at: 0, customer
 const final = (outcome: 'answered' | 'cancelled' | 'limit' | 'error'): TraceEvent => ({ type: 'run_finished', at: 9, outcome, answer: 'x' })
 
 function run(events: TraceEvent[], outcome?: RunRecord['outcome']): RunRecord {
-  return { id: 'r1', scenarioId: null, customerId: 'CUST-1042', message: 'hi', enabledTools: [], startedAt: 0, events, model: 'm', lang: 'en', ...(outcome ? { outcome } : {}) }
+  return { number: 1, id: 'r1', scenarioId: null, customerId: 'CUST-1042', message: 'hi', enabledTools: [], startedAt: 0, events, model: 'm', lang: 'en', ...(outcome ? { outcome } : {}) }
 }
 
 const HIT = (docId: string, docTitle: string): KnowledgeHit => ({ chunkId: `${docId}#1`, docId, docTitle, section: 's', text: 't', score: 0.9, authority: 'manual', status: 'current', appliesTo: [], effectiveDate: '2026-01-01' })
@@ -170,5 +170,27 @@ describe('scenario label of an edited message', () => {
     expect(draftKeepsScenario('My PureAir 300 shows S2.', msg)).toBe(false)
     expect(draftKeepsScenario('', msg)).toBe(false)
     expect(draftKeepsScenario(msg, undefined)).toBe(false)
+  })
+})
+
+describe('repairCost', () => {
+  const checked = (callId: string, data: Record<string, unknown>, ok = true): TraceEvent[] => [
+    { type: 'tool_started', step: 1, callId, seq: 1, name: 'check_warranty', system: 'warranty', readOnly: true, args: {}, at: 1 },
+    { type: 'tool_finished', callId, at: 2, durationMs: 1, result: ok ? { ok: true, data, summary: '' } : { ok: false, error: { code: 'failed', message: '' }, summary: '' } },
+  ]
+  const asked: TraceEvent = { type: 'confirmation_requested', callId: 't1', at: 3 }
+  const expired = { product_id: 'PRD-KITCHEN-4', status: 'expired', end_date: '2026-02-10' }
+
+  it('takes the last warranty result for the product before the approval was asked', () => {
+    const cost = { status: 'expired', endDate: '2026-02-10' }
+    expect(repairCost([...checked('w1', expired), asked], 't1', 'prd-kitchen-4')).toEqual(cost)
+    expect(repairCost([...checked('w1', { ...expired, status: 'active' }), ...checked('w2', expired), asked], 't1', 'PRD-KITCHEN-4')).toEqual(cost)
+    expect(repairCost([asked, ...checked('w1', expired)], 't1', 'PRD-KITCHEN-4')).toEqual({ status: 'unchecked' })
+  })
+
+  it('no check, a failed check or a check of another product: not checked', () => {
+    for (const events of [[asked], [...checked('w1', expired, false), asked], [...checked('w1', { ...expired, product_id: 'PRD-VAC-1' }), asked]]) {
+      expect(repairCost(events, 't1', 'PRD-KITCHEN-4')).toEqual({ status: 'unchecked' })
+    }
   })
 })

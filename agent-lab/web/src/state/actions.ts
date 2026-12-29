@@ -18,6 +18,7 @@ import { refreshSeed, resetSimulation, seedIfEmpty, seedOutdated, simDb } from '
 import {
   clearConversation,
   clearRuns,
+  lastRunNumber,
   closingEvents,
   loadConversation,
   loadPrefs,
@@ -141,6 +142,7 @@ export function initApp(): Promise<void> {
     // Dev-only hook for headless checks; Vite drops this branch from production builds.
     Object.assign(window, { __agentLab: { getState, sendMessage, cancelRun, resolveConfirmation, setActiveCustomer, ensureKbIndex, persistenceIdle, repeatRun, setToolEnabled, setEnabledTools, startNewConversation, resetScenario, resetEverything } })
   }
+  void loadProvider()
   return restoreState()
 }
 
@@ -175,6 +177,15 @@ export function browseWithoutActivation() {
 
 export function showActivation() {
   setState((s) => ({ auth: { ...s.auth, status: 'locked' } }))
+}
+
+/** Asks the server which kind of model it runs, so the code screen can describe it. Unknown when it does not answer. */
+export async function loadProvider(): Promise<void> {
+  try {
+    setState({ serverProvider: await api.provider() })
+  } catch {
+    /* the texts for an unknown provider stay */
+  }
 }
 
 export async function logout() {
@@ -372,7 +383,7 @@ async function startRun(ctl: AbortController, session: SessionInfo, message: str
   const scenario = scenarioId ? SCENARIOS.find((x) => x.id === scenarioId) : undefined
   // Scenario customers are seed customers; the switch must not cancel this run.
   if (scenario && scenario.customerId !== getState().activeCustomerId) switchCustomer(scenario.customerId)
-  const customer = await simDb.customers.get(getState().activeCustomerId)
+  const [customer, storedNumber] = await Promise.all([simDb.customers.get(getState().activeCustomerId), lastRunNumber()])
   if (ctl.signal.aborted) return
 
   // Snapshot after the last await: nothing can change it unnoticed from here (a switch cancels `ctl`).
@@ -385,7 +396,7 @@ async function startRun(ctl: AbortController, session: SessionInfo, message: str
   const runId = crypto.randomUUID()
   const startedAt = Date.now()
   const record: RunRecord = {
-    id: runId, scenarioId: scenario?.id ?? null, customerId, message, enabledTools, startedAt, events: [], model: session.capabilities.chatModel, lang,
+    id: runId, number: Math.max(storedNumber, ...s.runs.map((r) => r.number)) + 1, scenarioId: scenario?.id ?? null, customerId, message, enabledTools, startedAt, events: [], model: session.capabilities.chatModel, lang,
     ...(opts.repeatOf ? { repeatOf: opts.repeatOf } : {}),
   }
   setState((st) => ({ currentRun: runId, runs: [...st.runs, record].slice(-MAX_STORED_RUNS), selectedTraceItem: null }))

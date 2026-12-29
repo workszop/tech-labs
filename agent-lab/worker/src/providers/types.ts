@@ -26,6 +26,8 @@ export interface ToolChatResult {
   finishReason: string | null
   /** null when the provider did not report usage. */
   usage: TokenUsage | null
+  /** Opaque reasoning blocks to send back with the tool results (see `reasoning.ts`). */
+  reasoningDetails?: Record<string, unknown>[]
 }
 
 /** The shared provider plus the tool-calling turn of Service Agent Lab. */

@@ -27,6 +27,7 @@ export const chat = {
   empty: {
     title: 'How can we help?',
     body: 'You are a Northstar customer. Write your own question below or start from one of these scenarios.',
+    demoHint: 'Start from a scenario. In demo mode the agent understands only some questions of your own: about a fault with an error code, the warranty, a delivery, your orders, a return, a complaint or a repair. For example: “How long is my Barista Pro 500 under warranty?”',
   },
 
   scenarios: {
@@ -37,7 +38,7 @@ export const chat = {
     teaches: 'What it shows',
     pick: (title: string) => `Use scenario: ${title}`,
     confirmTitle: (title: string) => `Start the scenario “${title}”?`,
-    confirmBody: (name: string) => `The current conversation ends and a new one starts, signed in as ${name}. Earlier runs stay in the agent workspace.`,
+    confirmBody: (name: string) => `The current conversation ends and a new one starts, signed in as ${name}. The agent workspace keeps the last 20 runs.`,
     confirm: 'Start scenario',
     cancel: 'Cancel',
   },
@@ -142,6 +143,13 @@ export const chat = {
     product: 'Product',
     issue: 'Issue description',
     priority: 'Priority',
+    cost: 'Cost',
+    costs: {
+      active: (end: string) => `The warranty is active until ${end}, so the repair of a defect is free, unless the inspection finds damage the warranty excludes.`,
+      expired: (end: string) => `The warranty expired on ${end}, so the repair is paid. Service will quote the price before work starts and ask for your approval.`,
+      void: (_end: string) => 'The warranty was voided, so the repair is paid. Service will quote the price before work starts and ask for your approval.',
+      unchecked: 'The warranty was not checked, so it is not known whether you will pay for the repair.',
+    },
     expected: 'Expected result',
     expectedValue: 'A new ticket appears in the Tickets system and the service team contacts you.',
     priorities: { low: 'Low', normal: 'Normal', high: 'High', urgent: 'Urgent' } as Record<string, string>,

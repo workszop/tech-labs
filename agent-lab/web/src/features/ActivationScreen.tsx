@@ -4,7 +4,7 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { ApiError, getApiBaseUrl } from '@/api/client'
 import { activate, browseWithoutActivation } from '@/state/actions'
-import { useStore } from '@/state/store'
+import { useProvider, useStore } from '@/state/store'
 import { t, useT } from '@/i18n'
 import { Logo } from './Logo'
 import { LangSwitch } from './LangSwitch'
@@ -20,6 +20,7 @@ function errorText(err: ActivationError, tx: ReturnType<typeof t>['shell']['acti
 
 export function ActivationScreen() {
   const notice = useStore((s) => s.auth.notice)
+  const provider = useProvider()
   const storage = useStore((s) => s.storage)
   const shell = useT().shell
   const tx = shell.activation
@@ -117,7 +118,7 @@ export function ActivationScreen() {
             )}
             <div className="flex gap-3 rounded-lg border bg-card px-4 py-3.5 text-[14px] leading-relaxed text-[var(--ink-2)]">
               <IconBadge tone="ok"><ShieldCheck /></IconBadge>
-              <span className="min-w-0">{tx.privacyLocal}</span>
+              <span className="min-w-0" data-testid="activation-privacy">{tx.privacy[provider ?? 'unknown']}</span>
             </div>
             <div className="flex gap-3 rounded-lg border bg-card px-4 py-3.5 text-[14px] leading-relaxed text-[var(--ink-2)]">
               <IconBadge tone="doc"><Lock /></IconBadge>

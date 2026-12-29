@@ -3,9 +3,8 @@ import { buildAgentSystemPrompt } from '../../shared/agent-prompt'
 import type { AgentMessage, AgentRequest, AgentResponse, SessionInfo } from '../../shared/api-types'
 import { SIM_TODAY } from '../../shared/sim'
 import { TOOL_NAMES, type ToolName } from '../../shared/tools'
-import type { Env } from '../src/env'
 import { execute } from './fake-world'
-import { api, auth, callWith, env, expectError, jsonInit, newSession } from './helpers'
+import { type Overrides, api, auth, callWith, env, expectError, jsonInit, newSession } from './helpers'
 
 const CUSTOMER = { id: 'CUST-1042', name: 'Emma Wilson' }
 const E04 = 'Hi, my Barista Pro 500 shows error E04 and will not brew coffee. What should I do, and is this covered?'
@@ -22,7 +21,6 @@ function request(over: Record<string, unknown> = {}): AgentRequest & Record<stri
   return { ...base, ...over } as AgentRequest & Record<string, unknown>
 }
 
-type Overrides = Partial<Record<keyof Env, string>>
 type FetchFn = (url: string, init?: RequestInit) => Promise<Response>
 
 /** POST /api/agent through SELF (mock provider) or, with env overrides / a fake upstream, through the handler. */
@@ -37,7 +35,12 @@ const OPENAI_ENV: Overrides = {
   CHAT_MODEL: 'gpt-4o-mini',
   EMBEDDING_MODEL: 'text-embedding-3-small',
   ALLOWED_MODELS: 'text-embedding-3-small,gpt-4o-mini',
+  CHAT_REASONING_EFFORT: '',
+  CHAT_INPUT_PRICE_PER_MTOK: '0.15',
+  CHAT_OUTPUT_PRICE_PER_MTOK: '0.6',
 }
+/** A reasoning model, as in production (wrangler.jsonc). */
+const REASONING_ENV: Overrides = { ...OPENAI_ENV, CHAT_MODEL: 'openai/gpt-6-luna', ALLOWED_MODELS: 'text-embedding-3-small,openai/gpt-6-luna', CHAT_REASONING_EFFORT: 'low' }
 
 /** A scripted upstream: replies in order, records every request body, fails on an unexpected call. */
 function upstream(replies: unknown[], onCall?: () => Promise<void>) {
@@ -419,6 +422,70 @@ describe('POST /api/agent with a real-model upstream', () => {
     expect(await runRow(req.runId)).toBeNull()
     const ev = await env.DB.prepare('SELECT operation, status FROM usage_events WHERE access_code_id = ?1').bind(code.id).first()
     expect(ev).toEqual({ operation: 'agent', status: 'error' })
+  })
+})
+
+describe('POST /api/agent with a reasoning model', () => {
+  const details = [{ type: 'reasoning.encrypted', data: 'b3BhcXVl', id: 'rs_1', format: 'openai-responses-v1', index: 0 }]
+  const thinkingReply = () => {
+    const r = toolReply([{ id: 'call_1', name: 'get_customer_orders', args: '{"customer_id":"CUST-1042"}' }])
+    Object.assign(r.choices[0]!.message, { reasoning: 'Look at the orders.', reasoning_details: details })
+    return r
+  }
+
+  it('sends the effort and a larger output limit, and passes the reasoning blocks back unchanged between tool turns', async () => {
+    const { token } = await newSession()
+    const { sent, f } = upstream([thinkingReply(), finalReply('Done.')])
+    const req = request()
+    const b1 = (await (await post(token, req, REASONING_ENV, f)).json()) as AgentResponse
+    expect(sent[0]).toMatchObject({ reasoning_effort: 'low', max_tokens: 4000, tool_choice: 'auto' })
+    expect(sent[0]).not.toHaveProperty('temperature')
+    expect(sent[0]).not.toHaveProperty('parallel_tool_calls')
+    expect(b1.assistantMessage.reasoningDetails).toEqual(details)
+    // The readable summary is not handed to the browser.
+    expect(JSON.stringify(b1)).not.toContain('Look at the orders')
+
+    const messages = continueTranscript(req.messages, b1, () => '{}')
+    const b2 = (await (await post(token, { ...req, messages }, REASONING_ENV, f)).json()) as AgentResponse
+    expect(sent[1]!.messages[2]).toMatchObject({ role: 'assistant', content: null, reasoning_details: details })
+    expect(b2.assistantMessage).toEqual({ role: 'assistant', content: 'Done.' })
+  })
+
+  it('reasoning blocks too large to send back are left out; malformed ones from a client are refused', async () => {
+    const { token } = await newSession()
+    const big = thinkingReply()
+    Object.assign(big.choices[0]!.message, { reasoning_details: [{ type: 'reasoning.encrypted', data: 'x'.repeat(20_000) }] })
+    const { sent, f } = upstream([big])
+    const req = request()
+    const b1 = (await (await post(token, req, REASONING_ENV, f)).json()) as AgentResponse
+    expect(b1.kind).toBe('tool_calls')
+    expect(b1.assistantMessage).not.toHaveProperty('reasoningDetails')
+    for (const bad of ['x', [], [{ type: 'text' }], [{ type: 'reasoning.text', text: 'x'.repeat(20_000) }]]) {
+      const messages = continueTranscript(req.messages, { ...b1, assistantMessage: { ...b1.assistantMessage, reasoningDetails: bad as never } }, () => '{}')
+      await expectError(await post(token, { ...req, messages }, REASONING_ENV, f), 400, 'invalid_request')
+    }
+    expect(sent).toHaveLength(1)
+  })
+
+  it('an answer cut off by the output limit is billed and reported as cut off, also when reasoning used it all', async () => {
+    const { token, code } = await newSession()
+    const { f } = upstream([{ choices: [{ message: { content: null }, finish_reason: 'length' }], usage: { prompt_tokens: 900, completion_tokens: 4000 } }])
+    const b = (await (await post(token, request(), REASONING_ENV, f)).json()) as AgentResponse
+    expect(b).toMatchObject({ kind: 'final', finishReason: 'length', assistantMessage: { content: '' }, usage: { inputTokens: 900, outputTokens: 4000 } })
+    expect((await codeRow(code.id)).tokens_used).toBe(4900)
+  })
+
+  it('an error reported with HTTP 200 is an upstream error, refunded', async () => {
+    const { token, code } = await newSession()
+    for (const reply of [
+      { error: { code: 502, message: 'secret upstream detail' } },
+      { choices: [{ message: { content: 'Your machi' }, finish_reason: 'error', error: { code: 502, message: 'secret upstream detail' } }] },
+    ]) {
+      const { f } = upstream([reply])
+      const e = await expectError(await post(token, request(), REASONING_ENV, f), 502, 'upstream_unavailable')
+      expect(JSON.stringify(e)).not.toContain('secret')
+    }
+    expect((await codeRow(code.id)).tokens_used).toBe(0)
   })
 })
 

@@ -13,6 +13,9 @@ export interface Settings {
   lang: Lang
 }
 
+/** `mock`: the offline demo (a rule-based program); otherwise a real AI model. */
+export type Provider = SessionInfo['capabilities']['provider']
+
 export type MobileTab = 'systems' | 'workspace' | 'chat'
 
 export interface KbIndexState {
@@ -39,6 +42,8 @@ export interface TraceSelection {
 export interface AppState {
   auth: { status: 'locked' | 'browsing' | 'active'; session: SessionInfo | null; notice: string | null }
   usage: UsageInfo | null
+  /** Kind of model the server runs, asked before activation; null: not known (yet). */
+  serverProvider: Provider | null
   settings: Settings
   ui: { mobileTab: MobileTab }
   /** False until the persisted conversation, runs and preferences are restored. */
@@ -112,6 +117,7 @@ function loadPrefs(): Settings {
 let state: AppState = {
   auth: { status: 'locked', session: null, notice: null },
   usage: null,
+  serverProvider: null,
   settings: typeof window === 'undefined' ? DEFAULT_SETTINGS : loadPrefs(),
   ui: { mobileTab: 'chat' },
   ready: false,
@@ -176,4 +182,9 @@ function subscribe(l: () => void) {
 
 export function useStore<T>(selector: (s: AppState) => T): T {
   return useSyncExternalStore(subscribe, () => selector(state), () => selector(state))
+}
+
+/** The active provider: from the session, before activation from the server's public health check; null when not known. */
+export function useProvider(): Provider | null {
+  return useStore((s) => s.auth.session?.capabilities.provider ?? s.serverProvider)
 }

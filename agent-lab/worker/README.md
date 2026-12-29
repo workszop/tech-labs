@@ -6,7 +6,7 @@ vector storage (IndexedDB) and cosine search of the knowledge base itself; this
 Cloudflare Worker handles:
 
 - access codes → bearer-token sessions
-- the embeddings proxy to an OpenAI-compatible provider (or an offline `mock` provider)
+- the embeddings proxy to an OpenAI-compatible provider, in production through `rag-lab-api` (or an offline `mock` provider)
 - one model turn of the service agent per `POST /api/agent`: system prompt, tool
   definitions, model, validation of the model's tool calls and per-run limits
 - rate limits, quotas, usage and cost accounting (D1)
@@ -65,8 +65,8 @@ Request (`AgentRequest`):
   or `temperature` in the body is `invalid_request`.
 
 The Worker builds the system prompt (`buildAgentSystemPrompt`, date `SIM_TODAY`),
-sends only the enabled tools, calls the model (temperature 0.2, at most 700
-output tokens) and checks every tool call in order.
+sends only the enabled tools, calls the model (at most 4,000
+output tokens with a reasoning effort, else 700 at temperature 0.2) and checks every tool call in order.
 
 Response (`AgentResponse`):
 
@@ -93,7 +93,7 @@ Reject reasons (`rejected[].reason`):
 | `too_many_calls` | more than 5 valid calls in one turn, beyond the run's remaining tool calls, or any call on a forced-final turn |
 
 Runs are tracked in `agent_runs` (counters only, owned by the session that
-started them). Each step reserves its token estimate (input estimate + 700)
+started them). Each step reserves its token estimate (input estimate + output limit)
 atomically together with the step. The last allowed step (`maxSteps`), any
 step after the run used `maxToolCalls`, and the step whose estimate would take
 the run past `maxRunTokens` are sent without tools and return
@@ -130,7 +130,7 @@ npm run dev                         # http://localhost:8787
 ```
 
 `.dev.vars` overrides the `vars` in `wrangler.jsonc`. Both ship with
-`PROVIDER=mock`, so no API key is needed; if `PROVIDER` is missing entirely the
+`PROVIDER=mock`, so neither an API key nor `rag-lab-api` is needed; if `PROVIDER` is missing entirely the
 code falls back to `openai-compatible`.
 
 Create a code and try it:
@@ -165,10 +165,15 @@ npx wrangler d1 create agent-lab                 # paste the database_id over RE
 npm run db:migrate:remote                        # applies migrations/0001_init.sql and 0002_agent_runs.sql
 npx wrangler secret put CODE_PEPPER              # >= 16 chars, random, e.g. 32 bytes base64url - never change it later (all codes depend on it)
 npx wrangler secret put ADMIN_TOKEN              # >= 24 chars, random
-npx wrangler secret put PROVIDER_API_KEY         # only for PROVIDER=openai-compatible
 # edit vars in wrangler.jsonc: PROVIDER, ALLOWED_ORIGINS, models, prices, limits
-npm run deploy
+npm run deploy                                   # after rag-lab-api, see below
 ```
+
+**No provider key is needed.** The service binding `MODELS` sends the model calls to the
+`ModelGateway` entrypoint of `rag-lab-api` (`../../rag-lab/worker/src/gateway.ts`), which adds its
+key. So deploy `rag-lab-api` first, then this Worker; and rolling `rag-lab-api` back to a version
+without the entrypoint breaks this Worker's model calls. With the binding a `PROVIDER_API_KEY` of
+this Worker is ignored; without the binding (remove `services` in `wrangler.jsonc`) it is required.
 
 Generate secrets with `node -e "console.log(require('crypto').randomBytes(32).toString('base64url'))"`.
 
@@ -183,12 +188,13 @@ Generate secrets with `node -e "console.log(require('crypto').randomBytes(32).to
 
 | Var | Default | Meaning |
 |---|---|---|
-| `PROVIDER` | `mock` in `wrangler.jsonc` (code fallback: `openai-compatible`) | `mock` (offline, deterministic) or `openai-compatible` |
-| `PROVIDER_BASE_URL` | `https://api.openai.com/v1` | any OpenAI-compatible endpoint |
-| `EMBEDDING_MODEL` / `CHAT_MODEL` | `text-embedding-3-small` / `gpt-4o-mini` | must be in `ALLOWED_MODELS` (else requests fail with `model_not_allowed`) |
+| `PROVIDER` | `openai-compatible` | `mock` (offline, deterministic) or `openai-compatible` |
+| `PROVIDER_BASE_URL` | `https://openrouter.ai/api/v1` (code fallback: `https://api.openai.com/v1`) | any OpenAI-compatible endpoint. With `MODELS` it only decides the request format; the gateway calls the `PROVIDER_BASE_URL` of `rag-lab-api`, so keep both equal |
+| `EMBEDDING_MODEL` / `CHAT_MODEL` | `openai/text-embedding-3-small` / `openai/gpt-6-luna` | must be in `ALLOWED_MODELS` here (else requests fail with `model_not_allowed`) and in that of `rag-lab-api` |
+| `CHAT_REASONING_EFFORT` | `low` | `none`, `minimal`, `low`, `medium` or `high`; empty = not sent, for models that do not reason. It also decides the output limit and whether `temperature` is sent |
 | `EMBEDDING_DIMENSIONS` | `1536` | vectors are validated against it (mock: always 256) |
 | `EMBED_TIMEOUT_MS` / `CHAT_TIMEOUT_MS` | 20000 / 60000 | → `upstream_timeout` (`CHAT_TIMEOUT_MS` is per agent turn) |
-| `*_PRICE_PER_MTOK` | 0.02 / 0.15 / 0.60 | USD per 1M tokens (embedding, chat input, chat output) |
+| `*_PRICE_PER_MTOK` | 0.02 / 0.10 / 0.50 | USD per 1M tokens (embedding, chat input, chat output) |
 | `ALLOWED_ORIGINS` | `https://tech-labs.warsztaty-ai.com,https://workszop.github.io` | comma list, exact match |
 | `SESSION_TTL_MINUTES` | 240 | absolute session lifetime (never beyond code expiry) |
 | `SESSION_IDLE_TIMEOUT_MINUTES` | 0 (off) | idle timeout using sliding `last_activity_at` |
@@ -201,7 +207,7 @@ Generate secrets with `node -e "console.log(require('crypto').randomBytes(32).to
 | `CLEANUP_RETENTION_DAYS` | 7 | cron deletes sessions expired/revoked longer ago, and agent runs older than that |
 | `ACCESS_TEAM_DOMAIN` / `ACCESS_AUD` | empty | enable Cloudflare Access JWT verification for admin |
 
-Secrets: `CODE_PEPPER`, `ADMIN_TOKEN`, `PROVIDER_API_KEY` (only for `openai-compatible`).
+Secrets: `CODE_PEPPER`, `ADMIN_TOKEN`; `PROVIDER_API_KEY` only for `openai-compatible` without the `MODELS` binding.
 
 Optional: uncomment the `ratelimits` block in `wrangler.jsonc` to add a Workers
 Rate Limiting binding (`RATE_LIMITER`) as an extra per-session limiter; the D1
@@ -269,7 +275,7 @@ The client can never choose provider URLs, models, tools or the system prompt.
   parallel requests cannot exceed the step limit; the run's token budget can be
   exceeded by at most one (forced final) turn, and its tool-call budget by at
   most the calls of one step per parallel request.
-  - estimate: embeddings = Σ of the shared estimate (`packages/shared/tokens.ts`: ASCII characters / 4, every other character 2.5 tokens, so Polish is not undercounted); agent turn = estimated input tokens + 700.
+  - estimate: embeddings = Σ of the shared estimate (`packages/shared/tokens.ts`: ASCII characters / 4, every other character 2.5 tokens, so Polish is not undercounted); agent turn = estimated input tokens + the output limit (4,000 or 700).
 - Afterwards a single D1 batch replaces the estimate with the provider-reported
   usage (or the estimate if none is reported), adds the cost, and inserts a
   `usage_events` row (`ok` / `error` / `aborted`; operation `embeddings` or

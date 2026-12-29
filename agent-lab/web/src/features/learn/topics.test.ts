@@ -11,7 +11,7 @@ const words = (s: string) => s.split(/\s+/).filter((w) => /[\p{L}\p{N}]/u.test(w
 function topicWords(dict: typeof en, id: (typeof TOPIC_IDS)[number]): number {
   const raw: TopicText = dict.learn.topics[id]
   const f = (s: string) => fillLimits(s, DEFAULT_LIMITS, dict.learn.byDefault)
-  const t = { ...raw, lead: f(raw.lead), points: raw.points.map(f), example: f(raw.example), more: raw.more ? f(raw.more) : undefined }
+  const t = { ...raw, lead: f(raw.lead), points: raw.points.map(f), example: f(raw.example), more: raw.demo || raw.more ? f((raw.demo || raw.more)!) : undefined }
   let n = words(t.lead) + t.points.reduce((a, p) => a + words(p), 0) + words(t.example) + (t.more ? words(t.more) : 0)
   if (id === 'compare') {
     const table = dict.learn.compareTable

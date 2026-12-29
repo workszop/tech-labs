@@ -10,6 +10,8 @@ endpoints, cleanup cron, the admin CLI and the base of the OpenAI-compatible pro
   capabilities, provider) and its own model route to `createWorker` (`src/router.ts`).
 - **Never change a deployed lab's `codeHashLabel`**: every stored access-code hash
   depends on it. `units.test.ts` of each Worker pins the hash of a fixed code.
+- Model calls use `PROVIDER_API_KEY`, or the service binding `MODELS` (the `ModelGateway` of
+  `rag-lab/worker`), which then replaces the key.
 - The D1 schema stays in each lab's `migrations/`. This code expects the tables
   `access_codes`, `sessions`, `usage_events` and `rate_limits` from `0001_init.sql`.
 - Tests run in both labs (`npm test` in each worker folder), against real D1. A change

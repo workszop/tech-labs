@@ -39,6 +39,7 @@ import type { RequestContext } from '../context'
 import { LIMITS } from '../limits'
 import { createProvider } from '../providers'
 import type { UpstreamToolCall } from '../providers/types'
+import { usableReasoningDetails } from '../reasoning'
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 const CUSTOMER_ID = /^CUST-\d{4}$/
@@ -101,6 +102,11 @@ function validateMessages(raw: unknown): AgentMessage[] {
         }
         pending = new Map(calls.map((c) => [c.id, c.name]))
         if (calls.length) msg.toolCalls = calls
+        if (calls.length && m.reasoningDetails !== undefined) {
+          const details = usableReasoningDetails(m.reasoningDetails)
+          if (!details) throw bad(`${where}.reasoningDetails is invalid.`)
+          msg.reasoningDetails = details
+        }
       }
       out.push(msg)
     } else if (m.role === 'tool') {
@@ -264,7 +270,9 @@ export async function handleAgent(c: RequestContext): Promise<Response> {
   }
 
   const limits = { maxSteps: c.cfg.agentMaxSteps, maxToolCalls: c.cfg.agentMaxToolCalls, maxRunTokens: c.cfg.agentMaxRunTokens }
-  const est = inputEstimate + L.maxOutputTokens
+  const reasons = c.cfg.provider !== 'mock' && !['', 'none'].includes(c.cfg.chatReasoningEffort)
+  const maxTokens = reasons ? L.maxReasoningOutputTokens : L.maxOutputTokens
+  const est = inputEstimate + maxTokens
   const run = await reserveRunStep(c.env.DB, req.runId, session.id, limits, est, c.now)
   const step = run.steps
   // The step, tool-call and token limits all end the same way: one last turn without tools.
@@ -285,7 +293,7 @@ export async function handleAgent(c: RequestContext): Promise<Response> {
       system,
       req.messages,
       tools,
-      { model: provider.chatModel, temperature: L.temperature, maxTokens: L.maxOutputTokens, lang: req.lang, enabledTools: req.enabledTools, toolChoice: forcedFinal ? 'none' : 'auto' },
+      { model: provider.chatModel, temperature: L.temperature, maxTokens, lang: req.lang, enabledTools: req.enabledTools, toolChoice: forcedFinal ? 'none' : 'auto' },
       c.request.signal,
     )
   } catch (err) {
@@ -328,7 +336,10 @@ export async function handleAgent(c: RequestContext): Promise<Response> {
   const after = await recordRunStep(c.env.DB, req.runId, checked.valid.length, usage.inputTokens + usage.outputTokens, est, forcedFinal ? limits.maxSteps : 0)
 
   const assistantMessage: AgentResponse['assistantMessage'] = { role: 'assistant', content: result.text }
-  if (checked.transcript.length) assistantMessage.toolCalls = checked.transcript
+  if (checked.transcript.length) {
+    assistantMessage.toolCalls = checked.transcript
+    if (result.reasoningDetails) assistantMessage.reasoningDetails = result.reasoningDetails
+  }
   const res: AgentResponse = {
     runId: req.runId,
     step,

@@ -10,9 +10,16 @@ export const shell = {
   langSwitch: {
     label: 'Language',
     confirmTitle: 'Switch to Polish?',
-    confirmBody: 'The agent works in one language per conversation, so the current conversation ends and a new one starts. Earlier runs stay in the agent workspace.',
+    confirmBody: 'The agent works in one language per conversation, so the current conversation ends and a new one starts. The agent workspace keeps the last 20 runs.',
     confirm: 'Switch language',
     cancel: 'Cancel',
+  },
+
+  /** Permanent notice above the panels on what answers here. */
+  modelNotice: {
+    demoTitle: 'This is a demo version.',
+    demo: 'Instead of an AI model, a program with ready-made rules answers. The tools, the access refusals and the requests for approval really work here. A real model would choose the tools itself and answer more freely, but it could also be wrong.',
+    real: 'A real AI model answers here. It can make mistakes, and it may answer the same question differently each time.',
   },
 
   banners: {
@@ -114,8 +121,12 @@ export const shell = {
     codePlaceholder: 'AGT-XXXX-XXXX-XXXX-XXXX-XXXX',
     checking: 'Checking code…',
     submit: 'Activate',
-    help: 'Your workshop host gives you a personal code. It unlocks the AI models the agent runs on, with a fair-use allowance tracked on the server.',
-    privacyLocal: 'The company data in this lab is fictional. The conversation and the results of the agent’s tools are sent to the AI provider through the Service Agent Lab server.',
+    help: 'Your workshop host gives you a personal code. It starts the agent, with a fair-use allowance tracked on the server.',
+    privacy: {
+      mock: 'The company data in this lab is fictional. This is a demo version: the conversation and the results of the agent’s tools go to the Service Agent Lab server, where a program with ready-made rules answers instead of an AI model.',
+      'openai-compatible': 'The company data in this lab is fictional. The conversation and the results of the agent’s tools are sent to the AI provider through the Service Agent Lab server.',
+      unknown: 'The company data in this lab is fictional. The conversation and the results of the agent’s tools go to the Service Agent Lab server and, when the lab runs on a real AI model, on to the AI provider.',
+    },
     sessionNote: 'The session is kept in memory only. After a page reload you enter the code again.',
     explore: 'Look around first',
     exploreNote: 'Without a code you can look around the layout; the agent itself stays locked.',
@@ -193,5 +204,7 @@ export const shell = {
     run_limit_exceeded: 'The agent reached the step or token limit for this question.',
     quota_exceeded: 'The AI allowance of this access code is used up.',
     error: 'The agent could not finish because of an error.',
+    output_limit: 'The model reached the length limit of one answer, so the answer is cut off or missing. Try again, perhaps with a shorter question.',
+    empty_answer: 'The model returned an empty answer. Send the message again.',
   } satisfies Record<RunNoticeKey, string>,
 }

@@ -283,3 +283,23 @@ describe('resets while a ticket confirmation is pending; repeat of an unknown ru
     await expect(repeatRun('no-such-run')).rejects.toThrow(/cannot be repeated/)
   })
 })
+
+describe('run numbers', () => {
+  it('go on past the 20 stored runs, and a number always means the same run', async () => {
+    agentStep.mockImplementation(async (req) => finalTurn(req.runId, 'ok'))
+    const numbers = new Map<string, number>()
+    for (let i = 1; i <= 23; i++) {
+      await sendMessage(`Question ${i}`)
+      const r = getState().runs.at(-1)!
+      expect(r.number).toBe(i)
+      numbers.set(r.id, r.number)
+    }
+    await persistenceIdle()
+    expect(getState().runs.map((r) => r.number)).toEqual(Array.from({ length: 20 }, (_, i) => i + 4))
+    for (const r of await simDb.runs.toArray()) expect(r.number).toBe(numbers.get(r.id))
+    // Another tab went on counting in the same browser.
+    await simDb.runs.put({ ...getState().runs.at(-1)!, id: 'other-tab', number: 30 })
+    await sendMessage('Question 24')
+    expect(getState().runs.at(-1)!.number).toBe(31)
+  })
+})

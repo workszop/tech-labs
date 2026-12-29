@@ -15,6 +15,8 @@ export interface TopicText {
   example: string
   /** Optional detail behind a fold. */
   more?: string
+  /** Shown in that place only while the offline demo answers. */
+  demo?: string
   /** Label of the "show me" action (absent: no action). */
   showMe?: string
 }
@@ -44,7 +46,7 @@ export const learn = {
       lead: 'An AI agent is a language model that can act, not only write. It works step by step until it can answer.',
       points: ['It decides what it needs to know.', 'It asks for a tool and reads the result.', 'Then it decides again: another tool, or the reply.'],
       example: 'In scenario 1 the agent looks up the order, checks the warranty and searches the manuals before it replies. Every step appears in the agent workspace in the middle.',
-      more: 'While the header shows the Offline demo badge, a rule-based stand-in plays the agent: the same tools, but no language model makes the choices.',
+      demo: 'This is the demo version: a rule-based stand-in plays the agent: the same tools, but no language model makes the choices.',
       showMe: 'Show the agent workspace',
     },
     toolCalling: {
@@ -59,7 +61,7 @@ export const learn = {
       lead: 'With every request the model gets a short description of each tool that is switched on. It picks the tools whose descriptions fit the question.',
       points: ['The choice comes from patterns the model learned, not from fixed rules.', 'A switched-off tool is not described to it, so it cannot pick it.'],
       example: 'Switch off check_warranty and repeat scenario 3: the agent has to answer without a warranty check.',
-      more: 'While the Offline demo badge is shown, the choice is made by fixed rules written for these scenarios, not by a language model.',
+      demo: 'In this demo version the choice is made by fixed rules written for these scenarios, not by a language model.',
       showMe: 'Show the tool switches',
     },
     loop: {
@@ -80,7 +82,7 @@ export const learn = {
       title: 'What is a CRM?',
       lead: 'A CRM (customer relationship management system) keeps the history of each customer: contact details, past calls and e-mails, complaints and promises made.',
       points: ['Staff read it to understand the situation before they answer.', 'Without it, every conversation starts from zero.'],
-      example: 'In scenario 4 the CRM shows two earlier repairs of the same leak, so the agent can see a pattern and escalate. Try the No CRM preset to see what changes.',
+      example: 'In scenario 4 the CRM shows two earlier repairs of the same leak, so the agent can see a pattern and propose a high-priority ticket. Try the No CRM preset to see what changes.',
       showMe: 'Open the CRM',
     },
     rag: {
@@ -88,7 +90,7 @@ export const learn = {
       lead: 'RAG (retrieval-augmented generation) means: first find the relevant passages in your own documents, then let the model answer from them.',
       points: ['Documents are cut into chunks; each chunk becomes a list of numbers that stands for its meaning (an embedding).', 'A question is compared with every chunk; the closest ones go to the model.'],
       example: 'The knowledge base status in the header shows this index being built in your browser. The details of a search row in the timeline show each chunk found, with its similarity score.',
-      more: 'While the Offline demo badge is shown, the numbers come from the words themselves, not from a model: the search matches shared words, not meaning.',
+      demo: 'In this demo version the numbers come from the words themselves, not from a model: the search matches shared words, not meaning.',
       showMe: 'Open the knowledge base',
     },
     kbUse: {
@@ -144,7 +146,7 @@ export const learn = {
     learnMore: 'Learn more',
     toolCall: { label: 'About tool calls', text: 'The model only writes a request: a tool name and its arguments. This app checks it and runs the tool on the simulated systems.' },
     markers: { label: 'About read-only and data-changing tools', text: 'Read-only tools only look data up. A tool that changes data, such as creating a ticket, first waits for the customer to approve: in this lab, you as the customer.' },
-    score: { label: 'About the similarity score', text: 'How close a chunk is in meaning to the search, from 0 to 1. Higher means more similar, not necessarily more correct.' },
+    score: { label: 'About the similarity score', text: 'How similar a chunk is to the search text, from 0 to 1. Higher means more similar, not necessarily more correct.' },
     steps: { label: 'About steps', text: 'A step is one round of the loop: the model either asks for tools or writes the answer. This lab {byDefault}stops a run after {steps} steps.' },
     identity: { label: 'About the signed-in customer', text: "The tools return only this customer's records. A question about anyone else's order is refused by the tool itself." },
     tools: { label: 'About the tool switches', text: 'Switch a tool off to see how the agent copes without it. The change applies from the next message.' },

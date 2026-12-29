@@ -125,7 +125,7 @@ export function compareRuns(a: RunRecord, b: RunRecord): Comparison {
 
 /** The number a run is shown with (1 = oldest stored run), 0 when it is no longer stored. */
 export function runNumber(runs: readonly RunRecord[], id: string): number {
-  return runs.findIndex((r) => r.id === id) + 1
+  return runs.find((r) => r.id === id)?.number ?? 0
 }
 
 /** The run to compare a run with by default: the run it repeats, else the run before it. */

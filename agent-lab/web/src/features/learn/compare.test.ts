@@ -25,7 +25,7 @@ function run(id: string, enabled: readonly ToolName[], calls: [ToolName, Record<
   events.push({ type: 'model_started', step, at: ++at })
   events.push({ type: 'model_finished', step, at: ++at, durationMs: 1, kind: 'final', text: 'Answer', usage: USAGE, forcedFinal: false })
   events.push({ type: 'run_finished', at: t0 + 500, outcome: 'answered', answer: `Answer of ${id}` })
-  return { id, scenarioId: 'warranty-question', customerId: 'CUST-1008', message: 'Warranty?', enabledTools: [...enabled], startedAt: t0, events, outcome: 'answered', answer: `Answer of ${id}`, model: 'mock', lang: 'en', ...extra }
+  return { id, number: 1, scenarioId: 'warranty-question', customerId: 'CUST-1008', message: 'Warranty?', enabledTools: [...enabled], startedAt: t0, events, outcome: 'answered', answer: `Answer of ${id}`, model: 'mock', lang: 'en', ...extra }
 }
 
 const ALL = [...TOOL_NAMES]
@@ -153,8 +153,8 @@ describe('details of the comparison', () => {
     const c = compareRuns(run('a', ALL, [[...ORDERS, false], WARRANTY]), run('b', ALL, []))
     expect(c.a.calls.map((x) => x.code)).toEqual(['forbidden', null])
   })
-  it('numbers runs over all stored runs', () => {
-    const runs = [run('a', ALL, []), run('b', ALL, [])]
-    expect([runNumber(runs, 'b'), runNumber(runs, 'gone')]).toEqual([2, 0])
+  it('a run keeps its own number, whatever its place in the list', () => {
+    const runs = [run('a', ALL, [], { number: 6 }), run('b', ALL, [], { number: 7 })]
+    expect([runNumber(runs, 'b'), runNumber(runs, 'gone')]).toEqual([7, 0])
   })
 })

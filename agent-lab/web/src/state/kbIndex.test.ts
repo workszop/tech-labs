@@ -67,3 +67,23 @@ describe('knowledge base index recovery', () => {
     await vi.waitFor(() => expect(getState().kbIndex.status).toBe('ready'))
   })
 })
+
+describe('switching the lab from the demo to a real model', () => {
+  it('the index of the demo embeddings is rebuilt and its vectors are removed; the other language waits for its turn', async () => {
+    embed.mockImplementation(ok)
+    await ensureKbIndex()
+    setState({ settings: { lang: 'pl' }, kbIndex: INITIAL_KB_INDEX })
+    await ensureKbIndex()
+    const demoCalls = embed.mock.calls.length
+
+    const REAL = { ...SESSION, capabilities: { ...SESSION.capabilities, provider: 'openai-compatible', embeddingModel: 'openai/text-embedding-3-small' } } as SessionInfo
+    embed.mockImplementation(async (inputs) => ({ ...(await ok(inputs)), model: 'openai/text-embedding-3-small', dimensions: 4, embeddings: inputs.map((_, i) => [1, i % 7, 0.5, 0]) }))
+    setState({ settings: { lang: 'en' } })
+    await activateSession(REAL)
+    await vi.waitFor(() => expect(getState().kbIndex.status).toBe('ready'))
+    expect(embed.mock.calls.length).toBeGreaterThan(demoCalls)
+    expect(await kbDb.meta.get('en')).toMatchObject({ model: 'openai/text-embedding-3-small', dimensions: 4 })
+    const models = new Set((await kbDb.vectors.toArray()).map((v) => `${v.lang} ${v.model}`))
+    expect([...models].sort()).toEqual(['en openai/text-embedding-3-small', 'pl mock-embed'])
+  })
+})

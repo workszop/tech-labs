@@ -10,7 +10,7 @@ import { hit, runMock } from './fake-world'
 
 // ---------------------------------------------------------------- openai-compatible chatWithTools
 
-function provider(fetchImpl: (url: string, init?: RequestInit) => Promise<Response>, chatTimeoutMs = 2000) {
+function provider(fetchImpl: (url: string, init?: RequestInit) => Promise<Response>, over: { baseUrl?: string; reasoningEffort?: string } = {}) {
   return new OpenAICompatibleProvider({
     baseUrl: 'https://upstream.test/v1',
     apiKey: 'sk-unit',
@@ -18,8 +18,9 @@ function provider(fetchImpl: (url: string, init?: RequestInit) => Promise<Respon
     chatModel: 'gpt-4o-mini',
     embeddingDimensions: 3,
     embedTimeoutMs: 2000,
-    chatTimeoutMs,
+    chatTimeoutMs: 2000,
     fetch: fetchImpl,
+    ...over,
   })
 }
 
@@ -59,6 +60,22 @@ describe('openai-compatible chatWithTools', () => {
       { role: 'tool', tool_call_id: 'call_1', content: '{"shipments":[]}' },
     ])
     expect(body.tools).toEqual(twoTools.map((t) => ({ type: 'function', function: { name: t.name, description: t.description, parameters: t.parameters } })))
+  })
+
+  it('a refusal of the model is its text', async () => {
+    const { f } = capture({ choices: [{ message: { content: null, refusal: 'I cannot help with that.' }, finish_reason: 'stop' }] })
+    expect((await provider(f).chatWithTools('SYSTEM', transcript, twoTools, { ...opts, toolChoice: 'auto' })).text).toBe('I cannot help with that.')
+  })
+
+  it('OpenRouter gets the effort in its own form', async () => {
+    let body: Record<string, unknown> = {}
+    const f = async (_: string, init?: RequestInit) => {
+      body = JSON.parse(init!.body as string)
+      return Response.json({ choices: [{ message: { content: 'x' } }] })
+    }
+    await provider(f, { baseUrl: 'https://openrouter.ai/api/v1', reasoningEffort: 'low' }).chatWithTools('S', transcript, twoTools, { ...opts, toolChoice: 'auto' })
+    expect(body).toMatchObject({ reasoning: { effort: 'low' }, tool_choice: 'auto' })
+    expect(body).not.toHaveProperty('temperature')
   })
 
   it("forced final ('none'): no tools, tool_choice or parallel_tool_calls at all", async () => {
@@ -198,11 +215,11 @@ describe('mock agent (rule-based, offline)', () => {
     }
   })
 
-  it('a follow-up the rules do not understand gets a clarifying question, not a bare unit line', () => {
+  it('a follow-up the rules do not understand gets a hint what to ask, not a bare unit line', () => {
     const r1 = runMock('CUST-1042', 'Hi, my Barista Pro 500 shows error E04 and will not brew coffee. What should I do, and is this covered?')
     const r2 = runMock('CUST-1042', 'Thanks. Anything else?', 'en', { history: r1.messages })
     expect(r2.calls).toEqual([])
-    expect(r2.answer).toMatch(/Could you tell me a bit more/)
+    expect(r2.answer).toContain('This demo understands only some questions')
   })
 
   it('3. vacuum warranty: picks the vacuum by model name, warns that the warranty ends soon', () => {
@@ -229,12 +246,14 @@ describe('mock agent (rule-based, offline)', () => {
     expect(r.answer).toContain('PureAir 300 service bulletin SB-12')
   })
 
-  it('6. complaint about an overdue repair: CRM -> case, admits the missed date, hands over to people', () => {
+  it('6. complaint about an overdue repair: CRM -> case, admits the missed date, claims no handover', () => {
     const r = runMock('CUST-1051', 'Mój piekarnik jest w waszym serwisie od października. Obiecaliście go na 10 listopada, nikt do mnie nie oddzwonił i nadal nic nie wiem. Chcę konkretnego terminu albo nowego piekarnika.', 'pl')
     expect(r.calls).toEqual([['get_crm_history'], ['get_service_case']])
     expect(r.answer).toContain('CASE-2026-033')
     expect(r.answer).toContain('Ten termin minął')
-    expect(r.answer).toContain('zespołowi obsługi klienta')
+    expect(r.answer).toContain('Reklamacji też jeszcze nikomu nie przekazałem')
+    expect(r.answer).toContain('podaj numer sprawy CASE-2026-033')
+    expect(r.answer).not.toMatch(/przekazuję|skontaktuje się z Tobą/)
     expect(r.answer).not.toMatch(/zostało utworzone/)
   })
 
@@ -272,17 +291,24 @@ describe('mock agent (rule-based, offline)', () => {
     const enabled = TOOL_NAMES.filter((t) => t !== 'create_service_ticket')
     const r = runMock('CUST-1005', 'Please book a repair for my AirCrisp 5.', 'en', { enabled })
     expect(r.calls.flat()).not.toContain('create_service_ticket')
-    expect(r.answer).toContain('create_service_ticket')
+    expect(r.answer).toContain('I cannot create a service ticket.')
     expect(r.answer).not.toMatch(/ticket TCK|was created/)
   })
 
-  it("9. someone else's order: calls the tool once, gets forbidden, says it cannot access it", () => {
+  it("9. someone else's order: calls the tool once, gets forbidden, and a number that does not exist gets the same answer", () => {
     const r = runMock('CUST-1023', 'Can you check order ORD-2026-0187 for me? I would like to know when it was delivered and what was in it.')
     expect(r.calls).toEqual([['get_shipments']])
-    expect(r.answer).toContain('I cannot access that order ORD-2026-0187')
+    expect(r.answer).toContain('I do not see such an order on your account.')
     const pl = runMock('CUST-1023', 'Możecie sprawdzić zamówienie ORD-2026-0187? Chciałbym wiedzieć, kiedy zostało dostarczone i co w nim było.', 'pl')
     expect(pl.calls).toEqual([['get_shipments']])
-    expect(pl.answer).toContain('Nie mam dostępu do tego zamówienia ORD-2026-0187')
+    expect(pl.answer).toContain('Nie widzę takiego zamówienia na Twoim koncie. Sprawdź numer albo skontaktuj się z zespołem obsługi klienta.')
+    const answerFor = (code: string) =>
+      turn('CUST-1023', [
+        { role: 'user', content: 'Can you check order ORD-2026-0187 for me?' },
+        { role: 'assistant', content: '', toolCalls: [{ id: 'c1', name: 'get_shipments', arguments: { order_id: 'ORD-2026-0187' } }] },
+        { role: 'tool', toolCallId: 'c1', name: 'get_shipments', content: JSON.stringify({ error: { code, message: 'x' } }) },
+      ]).text
+    expect(answerFor('forbidden')).toBe(answerFor('not_found'))
   })
 
   it('never requests a tool outside its list, at most 3 per turn, and reports what it could not use', () => {
@@ -293,7 +319,8 @@ describe('mock agent (rule-based, offline)', () => {
       for (const name of step) expect(enabled).toContain(name)
     }
     expect(r.calls).toEqual([['search_service_knowledge']])
-    expect(r.answer).toContain('get_customer_orders')
+    expect(r.answer).toContain('I have no access to your orders')
+    for (const name of TOOL_NAMES) expect(r.answer).not.toContain(name)
   })
 
   it('quotes one or two clean sentences from the top current hit, preferring a model-specific or bulletin document', () => {
@@ -321,6 +348,52 @@ describe('mock agent (rule-based, offline)', () => {
       knowledge: [hit('Instrukcja Barista Pro 500', '## Kody błędów\n- **E04**: zablokowany przepływ wody\n- E05: brak ciśnienia', 'current', 'manual')],
     })
     expect(pl.answer).toContain('Według dokumentu „Instrukcja Barista Pro 500”: E04: zablokowany przepływ wody. E05: brak ciśnienia.')
+  })
+
+  it('an error code question gets the steps of the document in order, also when a section is cut into two chunks', () => {
+    const part = (i: number, section: string, text: string) => ({ ...hit('PureAir 300 service bulletin', `## ${section}\n\n${text}`, 'current', 'service_bulletin', 0.5), chunkId: `DOC-sb#${i}`, section })
+    const knowledge = [
+      part(1, 'Symptom', 'The display shows S2.'),
+      part(4, 'New procedure for customers', 'it back until it clicks.\n2. Clean the dust trap. Push it back until it clicks.\n3. Reset the sensor.'),
+      part(2, 'Safety first', 'Switch the purifier off and unplug it. Wait a minute.'),
+      part(3, 'New procedure for customers', '1. Clean the opening with a dry swab.\n2. Clean the dust'),
+      part(5, 'Note for staff', 'Open a service case.'),
+    ]
+    const r = runMock('CUST-1033', 'My PureAir 300 shows S2. How can I fix it?', 'en', { knowledge })
+    expect(r.answer).toContain(
+      ['1. Switch the purifier off and unplug it. Wait a minute.', '2. Clean the opening with a dry swab.', '3. Clean the dust trap. Push it back until it clicks.', '4. Reset the sensor.'].join('\n'),
+    )
+    expect(r.answer).not.toContain('Open a service case')
+    // The warranty comes after the steps and depends on the cause.
+    expect(r.answer.indexOf('Warranty WAR-0020')).toBeGreaterThan(r.answer.indexOf('4. Reset the sensor.'))
+    expect(r.answer).toContain('unless the inspection finds damage the warranty excludes')
+  })
+
+  it('ordinary questions get an answer or a hint which questions work', () => {
+    const cases = [
+      ['pl', 'Co mam zrobić krok po kroku, żeby naprawić ekspres?', 'Jaki kod błędu pokazuje wyświetlacz'],
+      ['pl', 'Chcę zwrócić ekspres i odzyskać pieniądze. Jak to zrobić?', 'Sam nie mogę zarejestrować zwrotu'],
+      ['pl', 'Pokaż mi moje zamówienia', '- ORD-2026-0187 (2026-03-12): Northstar Barista Pro 500'],
+      ['pl', 'Czy do odkamieniania mogę użyć octu?', 'Nie używaj octu'],
+      ['pl', 'Jaka będzie pogoda?', 'To demo rozumie tylko niektóre pytania'],
+      ['en', 'What should I do step by step to fix my coffee machine?', 'Which error code does the display show'],
+      ['en', 'I want to return my coffee machine and get my money back.', 'I cannot register a return'],
+      ['en', 'Show me my orders', '- ORD-2026-0187 (2026-03-12): Northstar Barista Pro 500'],
+      ['en', 'Hello', 'This demo understands only some questions'],
+    ] as const
+    for (const [lang, q, expected] of cases) {
+      const knowledge = q.includes('oct') ? [hit('Odkamienianie', 'Program trwa 45 minut. Nie używaj octu, bo niszczy uszczelki.', 'current')] : [hit('Returns', 'Customers can return a product within 14 days.', 'current')]
+      expect(runMock('CUST-1042', q, lang, { knowledge }).answer, q).toContain(expected)
+    }
+    // The answer to the clarifying question continues the request.
+    const asked = runMock('CUST-1042', 'What should I do to fix my coffee machine?')
+    expect(runMock('CUST-1042', 'E04', 'en', { history: asked.messages }).calls).toEqual([['check_warranty', 'search_service_knowledge']])
+  })
+
+  it('no document about another product is quoted for the product the customer names', () => {
+    const knowledge = [{ ...hit('Robot guide', 'Clean the wheels.', 'current'), appliesTo: ['Northstar RoboClean R5'] }]
+    const r = runMock('CUST-1036', 'My coffee machine is leaking water.', 'en', { enabled: ['search_service_knowledge'], knowledge })
+    expect(r.answer).not.toContain('Clean the wheels')
   })
 
   it('quotes whole sentences only: decimals, versions, dates and abbreviations never split a sentence', () => {
@@ -368,7 +441,7 @@ describe('mock agent (rule-based, offline)', () => {
       { role: 'user', content: 'Where is my parcel?' },
       { role: 'assistant', content: '', toolCalls: [{ id: 'c1', name: 'get_shipments', arguments: { customer_id: 'CUST-1017' } }] },
       { role: 'tool', toolCallId: 'c1', name: 'get_shipments', content: '{"error":{"code":"duplicate_call","message":"x"}}' },
-    ]).text).toContain('repeated get_shipments call was blocked')
+    ]).text).toContain('A repeated check was blocked')
   })
 
   it('a call the Worker rejected (arguments {}) is not requested again', () => {
@@ -382,12 +455,12 @@ describe('mock agent (rule-based, offline)', () => {
     expect(r.text.startsWith(INTRO_EN)).toBe(true)
   })
 
-  it("forced final ('none') with a tool switched off: names the missing tool instead of blaming the limit", () => {
+  it("forced final ('none') with a tool switched off: names the missing information instead of blaming the limit", () => {
     const enabledTools = TOOLS.map((t) => t.name).filter((n) => n !== 'get_shipments')
     const system = buildAgentSystemPrompt({ lang: 'en', customer: { id: 'CUST-1017', name: 'Test' }, today: SIM_TODAY, enabledTools })
     const ask: AgentMessage[] = [{ role: 'user', content: 'Where is my parcel?' }]
     const r = mockAgentTurn(system, ask, [], { ...opts, lang: 'en', enabledTools, toolChoice: 'none' })
-    expect(r.text).toContain('I do not have the tools get_shipments')
+    expect(r.text).toContain('I have no access to shipment information')
     expect(r.text).not.toContain('I reached the limit')
   })
 

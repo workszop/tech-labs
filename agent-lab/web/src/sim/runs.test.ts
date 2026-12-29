@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it } from 'vitest'
 import type { ValidatedToolCall } from '@shared/api-types'
 import type { ChatItem, RunRecord } from '@/agent/types'
 import { simDb, resetSimulation } from './db'
-import { clearRuns, loadConversation, loadRuns, restoreConversationItems, restoreInterruptedRun, saveConversation, saveRun } from './runs'
+import { clearRuns, lastRunNumber, loadConversation, loadRuns, restoreConversationItems, restoreInterruptedRun, saveConversation, saveRun } from './runs'
 
 const TICKET: ValidatedToolCall = {
   id: 't1', name: 'create_service_ticket', arguments: { customer_id: 'CUST-1042' }, system: 'tickets', readOnly: false, requiresConfirmation: true,
@@ -11,7 +11,7 @@ const TICKET: ValidatedToolCall = {
 
 function run(id: string, startedAt: number, extra: Partial<RunRecord> = {}): RunRecord {
   return {
-    id, scenarioId: null, customerId: 'CUST-1042', message: 'E04?', enabledTools: ['create_service_ticket'], startedAt, model: 'mock-rule-based-agent', lang: 'pl',
+    id, number: 1, scenarioId: null, customerId: 'CUST-1042', message: 'E04?', enabledTools: ['create_service_ticket'], startedAt, model: 'mock-rule-based-agent', lang: 'pl',
     events: [{ type: 'run_started', runId: id, at: startedAt, customerId: 'CUST-1042', message: 'E04?', enabledTools: ['create_service_ticket'] }],
     ...extra,
   }
@@ -109,5 +109,18 @@ describe('repeatOf', () => {
     expect(runs[0]).toEqual(old)
     expect(runs[0]!.repeatOf).toBeUndefined()
     expect(runs[1]!.repeatOf).toBe('r-old')
+  })
+})
+
+describe('run numbers', () => {
+  it('runs stored without a number get one by age, saved for good; numbered runs keep theirs', async () => {
+    for (const [id, at] of [['c', 300], ['a', 100], ['b', 200]] as const) {
+      const { number: _, ...old } = run(id, at, { outcome: 'answered' })
+      await saveRun(old as RunRecord)
+    }
+    expect((await loadRuns()).runs.map((r) => [r.id, r.number])).toEqual([['a', 1], ['b', 2], ['c', 3]])
+    await simDb.runs.delete('a')
+    expect((await loadRuns()).runs.map((r) => [r.id, r.number])).toEqual([['b', 2], ['c', 3]])
+    expect(await lastRunNumber()).toBe(3)
   })
 })

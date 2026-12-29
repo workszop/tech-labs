@@ -4,8 +4,9 @@ ALLOWED_ORIGINS=http://localhost:5173,http://localhost:4173
 # Secrets - generate your own, e.g.: node -e "console.log(require('crypto').randomBytes(32).toString('base64url'))"
 CODE_PEPPER=replace-with-random-32-bytes-base64url
 ADMIN_TOKEN=dev-admin-token-change-me-0123456789
-# Only needed with PROVIDER=openai-compatible
-PROVIDER_API_KEY=sk-replace-me
+# No provider key here: with PROVIDER=openai-compatible the model calls go through rag-lab-api
+# (the MODELS binding in wrangler.jsonc), so that Worker has to run too. See ../README.md, "Real models".
+# Only an installation without that binding needs PROVIDER_API_KEY.
 # Faster dev experience
 ACTIVATION_MIN_RESPONSE_MS=100
 # Requests per minute per session. Indexing the knowledge base takes about 7 embedding

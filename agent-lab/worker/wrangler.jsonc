@@ -1,5 +1,5 @@
 // Service Agent Lab API gateway - Cloudflare Worker configuration.
-// Secrets (never put them here):  wrangler secret put CODE_PEPPER | ADMIN_TOKEN | PROVIDER_API_KEY
+// Secrets (never put them here):  wrangler secret put CODE_PEPPER | ADMIN_TOKEN
 // Local dev: copy .dev.vars.example → .dev.vars (sets PROVIDER=mock + dev secrets, overrides the vars below).
 {
   "$schema": "node_modules/wrangler/config-schema.json",
@@ -28,21 +28,29 @@
   //   { "name": "RATE_LIMITER", "namespace_id": "1001", "simple": { "limit": 90, "period": 60 } }
   // ],
 
-  // PROVIDER=mock runs the offline demo models (no API key, no cost). For real models set
-  // PROVIDER to "openai-compatible" and run `wrangler secret put PROVIDER_API_KEY`.
+  // Model calls go through rag-lab-api, which holds the provider key: this Worker has none.
+  // Deploy rag-lab-api first; without its ModelGateway entrypoint this Worker cannot be deployed or cannot answer.
+  // An installation of its own: remove this block and set the secret PROVIDER_API_KEY.
+  "services": [{ "binding": "MODELS", "service": "rag-lab-api", "entrypoint": "ModelGateway" }],
+
+  // Real models through OpenRouter (OpenAI-compatible API). PROVIDER_BASE_URL and the models
+  // must match rag-lab/worker/wrangler.jsonc: rag-lab-api calls its own PROVIDER_BASE_URL and
+  // only models on its own ALLOWED_MODELS.
+  // PROVIDER=mock switches back to the offline demo models (no key, no cost).
   "vars": {
-    "PROVIDER": "mock",
-    "PROVIDER_BASE_URL": "https://api.openai.com/v1",
-    "EMBEDDING_MODEL": "text-embedding-3-small",
+    "PROVIDER": "openai-compatible",
+    "PROVIDER_BASE_URL": "https://openrouter.ai/api/v1",
+    "EMBEDDING_MODEL": "openai/text-embedding-3-small",
     "EMBEDDING_DIMENSIONS": "1536",
-    "CHAT_MODEL": "gpt-4o-mini",
-    "ALLOWED_MODELS": "text-embedding-3-small,gpt-4o-mini",
+    "CHAT_MODEL": "openai/gpt-6-luna",
+    "CHAT_REASONING_EFFORT": "low",
+    "ALLOWED_MODELS": "openai/text-embedding-3-small,openai/gpt-6-luna",
     "EMBED_TIMEOUT_MS": "20000",
     "CHAT_TIMEOUT_MS": "60000",
 
     "EMBEDDING_PRICE_PER_MTOK": "0.02",
-    "CHAT_INPUT_PRICE_PER_MTOK": "0.15",
-    "CHAT_OUTPUT_PRICE_PER_MTOK": "0.60",
+    "CHAT_INPUT_PRICE_PER_MTOK": "0.10",
+    "CHAT_OUTPUT_PRICE_PER_MTOK": "0.50",
 
     "ALLOWED_ORIGINS": "https://tech-labs.warsztaty-ai.com,https://workszop.github.io",
     // Cloudflare Access for /api/admin/* (leave empty to use only ADMIN_TOKEN).

@@ -7,9 +7,15 @@ export const shell = {
   langSwitch: {
     label: 'Język',
     confirmTitle: 'Przełączyć na angielski?',
-    confirmBody: 'Agent prowadzi całą rozmowę w jednym języku, więc obecna rozmowa się zakończy i zacznie się nowa. Wcześniejsze przebiegi zostają w przestrzeni agenta.',
+    confirmBody: 'Agent prowadzi całą rozmowę w jednym języku, więc obecna rozmowa się zakończy i zacznie się nowa. W panelu agenta zostaje 20 ostatnich przebiegów.',
     confirm: 'Zmień język',
     cancel: 'Anuluj',
+  },
+
+  modelNotice: {
+    demoTitle: 'To wersja demo.',
+    demo: 'Zamiast modelu AI odpowiada program z gotowymi regułami. Naprawdę działają tu narzędzia, odmowy dostępu i prośby o zgodę. Prawdziwy model sam wybierałby narzędzia i swobodniej odpowiadał, ale mógłby też się pomylić.',
+    real: 'Odpowiada tu prawdziwy model AI. Może się mylić, a na to samo pytanie za każdym razem odpowiedzieć inaczej.',
   },
 
   banners: {
@@ -111,8 +117,12 @@ export const shell = {
     codePlaceholder: 'AGT-XXXX-XXXX-XXXX-XXXX-XXXX',
     checking: 'Sprawdzam kod…',
     submit: 'Aktywuj',
-    help: 'Osobisty kod dostajesz od osoby prowadzącej warsztaty. Kod odblokowuje modele AI, na których działa agent. Serwer pilnuje limitu użycia przypisanego do kodu.',
-    privacyLocal: 'Dane firmy w tym laboratorium są fikcyjne. Rozmowa i wyniki narzędzi agenta trafiają do dostawcy AI przez serwer Service Agent Lab.',
+    help: 'Osobisty kod dostajesz od osoby prowadzącej warsztaty. Kod uruchamia agenta. Serwer pilnuje limitu użycia przypisanego do kodu.',
+    privacy: {
+      mock: 'Dane firmy w tym laboratorium są fikcyjne. To wersja demo: rozmowa i wyniki narzędzi agenta trafiają na serwer Service Agent Lab, gdzie zamiast modelu AI odpowiada program z gotowymi regułami.',
+      'openai-compatible': 'Dane firmy w tym laboratorium są fikcyjne. Rozmowa i wyniki narzędzi agenta trafiają do dostawcy AI przez serwer Service Agent Lab.',
+      unknown: 'Dane firmy w tym laboratorium są fikcyjne. Rozmowa i wyniki narzędzi agenta trafiają na serwer Service Agent Lab, a gdy laboratorium działa na prawdziwym modelu AI, także do dostawcy AI.',
+    },
     sessionNote: 'Sesja jest trzymana tylko w pamięci. Po odświeżeniu strony wpisujesz kod ponownie.',
     explore: 'Najpierw się rozejrzyj',
     exploreNote: 'Bez kodu możesz obejrzeć układ ekranu. Sam agent pozostaje zablokowany.',
@@ -188,6 +198,8 @@ export const shell = {
     forced_final: 'Agent wykorzystał limit kroków albo wywołań narzędzi. Odpowiedź może być niepełna.',
     run_limit_exceeded: 'Agent wykorzystał limit kroków albo tokenów dla tego pytania.',
     quota_exceeded: 'Limit użycia AI dla tego kodu dostępu został wyczerpany.',
+    output_limit: 'Model doszedł do limitu długości jednej odpowiedzi, więc jest ona ucięta albo jej brakuje. Spróbuj ponownie, na przykład z krótszym pytaniem.',
+    empty_answer: 'Model zwrócił pustą odpowiedź. Wyślij wiadomość jeszcze raz.',
     error: 'Agent nie mógł dokończyć pracy z powodu błędu.',
   },
 }

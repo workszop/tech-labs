@@ -10,6 +10,7 @@ import { ArrowLeft, ArrowRight, BookText, Bot, ChevronRight, Crosshair, FlaskCon
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { cn } from '@/lib/utils'
+import { useProvider } from '@/state/store'
 import { useT } from '@/i18n'
 import type { TopicText } from '@/i18n/en/learn'
 import { IconBadge } from '../common'
@@ -124,7 +125,9 @@ function Topic({ def, onShow }: { def: TopicDef; onShow?: () => void }) {
   const tx = useT().learn
   const fill = useFillLimits()
   const raw: TopicText = tx.topics[def.id]
-  const text: TopicText = { ...raw, lead: fill(raw.lead), points: raw.points.map(fill), example: fill(raw.example), ...(raw.more ? { more: fill(raw.more) } : {}) }
+  const demo = useProvider() === 'mock'
+  const more = (demo && raw.demo) || raw.more
+  const text: TopicText = { ...raw, lead: fill(raw.lead), points: raw.points.map(fill), example: fill(raw.example), ...(more ? { more: fill(more) } : {}) }
   const Icon = def.icon
   return (
     <article className="@container space-y-4 px-5 py-5" data-topic-article={def.id}>

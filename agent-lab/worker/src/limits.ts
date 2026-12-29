@@ -23,6 +23,11 @@ export const LIMITS = {
     maxCustomerNameChars: 80,
     maxInputTokens: 24_000,
     maxOutputTokens: 700,
+    /** With CHAT_REASONING_EFFORT: the limit covers the hidden reasoning and the answer together. */
+    maxReasoningOutputTokens: 4000,
+    /** Reasoning blocks of one assistant message that are sent back to the model. */
+    maxReasoningBlocks: 20,
+    maxReasoningChars: 16_000,
     temperature: 0.2,
   },
 } as const

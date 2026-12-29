@@ -5,6 +5,8 @@
  * comes from here - never from the request.
  */
 
+import type { FetchLike } from './providers/types'
+
 export interface CoreEnv {
   DB: D1Database
   /** Optional Workers Rate Limiting binding (extra per-session limiter). D1 works alone. */
@@ -13,13 +15,17 @@ export interface CoreEnv {
   // --- provider
   PROVIDER?: string
   PROVIDER_BASE_URL?: string
-  PROVIDER_API_KEY?: string // secret
+  PROVIDER_API_KEY?: string // secret; not needed with MODELS
+  /** Service binding to the `ModelGateway` of rag-lab-api, which adds its own key to the model calls. */
+  MODELS?: Pick<Fetcher, 'fetch'>
   EMBEDDING_MODEL?: string
   CHAT_MODEL?: string
   ALLOWED_MODELS?: string
   EMBEDDING_DIMENSIONS?: string
   EMBED_TIMEOUT_MS?: string
   CHAT_TIMEOUT_MS?: string
+  /** Optional reasoning effort sent with chat requests, e.g. "low". Empty = not sent. */
+  CHAT_REASONING_EFFORT?: string
 
   // --- prices (USD per 1M tokens)
   EMBEDDING_PRICE_PER_MTOK?: string
@@ -60,12 +66,15 @@ export interface CoreConfig {
   provider: ProviderName
   providerBaseUrl: string
   providerApiKey: string
+  /** Sends model calls through the MODELS binding instead of with a key of its own. */
+  modelGateway?: FetchLike
   embeddingModel: string
   chatModel: string
   embeddingDimensions: number
   allowedModels: Set<string>
   embedTimeoutMs: number
   chatTimeoutMs: number
+  chatReasoningEffort: string
 
   embeddingPricePerMTok: number
   chatInputPricePerMTok: number
@@ -115,26 +124,35 @@ export interface ConfigDefaults {
   tokenLimit: number
 }
 
+/** The gateway knows only paths: it picks the provider's address itself. */
+function gatewayFetch(models: Pick<Fetcher, 'fetch'>, baseUrl: string): FetchLike {
+  return (url, init) => models.fetch(`https://models.internal${url.slice(baseUrl.length)}`, init)
+}
+
 export function loadCoreConfig(env: CoreEnv, defaults: ConfigDefaults): CoreConfig {
   const provider: ProviderName = (env.PROVIDER ?? '').trim() === 'mock' ? 'mock' : 'openai-compatible'
   const isMock = provider === 'mock'
   const embeddingModel = isMock ? MOCK_EMBEDDING_MODEL : (env.EMBEDDING_MODEL?.trim() || 'text-embedding-3-small')
   const chatModel = isMock ? defaults.mockChatModel : (env.CHAT_MODEL?.trim() || 'gpt-4o-mini')
   const allowed = new Set(list(env.ALLOWED_MODELS))
+  const providerBaseUrl = (env.PROVIDER_BASE_URL?.trim() || 'https://api.openai.com/v1').replace(/\/+$/, '')
+  const effort = env.CHAT_REASONING_EFFORT?.trim() ?? ''
   if (isMock) {
     allowed.add(MOCK_EMBEDDING_MODEL)
     allowed.add(defaults.mockChatModel)
   }
   return {
     provider,
-    providerBaseUrl: (env.PROVIDER_BASE_URL?.trim() || 'https://api.openai.com/v1').replace(/\/+$/, ''),
+    providerBaseUrl,
     providerApiKey: env.PROVIDER_API_KEY ?? '',
+    modelGateway: isMock || !env.MODELS ? undefined : gatewayFetch(env.MODELS, providerBaseUrl),
     embeddingModel,
     chatModel,
     embeddingDimensions: isMock ? MOCK_EMBEDDING_DIMENSIONS : Math.round(num(env.EMBEDDING_DIMENSIONS, 1536, 1, 16384)),
     allowedModels: allowed,
     embedTimeoutMs: num(env.EMBED_TIMEOUT_MS, 20_000, 100, 300_000),
     chatTimeoutMs: num(env.CHAT_TIMEOUT_MS, 60_000, 100, 300_000),
+    chatReasoningEffort: /^(none|minimal|low|medium|high)$/.test(effort) ? effort : '',
 
     embeddingPricePerMTok: num(env.EMBEDDING_PRICE_PER_MTOK, 0.02, 0, 1000),
     chatInputPricePerMTok: num(env.CHAT_INPUT_PRICE_PER_MTOK, 0.15, 0, 1000),
