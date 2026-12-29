@@ -1,6 +1,8 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useT } from './i18n'
-import { resetLab, setState, trainingSet, useStore, type StageId } from './store'
+import { resetLab, retryRestore, setLang, setState, trainingSet, useStore, warmUp, type StageId } from './store'
+import { ErrorBoundary } from './ui/ErrorBoundary'
+import { Notice } from './ui/common'
 import { classIndex } from './data/dataset'
 import Stage1 from './stages/Stage1'
 import Stage2 from './stages/Stage2'
@@ -16,20 +18,42 @@ const STAGES = [Stage1, Stage2, Stage3, Stage4, Stage5, Stage6, Stage7, Stage8]
 // edulab ink mark (black horse) from web/public; BASE_URL keeps it working under the /vision-lab/ sub-path.
 const MARK_SRC = `${import.meta.env.BASE_URL}edulab-mark-ink.png`
 
+/** Native dialog: the browser keeps the focus inside, closes it on Escape and gives the focus back. */
+function ResetDialog({ onClose }: { onClose: () => void }) {
+  const t = useT()
+  const ref = useRef<HTMLDialogElement>(null)
+  useEffect(() => { ref.current?.showModal() }, [])
+  const [failed, setFailed] = useState(false), [busy, setBusy] = useState(false)
+  const reset = () => { setBusy(true); setFailed(false); resetLab().catch((e) => { console.error(e); setFailed(true); setBusy(false) }) }
+  return (
+    <dialog ref={ref} className="modal" aria-labelledby="reset-title" aria-describedby="reset-text" onClose={onClose} onClick={(e) => { if (e.target === e.currentTarget) ref.current?.close() }}>
+      <div className="modal-box">
+        <h3 id="reset-title">{t.app.resetTitle}</h3><p id="reset-text">{t.app.resetText}</p>
+        {failed && <Notice tone="bad">{t.app.resetFailed}</Notice>}
+        <div className="toolbar"><button className="btn" autoFocus onClick={() => ref.current?.close()}>{t.app.cancel}</button><button className="btn bad" disabled={busy} onClick={reset}>{t.app.resetYes}</button></div>
+      </div>
+    </dialog>
+  )
+}
+
 export default function App() {
   const t = useT()
   const s = useStore((x) => x)
   const [confirm, setConfirm] = useState(false)
   useEffect(() => { document.documentElement.lang = s.lang; document.title = t.app.title }, [s.lang, t])
+  // the training part of the lab downloads the machine-learning library: start one stage early
+  useEffect(() => { if (s.ready && !s.error && s.stage >= 3) warmUp() }, [s.ready, s.error, s.stage])
   if (!s.ready) return <div className="boot">{t.app.loading}</div>
-  if (s.error) return <div className="boot"><p>{t.app.error}</p><pre>{s.error}</pre><button className="btn" onClick={() => void resetLab()}>{t.app.reset}</button></div>
+  if (s.error) return <div className="boot"><p>{t.app.error}</p><pre>{s.error}</pre><p>{t.app.startFailed}</p><div className="toolbar"><button className="btn primary" onClick={() => location.reload()}>{t.app.retry}</button><button className="btn ghost" onClick={() => setConfirm(true)}>{t.app.reset}</button></div>{confirm && <ResetDialog onClose={() => setConfirm(false)} />}</div>
   const Stage = STAGES[s.stage - 1]
   const run = s.runs.find((r) => r.id === s.currentRunId)
+  // The model really in memory. It may have no training run here (imported), or be missing although the last run is known.
+  const model = s.classifier && { name: s.runs.find((r) => r.id === s.classifier!.runId)?.name ?? (s.classifier.name || t.app.imported), mode: s.classifier.mode }
   const usable = trainingSet(s)
   const labelPool = s.samples.filter((x) => x.pool === 'dev' && !x.removed && x.selected)
   const done: Record<number, boolean> = {
     1: !!s.manual, 2: s.seeded && s.lowQualityFound > 0, 3: labelPool.length > 0 && labelPool.filter((x) => !x.meta.lowQuality && x.truth !== null).every((x) => classIndex(x.label, s.mode) !== null),
-    4: !!run, 5: !!run?.test, 6: s.lineStats.inspected > 0 && !!run, 7: false, 8: s.runs.length > 1,
+    4: !!model, 5: s.predictions.size > 0 || !!run?.test, 6: s.lineStats.inspected > 0 && !!model, 7: false, 8: s.runs.length > 1,
   }
   const go = (stage: StageId) => { setState({ stage }); window.scrollTo(0, 0) }
   return (
@@ -43,14 +67,14 @@ export default function App() {
         </div>
         <div className="status">
           <span className="chip-status" title={t.app.statusData}>{t.app.images(usable.length)}</span>
-          <span className={`chip-status ${run ? 'ok' : ''}`} title={t.app.statusModel}>{run ? t.app.model(run.name, run.mode === 'basic' ? t.s3.basic : t.s3.advanced) : t.app.noModel}</span>
+          <span className={`chip-status model ${model ? 'ok' : ''}`} title={t.app.statusModel}><span className="wide">{model ? t.app.model(model.name, model.mode === 'basic' ? t.s3.basic : t.s3.advanced) : s.restoring ? t.s5.restoring : t.app.noModel}</span><span className="narrow" role="img" aria-label={model ? `${t.app.statusModel}: ${model.name}` : t.app.noModel}>{model ? `✓ ${model.name}` : 'AI –'}</span></span>
           {s.backend && <span className="chip-status" title={t.app.statusBackend}>{s.backend === 'webgl' ? 'GPU (WebGL)' : 'CPU'}</span>}
         </div>
         <div className="top-actions">
           <div className="seg small" role="group" aria-label={t.app.language}>
-            {(['pl', 'en'] as const).map((l) => <button key={l} className={s.lang === l ? 'on' : ''} aria-pressed={s.lang === l} onClick={() => setState({ lang: l })}>{l.toUpperCase()}</button>)}
+            {(['pl', 'en'] as const).map((l) => <button key={l} className={s.lang === l ? 'on' : ''} aria-pressed={s.lang === l} onClick={() => setLang(l)}>{l.toUpperCase()}</button>)}
           </div>
-          <button className="btn ghost small" onClick={() => setConfirm(true)}>{t.app.reset}</button>
+          <button className="btn ghost small reset" aria-label={t.app.reset} title={t.app.reset} onClick={() => setConfirm(true)}><span className="wide">{t.app.reset}</span><span className="narrow" aria-hidden="true">↺</span></button>
         </div>
       </header>
       <div className="shell">
@@ -68,17 +92,14 @@ export default function App() {
             <h1>{t.nav.stages[s.stage - 1]}</h1>
             <p>{t.nav.leads[s.stage - 1]}</p>
           </div>
-          <Stage key={s.stage} />
+          {s.saveFailed && <Notice tone="bad">{t.app.saveFailed}</Notice>}
+          {s.modelSaveFailed && <Notice tone="bad">{t.app.modelSaveFailed}</Notice>}
+          {s.restoreFailed && <Notice tone="bad">{t.app.restoreFailed} <button className="link" onClick={retryRestore}>{t.app.retry}</button></Notice>}
+          {s.gpuLost && <Notice tone="warn">{t.app.gpuLost}</Notice>}
+          <ErrorBoundary key={s.stage}><Stage /></ErrorBoundary>
         </main>
       </div>
-      {confirm && (
-        <div className="modal" role="dialog" aria-modal="true" onClick={() => setConfirm(false)}>
-          <div className="modal-box" onClick={(e) => e.stopPropagation()}>
-            <h3>{t.app.resetTitle}</h3><p>{t.app.resetText}</p>
-            <div className="toolbar"><button className="btn bad" onClick={() => void resetLab()}>{t.app.resetYes}</button><button className="btn" onClick={() => setConfirm(false)}>{t.app.cancel}</button></div>
-          </div>
-        </div>
-      )}
+      {confirm && <ResetDialog onClose={() => setConfirm(false)} />}
     </div>
   )
 }

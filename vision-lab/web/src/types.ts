@@ -82,6 +82,8 @@ export interface EvalSummary {
 
 export interface History { acc: number[]; valAcc: number[]; loss: number[]; valLoss: number[] }
 
+export interface EpochInfo { epoch: number; acc: number; valAcc: number; loss: number; valLoss: number; seconds: number }
+
 export interface Run {
   id: string
   name: string

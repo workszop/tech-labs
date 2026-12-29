@@ -4,8 +4,9 @@ import type { Lang } from '@shared/api-types'
 import { kbDocuments } from '@/data/kb'
 import { executeTool } from '@/sim/tools'
 import { kbDb } from './db'
-import { KB_EMBED_BATCH } from './indexer'
-import { chunksOf, indexKnowledgeBase, indexStatus, KbNotReadyError, normalizeModel, searchKnowledge } from './search'
+import { KB_EMBED_BATCH, type EmbedFn } from './indexer'
+import { chunksOf, indexKnowledgeBase, indexStatus, KbNotReadyError, searchKnowledge } from './search'
+import { matchProductModel, normalizeModel } from './productModel'
 import { MOCK_MODEL, mockEmbed } from './test-utils'
 
 beforeEach(async () => {
@@ -69,6 +70,14 @@ describe('indexing', () => {
     expect(info).toMatchObject({ model: 'switched-model', dimensions: 32, reused: 0 })
     expect(await indexStatus('en', 'switched-model')).toBe('ready')
     expect(await indexStatus('en', MOCK_MODEL)).toBe('stale')
+  })
+
+  it('gives up when the Worker keeps alternating between embedding models', async () => {
+    const good = mockEmbed()
+    let n = 0
+    const flipping: EmbedFn = async (texts, lang) => ({ ...(await good(texts, lang)), model: n++ % 2 ? 'model-a' : 'model-b' })
+    await expect(indexKnowledgeBase('en', flipping)).rejects.toThrow(/keeps changing the embedding model/)
+    expect(n).toBeLessThan(6)
   })
 
   it('leaves the index not ready when indexing is cancelled', async () => {
@@ -191,6 +200,22 @@ describe('search', () => {
     // without the filter the vacuum battery guide is what this question finds
     const unfiltered = await searchKnowledge({ query: 'battery lasts only a few minutes' }, { lang: 'en', embed })
     expect(unfiltered.map((h) => h.docId)).toContain('DOC-vacuum-battery-faults')
+  })
+
+  it('an inexact model name keeps the documents of the model it means', async () => {
+    expect(matchProductModel('Barista 500')).toEqual({ kind: 'similar', asked: 'Barista 500', models: ['Northstar Barista Pro 500'] })
+    const embed = await ready('en')
+    const q = { query: 'E04 will not brew' }
+    const inexact = await searchKnowledge({ ...q, productModel: 'Barista 500' }, { lang: 'en', embed })
+    expect(inexact.some((h) => h.appliesTo.includes('Northstar Barista Pro 500'))).toBe(true)
+    expect(inexact.every((h) => h.appliesTo.length === 0 || h.appliesTo.includes('Northstar Barista Pro 500'))).toBe(true)
+  })
+
+  it('an unknown model name does not filter the search', async () => {
+    for (const name of ['PureAir 3000', 'Dishwasher X']) expect(matchProductModel(name)).toEqual({ kind: 'unknown', asked: name, models: [] })
+    const embed = await ready('en')
+    const hits = await searchKnowledge({ query: 'battery lasts only a few minutes', productModel: 'Dishwasher X' }, { lang: 'en', embed })
+    expect(hits.some((h) => h.appliesTo.length > 0)).toBe(true)
   })
 
   it('matches the product model case-insensitively, with or without the brand name', async () => {

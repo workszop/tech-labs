@@ -6,6 +6,8 @@
   "name": "agent-lab-api",
   "main": "src/index.ts",
   "compatibility_date": "2026-08-01",
+  // request.signal fires when the browser disconnects (on by default only from 2026-11-17).
+  "compatibility_flags": ["enable_request_signal"],
   "workers_dev": true,
   "observability": { "enabled": true },
 
@@ -52,9 +54,11 @@
     // Per session. Indexing the knowledge base costs about 7 embedding requests per language
     // and every agent step is one request, so 90 leaves room for a language switch plus a run.
     "RATE_LIMIT_PER_MINUTE": "90",
-    "ACTIVATION_MAX_ATTEMPTS": "10",
+    // Per IP address and window: failed attempts plus those still in progress. A classroom shares
+    // one address, so the limit leaves room for everyone activating at once.
+    "ACTIVATION_MAX_ATTEMPTS": "100",
     "ACTIVATION_WINDOW_SECONDS": "900",
-    "ACTIVATION_GLOBAL_FAILURES_PER_MINUTE": "60",
+    "ACTIVATION_GLOBAL_FAILURES_PER_MINUTE": "600",
     "ACTIVATION_MIN_RESPONSE_MS": "250",
 
     "DEFAULT_REQUEST_LIMIT": "600",

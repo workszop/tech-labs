@@ -2,20 +2,19 @@ import * as React from 'react'
 import { AlertTriangle, Check, CheckCircle2, CircleDashed, Info, Lightbulb, Loader2, Minus, MinusCircle, X, XCircle } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
 import { Tooltip } from '@/components/ui/tooltip'
-import { cn } from '@/lib/utils'
+import { cn, currentLocale } from '@/lib/utils'
 import { setUi, type StageStatus } from '@/state/store'
 import { useExplainers } from './explainers'
 import { getCorpus } from '@/data/corpus'
-import { getLang, t, useT } from '@/i18n'
+import { getLang, useT } from '@/i18n'
+import { docFlag } from '@/data/docFlag'
 
 // ---------------------------------------------------------------- locale-aware formatting
 // These read the current language at call time; components calling them re-render on a
 // language change as long as they use useT() / useLang() / useCorpus().
 
-/** BCP 47 locale of the current UI language. */
-export function currentLocale(): 'pl-PL' | 'en-US' {
-  return getLang() === 'pl' ? 'pl-PL' : 'en-US'
-}
+/** BCP 47 locale of the current UI language (one helper, shared with `state/`). */
+export { currentLocale }
 /** Rounded integer with the grouping of the current language (12 345 / 12,345). */
 export function fmtNumber(n: number): string {
   return new Intl.NumberFormat(currentLocale()).format(Math.round(n))
@@ -25,10 +24,6 @@ export function fmtUsd(n: number): string {
   const digits = n !== 0 && n < 0.01 ? 5 : 2
   if (getLang() === 'en') return `$${n.toFixed(digits)}`
   return `${new Intl.NumberFormat('pl-PL', { minimumFractionDigits: digits, maximumFractionDigits: digits }).format(n)} USD`
-}
-/** Like fmtUsd, but a positive amount too small for 5 decimals reads "< 0,00001 USD", never zero. */
-export function fmtUsdAtLeast(n: number): string {
-  return n > 0 && n < 0.00001 ? `< ${fmtUsd(0.00001)}` : fmtUsd(n)
 }
 /** Date and time in the current language. */
 export function fmtDateTime(value: string | number | Date): string {
@@ -198,18 +193,6 @@ export function StatusBadge({ status, className }: { status: StageStatus; classN
   }
 }
 
-/**
- * Compatibility export: each property reads the current language at access time.
- * Prefer `useStatusLabels()` in components (this object does not subscribe to language changes).
- */
-export const STATUS_LABEL: Record<StageStatus, string> = {
-  get waiting() { return t().shell.common.status.waiting },
-  get processing() { return t().shell.common.status.processing },
-  get completed() { return t().shell.common.status.completed },
-  get error() { return t().shell.common.status.error },
-  get skipped() { return t().shell.common.status.skipped },
-}
-
 /** Callout: one full solid colour block, text in the block's own ink (white, ink on yellow). */
 export function Alert({ tone = 'warn', title, children, action, className }: { tone?: 'warn' | 'danger' | 'ok' | 'doc'; title?: string; children?: React.ReactNode; action?: React.ReactNode; className?: string }) {
   const map = {
@@ -299,6 +282,10 @@ export function Stat({ label, value, hint }: { label: string; value: React.React
   )
 }
 
+// Segmented toggle: borderless stone track, each option a full pill, the active one solid yellow.
+export const SEG = 'inline-flex gap-0.5 rounded-full bg-subtle p-[3px]'
+export const segItem = (on: boolean) => cn('cursor-pointer rounded-full px-3 py-1 text-xs font-semibold transition-colors', on ? 'bg-primary text-primary-foreground' : 'text-[var(--ink-2)] hover:bg-muted hover:text-foreground')
+
 export function EmptyState({ icon, title, children, action }: { icon: React.ReactNode; title: string; children?: React.ReactNode; action?: React.ReactNode }) {
   return (
     <div className="flex flex-col items-center justify-center gap-2 px-6 py-10 text-center">
@@ -333,13 +320,9 @@ export function ChunkText({ text, labelChars = 0, overlapPrevChars = 0, overlapN
   )
 }
 
-/** Is this document superseded ('outdated') or newer but not approved ('draft')? null = in force. */
-export type DocFlag = 'outdated' | 'draft' | null
-export function docFlag(docId: string): DocFlag {
-  const s = getCorpus().docById[docId]?.status
-  return s === 'outdated' || s === 'draft' ? s : null
-}
+export { docFlag, type DocFlag } from '@/data/docFlag'
 /** True for documents that should not be relied on: outdated or draft. */
 export function isOutdatedDoc(docId: string): boolean {
-  return docFlag(docId) !== null
+  const f = docFlag(docId)
+  return f === 'outdated' || f === 'draft'
 }

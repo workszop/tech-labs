@@ -1,14 +1,5 @@
 import type { flow as en } from '../en/flow'
-
-// Polska odmiana po liczebniku. Lokalna kopia reguły z plural() w '@/i18n': import z '@/i18n'
-// tworzyłby cykl (i18n/index -> pl -> i18n/index).
-function plural(n: number, one: string, few: string, many: string): string {
-  const m10 = n % 10
-  const m100 = n % 100
-  if (n === 1) return one
-  if (m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14)) return few
-  return many
-}
+import { pluralPl } from '../plural'
 
 /** Centrum: graf wykonania, oś czasu, szczegóły kroku, wybór przebiegu i odtwarzanie. */
 export const flow: typeof en = {
@@ -62,8 +53,8 @@ export const flow: typeof en = {
     off: 'Wyłączony',
     offHint: 'Wszystkie narzędzia tego systemu były wyłączone w tym przebiegu.',
   },
-  calls: (n: number) => `${n} ${plural(n, 'wywołanie', 'wywołania', 'wywołań')}`,
-  errorsCount: (n: number) => `${n} ${plural(n, 'błąd', 'błędy', 'błędów')}`,
+  calls: (n: number) => `${n} ${pluralPl(n, 'wywołanie', 'wywołania', 'wywołań')}`,
+  errorsCount: (n: number) => `${n} ${pluralPl(n, 'błąd', 'błędy', 'błędów')}`,
 
   agent: {
     step: (n: number) => `Krok ${n}`,
@@ -76,7 +67,7 @@ export const flow: typeof en = {
       finished: 'Zakończył',
     },
     model: 'Model',
-    rejected: (n: number) => `${n} ${plural(n, 'odrzucone wywołanie', 'odrzucone wywołania', 'odrzuconych wywołań')}`,
+    rejected: (n: number) => `${n} ${pluralPl(n, 'odrzucone wywołanie', 'odrzucone wywołania', 'odrzuconych wywołań')}`,
   },
   customerNode: { sent: 'Wiadomość wysłana', none: 'Brak wiadomości' },
   finalNode: {
@@ -112,7 +103,7 @@ export const flow: typeof en = {
     modelTurn: (n: number) => `Model, tura ${n}`,
     modelRunning: 'Czekam na model…',
     modelInterrupted: 'Brak zapisanej odpowiedzi',
-    askedTools: (n: number) => `poprosił o ${n} ${plural(n, 'narzędzie', 'narzędzia', 'narzędzi')}`,
+    askedTools: (n: number) => `poprosił o ${n} ${pluralPl(n, 'narzędzie', 'narzędzia', 'narzędzi')}`,
     askedNothing: 'poprosił o narzędzia',
     finalText: 'napisał odpowiedź końcową',
     forcedFinal: 'Limit: narzędzia odebrane',
@@ -157,7 +148,7 @@ export const flow: typeof en = {
     status: 'Status',
     step: 'Krok',
     records: 'Rekordy w tym wywołaniu',
-    chunks: (n: number) => `${n} ${plural(n, 'znaleziony fragment', 'znalezione fragmenty', 'znalezionych fragmentów')}`,
+    chunks: (n: number) => `${n} ${pluralPl(n, 'znaleziony fragment', 'znalezione fragmenty', 'znalezionych fragmentów')}`,
     chunksHint: 'Fragmenty dokumentów serwisowych uszeregowane według podobieństwa do zapytania (od 0 do 1, im więcej, tym bliżej).',
     score: 'Podobieństwo',
     section: 'Sekcja',
@@ -187,7 +178,7 @@ export const flow: typeof en = {
     outcome: 'Wynik',
     outcomeLabel: { answered: 'Odpowiedziano', cancelled: 'Zatrzymano', limit: 'Osiągnięto limit', error: 'Błąd' },
     callsTitle: 'Wywołania',
-    callsTo: (n: number) => `${n} ${plural(n, 'wywołanie', 'wywołania', 'wywołań')} tego systemu w tym przebiegu`,
+    callsTo: (n: number) => `${n} ${pluralPl(n, 'wywołanie', 'wywołania', 'wywołań')} tego systemu w tym przebiegu`,
     noCalls: 'W tym przebiegu agent nie pytał tego systemu.',
     rejectedCalls: 'Wywołania odrzucone, zanim zapytano jakikolwiek system',
     modelName: 'Model',

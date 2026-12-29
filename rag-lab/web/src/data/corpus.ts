@@ -5,6 +5,10 @@ import { useStore, getState } from '@/state/store'
 import { DOCUMENTS as EN_DOCUMENTS, FOLDERS as EN_FOLDERS, SUGGESTED_QUESTIONS as EN_QUESTIONS, type CompanyDocument, type FolderInfo } from './documents'
 import { PL_DOCUMENTS, PL_FOLDERS, PL_QUESTIONS } from './pl'
 
+/** The twelve documents whose text comes from the Rybex app (gen-corpus.mjs copies their paragraphs
+ * word for word; source-paragraphs.json records them). The other three are training documents. */
+export const COPIED_DOC_IDS: string[] = ['proces-04', 'proces-06', 'proces-03', 'proces-02', 'proces-01', 'arch-01', 'notatka-01', 'instr-01', 'proces-05', 'proces-07', 'proces-08', 'faq-01']
+
 export interface Corpus {
   lang: Lang
   documents: CompanyDocument[]

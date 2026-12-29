@@ -3,6 +3,7 @@ import { chunkText, normalizeConfig, splitUnits, estimateTokenCount } from './ch
 import { getTokenCounter } from './tokenizer'
 import { DOCUMENTS } from '@/data/documents'
 import { getCorpus } from '@/data/corpus'
+import { docText } from '@/data/docText'
 
 const wordCount = (t: string) => t.split(/\s+/).filter(Boolean).length
 
@@ -82,7 +83,7 @@ describe('chunking the real corpus with cl100k_base', () => {
     const count = await getTokenCounter()
     let total = 0
     for (const d of DOCUMENTS) {
-      const text = `${d.title}\n\n${d.content}`
+      const text = docText(d) // what the app chunks
       const chunks = chunkText(text, { chunkSize: 400, overlap: 60 }, count)
       expect(chunks.length).toBeGreaterThan(0)
       for (const c of chunks) expect(c.tokens).toBeLessThanOrEqual(400 + 8)
@@ -99,7 +100,7 @@ describe('chunking the Polish corpus with cl100k_base', () => {
     const count = await getTokenCounter()
     let total = 0
     for (const d of docs) {
-      const text = `${d.title}\n\n${d.content}`
+      const text = docText(d) // what the app chunks
       const chunks = chunkText(text, { chunkSize: 400, overlap: 60 }, count)
       expect(chunks.length).toBeGreaterThan(0)
       for (const c of chunks) {
@@ -115,4 +116,88 @@ describe('chunking the Polish corpus with cl100k_base', () => {
   it.skipIf(docs.length < DOCUMENTS.length)('has the same document ids as the English corpus', () => {
     expect(docs.map((d) => d.id).sort()).toEqual(DOCUMENTS.map((d) => d.id).sort())
   })
+})
+
+// Invariants every split must keep, whatever the settings:
+// 1. a chunk is the exact slice text.slice(start, end);
+// 2. chunks cover the text from its first to its last non-space character, with no gap
+//    between neighbours except whitespace (overlap is allowed);
+// 3. tokens is the tokenizer's count of the chunk's own text.
+function checkInvariants(text: string, chunks: ReturnType<typeof chunkText>, count: (t: string) => number, where: string) {
+  const first = text.search(/\S/)
+  const last = text.trimEnd().length
+  if (first < 0) return expect(chunks, where).toEqual([])
+  expect(chunks.length, where).toBeGreaterThan(0)
+  expect(chunks[0].start, `${where}: first chunk starts at the first character`).toBe(first)
+  expect(chunks.at(-1)!.end, `${where}: last chunk ends at the last character`).toBe(last)
+  for (let n = 0; n < chunks.length; n++) {
+    const c = chunks[n]
+    expect(c.text, `${where} #${n}`).toBe(text.slice(c.start, c.end))
+    expect(c.tokens, `${where} #${n}`).toBe(count(c.text))
+    if (n > 0) {
+      const prev = chunks[n - 1]
+      expect(c.start, `${where} #${n}: moves forward`).toBeGreaterThan(prev.start)
+      const gap = c.start > prev.end ? text.slice(prev.end, c.start) : ''
+      expect(gap.trim(), `${where} #${n}: gap ${prev.end}..${c.start}`).toBe('')
+    }
+  }
+}
+
+describe('sentences with dots inside them', () => {
+  it('keeps the beginning of a sentence with a dotted date (minimal case)', () => {
+    const text = 'R-2026-311 z 9.11.2026 r. Klient zgłosił wyciek.'
+    const units = splitUnits(text, wordCount, 100)
+    expect(units.map((u) => text.slice(u.start, u.end))).toEqual(['R-2026-311 z 9.11.2026 r.', 'Klient zgłosił wyciek.'])
+  })
+  it.each([
+    ['dotted date', 'Wysyłka z 28.10.2026 dotarła późno.'],
+    ['decimal with a dot', 'Odchyłka wyniosła 0.5 mm na szwie.'],
+    ['decimal with a comma', 'Odchyłka wyniosła 0,5 mm na szwie.'],
+    ['dotted abbreviation inside a word', 'Patrz pkt.3 i godz.7:30 w grafiku.'],
+    ['time', 'Zmiana zaczyna się o 7:30 rano.'],
+    ['id', 'Zgłoszenie R-2026-311 jest zamknięte.'],
+    ['batch code', 'Partia RYB-261031-L2 jest wstrzymana.'],
+    ['version number', 'Wersja 2.1.3 zastępuje wersję 2.0.'],
+  ])('keeps a sentence with a %s whole', (_, sentence) => {
+    const text = `Wstęp.\n\nPierwsze zdanie. ${sentence} Ostatnie zdanie.`
+    const units = splitUnits(text, wordCount, 100).map((u) => text.slice(u.start, u.end))
+    expect(units).toContain(sentence)
+  })
+  it.each([
+    ['tel.', 'Dzwoń pod tel. 22 123 45 67 do godz. 16. Potem mailem.'],
+    ['np.', 'Opisz wadę, np. wyciek albo wgniecenie. Dołącz zdjęcie.'],
+    ['nr', 'Podaj nr partii z wieczka. Dołącz zdjęcie.'],
+    ['e.g.', 'Use a probe, e.g. the blue one. Then log it.'],
+    ['a.m./p.m.', 'Open from 8:00 a.m. to 4:00 p.m. on weekdays.'],
+  ])('loses no text around the abbreviation %s', (_, text) => {
+    const units = splitUnits(text, wordCount, 100)
+    expect(units.map((u) => text.slice(u.start, u.end)).join(' ')).toBe(text)
+  })
+  it('keeps every invariant on hand-written text with dates, decimals and codes', () => {
+    const text = 'Rejestr\n\nR-2026-311, 9.11.2026: partia RYB-261031-L2, odchyłka 0.5 mm. Zamknięto 12.11.2026 o 7:30.\n- R-2026-312 z 31.08.2026\n- tel. 22 123 45 67, np. rano.\n\nKoniec 1.0.'
+    for (const size of [60, 100])
+      checkInvariants(text, chunkText(text, { chunkSize: size, overlap: 10 }, wordCount), wordCount, `hand ${size}`)
+  })
+})
+
+describe('chunking invariants over every real document', () => {
+  const settings = [
+    { chunkSize: 200, overlap: 30 },
+    { chunkSize: 400, overlap: 60 },
+    { chunkSize: 800, overlap: 120 },
+    { chunkSize: 60, overlap: 0 },
+  ]
+  for (const lang of ['en', 'pl'] as const) {
+    const docs = getCorpus(lang).documents
+    it.skipIf(docs.length === 0)(`${lang}: exact slices, full coverage, real token counts`, async () => {
+      const count = await getTokenCounter()
+      expect(docs.length).toBe(15)
+      for (const d of docs) {
+        const text = docText(d) // what the app chunks
+        // Every content already starts with its title, so the app chunks the content alone.
+        expect(text, d.id).toBe(d.content)
+        for (const cfg of settings) checkInvariants(text, chunkText(text, cfg, count), count, `${lang}/${d.id} ${cfg.chunkSize}/${cfg.overlap}`)
+      }
+    }, 30_000) // tokenizes the whole corpus: slow on a busy machine
+  }
 })

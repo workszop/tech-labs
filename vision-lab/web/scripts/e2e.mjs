@@ -4,7 +4,9 @@
 //   npm run build && npm run preview        (http://localhost:4175/)
 //   node scripts/e2e.mjs [--shots <dir>]
 //
-// Environment: VISION_LAB_WEB (default http://localhost:4175/), CHROME_BIN (optional executable).
+// Environment: VISION_LAB_WEB (default http://localhost:4175/), CHROME_BIN (optional executable),
+// CHROME_ARGS (optional, replaces the software rendering flags; '--use-angle=vulkan --enable-features=Vulkan
+// --ignore-gpu-blocklist' uses the graphics card and is many times faster).
 //
 // Flow: fresh lab -> synthetic starter set rendered -> manual inspection -> remove a low-quality
 // image -> label (team labels) -> real training -> evaluation on test and stress sets ->
@@ -23,7 +25,7 @@ if (SHOTS) mkdirSync(SHOTS, { recursive: true })
 const failures = []
 const check = (ok, name, detail = '') => { console.log(`${ok ? 'ok  ' : 'FAIL'} ${name}${detail ? '  ' + detail : ''}`); if (!ok) failures.push(name) }
 
-const browser = await chromium.launch({ executablePath: process.env.CHROME_BIN || undefined, args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] })
+const browser = await chromium.launch({ executablePath: process.env.CHROME_BIN || undefined, args: process.env.CHROME_ARGS?.split(' ') ?? ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] })
 const page = await browser.newPage({ viewport: { width: 1440, height: 1000 } })
 const errors = []
 page.on('pageerror', (e) => errors.push(e.message))
@@ -45,7 +47,7 @@ await shot('1-problem')
 
 // Stage 1: manual inspection (always "accept": 6 of 12 correct)
 await page.getByRole('button', { name: 'Start the inspection' }).click()
-for (let i = 0; i < 12; i++) { await page.locator('.manual img').waitFor(); await page.waitForTimeout(60); await page.keyboard.press('a') }
+for (let i = 0; i < 12; i++) { await page.locator('.manual img').waitFor(); await page.waitForFunction(() => { const i = document.querySelector('.manual img'); return i && i.complete }); await page.waitForTimeout(60); await page.keyboard.press('a') }
 check(await state('s => s.manual && s.manual.total === 12 && s.manual.falseAccept === 6'), 'manual inspection recorded')
 
 // Stage 2: remove one low-quality image, generate four more
@@ -131,7 +133,7 @@ await page.getByRole('button', { name: 'Restore the standard setup' }).click()
 await page.waitForTimeout(1200)
 await page.goto(WEB)
 await page.waitForFunction('window.__visionLab && window.__visionLab.getState().ready')
-await waitState('s => s.modelVersion > 0 && s.currentRunId', 60000)
+await waitState('s => s.classifier && s.currentRunId', 60000)
 check(await state('s => s.runs.length === 1 && s.manual.total === 12 && s.samples.some(x => x.source === "line")'), 'session resumed after reload (model, results, dataset)')
 await page.getByRole('button', { name: 'PL', exact: true }).click()
 check(await page.locator('nav.side').innerText().then((t) => t.includes('Wytrenuj model')), 'Polish interface')

@@ -16,7 +16,19 @@
     "noEmit": true,
     "types": ["vite/client", "node"],
     "baseUrl": ".",
-    "paths": { "@/*": ["src/*"], "@shared/*": ["../shared/*"] }
+    "paths": {
+      "@/*": ["src/*"],
+      "@shared/*": ["../shared/*"],
+      "@web-core/*": ["../../packages/web-core/*"],
+      "react": ["node_modules/@types/react"],
+      "react/*": ["node_modules/@types/react/*"],
+      "@radix-ui/*": ["node_modules/@radix-ui/*"],
+      "class-variance-authority": ["node_modules/class-variance-authority"],
+      "clsx": ["node_modules/clsx"],
+      "tailwind-merge": ["node_modules/tailwind-merge"],
+      "lucide-react": ["node_modules/lucide-react"],
+      "js-tiktoken/*": ["node_modules/js-tiktoken/dist/*"]
+    }
   },
   "include": ["src", "../shared", "vite.config.ts"]
 }

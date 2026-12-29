@@ -22,9 +22,9 @@ name: Tech Labs -> GitHub Pages
 on:
   push:
     branches: [main]
-    paths: ['rag-lab/**', 'agent-lab/**', 'vision-lab/**', 'index.html', '.github/workflows/pages.yml']
+    paths: ['rag-lab/**', 'agent-lab/**', 'vision-lab/**', 'packages/**', 'index.html', '.github/workflows/pages.yml']
   pull_request:
-    paths: ['rag-lab/**', 'agent-lab/**', 'vision-lab/**', 'index.html', '.github/workflows/pages.yml']
+    paths: ['rag-lab/**', 'agent-lab/**', 'vision-lab/**', 'packages/**', 'index.html', '.github/workflows/pages.yml']
   workflow_dispatch:
 
 permissions:
@@ -53,6 +53,9 @@ jobs:
       - run: npm ci
       - run: npm run typecheck
       - run: npm test
+      - name: Check the Worker URL
+        if: ${{ vars.RAG_LAB_API_BASE_URL == '' }}
+        run: echo "::warning title=RAG Lab::The repository variable RAG_LAB_API_BASE_URL is empty. The published lab will say that its server is not configured and cannot be activated. Deploy the Worker and set the variable first (rag-lab/README.md)."
       - name: Build
         run: npm run build
         env:

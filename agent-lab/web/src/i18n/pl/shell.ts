@@ -1,19 +1,25 @@
 // Polskie teksty powłoki aplikacji. Kształt musi być identyczny z en/shell.ts (typ Dict).
-// Polska odmiana po liczebniku (1 token, 2 tokeny, 5 tokenów). Lokalna kopia reguły z plural() w '@/i18n':
-// ten plik jest zawsze po polsku, a import z '@/i18n' tworzyłby cykl (i18n/index -> pl -> i18n/index).
-function plural(n: number, one: string, few: string, many: string): string {
-  const m10 = n % 10
-  const m100 = n % 100
-  if (n === 1) return one
-  if (m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14)) return few
-  return many
-}
+import { pluralPl } from '../plural'
 
-const tokeny = (n: number) => plural(n, 'token', 'tokeny', 'tokenów')
+const tokeny = (n: number) => pluralPl(n, 'token', 'tokeny', 'tokenów')
 
 export const shell = {
   langSwitch: {
     label: 'Język',
+    confirmTitle: 'Przełączyć na angielski?',
+    confirmBody: 'Agent prowadzi całą rozmowę w jednym języku, więc obecna rozmowa się zakończy i zacznie się nowa. Wcześniejsze przebiegi zostają w przestrzeni agenta.',
+    confirm: 'Zmień język',
+    cancel: 'Anuluj',
+  },
+
+  banners: {
+    seedTitle: 'Jest nowsza wersja przykładowych danych firmy',
+    seedBody: 'Ta przeglądarka ma jeszcze dane z wcześniejszej wersji. Aktualizacja je zastąpi i zacznie nową rozmowę. Zgłoszenia, przebiegi i przełączniki narzędzi zostaną.',
+    seedAction: 'Zaktualizuj dane',
+    seedFailed: 'Nie udało się zaktualizować danych, bo przeglądarka nie mogła zmienić zapisanych danych. Spróbuj ponownie albo wczytaj stronę jeszcze raz.',
+    otherTabTitle: 'Laboratorium jest otwarte w drugiej karcie',
+    otherTabBody: 'Obie karty zapisują dane w tym samym miejscu, więc jedna może nadpisać rozmowę i ustawienia drugiej. Pracuj tylko w jednej karcie.',
+    dismiss: 'Ukryj ten komunikat',
   },
 
   common: {
@@ -34,7 +40,7 @@ export const shell = {
     mockBadge: 'Tryb demo offline',
     usageTooltip: (u: { requestsUsed: string; requestLimit: string; tokensUsed: string; tokenLimit: string; cost: string }) =>
       `Zapytania ${u.requestsUsed}/${u.requestLimit} · Tokeny ${u.tokensUsed}/${u.tokenLimit} · szac. ${u.cost}`,
-    tokensLeft: (formatted: string, n: number) => `${plural(n, 'został', 'zostały', 'zostało')} ${formatted} ${tokeny(n)}`,
+    tokensLeft: (formatted: string, n: number) => `${pluralPl(n, 'został', 'zostały', 'zostało')} ${formatted} ${tokeny(n)}`,
     activate: 'Aktywuj',
     simDate: 'Data symulacji',
     simDateTooltip: 'Systemy firmy żyją w tym dniu: gwarancje, dostawy i obiecane terminy są liczone względem tej daty, a nie Twojego zegara.',
@@ -77,17 +83,17 @@ export const shell = {
     removed: 'Zostanie usunięte',
     kept: 'Zostaje',
     items: {
-      conversation: (n: number) => `Obecna rozmowa (${n} ${plural(n, 'wiadomość', 'wiadomości', 'wiadomości')}); agent zacznie bez jej historii`,
+      conversation: (n: number) => `Obecna rozmowa (${n} ${pluralPl(n, 'wiadomość', 'wiadomości', 'wiadomości')}); agent zacznie bez jej historii`,
       companyData: (tickets: number) =>
-        `Zmiany w danych firmy: wszystko wraca do stanu początkowego${tickets ? `, ${plural(tickets, 'znika', 'znikają', 'znika')} ${tickets} ${plural(tickets, 'zgłoszenie utworzone', 'zgłoszenia utworzone', 'zgłoszeń utworzonych')} przez agenta` : ' (agent nie utworzył żadnych zgłoszeń)'}`,
-      runs: (n: number) => `Historia przebiegów (${n} ${plural(n, 'przebieg', 'przebiegi', 'przebiegów')}): ślady, powtórki i porównania`,
+        `Zmiany w danych firmy: wszystko wraca do stanu początkowego${tickets ? `, ${pluralPl(tickets, 'znika', 'znikają', 'znika')} ${tickets} ${pluralPl(tickets, 'zgłoszenie utworzone', 'zgłoszenia utworzone', 'zgłoszeń utworzonych')} przez agenta` : ' (agent nie utworzył żadnych zgłoszeń)'}`,
+      runs: (n: number) => `Historia przebiegów (${n} ${pluralPl(n, 'przebieg', 'przebiegi', 'przebiegów')}): ślady, powtórki i porównania`,
       switches: (off: number) => (off ? `Twoje przełączniki narzędzi (wyłączone: ${off}); wszystkie narzędzia zostaną znów włączone` : 'Przełączniki narzędzi: wszystkie już są włączone'),
       customer: (name: string) => `Zalogowany klient: czat znów zaloguje się jako ${name}`,
     },
     keep: {
       customer: (name: string) => `Zalogowany klient (${name})`,
       companyData: 'Dane firmy razem ze zgłoszeniami',
-      runs: (n: number) => `Historia przebiegów (${n} ${plural(n, 'przebieg', 'przebiegi', 'przebiegów')})`,
+      runs: (n: number) => `Historia przebiegów (${n} ${pluralPl(n, 'przebieg', 'przebiegi', 'przebiegów')})`,
       switches: 'Twoje przełączniki narzędzi',
       kb: 'Indeks bazy wiedzy, Twoja sesja i język',
     },
@@ -113,7 +119,7 @@ export const shell = {
     apiLabel: (url: string) => `API: ${url}`,
     rateLimited: (minutes: number | null) =>
       minutes
-        ? `Za dużo prób. Odczekaj ${minutes} ${plural(minutes, 'minutę', 'minuty', 'minut')} i spróbuj ponownie.`
+        ? `Za dużo prób. Odczekaj ${minutes} ${pluralPl(minutes, 'minutę', 'minuty', 'minut')} i spróbuj ponownie.`
         : 'Za dużo prób. Odczekaj kilka minut i spróbuj ponownie.',
     errors: {
       invalid_code: 'Nie rozpoznaję tego kodu dostępu. Sprawdź, czy nie ma w nim literówek. Kod wygląda tak: AGT-XXXX-XXXX-XXXX-XXXX-XXXX.',
@@ -173,6 +179,7 @@ export const shell = {
   /** Komunikaty w czacie, gdy przebieg agenta skończył się bez zwykłej odpowiedzi (klucz: RunNoticeKey). */
   runNotices: {
     cancelled: 'Zatrzymano agenta. Dla tej wiadomości nic więcej nie zostało zrobione.',
+    auth_lost: 'Sesja skończyła się w trakcie pracy agenta, więc zatrzymał się on przed udzieleniem odpowiedzi. Wpisz kod dostępu i wyślij wiadomość jeszcze raz.',
     reload: 'Strona została odświeżona w trakcie pracy agenta. Przebieg przerwano i nic więcej nie zostało zrobione.',
     max_steps: 'Agent wykorzystał limit kroków i zatrzymał się, zanim zdążył odpowiedzieć.',
     run_timeout: 'Agent pracował zbyt długo i został zatrzymany. Spróbuj ponownie, na przykład z krótszym pytaniem.',

@@ -2,22 +2,19 @@
 import { ChevronLeft, ChevronRight, Crosshair, History, Pause, Play, X } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Tooltip } from '@/components/ui/tooltip'
-import { cn, currentLocale } from '@/lib/utils'
+import { cn } from '@/lib/utils'
 import { useT } from '@/i18n'
+import { useStore } from '@/state/store'
+import { fmtTime, truncate } from '../common'
 import { REPLAY_SPEEDS, type RunView } from './useRunView'
+import { runNumber } from '../learn/compare'
 import { RunExperiments } from '../learn/RunExperiments'
-
-function timeOf(ms: number): string {
-  return new Intl.DateTimeFormat(currentLocale(), { hour: '2-digit', minute: '2-digit', second: '2-digit' }).format(ms)
-}
-
-function short(text: string, n = 48): string {
-  return text.length > n ? `${text.slice(0, n - 1)}…` : text
-}
 
 export function RunBar({ view }: { view: RunView }) {
   const tx = useT().flow
   const { runs, run, live, replay } = view
+  // Numbered over all stored runs, as in the comparison: "#4" means the same run in both places.
+  const allRuns = useStore((s) => s.runs)
   if (!run) return null
   const canReplay = !live && run.events.length > 0 && !replay
   return (
@@ -30,11 +27,11 @@ export function RunBar({ view }: { view: RunView }) {
           className="h-8 min-w-0 flex-1 cursor-pointer truncate rounded-full border border-input bg-card px-3 text-[12.5px] text-foreground"
           data-testid="run-select"
         >
-          {runs.map((r, i) => {
+          {runs.map((r) => {
             const state = r.outcome ? tx.runs.outcome[r.outcome] : tx.runs.live
             return (
               <option key={r.id} value={r.id}>
-                {tx.runs.option(i + 1, timeOf(r.startedAt), short(r.message))} · {state}
+                {tx.runs.option(runNumber(allRuns, r.id), fmtTime(r.startedAt, true), truncate(r.message, 48))} · {state}
               </option>
             )
           })}

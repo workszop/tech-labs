@@ -4,7 +4,7 @@ import { getTool, type ToolName } from '@shared/tools'
 import type { ToolContext, ToolResult } from '@/sim/tools'
 import { runAgent } from './engine'
 import { boundHistory, estimateMessagesTokens, fitToolContent, MAX_TOOL_CONTENT_CHARS } from './limits'
-import type { EngineDeps, RunInput, TraceEvent } from './types'
+import { AUTH_LOST, type EngineDeps, type RunInput, type TraceEvent } from './types'
 
 // ---------------------------------------------------------------- fakes
 
@@ -224,7 +224,7 @@ describe('runAgent: confirmation', () => {
     expect(res.outcome).toBe('answered')
   })
 
-  it('a Worker response that claims requiresConfirmation: false for create_service_ticket still asks first (final fix finding 16)', async () => {
+  it('a Worker response that claims requiresConfirmation: false for create_service_ticket still asks first', async () => {
     const confirm = vi.fn(async () => false)
     const wrong = { ...ticket(), requiresConfirmation: false, readOnly: true }
     const { deps, executed } = setup([toolTurn(1, [wrong, call('o1', 'get_customer_orders', { customer_id: 'CUST-1042' })]), finalTurn(2, 'No ticket was created.')], { confirm })
@@ -609,5 +609,65 @@ describe('fix round 1: honest closures and durations', () => {
     const msg = (finishedOf(events, 'r1').result as Extract<ToolResult, { ok: false }>).error.message
     expect(msg).toContain('invalid_arguments')
     expect(msg).toContain('{"serial_number": BP500')
+  })
+})
+
+describe('runAgent: why and how a run is stopped', () => {
+  it('a session lost during the model call ends the run with an error, not as cancelled by the user', async () => {
+    const ctl = new AbortController()
+    const lost = async (): Promise<AgentResponse> => {
+      // As in the app: the client reports the lost session before its promise rejects.
+      ctl.abort(AUTH_LOST)
+      throw Object.assign(new Error('expired'), { code: 'session_expired' })
+    }
+    const { deps, events } = setup([lost])
+    const res = await runAgent(input(), deps, ctl.signal)
+    expect(res).toMatchObject({ outcome: 'error', reason: 'auth_lost' })
+    expect(events.at(-1)).toMatchObject({ type: 'run_finished', outcome: 'error', detail: 'auth_lost' })
+    expectValidTranscript(res.transcript)
+  })
+
+  it('a forced final turn with text and tool calls keeps the text as the answer', async () => {
+    const turn = toolTurn(1, [call('c1', 'get_customer_orders')], [], { forcedFinal: true })
+    turn.assistantMessage.content = ' Your machine is covered. '
+    const { deps, events, executed } = setup([turn])
+    const res = await runAgent(input(), deps, new AbortController().signal)
+    expect(res).toMatchObject({ outcome: 'limit', reason: 'forced_final', answer: 'Your machine is covered.' })
+    expect(events.at(-1)).toMatchObject({ type: 'run_finished', answer: 'Your machine is covered.' })
+    expect(executed).toEqual([])
+  })
+
+  it('cancelling the run aborts the signal of a running read-only tool', async () => {
+    const { deps } = setup([toolTurn(1, [call('c1', 'search_service_knowledge')])])
+    let seen: AbortSignal | undefined
+    deps.executeTool = async (_n, _a, ctx) => {
+      seen = ctx.signal
+      return new Promise<ToolResult>(() => undefined)
+    }
+    const ctl = new AbortController()
+    const done = runAgent(input(), deps, ctl.signal)
+    await vi.waitFor(() => expect(seen).toBeDefined())
+    expect(seen!.aborted).toBe(false)
+    ctl.abort()
+    expect(await done).toMatchObject({ outcome: 'cancelled' })
+    expect(seen!.aborted).toBe(true)
+  })
+
+  it('the tool timeout aborts the signal; an approved write is not aborted by a cancel', async () => {
+    vi.useFakeTimers()
+    const { deps } = setup([toolTurn(1, [call('c1', 'create_service_ticket')]), finalTurn(2, 'ok')])
+    let seen: AbortSignal | undefined
+    deps.executeTool = async (_n, _a, ctx) => {
+      seen = ctx.signal
+      return new Promise<ToolResult>(() => undefined)
+    }
+    const ctl = new AbortController()
+    const done = runAgent(input(), deps, ctl.signal)
+    await vi.advanceTimersByTimeAsync(1_000)
+    ctl.abort()
+    expect(seen!.aborted).toBe(false)
+    await vi.advanceTimersByTimeAsync(20_000)
+    expect(seen!.aborted).toBe(true)
+    await done
   })
 })

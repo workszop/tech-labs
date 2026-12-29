@@ -8,8 +8,8 @@ export interface Series { name: string; values: number[] }
 
 const W = 560, PAD = { l: 44, r: 16, t: 10, b: 34 }
 
-export function LineChart({ series, height = 190, yMax, yMin = 0, percent = false, xLabel, marker, empty }: {
-  series: Series[]; height?: number; yMax?: number; yMin?: number; percent?: boolean; xLabel: string; marker?: number; empty?: string
+export function LineChart({ series, height = 190, yMax, yMin = 0, percent = false, xLabel, marker, empty, label }: {
+  series: Series[]; height?: number; yMax?: number; yMin?: number; percent?: boolean; xLabel: string; marker?: number; empty?: string; label: string
 }) {
   const [hover, setHover] = useState<number | null>(null)
   const ref = useRef<SVGSVGElement>(null)
@@ -27,10 +27,12 @@ export function LineChart({ series, height = 190, yMax, yMin = 0, percent = fals
     setHover(Math.max(0, Math.min(n - 1, Math.round(((px - PAD.l) / iw) * (n - 1)))))
   }
   const has = finite.length > 0
+  // a screen reader gets the title and the latest value of every line
+  const summary = has ? series.map((s) => `${s.name} ${fmt(s.values.at(-1) ?? NaN)}`).filter((x) => !x.includes('NaN')).join(', ') : empty
   return (
     <div className="chart">
       <div className="legend">{series.map((s, i) => <span key={s.name}><i style={{ background: SERIES[i] }} />{s.name}</span>)}</div>
-      <svg ref={ref} viewBox={`0 0 ${W} ${height}`} role="img" onPointerMove={has ? onMove : undefined} onPointerLeave={() => setHover(null)}>
+      <svg ref={ref} viewBox={`0 0 ${W} ${height}`} role="img" aria-label={`${label}. ${summary ?? ''}`} onPointerMove={has ? onMove : undefined} onPointerLeave={() => setHover(null)}>
         {ticks.map((v, i) => (
           <g key={i}>
             <line x1={PAD.l} x2={W - PAD.r} y1={Y(v)} y2={Y(v)} className="grid" />
@@ -77,10 +79,11 @@ export function ThresholdChart({ rows, a, b, threshold, xLabel, height = 190 }: 
     let best = 0; rows.forEach((row, i) => { if (Math.abs(row.threshold - t) < Math.abs(rows[best].threshold - t)) best = i }); setHover(best)
   }
   const h = hover !== null ? rows[hover] : null
+  const at = rows.reduce((p, q) => (Math.abs(q.threshold - threshold) < Math.abs(p.threshold - threshold) ? q : p), rows[0])
   return (
     <div className="chart">
       <div className="legend"><span><i style={{ background: SERIES[0] }} />{a}</span><span><i style={{ background: SERIES[1] }} />{b}</span></div>
-      <svg ref={ref} viewBox={`0 0 ${W} ${height}`} role="img" onPointerMove={onMove} onPointerLeave={() => setHover(null)}>
+      <svg ref={ref} viewBox={`0 0 ${W} ${height}`} role="img" aria-label={`${xLabel} ${threshold.toFixed(2)}: ${a} ${(at.a * 100).toFixed(1)}%, ${b} ${(at.b * 100).toFixed(1)}%`} onPointerMove={onMove} onPointerLeave={() => setHover(null)}>
         {[0, 0.25, 0.5, 0.75, 1].map((v) => (
           <g key={v}><line x1={PAD.l} x2={W - PAD.r} y1={Y(v)} y2={Y(v)} className="grid" /><text x={PAD.l - 6} y={Y(v) + 4} textAnchor="end" className="tick">{v * 100}%</text>
             <text x={X(v)} y={height - 20} textAnchor="middle" className="tick">{v.toFixed(2)}</text></g>
@@ -104,7 +107,7 @@ export function ScoreHistogram({ counts, threshold, label, tone, unit }: { count
   return (
     <div className="chart">
       <div className="legend"><span><i className={`sw ${tone}`} />{label}</span></div>
-      <svg viewBox={`0 0 ${W} ${H}`} role="img" onPointerLeave={() => setHover(null)}>
+      <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`${label}: ${counts.map((c, i) => (c ? `${(i / counts.length).toFixed(2)}: ${c}` : '')).filter(Boolean).join(', ')} (${unit})`} onPointerLeave={() => setHover(null)}>
         <line x1={PAD.l} x2={W - PAD.r} y1={H - 14} y2={H - 14} className="grid" />
         {counts.map((c, i) => {
           const h = (c / max) * (H - 22)

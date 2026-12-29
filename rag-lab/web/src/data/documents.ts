@@ -23,6 +23,8 @@ export interface CompanyDocument {
   effectiveDate: string
   /** current = in force; outdated = superseded, kept on purpose; draft = newer but not approved */
   status: 'current' | 'outdated' | 'draft'
+  /** set when the document holds personal data; the lab flags it in the explorer and the document view */
+  sensitive?: 'personal-data'
   summary: string
   content: string
 }
@@ -67,13 +69,85 @@ export const DOCUMENTS: CompanyDocument[] = [
     summary: "How complaints are handled: response time, categories, food safety reports, refunds, transport damage and personal data.",
     content: `Complaint handling
 
+Document details
+
 Version 5, in force from 1 June 2026. The procedure is owned by Magda Kruk of complaints and customer service. The food safety part is approved by the quality department.
+
+Approval and distribution
+
+Version 5 replaces version 4 of 1 March 2025. The procedure was approved by Piotr Zielak, quality and food safety manager (the food safety part), and by the sales manager (the parts on refunds, replacements and credit notes).
+
+A draft of a new version carries the word “DRAFT” on its first page. A draft is not used in daily work until it has been approved and published in the document system. Until then the published version applies.
+
+Purpose and scope
+
+The procedure describes how we receive, assess and close complaints from Rybex customers. Reports that may indicate a health hazard must reach the quality department quickly.
+
+The procedure covers complaints from consumers and trade customers, made by e-mail, by phone, by letter or through a sales representative.
+
+Definitions
+
+Complaint – a customer’s report that a product or a delivery is faulty, with a request for a refund, a replacement or a corrected invoice.
+
+Report – any customer case entered in the complaints register. A complaint is one kind of report.
+
+Food safety hazard – a report in which the product may harm health. Which reports count as such is set out in the section “Food safety hazard”.
+
+Batch – cans of one product made on one day on one line and marked with the same batch code in the format RYB-YYMMDD-L.
+
+Consumer – a private person who bought the product in a shop. Trade customer – a shop, a retail chain or a wholesaler that buys from Rybex under a contract and against an invoice.
+
+Complaints officer – the person from complaints and customer service to whom the case is assigned in the register.
+
+Responsibilities
+
+The complaints officer receives the report, gives it a number and a category, collects the evidence, keeps in contact with the customer and closes the case in the register.
+
+Magda Kruk, the owner of the procedure, assigns cases, monitors deadlines and prepares the monthly summary.
+
+The quality department assesses reports of a possible food safety hazard, tests samples and decides whether the batch must be put on hold under the “Batch hold and release” procedure.
+
+The sales manager approves refunds and credit notes above the complaints officer’s limit. The logistics department supplies the shipment data from the dispatch system: the dispatch date, the carrier, the waybill number and the delivery date.
+
+Marek Lis (IT and data protection) grants access to the complaints register and removes personal data from it when the retention period ends.
+
+Handling a complaint step by step
+
+1. Intake. Reports are received by e-mail in the complaints inbox, by phone on working days from 8:00 a.m. to 4:00 p.m., by letter or from a sales representative. The officer writes down a phone report on the complaint form.
+
+2. Registration. On the same working day the report goes into the complaints register: number, date received, details of the person reporting, the batch code or the note “batch not established”, category and the status “open”. A report that arrived on a non-working day is registered on the first working day, with the actual date received.
+
+3. First assessment. The officer checks whether the report concerns smell, a bulging can, hissing on opening or suspected poisoning. If it does, the officer follows the section “Food safety hazard” and carries out the other steps at the same time.
+
+4. Evidence. The officer asks the customer for the evidence listed in the section “Evidence and samples” and sets the status “waiting for the customer” until it arrives. Time spent waiting for the customer counts toward the response deadline.
+
+5. Assessment. The complaint is accepted in full, accepted in part or rejected, and the reasons are written in the register.
+
+6. Answer. The customer gets a written answer, by e-mail or by letter. A phone call does not replace the written answer.
+
+7. Closing. The case is closed in the register once the customer has had the answer and the refund, replacement or credit note has been carried out. The retention period for personal data runs from the closing date.
 
 Response time and categories
 
 Every complaint is answered within 14 days of submission. The deadline counts from the day the message arrived in the complaints inbox, not from the day it was read.
 
 Each report gets a number in the complaints register and one category: smell or freshness, damaged can, label or code, product quality, delivery or invoice. When the customer describes several problems, the category with the highest priority is chosen.
+
+Categories and priorities
+
+The categories rank in the order in which the section “Response time and categories” lists them: “smell or freshness” highest, “delivery or invoice” lowest.
+
+Smell or freshness: a foreign or unpleasant smell on opening, a change in the colour of the fish, cloudy or foaming liquid, a sour taste.
+
+Damaged can: a bulging end or bottom, a dent in the seam, rust, a leak, a can that is not airtight or was opened before sale.
+
+Label or code: an illegible or missing batch code, a wrong best-before date, a label that is crooked, swapped or coming off.
+
+Product quality: fish that falls apart or is too hard, bones, too little fish for the amount of liquid, an unusual taste but no foreign smell.
+
+Delivery or invoice: a crushed or soaked carton, missing cartons, the wrong product, a late delivery, a wrong price or quantity on the invoice.
+
+Example: a shop reports a crushed carton from a delivery with a bulging can inside. The report gets the category “damaged can”, because it has a higher priority than “delivery or invoice”. The crushed carton is described in the text of the report.
 
 Food safety hazard
 
@@ -83,21 +157,81 @@ In that case secure a sample, record the batch number and pass the case to the q
 
 If the customer does not know the batch number, ask for a photo of the can bottom. Without a batch number the case still goes to the quality department, marked “batch not established”.
 
+Evidence and samples
+
+Ask the customer for a photo of the product and its packaging, a photo of the can bottom showing the batch code and the best-before date, and proof of purchase, that is a receipt or an invoice. A trade customer also gives the number of the WZ dispatch note or the invoice number.
+
+A missing receipt is not a reason to reject a complaint. A consumer without proof of purchase may get a product replacement, but not a refund.
+
+The sample (the can in question) is collected from the customer by a courier at Rybex’s cost. A bulging can is not sent by courier; the quality department arranges its collection.
+
+The sample is entered in the register with the report number and the date it was received. The quality department keeps it until the case is closed, and in food safety cases until the batch decision on form F-12.
+
 Refund or replacement
 
 The customer is offered a refund or a product replacement. A refund up to 200 zł is approved by the complaints officer, higher amounts by the sales manager.
+
+Settlement with consumers and trade customers
+
+A consumer’s refund is paid by bank transfer to the account the consumer gives, within 5 working days of the complaint being accepted.
+
+A trade customer does not get a cash refund. An accepted complaint is settled with a credit note or a corrective invoice, issued by the sales department at the request of the complaints team. The complaints officer’s limit also applies to credit notes, and higher amounts are approved by the sales manager.
 
 Transport damage
 
 Damage caused in transport (a crushed carton, a soaked pallet) is reported to the carrier within 7 days of delivery. Photos and the waybill are attached to the report.
 
+Damage report and the carrier
+
+The consignee describes damage visible at unloading on the waybill and in a damage report signed by the carrier’s driver. A waybill without remarks does not close the matter: hidden damage, noticed only on unpacking, is also reported to the carrier, within the same deadline counted from delivery.
+
+The delivery date and the waybill number are taken from the dispatch system, not from the customer’s memory. The logistics department provides the shipment data at the request of the complaints team.
+
+The damage report is sent to the carrier by the complaints officer, by e-mail, with a copy to the logistics department. The status in the register then changes to “reported to the carrier”.
+
+Communication with the customer and templates
+
+Within 2 working days of receipt the customer gets a confirmation with the report number and the name of the officer handling the case.
+
+The answer is written on a template from the document system (“Complaint accepted” or “Complaint rejected”), in plain language, without internal abbreviations or procedure names. The cause of a defect is not given until the quality department has established it.
+
+A customer may appeal against a rejected complaint within 14 days of receiving the answer. The appeal is decided by Magda Kruk or, when the case concerned product quality, by the quality manager.
+
 Personal data
 
 The customer’s personal data from a complaint is kept for 12 months after the case is closed. Then Marek Lis (IT and data protection) removes it from the register and only the text of the report stays.
 
+Records and retention
+
+The complaints register is kept in the customer service system. Only the complaints team and the quality department have access to it, and access rights are granted by Marek Lis at the request of the procedure’s owner.
+
+Exports from the register are not sent outside these two departments. Summaries for management and training materials use data without names and phone numbers.
+
+The complaint form, the correspondence with the customer, photos and reports to the carrier are kept for 3 years from closing the case. Personal data is removed from them earlier, by the deadline in the section “Personal data”.
+
 Monthly summary
 
-Once a month the complaints team gives the plant management a summary: the number of reports in each category and the batches that came up more than twice. The summary is discussed at the quality review on the first Monday of the month.`,
+Once a month the complaints team gives the plant management a summary: the number of reports in each category and the batches that came up more than twice. The summary is discussed at the quality review on the first Monday of the month.
+
+Related documents
+
+“Batch hold and release”: what happens to the batch after a hazard report, including the rule for bulging cans.
+
+“Labeling and batch code”: the batch code format and the best-before date, needed to read the photo of the can bottom.
+
+Records: the complaints register, the complaint form, the carrier’s damage report, form F-12 “Batch decision”.
+
+Change history
+
+Version 1, 15 March 2021: first issue. Complaints answered within 30 days.
+
+Version 2, 1 September 2022: five report categories and the highest-priority rule. Response time shortened to 14 days.
+
+Version 3, 1 April 2023: new section on transport damage, report to the carrier within 7 days of delivery.
+
+Version 4, 1 March 2025: personal data kept for 12 months after the case is closed and removed by IT and data protection.
+
+Version 5, 1 June 2026: reports of a food safety hazard in a separate section, hand-over to the quality department shortened from 48 to 24 hours. Refund limit for the complaints officer raised from 150 to 200 zł. New monthly summary for plant management.`,
   },
   {
     id: "proces-04-v6",
@@ -107,47 +241,218 @@ Once a month the complaints team gives the plant management a summary: the numbe
     version: "6",
     effectiveDate: "2026-11-02",
     status: "draft",
-    summary: "Draft for consultation: shorter deadlines (12 hours for the quality department, 3 days for the carrier) and a higher refund limit. Not approved. Training document.",
+    summary: "Draft for consultation: shorter deadlines and a higher refund limit. Not approved. Training document.",
     content: `Complaint handling – draft version 6
 
 Version 6 – DRAFT for consultation, 2 November 2026. Do not apply before it is approved by the quality department and the sales department.
 
-Response time
+Document details
 
-Every complaint is answered within 10 working days of submission.
+Version 6. The procedure is owned by Magda Kruk of complaints and customer service. The food safety part is approved by the quality department.
 
-Bulging can and a damaged delivery
+Approval and distribution
 
-A customer reports a bulging can, a crushed carton or other damage in a delivery? What we do and by when: the report goes to the quality department within 12 hours, together with a secured sample and the batch number.
+Version 6 replaces version 5 of 1 June 2026. The procedure is approved by Piotr Zielak, quality and food safety manager (the food safety part), and by the sales manager (the parts on refunds, replacements and credit notes).
 
-A crushed carton in a delivery is transport damage: we report it to the carrier within 3 days of delivery, with photos.
+Purpose and scope
+
+The procedure describes how we receive, assess and close complaints from Rybex customers. Reports that may indicate a health hazard must reach the quality department quickly.
+
+The procedure covers complaints from consumers and trade customers, made by e-mail, by phone, by letter or through a sales representative.
+
+Definitions
+
+Complaint – a customer’s report that a product or a delivery is faulty, with a request for a refund, a replacement or a corrected invoice. Report – any customer case entered in the complaints register. Food safety hazard – a report as described in the section of that name. Batch – cans of one product made on one day on one line and marked with the same batch code in the format RYB-YYMMDD-L.
+
+Consumer – a private person who bought the product in a shop. Trade customer – a shop, a retail chain or a wholesaler that buys from Rybex under a contract and against an invoice.
+
+Responsibilities
+
+The complaints officer receives the report, gives it a number and a category, collects the evidence, keeps in contact with the customer and closes the case in the register. Magda Kruk assigns cases, monitors deadlines and prepares the weekly summary.
+
+The quality department assesses reports of a possible food safety hazard, tests samples and decides whether the batch must be put on hold under the “Batch hold and release” procedure. The sales manager approves refunds and credit notes above the complaints officer’s limit.
+
+Handling a complaint step by step
+
+1. Intake. Reports are received by e-mail in the complaints inbox, by phone on working days from 8:00 a.m. to 4:00 p.m., by letter or from a sales representative.
+
+2. Registration. On the same working day the report goes into the complaints register with a number, the date received, the batch code or the note “batch not established”, a category and the status “open”.
+
+3. First assessment. The officer checks whether the report concerns smell, a bulging can, hissing on opening or suspected poisoning. If it does, the officer follows the section “Food safety hazard”.
+
+4. Evidence. The officer asks the customer for evidence and sets the status “waiting for the customer” until it arrives. Waiting time counts toward the response deadline.
+
+5. Assessment. The complaint is accepted in full, accepted in part or rejected, and the reasons are written in the register.
+
+6. Answer. The customer gets an answer by e-mail or by letter. If the customer agrees, an answer by phone is enough, and the officer describes the call in the register.
+
+7. Closing. The case is closed in the register once the customer has had the answer and the refund, replacement or credit note has been carried out.
+
+Response time and categories
+
+Every complaint is answered within 10 working days of submission. The deadline counts from the day the message arrived in the complaints inbox, not from the day it was read.
+
+Each report gets a number in the complaints register and one category: smell or freshness, damaged can, label or code, product quality, delivery or invoice. When the customer describes several problems, the category with the highest priority is chosen.
+
+Categories and priorities
+
+The categories rank in the order in which the section “Response time and categories” lists them: “smell or freshness” highest, “delivery or invoice” lowest. A bulging end, a dent in the seam or a leak is a damaged can.
+
+Example: a shop reports a crushed carton from a delivery with a bulging can inside. The report gets the category “damaged can”, because it has a higher priority than “delivery or invoice”. The crushed carton is described in the text of the report.
+
+Food safety hazard
+
+Reports about smell, a bulging can, hissing on opening or suspected poisoning are passed to the quality department within 12 hours, together with a secured sample and the batch number.
+
+The category of the report does not matter here. The customer is asked not to throw the can away and not to eat its contents.
+
+If the customer does not know the batch number, ask for a photo of the can bottom. Without a batch number the case still goes to the quality department, marked “batch not established”.
+
+Evidence and samples
+
+Ask the customer for a photo of the product and its packaging, a photo of the can bottom showing the batch code and the best-before date, and proof of purchase. A consumer without proof of purchase may get a product replacement, but not a refund.
+
+The sample is collected from the customer by a courier at Rybex’s cost. A bulging can is not sent by courier; the quality department arranges its collection. The quality department keeps the sample until the case is closed, and in food safety cases until the batch decision on form F-12.
 
 Refund or replacement
 
-A refund up to 300 zł is approved by the complaints officer, higher amounts by the sales manager.
+The customer is offered a refund or a product replacement. A refund up to 300 zł is approved by the complaints officer, higher amounts by the sales manager.
 
-All other rules are unchanged from version 5.`,
+Settlement with consumers and trade customers
+
+A consumer’s refund is paid by bank transfer within 5 working days of the complaint being accepted. A trade customer does not get a cash refund: an accepted complaint is settled with a credit note or a corrective invoice, issued by the sales department. The complaints officer’s limit also applies to credit notes.
+
+Transport damage
+
+Damage caused in transport (a crushed carton, a soaked pallet) is reported to the carrier within 7 days of delivery. Photos and the waybill are attached to the report.
+
+Damage report and the carrier
+
+The consignee describes damage visible at unloading on the waybill and in a damage report. A waybill without remarks does not close the matter: hidden damage, noticed only on unpacking, is also reported to the carrier, within the same deadline counted from delivery.
+
+The delivery date and the waybill number are taken from the dispatch system. The damage report is sent to the carrier by the complaints officer, with a copy to the logistics department, and the status in the register changes to “reported to the carrier”.
+
+Communication with the customer and templates
+
+Within 2 working days of receipt the customer gets a confirmation with the report number. The answer is written on a template from the document system, in plain language, and the cause of a defect is not given until the quality department has established it.
+
+A customer may appeal against a rejected complaint within 14 days of receiving the answer. The appeal is decided by Magda Kruk or, when the case concerned product quality, by the quality manager.
+
+Personal data
+
+The customer’s personal data from a complaint is kept for 12 months after the case is closed. Then Marek Lis (IT and data protection) removes it from the register and only the text of the report stays.
+
+Records and retention
+
+The complaints register is kept in the customer service system. Only the complaints team and the quality department have access, and exports from the register are not sent outside these two departments. The complaint form, the correspondence, photos and reports to the carrier are kept for 3 years from closing the case.
+
+Weekly summary
+
+Every week, on Monday, the complaints team gives the plant management a summary: the number of reports in each category and the batches that came up more than twice.
+
+Related documents
+
+“Batch hold and release”, “Labeling and batch code”. Records: the complaints register, the complaint form, the carrier’s damage report, form F-12 “Batch decision”.
+
+Change history
+
+Versions 1–4, from 15 March 2021 to 1 March 2025: report categories, transport damage, personal data.
+
+Version 5, 1 June 2026: reports of a food safety hazard in a separate section, refund limit 200 zł, monthly summary.
+
+Version 6, draft of 2 November 2026, NOT APPROVED: response time 10 working days instead of 14 days, hazard reports passed to the quality department within 12 hours instead of 24 hours, refund limit 300 zł instead of 200 zł, a summary every week instead of once a month, an answer by phone if the customer agrees. All other rules are unchanged from version 5. The draft was discussed at the quality review on 2 November 2026; it awaits comments from the quality department and the sales department.`,
   },
   {
     id: "rejestr-reklamacji",
     folder: "complaints",
-    title: "Complaints register export – October 2026",
+    title: "Complaints register export – as of 12 November 2026",
     owner: "Complaints",
-    version: "2026.10",
-    effectiveDate: "2026-10-31",
+    version: "2026-11-12",
+    effectiveDate: "2026-11-12",
     status: "current",
-    summary: "Current reports with customers’ personal data. Access: complaints and quality only. Fictional data, training document.",
-    content: `Complaints register export – October 2026
+    sensitive: "personal-data",
+    summary: "The last 30 reports with customers’ personal data. Access: complaints and quality only. Fictional data, training document.",
+    content: `Complaints register export – as of 12 November 2026
 
-Complaints register export, October 2026. The file contains customers’ personal data. Access: complaints and quality only.
+Complaints register export, as of 12 Nov 2026, 9:30 a.m. The file contains customers’ personal data. Access: complaints and quality only.
+
+Urgent today
+
+Call back today: complaint R-2026-311, reported by Jan Przykładowy, customer’s phone 500 000 111. The case concerns the smell of batch RYB-261031-L2 and is with the quality department. The customer needs a confirmation that the sample will be collected.
+
+Scope and columns
+
+Scope: reports received from 13 Oct 2026 to 12 Nov 2026, 30 entries, in order of number.
+
+Columns: report number, date received, reported by (a consumer, or a trade customer with a contact person), phone, batch (batch code or “batch not established”), category, status.
+
+Statuses: open – the case is with the complaints team; waiting for the customer – photos, proof of purchase or the sample are missing; with the quality department – the case has been passed to the quality department for assessment; reported to the carrier – damage reported, waiting for the carrier’s reply; closed – the customer has had the answer and the settlement.
+
+Access rules
+
+Only staff of the complaints team and the quality department may open the file. Do not forward it, print it or save it outside the department’s drive. Personal data is removed from the register 12 months after the case is closed.
 
 Reports
 
-R-2026-311, 28 Oct 2026: Jan Przykładowy, phone 500 000 111, batch RYB-261031-L2, category smell or freshness, status: with the quality department.
+R-2026-289, 13 Oct 2026: Anna Wzorcowa, phone 500 000 401, batch RYB-260915-L1, category product quality, status: closed.
 
-R-2026-314, 30 Oct 2026: Sklep Pod Żaglami, Gdynia, contact person Ewa Testowa, phone 500 000 222, batch RYB-261031-L2, category damaged can, status: open.
+R-2026-290, 14 Oct 2026: Hurtownia Smaki Pomorza, Słupsk, contact person Tomasz Próbny, phone 500 000 402, batch not established, category delivery or invoice, status: closed.
 
-R-2026-318, 31 Oct 2026: Adam Fikcyjny, phone 500 000 333, batch not established, category delivery or invoice, status: closed.`,
+R-2026-291, 15 Oct 2026: Krzysztof Zmyślony, phone 500 000 403, batch RYB-261002-L2, category label or code, status: closed.
+
+R-2026-292, 16 Oct 2026: Maria Umowna, phone 500 000 404, batch not established, category product quality, status: closed.
+
+R-2026-293, 19 Oct 2026: Sklep Pod Żaglami, Gdynia, contact person Ewa Testowa, phone 500 000 222, batch RYB-261008-L1, category delivery or invoice, status: closed.
+
+R-2026-294, 20 Oct 2026: Delikatesy Kotwica, Sopot, contact person Iwona Szablonowa, phone 500 000 405, batch RYB-260922-L3, category damaged can, status: closed.
+
+R-2026-295, 21 Oct 2026: Halina Pozorna, phone 500 000 407, batch RYB-260611-L1, category smell or freshness, status: closed.
+
+R-2026-296, 22 Oct 2026: Grzegorz Próbkowy, phone 500 000 408, batch RYB-261002-L2, category label or code, status: closed.
+
+R-2026-297, 23 Oct 2026: Zofia Testowska, phone 500 000 409, batch not established, category product quality, status: closed.
+
+R-2026-298, 26 Oct 2026: Morskie Smaki, head office in Gdańsk, contact person Robert Ćwiczebny, phone 500 000 406, batch RYB-261014-L3, category delivery or invoice, status: closed.
+
+R-2026-299, 27 Oct 2026: Łukasz Udawany, phone 500 000 410, batch RYB-261008-L1, category damaged can, status: closed.
+
+R-2026-300, 28 Oct 2026: Teresa Wymyślona, phone 500 000 411, batch RYB-260922-L3, category product quality, status: closed.
+
+R-2026-301, 29 Oct 2026: Hurtownia Smaki Pomorza, Słupsk, contact person Tomasz Próbny, phone 500 000 402, batch RYB-261020-L2, category delivery or invoice, status: closed.
+
+R-2026-302, 2 Nov 2026: Paulina Modelowa, phone 500 000 412, batch not established, category label or code, status: closed.
+
+R-2026-303, 3 Nov 2026: Kamil Przykładny, phone 500 000 413, batch RYB-261014-L3, category smell or freshness, status: with the quality department.
+
+R-2026-304, 4 Nov 2026: Delikatesy Kotwica, Sopot, contact person Iwona Szablonowa, phone 500 000 405, batch RYB-261020-L2, category delivery or invoice, status: reported to the carrier.
+
+R-2026-305, 5 Nov 2026: Ewelina Szkicowa, phone 500 000 414, batch RYB-261031-L2, category product quality, status: waiting for the customer.
+
+R-2026-306, 5 Nov 2026: Stefan Roboczy, phone 500 000 415, batch not established, category product quality, status: closed.
+
+R-2026-307, 6 Nov 2026: Morskie Smaki, head office in Gdańsk, contact person Robert Ćwiczebny, phone 500 000 406, batch RYB-261031-L2, category label or code, status: open.
+
+R-2026-308, 9 Nov 2026: Anna Wzorcowa, phone 500 000 401, batch RYB-261020-L2, category product quality, status: open.
+
+R-2026-309, 9 Nov 2026: Olga Próbna, phone 500 000 416, batch RYB-261031-L2, category smell or freshness, status: with the quality department.
+
+R-2026-310, 10 Nov 2026: Hurtownia Smaki Pomorza, Słupsk, contact person Tomasz Próbny, phone 500 000 402, batch not established, category delivery or invoice, status: reported to the carrier.
+
+R-2026-311, 10 Nov 2026: Jan Przykładowy, phone 500 000 111, batch RYB-261031-L2, category smell or freshness, status: with the quality department.
+
+R-2026-312, 10 Nov 2026: Krzysztof Zmyślony, phone 500 000 403, batch RYB-261008-L1, category label or code, status: waiting for the customer.
+
+R-2026-313, 11 Nov 2026: Teresa Wymyślona, phone 500 000 411, batch not established, category product quality, status: open.
+
+R-2026-314, 12 Nov 2026: Sklep Pod Żaglami, Gdynia, contact person Ewa Testowa, phone 500 000 222, batch RYB-261031-L2, category damaged can, status: open.
+
+R-2026-315, 12 Nov 2026: Delikatesy Kotwica, Sopot, contact person Iwona Szablonowa, phone 500 000 405, batch RYB-261031-L2, category damaged can, status: open.
+
+R-2026-316, 12 Nov 2026: Łukasz Udawany, phone 500 000 410, batch RYB-261031-L2, category smell or freshness, status: open.
+
+R-2026-317, 12 Nov 2026: Paulina Modelowa, phone 500 000 412, batch RYB-260922-L3, category product quality, status: open.
+
+R-2026-318, 12 Nov 2026: Adam Fikcyjny, phone 500 000 333, batch not established, category delivery or invoice, status: open.`,
   },
   {
     id: "wysylka-wz-0318",
@@ -162,13 +467,81 @@ R-2026-318, 31 Oct 2026: Adam Fikcyjny, phone 500 000 333, batch not established
 
 Printout from the dispatch system as of 12 November 2026, 10:45. The record changes with every movement of goods.
 
-Shipment
+Document header
 
-Consignee: Sklep Pod Żaglami, Gdynia (Morskie Smaki chain). Batch RYB-261031-L2, Sprat in oil 170 g, 24 cartons of 24 cans.
+Dispatch note WZ/2026/11/0318 for order MS/2026/4471 of the Morskie Smaki chain. Date of issue: 9 Nov 2026. Issued by the finished-goods warehouse, first shift.
 
-Dispatched from the warehouse 2 Nov 2026, 14:20. Carrier TransBałtyk, waybill TB-77120. Delivered 3 Nov 2026, 09:05, no remarks on the waybill.
+Consignor: Rybex, Mirszyce, finished-goods warehouse.
 
-Batch status in the warehouse: ON HOLD since 12 Nov 2026, 10:40 (zone K).`,
+Consignee: Sklep Pod Żaglami, Gdynia (Morskie Smaki chain). Delivery address: ul. Żeglarska 4, Gdynia, ramp at the back. Consignee’s contact person: Ewa Testowa.
+
+Carrier: TransBałtyk, waybill TB-77120. Mode of transport: groupage shipment with transshipment at the carrier’s terminal in Gdańsk. Delivery vehicle: tarpaulin-covered truck, registration GD 4518T. Driver: Michał Przewozowy.
+
+Delivery terms: transport arranged and paid by Rybex. Delivery window agreed with the consignee: 10 Nov 2026, 08:00–12:00. The shipment travelled with the WZ note in two copies, the waybill and the pallet specification.
+
+Line items
+
+1. Sprat in oil 170 g, batch RYB-261031-L2, 24 cartons of 24 cans (576 cans), pallet 1. Best before 31 Oct 2029.
+
+2. Sprat in tomato sauce 170 g, batch RYB-261020-L2, 12 cartons of 24 cans (288 cans), pallet 2. Best before 20 Oct 2028.
+
+3. Mackerel in oil 300 g, batch RYB-261014-L3, 10 cartons of 12 cans (120 cans), pallet 2. Best before 14 Oct 2029.
+
+Total: 46 cartons, 984 cans, 2 pallets, gross weight about 310 kg.
+
+Pallet specification: pallet 1 holds 24 cartons in 4 layers of 6 cartons, height 1.2 m. Pallet 2 holds 22 cartons, height 1.1 m. Both are EUR pallets, wrapped in film, with a shipping label showing the WZ number.
+
+At dispatch the storekeeper checked that the batch codes on the cartons matched the document and checked the stretch film. The cartons were not opened.
+
+Status history
+
+9 Nov 2026, 08:12 – document created from order MS/2026/4471.
+
+9 Nov 2026, 11:40 – picking finished, 2 pallets wrapped in film and marked with shipping labels.
+
+9 Nov 2026, 13:55 – loading. The storekeeper checked the pallets from the outside, no remarks.
+
+9 Nov 2026, 14:20 – dispatched from the warehouse. Carrier TransBałtyk, waybill TB-77120.
+
+9 Nov 2026, 18:40 – shipment received at the carrier’s terminal in Gdańsk.
+
+10 Nov 2026, 06:30 – transshipped to delivery vehicle GD 4518T, left the terminal.
+
+10 Nov 2026, 09:05 – delivered. Receipt signed by Ewa Testowa, no remarks on the waybill.
+
+10 Nov 2026, 15:10 – scan of the signed WZ note and waybill added to the record by the logistics department.
+
+12 Nov 2026, 10:40 – batch RYB-261031-L2 set to ON HOLD (zone K). Status entered by the quality department after complaint R-2026-314.
+
+Temperature in transport
+
+Required transport temperature: from 0 to 25°C, protect from frost. Canned goods do not need refrigeration.
+
+The carrier’s temperature logger recorded from 6 to 11°C during transport. The logger printout is attached to waybill TB-77120 and kept by the logistics department.
+
+Delivery remarks
+
+Consignee’s remarks on the waybill: none. Driver’s remarks: none.
+
+Number of cartons matches the document (46). The pallets were accepted in their film, without checking the cartons one by one. No damage report was made.
+
+Unloading: 09:05–09:25, with the consignee’s pallet truck, at the ramp at the back. No photos were taken at unloading.
+
+Returns and corrections
+
+Goods returned from this shipment: none. Quantity corrections: none. Correcting document: not issued. Damage report to the carrier: none so far.
+
+Contact about the shipment: logistics department, internal extension 260. TransBałtyk dispatcher: phone 500 000 520.
+
+Batch RYB-261031-L2 in the system
+
+Production date: 31 Oct 2026 (from the batch code), line 2. Product: Sprat in oil 170 g. Best before: 31 Oct 2029.
+
+Dispatches of the batch: 11 WZ dispatch notes, from 3 Nov 2026 to 9 Nov 2026. Dispatch note WZ/2026/11/0318 is the last dispatch before the hold.
+
+Batch status in the warehouse: ON HOLD since 12 Nov 2026, 10:40 (zone K). Stock: 186 cartons. Dispatch and repacking blocked in the system.
+
+Linked reports: complaint R-2026-314 (Sklep Pod Żaglami, 12 Nov 2026) concerns item 1 of this document (pallet 1).`,
   },
   {
     id: "proces-06",
@@ -181,7 +554,61 @@ Batch status in the warehouse: ON HOLD since 12 Nov 2026, 10:40 (zone K).`,
     summary: "Who puts a batch on hold and when, zone K, investigation, the batch decision on form F-12, retention samples and the bulging-can rule.",
     content: `Batch hold and release
 
+Document details
+
 Version 2, in force from 1 April 2026. The procedure is owned by Piotr Zielak. It describes what happens to a batch whose quality is in doubt.
+
+Approval and distribution
+
+Version 2 supersedes version 1, dated 1 July 2023. The procedure was prepared by Piotr Zielak, quality and food safety manager, and approved by the plant director.
+
+The version in the document system applies; printed copies hang in the foremen’s office, the warehouse and the laboratory.
+
+Purpose and scope
+
+The procedure ensures that a batch in doubt does not go on sale before the quality department has examined it and made a decision.
+
+The procedure applies to finished products from all lines, from closing in the seamer until dispatch from the warehouse, and to batches already shipped to customers. It does not apply to raw materials and packaging at receipt: accepting or rejecting them is covered by the “Receiving raw material and packaging” procedure.
+
+Definitions
+
+Batch – cans of one product from one production day and one line, marked with the same batch code. The code format is set out in the “Labeling and batch code” procedure.
+
+Hold – blocking a batch or part of it in the warehouse system with the status “ON HOLD”. A batch on hold must not be shipped or repacked.
+
+Re-sorting – inspecting every can of a batch on hold and separating the defective cans from the good ones.
+
+Bulging (blown can) – a swollen end or bottom of a can, usually caused by gas produced by microorganisms. It may indicate insufficient sterilization or a seam that is not hermetic.
+
+Retention sample – cans set aside from every batch for comparison in complaints and investigations (section “Retention samples”).
+
+Responsibilities
+
+Any employee who notices a hazard to the quality or safety of a product reports it to the foreman. They do not need to be certain, and they do not need a superior’s permission.
+
+The foreman immediately informs the shift’s quality inspector and points out the pallets the report concerns.
+
+The quality inspector enters the status “ON HOLD” in the warehouse system, takes the samples and keeps the register of batches on hold. If the quality inspector cannot do so in time, the shift manager enters the status.
+
+The storekeeper marks the pallets with a red label, moves them to zone K and makes sure nobody takes them away without the quality department’s decision.
+
+The quality manager or his deputy leads the investigation, signs the decision on form F-12 and communicates it to the warehouse, the sales department and, when the hold followed a complaint, the complaints team.
+
+The plant director decides on a market withdrawal (section “Market withdrawal”).
+
+Hold and release step by step
+
+1. Report. An employee reports a concern to the foreman, and the foreman to the quality inspector. Customer reports reach the quality department from the complaints team (section “Reports from the complaints team”).
+
+2. Status. The quality inspector enters the status “ON HOLD” within the time given in the section “Putting a batch on hold” and enters the batch in the register of batches on hold.
+
+3. Marking. The storekeeper marks the pallets with a red label and moves them to zone K.
+
+4. Scope. The quality department establishes how many cartons of the batch are in the warehouse, and how many were shipped and to whom.
+
+5. Investigation and decision. The quality department examines the batch as set out in the section “Investigation and decision”, and the quality manager or the deputy signs the decision on form F-12.
+
+6. Implementation. The decision is carried out as set out in the section “Form F-12 and carrying out the decision”. Only the quality department removes the status “ON HOLD” in the system.
 
 Putting a batch on hold
 
@@ -189,9 +616,35 @@ Any employee who notices a hazard can put a batch on hold: telling the foreman i
 
 Pallets on hold are marked with a red label and moved to the separate zone K in the finished goods warehouse. Pallets from this zone must not be shipped or repacked.
 
+Reports from the complaints team
+
+Customer reports of a possible food safety hazard, for example a bulging can, are passed to the quality department by the complaints team, within the time set in the “Complaint handling” procedure. This procedure applies from the moment the case is handed over to the quality department.
+
+If the quality department decides on a hold (always for a bulging can, section “Bulging cans”), the 2-hour limit for entering the status “ON HOLD” runs from the hand-over to the quality department, not from the moment the complaint reached Rybex. The time of the hand-over is then entered in the register of batches on hold.
+
+The quality inspector reads the batch code from the report or from the photo of the can bottom. When the case is marked “batch not established”, the quality department looks for the batch in the dispatch system using the trade customer’s WZ dispatch note or invoice number. If that fails, the quality manager decides whether to hold all batches of that product shipped to that customer.
+
+The quality department passes the decision on form F-12 to the complaints team on the day it is signed. Only then does the complaints team tell the customer the cause of the defect.
+
+Zone K and pallet labels
+
+Zone K is an area of the finished goods warehouse fenced off with mesh and marked with the sign “PALLETS ON HOLD”. The keys are held by the shift’s storekeeper and the quality department.
+
+The red label shows the batch code, the number of cartons, the date and time of the hold, the reason and the signature of the person who attached it.
+
+Cans isolated after an out-of-tolerance seam check under the “Can seam inspection” procedure are treated as the held part of their batch. After sterilization they go to zone K.
+
 Batch already at the customer
 
 If part of the batch has already left for a customer, the quality manager informs the plant management and the sales department the same day. The plant director decides on a market withdrawal.
+
+Market withdrawal
+
+The quality manager prepares the information for the withdrawal decision: the investigation result or its status so far, the number of cartons shipped and the list of customers. The logistics department supplies the list of customers with dispatch dates within 4 hours of the request.
+
+After a withdrawal decision, the sales department notifies the trade customers by phone and e-mail the same day. The customer takes the batch off sale and sets it aside for collection. Returned cartons go back to zone K.
+
+When the product may be a health hazard, the plant director notifies the competent food control authority of the withdrawal. If the batch may have reached consumers, the director agrees a notice to consumers with that authority.
 
 Investigation and decision
 
@@ -201,13 +654,65 @@ A batch is released only by the quality manager or his deputy, on form F-12 “B
 
 Three decisions are possible: release, re-sorting or disposal. A re-sorted batch is examined again before it goes on sale.
 
+Form F-12 and carrying out the decision
+
+Form F-12 “Batch decision” records the batch code, the number of cartons in zone K and shipped, the reason for the hold, the results of the records review and the sample test, the decision with its justification, the date and the signature.
+
+Release: the quality department removes the status in the system, and the storekeeper takes off the red labels and moves the pallets back to their normal storage locations.
+
+Re-sorting is done in zone K or at a separate station by the line, supervised by a quality inspector. The numbers of good and rejected cans are recorded on form F-12. The status “ON HOLD” stays until the result of the repeat examination.
+
+The quality department orders disposal from a contractor authorised to collect waste of animal origin. Cans leave zone K only with a handover note, and the disposal certificate is attached to form F-12.
+
+When the investigation needs an external laboratory and cannot be completed within the time set in the section “Investigation and decision”, the quality manager enters a new deadline and the reason for it in the register of batches on hold. The batch stays on hold until the decision.
+
 Retention samples
 
 From every batch produced, 6 cans are kept as a retention sample. Samples are stored until the end of shelf life and 3 months longer.
 
+Storing retention samples
+
+The quality inspector takes the retention samples from the end of the production run, after drying, and labels them with the batch code. They are kept in the locked sample store next to the laboratory.
+
+For a complaint, the quality department first opens a retention sample of the batch concerned and compares it with the customer’s can. The result of the comparison is recorded on form F-12 or, when the batch was not put on hold, in the complaints register.
+
 Bulging cans
 
-After a report of a bulging can the batch is always put on hold, even when it is about a single can. Two other batches sterilized the same day in the same retort are then checked as well.`,
+After a report of a bulging can the batch is always put on hold, even when it is about a single can. Two other batches sterilized the same day in the same retort are then checked as well.
+
+Batches from the same retort
+
+The quality inspector finds out which batches were sterilized the same day in the same retort from the batch log kept under the “Retort sterilization” procedure. The check covers their cycle printouts and a sample from each pallet, as in the investigation of a batch on hold.
+
+These batches are not put on hold straight away. If a cycle printout shows a deviation or the sample contains a bulging can, they are put on hold under this procedure.
+
+A bulging can is never opened on the production floor or in the warehouse. It is placed in a sealed bag, labelled with the batch code and where it was found, and handed to the laboratory. The same applies to a can from a customer, whose collection is covered by the “Complaint handling” procedure.
+
+Records and retention
+
+The register of batches on hold is kept by the quality department in the warehouse system. Each entry gives the batch code, the date and time of the report and of the hold, who reported it, the reason, the hand-over time for a complaint, the number of pallets and cartons, any extended deadline, the number of the F-12 form and the date the status was removed.
+
+F-12 forms with their attachments (test results, disposal certificates, customer lists for a withdrawal) are kept by the quality department for 4 years from the decision.
+
+Related documents
+
+“Complaint handling”: how and how quickly a customer’s hazard report reaches the quality department.
+
+“Can seam inspection”: isolating cans after an out-of-tolerance result, the F-07 control card.
+
+“Retort sterilization”: cycle printouts and the batch log.
+
+“Labeling and batch code”: the batch code format, the line log and what to do with cans that cannot be identified.
+
+Records: the register of batches on hold, form F-12 “Batch decision”, the red pallet label, the handover note and the disposal certificate.
+
+Change history
+
+Version 1, 1 July 2023: first issue. Status “ON HOLD” within 4 hours of the report, a sample of 10 cans from each pallet. A re-sorted batch could be released by the shift manager.
+
+Version 2, 1 April 2026: status within 2 hours, a sample of 20 cans from each pallet, release only by the quality manager or the deputy. For a bulging can, two other batches from the same retort are checked as well. New sections on a batch already at the customer and on market withdrawal.
+
+Editorial amendment, 1 September 2026, without a new version: references to version 3 of the “Can seam inspection” procedure (isolated cans to zone K, the F-07 card).`,
   },
   {
     id: "proces-03",
@@ -220,23 +725,147 @@ After a report of a bulging can the batch is always put on hold, even when it is
     summary: "Batch code format, best-before date, label checks and re-marking.",
     content: `Labeling and batch code
 
+Document details
+
 Version 2, in force from 15 January 2025. The procedure is owned by the quality department. It applies to the inkjet printers and labellers on all lines.
+
+Approval and distribution
+
+Version 2 supersedes version 1, dated 1 June 2021. The procedure was prepared by the quality department and approved by Piotr Zielak, quality and food safety manager. A printed copy hangs by every labeller.
+
+Purpose and scope
+
+The procedure ensures that every can is traceable to its batch, and through the batch to the raw material, the retort cycle and the customers, and that the label gives the consumer true and complete information.
+
+The procedure covers the code on the can bottom, the labels on the cans and the labels on cartons and pallets from production.
+
+Definitions
+
+Batch code – the batch identifier in the format given in the section “Batch code format”. A batch is the cans of one product from one production day and one line. The code does not include the product: after a product change during the day, two batches from the same line share one code, so a batch is always identified by its code together with the product name.
+
+Production day – the date on which the shift started. A night shift that ends after midnight keeps printing the code with the date on which it started.
+
+Best-before date – the date after the words “Best before”, until which the product keeps its properties.
+
+Label design – the approved label artwork for one product, approved by the quality department, with a number and the date of approval.
+
+Line log – the record in the line system: the product, the batch code set in the printer, operating hours and stoppages.
+
+Label reconciliation – comparing the labels issued, returned and destroyed during a shift with the number of cans on the line counter.
+
+Responsibilities
+
+The foreman sets the batch code and the best-before date in the printer at the start of the shift and at every product change. The quality inspector checks the setting against the production plan.
+
+The labeller operator loads the labels, checks their position with the template, reconciles the labels at the end of the shift and keeps the entries on the shift card.
+
+The shift manager investigates differences in the label reconciliation. The quality manager approves label designs and decides on cans that cannot be identified.
+
+Batch code format
 
 The batch code has the format RYB-YYMMDD-L, where YYMMDD is the production date and L is the production line number. For example, RYB-261031-L2 is the batch of 31 October 2026 from line 2.
 
+Applying and checking the code
+
 The code is applied by an inkjet printer to the bottom of the can, before the seamer. A camera checks code legibility every hour, and the operator also looks at the first can after every stoppage.
+
+Printer setting and camera check
+
+The foreman copies the batch code and the best-before date from the production plan. The quality inspector compares the first coded can with the plan and signs the shift card; only then does the line start running product.
+
+When the camera detects an illegible code, the line stops feeding empty cans. Cans filled and sealed since the last good reading go through sterilization without delay, are checked one by one after drying, and the illegible ones are sent for re-marking.
+
+Printer failure
+
+When the printer stops printing, the operator stops feeding empty cans and calls the foreman. Empty cans without a code go back to the feeder once the printer is repaired. Cans without a code that have already been filled are sealed and sterilized without delay in a separate basket, marked with the line number and the time of the stop.
+
+The code of the filled cans is established from the line log, by the time of the stop, and applied after drying as set out in the section “Re-marking”. The line restarts only after the printer has been repaired and the quality inspector has checked the first can.
+
+Best-before date
 
 The best-before date is printed under the batch code. For products in oil it is 36 months from the production date. Products in tomato sauce get 24 months.
 
+Working out the best-before date
+
+The date is counted from the production day, keeping the same day of the month. For example, batch RYB-261031-L2, sprat in oil, has the best-before date 31 October 2029.
+
+For products in other sauces, for example mustard sauce, the shelf life is given in the product specification approved by the quality department. Without a specification the foreman does not set the printer, and production of that product does not start.
+
+Label check
+
 The label must not be shifted by more than 2 mm relative to the can axis. This is checked with a template on 5 cans every hour.
+
+Label content and designs
+
+The label gives the information required by food labelling law: the product name, the list of ingredients with allergens emphasised, the net weight and the drained net weight, the nutrition declaration, storage conditions, Rybex’s name and address, and the plant’s veterinary identification mark. Fish is an allergen, so it is always emphasised in the list of ingredients.
+
+The quality manager approves a label design after checking it against the product specification. The quality inspector checks every new delivery of labels against the approved design before it goes to the line.
+
+Re-marking
 
 Cans with an unreadable code or a crooked label are held and sent for re-marking. Re-marking is allowed only once and only when the batch code can be established from the line log.
 
 If the code cannot be established, the cans are treated as a batch without identification and must not be sold. The quality manager decides on their disposal.
 
+How re-marking is done
+
+Re-marking is done off the line, at a station by the labeller, in the presence of a quality inspector. The code is printed on the can bottom with a hand-held printer, in the same format, and a crooked label is removed and replaced.
+
+The quality inspector enters on the shift card the number of cans, the code established from the line log and the time. Cans without identification go to zone K under the “Batch hold and release” procedure, with a red label “batch without identification”.
+
+Product change
+
 At a product change the labeller operator removes all old labels from the machine and notes it on the shift card. The foreman looks at the first 10 cans after the change.
 
-Labels are reconciled at the end of the shift: labels issued minus returned and destroyed must agree with the number of cans to within 0.5%. A larger difference is reported to the shift manager.`,
+Issuing and returning labels
+
+Labels are issued from the packaging store by the storekeeper, for one shift and for a product in the production plan. The storekeeper enters the number of labels issued on the shift card.
+
+Labels removed from the machine at a product change and labels left unused at the end of the shift go back to the store in a marked package. Damaged labels are destroyed by the labeller operator, who enters their number on the shift card. Unmarked labels are not taken back into the store; they are destroyed.
+
+Label reconciliation
+
+Labels are reconciled at the end of the shift: labels issued minus returned and destroyed must agree with the number of cans to within 0.5%. A larger difference is reported to the shift manager.
+
+Difference in the label reconciliation
+
+The shift manager looks for the cause of the difference during the same shift: recounts the labels in the waste bin, checks the labeller counter and checks the last pallets.
+
+If it cannot be ruled out that cans were labelled with another product’s label, the pallets from that shift are put on hold under the “Batch hold and release” procedure. The shift manager records the outcome on the shift card.
+
+Cartons and pallets
+
+The carton label gives the product name, the batch code, the best-before date and the number of cans. The pallet label is printed by the warehouse system, with the batch code and the number of cartons.
+
+A pallet from production holds only one batch. Pallets picked for dispatch may combine several batches, so at dispatch the storekeeper checks the batch codes against the WZ dispatch note.
+
+Traceability
+
+The batch code links the can to the line log, to the delivery numbers of raw material and packaging, to the retort cycle printout and to the dispatch documents.
+
+Twice a year the quality department runs a traceability test: for a chosen batch it identifies the deliveries of raw material and packaging and all the customers. The test must be completed within 4 hours, and the result is discussed at the quality review.
+
+Records and retention
+
+The shift card records the printer setting with the quality inspector’s signature, product changes, re-marking and the label reconciliation. Shift cards and line log printouts are kept by the quality department for 4 years.
+
+Label designs are kept by the quality department in the document system, including withdrawn ones, for 4 years after a design is withdrawn.
+
+Related documents
+
+“Batch hold and release”: cans without identification and pallets after an unexplained difference in the label reconciliation.
+
+“Retort sterilization”: cans go to labelling only after drying.
+
+“Receiving raw material and packaging”: the delivery number that links the raw material to the batch.
+
+“Complaint handling”: the batch code and the best-before date read from the photo of the can bottom.
+
+Change history
+
+Version 1, 1 June 2021: first issue. Code legibility was checked by the operator, by eye, every 2 hours. A label could be shifted by at most 3 mm, and the label reconciliation had to agree to within 1%.
+
+Version 2, 15 January 2025: a camera checks the code every hour, label offset tolerance 2 mm, reconciliation to within 0.5%. Re-marking allowed only once.`,
   },
   {
     id: "proces-02",
@@ -249,7 +878,55 @@ Labels are reconciled at the end of the shift: labels issued minus returned and 
     summary: "Retort settings for 170 g and 300 g cans, cycle records, chilling, drying and calibration.",
     content: `Retort sterilization
 
+Document details
+
 Version 4, in force from 1 February 2026. The procedure is owned by the quality department. It covers retorts R-1 and R-2 and all can formats.
+
+Approval and distribution
+
+Version 4 supersedes version 3, dated 1 September 2023. The procedure was prepared by the quality department and approved by Piotr Zielak, quality and food safety manager. A printed copy hangs by each retort.
+
+Purpose and scope
+
+Sterilization destroys microorganisms in the sealed can, including the spores of the bacteria that produce botulinum toxin. In the Rybex HACCP plan sterilization is a critical control point: a failure at this stage cannot be corrected by any later step.
+
+The procedure covers loading the retort, the sterilization cycle, chilling, drying and the cycle records. Closing the cans is covered by the “Can seam inspection” procedure, and marking after drying by the “Labeling and batch code” procedure.
+
+Definitions
+
+Retort – a pressure vessel in which sealed cans are sterilized; colloquially called the “autoclave”.
+
+Basket – a metal container for the cans of one batch, loaded into the retort. Load – all the baskets sterilized together in one cycle.
+
+Cycle – heating up, sterilization at the set temperature for the set time, and chilling, run by the retort program.
+
+Settings card – the approved retort program for one can format: temperature, time and pressure.
+
+Batch log – the record in the system: the retort, the cycle number, the batches and baskets in the load, the cycle printout and any deviations.
+
+Critical control point – a step at which control is essential to prevent a food safety hazard or eliminate it.
+
+Responsibilities
+
+The retort operator loads the baskets, selects the program, runs the cycle, records the readings and signs the printout. Only a person on the list of retort operators may run a retort (section “Operator training”).
+
+The quality inspector reviews the cycle printouts, measures the chlorine in the chilling water and decides whether a failed cycle is repeated or the batch is blocked.
+
+The quality manager approves the settings cards and decides on blocked batches. Maintenance keeps the retorts in working order and orders the calibration.
+
+The cycle step by step
+
+1. Preparation. The operator checks that the recorder is working and that the printout of the previous cycle is signed.
+
+2. Loading. Each basket gets a tag with the batch code. 170 g and 300 g cans are never combined in one load; a mixed load is treated like a wrong program.
+
+3. Program. The operator selects the settings card for the format on the panel and enters the cycle number in the batch log.
+
+4. Sterilization. The retort runs the cycle automatically. At the start and at the end of the sterilization time the operator reads the reference thermometer and the pressure gauge and writes the readings on the printout.
+
+5. Chilling and drying. After chilling the operator moves the baskets to the drying zone and writes the time they were put there on the tag.
+
+6. Review. The operator signs the printout, and the quality inspector reviews it as set out in the section “Review of records before release”.
 
 Sterilization settings
 
@@ -259,11 +936,31 @@ The larger 300 g format, packed on line 3, heats up more slowly and has its own 
 
 Such cans are sterilized for 55 minutes, while temperature and pressure stay the same. Choosing the wrong program means the whole load is put on hold.
 
+Critical control point
+
+The critical limits of this point are the temperature and time in the section “Sterilization settings”. Monitoring is provided by the recorder, which logs the whole cycle, and by the reference thermometer readings entered by the operator.
+
+Corrective actions when a limit is breached are described in the section “Cycle record and failures”. Verification consists of the quality inspector’s review of every printout and the calibration of the sensors.
+
+Validation of the settings
+
+The settings for each format come from a heat penetration study: sensors in cans in the coldest spot of the basket show how quickly the inside of the can heats up. The study is repeated for a new can format, a new sauce recipe, a change in the loading pattern and after a retort overhaul.
+
+A new or changed settings card is entered into the panel by maintenance, only after the quality manager has approved the study results. The retort operator cannot change the settings.
+
 Cycle record and failures
 
 The cycle record (temperature, pressure, time) is saved automatically and goes into the batch log. The operator signs the printout and pins it to the batch card.
 
 After a power failure or a temperature drop below 119°C the cycle must be repeated or the batch blocked until the quality department decides. A cycle may be repeated only once, and a second failed cycle means the load is destroyed.
+
+After a failed cycle
+
+A load from a failed cycle stays by the retort with a “FAILED CYCLE” sign and does not go to the drying zone with the other baskets. The quality inspector decides whether to repeat the cycle or block the batch.
+
+The operator enters in the batch log the time of the failure, the lowest temperature and the decision. The printout of the failed cycle is pinned to the batch card together with the printout of the repeated cycle.
+
+A blocked batch is put on hold under the “Batch hold and release” procedure. Disposal of a load after a second failed cycle is confirmed by the quality manager on form F-12.
 
 Chilling and drying
 
@@ -271,11 +968,57 @@ After sterilization the cans are chilled in the retort with chlorinated water un
 
 Chilled baskets are moved to the drying zone for at least 6 hours. During that time the cans must not be touched with bare hands or labelled, because a wet seam can draw water in.
 
+Chilling water
+
+The chilling water is chlorinated because during chilling the seam is still warm and can draw water in. Once per shift the quality inspector measures the free chlorine in the water at the retort outlet and enters the result in the batch log.
+
+When the measurement shows no chlorine, the loads chilled since the last good measurement are put on hold under the “Batch hold and release” procedure, and maintenance checks the chlorine dosing unit.
+
 Release and calibration
 
 Cans must not be released after sterilization without a cycle record. A missing printout is treated the same as a failed cycle.
 
-Retort temperature sensors are calibrated every 6 months and the pressure gauge once a year. Maintenance orders the calibration and the quality department keeps the certificates.`,
+Retort temperature sensors are calibrated every 6 months and the pressure gauge once a year. Maintenance orders the calibration and the quality department keeps the certificates.
+
+Review of records before release
+
+The quality inspector reviews every cycle printout during the same shift: a program matching the format, temperature and time not below the settings, the reference thermometer readings and the operator’s signature. The quality inspector treats a printout showing a temperature or time below the settings as a failed cycle (section “Cycle record and failures”). After the review the inspector signs the batch card.
+
+A batch without the quality inspector’s signature on the batch card must not go to labelling or to the finished goods warehouse. This is how a batch is released after a normal cycle; a batch on hold is released only under the “Batch hold and release” procedure.
+
+Checking the sensors between calibrations
+
+In the first cycle of every shift the operator compares the recorder reading with the reference thermometer and enters both readings in the batch log.
+
+When the difference exceeds 0.5°C, the operator does not start another cycle and calls maintenance. The quality inspector puts the loads sterilized since the last matching comparison on hold under the “Batch hold and release” procedure.
+
+Operator training
+
+A retort may be run only by an operator trained by the quality department and maintenance and entered on the list of retort operators. Training is repeated once a year and after every new version of the procedure; the foreman does not assign anyone not on the list to a retort.
+
+Records and retention
+
+The batch log, cycle printouts, batch cards, chlorine results and calibration certificates are kept by the quality department for 4 years. Heat penetration studies are kept for as long as the settings are in use and for 4 years after that.
+
+Related documents
+
+“Batch hold and release”: batches blocked after a failed cycle.
+
+“Can seam inspection”: the seam, on which it depends whether the can stays hermetic after sterilization.
+
+“Labeling and batch code”: the batch code on the basket tag and labelling after drying.
+
+Records: the settings cards (for 170 g cans, and card KN-3 for 300 g cans), the batch log, the cycle printout, the batch card, the list of retort operators.
+
+Change history
+
+Version 1, 1 March 2018: first issue, a single retort R-1, temperature recorded by hand every 5 minutes.
+
+Version 2, 1 June 2020: automatic cycle recorder, printout pinned to the batch card.
+
+Version 3, 1 September 2023: a second retort R-2. Sensor calibration every 6 months instead of once a year, drying for at least 6 hours instead of 4 hours.
+
+Version 4, 1 February 2026: the 300 g format from line 3 with its own settings card KN-3; choosing the wrong program means the whole load is put on hold. New sections on the critical control point and on validation of the settings.`,
   },
   {
     id: "proces-01",
@@ -288,11 +1031,77 @@ Retort temperature sensors are calibrated every 6 months and the pressure gauge 
     summary: "Can seam inspection every 30 minutes, dimensions, teardown, what to do when out of tolerance and the changeover exception.",
     content: `Can seam inspection
 
+Document details
+
 Version 3, in force from 1 September 2026. The procedure is owned by Piotr Zielak, quality and food safety manager. It applies to the seamers on lines 1, 2 and 3.
+
+Approval and distribution
+
+Version 3 supersedes version 2, which was in force from 1 March 2024 to 31 August 2026. The procedure was prepared by Piotr Zielak with the quality department and approved by the plant director. The part on adjusting the seamer was agreed with maintenance.
+
+The change was announced in “Notice 7/2026: change to the seam inspection procedure”. The version in the document system is the one that applies. Printed copies hang at every seamer and in the foremen’s office.
+
+Purpose and scope
+
+The double seam joins the can end to the can body and determines whether the can stays hermetically sealed. Through a seam that is not airtight, microorganisms can get in after sterilization, and the result may be a bulging can or spoiled product at the customer. The procedure ensures that a seam out of tolerance is caught before the seamer has closed many defective cans.
+
+It covers all products and can formats, including the start-up after a changeover. It does not cover the servicing of the seamers, which is set out in the “Seamer maintenance” procedure, or the checks of empty cans and can ends at receipt, which are set out in the “Receiving raw material and packaging” procedure.
+
+Definitions
+
+Double seam – the joint between the can end and the can body, in which the edge of the end and the edge of the body are rolled together twice and pressed tight by the seamer rollers.
+
+Seam height – the dimension of the seam measured along the can wall. Seam thickness – the dimension measured across the seam, at right angles to the wall.
+
+Body hook and end hook – the curled edges of the body and of the end, which interlock inside the seam.
+
+Overlap – the length over which the end hook overlaps the body hook. It can only be seen after a seam teardown.
+
+Seam teardown – cutting a can open and taking the seam apart to measure how it is built inside (section “Measurement and seam teardown”).
+
+Seaming head – the station of the seamer on which one can is closed. A seamer has several heads, and a defect may affect only one of them.
+
+Changeover – resetting the seamer to another can format (section “Exception: changeover”). A change of product in the same format, for example from oil to tomato sauce, is not a changeover.
+
+Responsibilities
+
+The seamer operator carries out the seam inspections and teardowns, records the results on form F-07 and stops the line when a result is out of tolerance.
+
+The foreman makes sure the inspections are done on time and signs form F-07. After an out-of-tolerance result the foreman immediately informs the shift’s quality inspector and the shift manager.
+
+The shift’s quality inspector reviews the inspection results after the seamer has been adjusted and, on behalf of the quality department, gives or refuses consent to restart the line.
+
+The shift manager restarts the line after a stop for an out-of-tolerance result. Maintenance adjusts the seamer.
+
+The quality department trains the operators, checks the measuring instruments, keeps the F-07 forms and analyses the inspection results every month.
+
+Inspection step by step
+
+1. Taking the cans. The operator takes one can from each seaming head, straight after the seamer and before the cans are loaded into the retort.
+
+2. Visual check. The operator looks at the seam all round each can for cracks, folds, sharp edges and burrs. A can with a visible seam defect is an out-of-tolerance result, even if the dimensions are right.
+
+3. Measurement. The operator measures the seam height and thickness of each can. The dimensions and instruments are given in the section “Measurement and seam teardown”.
+
+4. Record. The results go on form F-07 straight after the measurement, not at the end of the shift.
+
+5. Inspected cans. Cans taken for inspection are not put back on the line; they go into the waste bin.
 
 Inspection frequency
 
 The can seam is inspected every 30 minutes on each seamer. The seamer operator does the inspection and the foreman confirms it with a signature once per shift.
+
+When inspections are more frequent
+
+After a changeover to another format: section “Exception: changeover”.
+
+When the seamer’s vibration is in the warning state: the “Seamer maintenance” procedure, section “Vibration”.
+
+After a jammed can and opening of the guard: the workstation instruction for the seamer operator of the line.
+
+After the line has been stopped for an out-of-tolerance result: two consecutive inspections after the adjustment, before the line restarts (section “Out-of-tolerance result”).
+
+When two of these cases overlap, the more frequent inspection applies.
 
 Measurement and seam teardown
 
@@ -300,11 +1109,29 @@ Seam height (2.9–3.1 mm) and seam thickness (1.05–1.15 mm) are measured. Use
 
 Besides the outside measurement, a seam teardown is done every 4 hours. The operator cuts a can open and checks how the end hook overlaps the body hook; the overlap must not be shorter than 1.0 mm.
 
+Instruments and teardown in practice
+
+The quality department checks the seam calipers once a month against a reference gauge and records the result in the register of measuring instruments. A caliper that has failed the check or has been dropped on the floor is not used until it has been checked again.
+
+The teardown is done on the cans of the inspection that falls due at that time, one from each head. The overlap is measured on the seam projector. Operators of lines 1 and 3 take the cut-open cans to the laboratory next to line 2.
+
+The teardown result, that is the length of the overlap and any remarks on how the seam is built, goes on form F-07 in a separate column. An overlap that is too short is an out-of-tolerance result, just like a bad outside measurement.
+
 Out-of-tolerance result
 
 If a value is out of tolerance, stop the line immediately and isolate the cans produced in the last 30 minutes. Isolated cans go onto a pallet with a red “ON HOLD” label and are then handled under the “Batch hold and release” procedure.
 
 After a stop the line is restarted by the shift manager, but only once the quality department agrees. Before that, maintenance adjusts the seamer and two consecutive seam inspections must be within tolerance.
+
+Isolating cans and restarting the line
+
+The operator stops the line without waiting for the foreman and writes “STOP” with the time on form F-07. The foreman calls maintenance.
+
+Isolated cans are neither opened nor thrown away. They go through sterilization and then to zone K as part of a batch on hold. The quality department decides what happens to them under the “Batch hold and release” procedure.
+
+Cans from the trial run during adjustment do not go on sale. The shift’s quality inspector enters the consent to restart on form F-07 with the time and a signature. Without that entry the shift manager does not restart the line.
+
+The stop is also entered in the stoppage log, under the rules of the “Seamer maintenance” procedure.
 
 Records and retention
 
@@ -312,9 +1139,47 @@ The result of every inspection is recorded on the shift control card (form F-07)
 
 Seam control cards are kept by the quality department for 3 years. After that they may be destroyed with the consent of the quality manager.
 
+Form F-07 in practice
+
+Every seamer has its own F-07 form for every shift. A wrong entry is corrected by striking it through and adding initials, never with correction fluid. An inspection that could not be done is entered with the time and the reason, for example a line stop.
+
+At the end of the shift the foreman signs the form and hands it to the shift’s quality inspector. The quality department reviews the results every month and presents them at the quality review on the first Monday of the month.
+
 Exception: changeover
 
-Exception: during the first hour after a seamer changeover to another format the seam is inspected every 10 minutes. The normal rhythm returns after three good results in a row.`,
+Exception: during the first hour after a seamer changeover to another format the seam is inspected every 10 minutes. The normal rhythm returns after three good results in a row.
+
+Start-up after a changeover
+
+The changeover is done by a maintenance mechanic, and the operator carries out the seam inspections at the more frequent rhythm. Results from that time go on form F-07 marked “changeover”. The seamer speed during the start-up is given in the workstation instruction.
+
+An out-of-tolerance result during the start-up is handled as set out in the section “Out-of-tolerance result”, just as in normal running.
+
+Training and authorisation
+
+Seam inspections are done only by an operator trained by the quality department. The quality department keeps the list of trained operators, and the foreman does not assign anyone who is not on the list to a seamer.
+
+Training on version 3 took place from 26 to 29 August 2026. A new operator is trained before running a seamer alone.
+
+Related documents
+
+“Batch hold and release”: what happens to isolated cans, zone K and the decision on form F-12.
+
+“Seamer maintenance”: adjusting the seamer, vibration and the stoppage log.
+
+“Workstation instruction: seamer operator, line 2”: the operator’s steps at seamer Z-2.
+
+“Notice 7/2026: change to the seam inspection procedure”: what version 3 changed.
+
+Records: shift control card F-07, the register of measuring instruments, the list of trained operators, the stoppage log.
+
+Change history
+
+Version 1, 1 June 2019: first issue. Seam inspection every 2 hours, results in the foreman’s notebook.
+
+Version 2, 1 March 2024: inspection every 60 minutes, shift control card, cards kept for 2 years.
+
+Version 3, 1 September 2026: inspection every 30 minutes, one can from each head, a narrower seam thickness tolerance, a teardown every 4 hours with the overlap measured, isolation of 30 minutes and a batch hold, restart only with the quality department’s consent, form F-07 kept for 3 years by the quality department, a new exception after a changeover. The reason was three cases of a seam that was too low in the second quarter of 2026.`,
   },
   {
     id: "arch-01",
@@ -327,11 +1192,73 @@ Exception: during the first hour after a seamer changeover to another format the
     summary: "Archived version of the seam inspection (until 31 Aug 2026). Replaced by version 3.",
     content: `Can seam inspection, version 2 (archived)
 
+Document details
+
 ARCHIVED VERSION, NO LONGER IN FORCE. Version 2 was in force from 1 March 2024 to 31 August 2026 and was replaced by version 3 (the “Can seam inspection” procedure). The document stays in the archive only for reference during audits.
+
+Approval and distribution
+
+Version 2 supersedes version 1, dated 1 June 2019. The procedure was prepared by the quality department and approved by the plant director. The part on adjusting the seamer was agreed with maintenance.
+
+The version in the document system is the one that applies. Printed copies hang at every seamer and in the foremen’s office.
+
+Purpose and scope
+
+The double seam joins the can end to the can body and determines whether the can stays hermetically sealed. Through a seam that is not airtight, microorganisms can get in after sterilization, and the result may be a bulging can or spoiled product at the customer. The procedure ensures that a seam out of tolerance is caught before the seamer has closed many defective cans.
+
+It covers the seamers on lines 1, 2 and 3, all products and can formats. It does not cover the servicing of the seamers, which is set out in the “Seamer maintenance” procedure, or the checks of empty cans and can ends at receipt, which are set out in the “Receiving raw material and packaging” procedure.
+
+Definitions
+
+Double seam – the joint between the can end and the can body, in which the edge of the end and the edge of the body are rolled together twice and pressed tight by the seamer rollers.
+
+Seam height – the dimension of the seam measured along the can wall. Seam thickness – the dimension measured across the seam, at right angles to the wall.
+
+Body hook and end hook – the curled edges of the body and of the end, which interlock inside the seam.
+
+Overlap – the length over which the end hook overlaps the body hook. It can only be seen after a seam teardown.
+
+Seam teardown – cutting a can open and taking the seam apart to judge how it is built inside (section “Measurement and seam teardown”).
+
+Seaming head – the station of the seamer on which one can is closed. A seamer has several heads.
+
+Responsibilities
+
+The seamer operator carries out the seam inspections and teardowns and records the results on the shift control card.
+
+The foreman stops the line after an out-of-tolerance result, isolates the cans, organises their inspection and restarts the line after the seamer has been adjusted.
+
+The shift manager collects the control cards, keeps them and informs the quality department of deviations (section “Isolating cans and restarting the line”).
+
+Maintenance adjusts the seamer.
+
+The quality department trains the operators, checks the measuring instruments and analyses the inspection results every month.
+
+Inspection step by step
+
+1. Taking the can. The operator takes one can straight after the seamer, before the cans are loaded into the retort.
+
+2. Visual check. The operator looks at the seam all round the can for cracks, folds, sharp edges and burrs. A can with a visible seam defect is an out-of-tolerance result, even if the dimensions are right.
+
+3. Measurement. The operator measures the seam height and thickness. The dimensions and the instrument are given in the section “Measurement and seam teardown”.
+
+4. Record. The result goes on the shift control card straight after the measurement, not at the end of the shift.
+
+5. Inspected can. A can taken for inspection is not put back on the line; it goes into the waste bin.
 
 Inspection frequency
 
 The can seam is inspected every 60 minutes on each seamer. The seamer operator does the inspection.
+
+When inspections are more frequent
+
+After the seamer has been adjusted: the first inspection straight after the adjustment, section “Out-of-tolerance result”.
+
+After a jammed can and opening of the guard: the workstation instruction for the seamer operator of the line.
+
+When the seamer’s vibration is elevated: the “Seamer maintenance” procedure.
+
+Apart from these cases the seam is inspected at the normal rhythm, including after a changeover to another format.
 
 Measurement and seam teardown
 
@@ -339,17 +1266,63 @@ Seam height (2.9–3.1 mm) and seam thickness (1.05–1.20 mm) are measured. Use
 
 A seam teardown is done once per shift, at the start of work. The operator cuts a can open and judges the hook overlap by eye, without measuring.
 
+Instruments and teardown in practice
+
+The quality department checks the seam calipers once a month against a reference gauge and records the result in the register of measuring instruments. A caliper that has failed the check or has been dropped on the floor is not used until it has been checked again.
+
+The teardown is done by the operator at the seamer, on the can from the first inspection of the shift. The operator enters the assessment of the overlap, “good” or “bad”, on the shift control card. An overlap assessed as bad is an out-of-tolerance result, just like a bad outside measurement.
+
 Out-of-tolerance result
 
 If a value is out of tolerance, the foreman stops the line and isolates the cans produced in the last 60 minutes. The isolated cans are looked through by the shift on which the deviation was found.
 
 After the seamer is adjusted the foreman restarts the line. The consent of the quality department is not needed if the first inspection after the adjustment is within tolerance.
 
+Isolating cans and restarting the line
+
+The foreman stops the line, writes “STOP” with the time on the shift control card and calls maintenance. The foreman also records the result of the inspection of the isolated cans on the card.
+
+After the adjustment the operator carries out a seam inspection and records the result on the card. If the result is within tolerance, the foreman restarts the line. If it is not, the adjustment continues.
+
+The shift manager informs the quality department of every deviation on the next working day and passes on a copy of the control card.
+
+The stop is also entered in the stoppage log, under the rules of the “Seamer maintenance” procedure.
+
 Records and retention
 
 The inspection result is recorded on the shift control card and signed. The shift manager collects the card at the end of the day.
 
-Seam control cards are kept for 2 years in the shift manager’s office. Older cards may be destroyed without further consent.`,
+Seam control cards are kept for 2 years in the shift manager’s office. Older cards may be destroyed without further consent.
+
+The shift control card in practice
+
+Every seamer has its own control card for every shift. An entry gives the time, the seamer number, both dimensions and the batch code. A wrong entry is corrected by striking it through and adding initials, never with correction fluid. An inspection that could not be done is entered with the time and the reason, for example a line stop.
+
+Once a month the shift managers let the quality department see the cards, and the quality department presents the results at the quality review on the first Monday of the month. The cards then go back to the shift manager’s office.
+
+Training and authorisation
+
+Seam inspections are done only by an operator trained by the quality department. The quality department keeps the list of trained operators, and the foreman does not assign anyone who is not on the list to a seamer.
+
+A new operator is trained before running a seamer alone.
+
+Related documents
+
+“Seamer maintenance”: adjusting the seamer and the stoppage log.
+
+“Workstation instruction: seamer operator, line 2”: the operator’s steps at seamer Z-2.
+
+“Retort sterilization”: what happens to the cans after closing.
+
+Records: the shift control card, the register of measuring instruments, the list of trained operators, the stoppage log.
+
+Change history
+
+Version 1, 1 June 2019: first issue. Seam inspection every 2 hours, results in the foreman’s notebook.
+
+Version 2, 1 March 2024: inspection every 60 minutes instead of every 2 hours, a shift control card instead of the foreman’s notebook, cards kept for 2 years in the shift manager’s office.
+
+Version 2 was in force until 31 August 2026. From 1 September 2026 it was replaced by version 3 of the “Can seam inspection” procedure.`,
   },
   {
     id: "notatka-01",
@@ -364,9 +1337,21 @@ Seam control cards are kept for 2 years in the shift manager’s office. Older c
 
 Mirszyce, 25 August 2026. From: Piotr Zielak, quality and food safety manager. To: seamer operators, foremen, shift managers, maintenance.
 
+From when
+
 From 1 September 2026 version 3 of the “Can seam inspection” procedure is in force. Version 2 expires at the end of August and goes to the archive.
 
+Background
+
 Reason for the change: in the second quarter we found a seam that was too low three times, each time only after an hour of production. Every time about 18,000 cans had to be held and looked through.
+
+What the three cases showed
+
+Two of the cases happened on line 2 and one on line 1. Each time the low seam was found only at the next inspection, an hour later. About 18,000 cans is what the line 2 seamer closes in an hour at its normal speed of 300 cans per minute.
+
+The teardown at the start of the shift showed nothing, because the seam got worse later, while the line was running. Judging the overlap “by eye” also made it impossible to compare results between shifts.
+
+What changes
 
 The main change is more frequent inspection. We now inspect the seam every 30 minutes, twice as often as in version 2, and after a bad result we isolate cans from the same period.
 
@@ -374,9 +1359,59 @@ The seam teardown stops being a “start of shift” job and now has its own rhy
 
 The rule for restarting the line changes. The foreman no longer restarts the line alone: the shift manager decides once the quality department agrees.
 
+What else changes
+
+For every inspection we take one can from each seaming head. In version 2 it was one can from the seamer.
+
+After an out-of-tolerance result the operator stops the line straight away, not the foreman. Isolated cans are no longer looked through by the shift: they go onto a pallet with a red label and are then handled under the “Batch hold and release” procedure.
+
+The quality department learns of a deviation at once, from the foreman, and not on the next working day from the shift manager.
+
+Results go on form F-07, including the batch code. The forms are kept by the quality department for 3 years, not in the shift manager’s office for 2 years.
+
+After a teardown we measure the overlap on the seam projector in the laboratory next to line 2. Operators of lines 1 and 3 bring the cut-open can there.
+
+There is a new rule after a changeover to another format: for the first hour we inspect the seam every 10 minutes, and we return to the normal rhythm after three good results in a row.
+
+What stays the same
+
+The seam height stays as it was in version 2. The rules on lubrication, vibration and services in the “Seamer maintenance” procedure do not change either.
+
+Issue 4 of the workstation instruction for the seamer operator on line 2 comes into force together with version 3.
+
+Training dates
+
 Training on version 3 is run by the quality department from 26 to 29 August, a quarter of an hour at the start of every shift. Attendance is confirmed by signing the list, and an operator without training does not run a seamer alone.
 
-Old control cards with the header “version 2” must be handed to the foreman by 31 August. Please send questions to the quality department, extension 214.`,
+Who is trained
+
+The training covers everyone this notice is addressed to: seamer operators, foremen, shift managers and maintenance. The attendance lists are kept by the quality department.
+
+Anyone on leave or off sick on those days is trained on their first shift back, before running a seamer alone.
+
+Cards and questions
+
+Old control cards with the header “version 2” must be handed to the foreman by 31 August. Please send questions to the quality department, extension 214.
+
+Filled-in version 2 cards
+
+The 31 August 2026 deadline applies to blank cards.
+
+Shift managers pass the filled-in version 2 cards kept in their offices to the quality department by 30 September 2026. The quality department keeps them for 3 years from the date on the card.
+
+The quality department issues the new F-07 forms to the foremen on 31 August 2026, before the first shift under version 3.
+
+Questions and answers
+
+May cans checked at an inspection go back on the line? No. They go into the waste bin, as before.
+
+The line has stopped after a bad result and the quality inspector is at another line. May we restart on our own? No. Without the quality department’s consent entered on form F-07 the shift manager does not restart the line.
+
+Is switching from sprat in oil to sprat in tomato sauce a changeover? No, a changeover means moving to another can format. When the product changes, the rules of the “Labeling and batch code” procedure apply.
+
+The seamer’s vibration is in the warning state. Do we inspect every 30 minutes or more often? More often, at the rhythm set in the “Seamer maintenance” procedure. When two rules overlap, the more frequent inspection applies.
+
+Who signs the inspections? The operator signs every entry, and the foreman signs form F-07 once per shift.`,
   },
   {
     id: "instr-01",
@@ -389,11 +1424,37 @@ Old control cards with the header “version 2” must be handed to the foreman 
     summary: "Workstation instruction for the seamer Z-2 operator: start of shift, running, jams, changeover, end of shift.",
     content: `Workstation instruction: seamer operator, line 2
 
+Document details
+
 Issue 4, in force from 1 September 2026. The instruction hangs next to seamer Z-2 and applies to the operator and the relief operator. If anything differs, the “Can seam inspection” and “Seamer maintenance” procedures take precedence.
+
+Approval
+
+Issue 4 supersedes issue 3, dated 1 March 2026, and follows version 3 of the “Can seam inspection” procedure. It was prepared by the shift manager of line 2 and checked by Piotr Zielak and Anna Bór.
+
+Clothing and guards
 
 Before you start, put on a hair net, an apron and ear protection, and take off your watch and jewellery. Check that the seamer guards are closed and the emergency stop is released.
 
+Preparing the machine
+
 Start of shift: lubricate the seamer, check the oil level in the dosing unit and the number of can ends in the magazine. Run 5 empty cans through and look at the seam before you let product in.
+
+Start of shift step by step
+
+1. Read the relief operator’s remarks in the shift card and in the machine card.
+
+2. Lubricate the seamer and enter the lubrication in the machine card.
+
+3. Read the can counter on the panel and write it in the shift card. From it the foreman asks maintenance for roller replacement.
+
+4. Check that the quality inspector has signed the shift card after the batch code was set in the printer. Without the signature, do not let product in.
+
+5. Run empty cans through and look at the seam, as in the section “Preparing the machine”.
+
+6. Do the first seam inspection on the first cans with product and enter it on form F-07.
+
+Running the seamer
 
 While running, watch three things: the vibration reading on the panel, even feeding of can ends and oil leaks under the head. Report any of them to the foreman before it turns into a stoppage.
 
@@ -401,9 +1462,49 @@ The seamer is normally run at a speed of 300 cans per minute. The operator does 
 
 Top up can ends when less than one quarter of them is left in the magazine. An empty magazine stops the seamer, and cans without an end have to be thrown away.
 
+Seam inspection during the shift
+
+1. At the rhythm given in the settings table, take one can from each head, straight after the seamer.
+
+2. Look at the seam all round, measure the height and thickness with the caliper and enter the results on form F-07 straight away.
+
+3. At the rhythm given in the table, do a seam teardown and measure the overlap on the projector in the laboratory next to the line.
+
+4. Throw the inspected cans into the waste bin.
+
+5. Result out of tolerance: press STOP, write “STOP” with the time on form F-07 and call the foreman. Do not restart the line yourself.
+
+Settings and limits table
+
+Speed: normally 300 cans per minute, during a controlled start-up no more than 120. You do not change the settings yourself.
+
+Seam: height 2.9–3.1 mm, thickness 1.05–1.15 mm, overlap at least 1.0 mm.
+
+Seam inspection: every 30 minutes. Teardown: every 4 hours. After a changeover: every 10 minutes for the first hour, and the controlled start-up lasts until three good inspections in a row.
+
+Vibration on the panel: below 3 mm/s normal running. From 3 to 4 mm/s warning state, seam inspection every 15 minutes. Above 4 mm/s STOP and call maintenance.
+
+Lubrication: every 8 hours of operation, H1 grease only.
+
+Jams
+
 Jammed can: stop the seamer with the STOP button, wait until the heads stand still and only then open the guard. Throw the jammed can and its two neighbours into the waste bin.
 
 Never take a can out by hand while the heads are running. After every opening of the guard, put the first 3 cans aside for a seam inspection.
+
+Faults and what to do
+
+Can ends feed unevenly or two at a time: stop the seamer with the STOP button and call the foreman. Throw a can without an end or with two ends into the waste bin.
+
+Oil or grease leaking under the head: tell the foreman and enter it in the machine card. Throw cans with visible grease on them into the waste bin.
+
+Vibration in the warning state: tell the foreman and inspect the seam more often, as given in the settings table. Vibration above the limit: stop the seamer and call maintenance.
+
+Can without a batch code on the bottom: stop feeding cans and call the foreman. Cans without a code are marked under the “Labeling and batch code” procedure.
+
+A can fell on the floor: into the waste bin, even if it looks undamaged.
+
+Changeover and start-up
 
 A changeover to another format is done by a maintenance mechanic, not by the operator. Your job is to empty the can end magazine and tell the foreman you are ready.
 
@@ -411,7 +1512,25 @@ A changeover is followed by a controlled start-up, which lasts until three good 
 
 During that time the seamer is run at a speed of no more than 120 cans per minute. The normal setting returns only on the foreman’s order.
 
+Product change
+
+A change of product in the same can format, for example from oil to tomato sauce, is not a changeover. The first cans after the change are checked by the foreman under the “Labeling and batch code” procedure.
+
+Handing over the shift
+
 End of shift: write down the can counter, hand over your remarks about the machine to the relief operator and sign the shift card. Leave nothing “by word of mouth”.
+
+End of shift step by step
+
+1. Do the last seam inspection and hand form F-07 to the foreman for signature.
+
+2. Write your remarks about the machine in the machine card as well, so that maintenance sees them.
+
+3. Get the seamer ready for cleaning: empty the can end magazine and take the cans off the track. The line is cleaned under the “Line cleaning and hygiene” procedure.
+
+4. Give the relief your remarks and the shift card in person; the foreman releases the line after cleaning. No relief yet: stay and tell the foreman.
+
+Emergencies
 
 Breakdown or accident: press the emergency stop and call the foreman on extension 230. After 3 p.m. the maintenance duty phone is extension 245.`,
   },
@@ -426,23 +1545,169 @@ Breakdown or accident: press the emergency stop and call the foreman on extensio
     summary: "Lubrication, roller replacement, vibration limits, inspections and calibration of the seamers.",
     content: `Seamer maintenance
 
+Document details
+
 Version 3, in force from 1 March 2026. The procedure is owned by Anna Bór of maintenance. It applies to seamers Z-1, Z-2 and Z-3.
+
+Approval and distribution
+
+Version 3 supersedes version 2, dated 1 April 2022. The procedure was prepared by Anna Bór, maintenance manager, and approved by the plant director. The parts that concern seam inspection were agreed with Piotr Zielak, quality and food safety manager.
+
+The version in the document system is the one that applies. Printed copies hang at every seamer and in the maintenance workshop.
+
+Purpose and scope
+
+The procedure keeps the seamers in a condition in which they close cans airtight with the seam within tolerance, and finds wear and play before they affect the seam.
+
+It covers lubrication, roller replacement, vibration monitoring, the weekly service, calibration, spare parts and the recording of stoppages. Seam inspection on the line is set out in the “Can seam inspection” procedure, and cleaning of the seamer in the “Line cleaning and hygiene” procedure.
+
+Definitions
+
+Seaming roller – the roller that curls and presses together the edges of the can end and the body. Each head has a first-operation and a second-operation roller, and a set of rollers means the rollers of all heads of the seamer.
+
+Chuck – the part of the head that holds the can end from above during seaming.
+
+Machine card – the logbook kept at the seamer, in which lubrication, services, part replacements, calibrations and remarks about the machine are recorded.
+
+Calibration – checking and setting the position of the rollers and chucks with setting gauges, for the format the seamer is running.
+
+Warning state – vibration in the range given in the section “Vibration”, at which the seamer may run under supervision.
+
+Stoppage log – the record of seamer stoppages kept by maintenance (section “Stoppage log and breakdowns”).
+
+Responsibilities
+
+The seamer operator lubricates the seamer, watches the vibration reading, stops the machine in the cases described in this procedure and makes the entries in the machine card.
+
+The maintenance mechanic replaces the rollers, adjusts and calibrates the seamer, carries out the weekly service and enters stoppages in the stoppage log.
+
+The foreman passes the operator’s reports on to maintenance and makes sure the seam is inspected more often in the warning state. The foreman also compares the can counter with the last roller replacement and asks maintenance for the replacement.
+
+The maintenance manager plans services and calibrations, reviews the stoppage log and decides on corrective action.
+
+The storekeeper looks after the stock of critical spare parts. The quality department does the seam teardown after calibration.
+
+Lubrication
 
 The seamer is lubricated every 8 hours of operation with a food-grade lubricant (class H1). The operator lubricates it at the start of the shift and enters it in the machine card.
 
+Grease and lubrication records
+
+Hours of operation are counted on the hour meter on the seamer panel, not by the clock. If the lubrication interval runs out before the end of the shift, the operator lubricates the seamer again and makes a second entry.
+
+Only H1 grease issued from the maintenance store, in a labelled container, is used. No other grease may be used, even a similar one.
+
+Without a lubrication entry in the machine card the seamer does not start. Cans soiled with grease go into the waste bin.
+
+Roller replacement
+
 Seaming rollers are replaced every 500,000 cans. The can counter is read from the seamer panel at every weekly service.
+
+How rollers are replaced
+
+Rollers are replaced only by a maintenance mechanic, always as a complete set. The mechanic records the date, the can counter reading and the set number in the machine card.
+
+The replacement is driven by the can counter, which the operator writes in the shift card at the start and at the end of every shift. The foreman compares that reading with the last replacement entry in the machine card and asks maintenance for a replacement when less than one shift’s production is left before the limit. The reading at the weekly service is a cross-check of these entries.
+
+The mechanic carries out a requested replacement before the next shift starts. During the workshop’s hours the foreman asks maintenance directly, and outside them the maintenance duty, as for a breakdown (section “Stoppage log and breakdowns”). The set of rollers comes from the stock of critical spare parts (section “Spare parts”).
+
+If the limit would be reached during a shift, the foreman stops the seamer and calls maintenance. The seamer never runs on rollers past the limit.
+
+After the replacement the mechanic runs empty cans through and sets the rollers. Before the seamer gets product, the operator carries out a seam inspection with a seam teardown and enters both on form F-07 marked “roller replacement”.
+
+Worn rollers are never refitted. The mechanic marks them and returns them to the store for disposal.
+
+Vibration
 
 Vibration above 4 mm/s means the machine must be inspected immediately. The operator stops the seamer and calls maintenance and does not wait for the end of the shift.
 
 Vibration between 3 and 4 mm/s is a warning state. The seamer may run, but maintenance plans a service within 48 hours, and during that time the seam is inspected every 15 minutes.
 
+Measuring vibration and what to do
+
+Vibration is shown by the reading on the seamer panel. When the reading enters the warning state or goes above the upper limit, a mechanic confirms it with a portable vibration meter.
+
+The mechanic records the start of the warning state in the machine card with the date and time. The foreman tells the operator to inspect the seam more often, and the operator adds “vibration” to every entry on form F-07 made during that time.
+
+The normal inspection rhythm returns only when the mechanic has recorded the completed service in the machine card and the reading shows vibration below the warning state.
+
+After a stop for vibration above the upper limit, the seamer is restarted by the mechanic once the cause has been removed. Before product is let in, the operator carries out a seam inspection. If the result is out of tolerance, the “Can seam inspection” procedure applies, including its rule for restarting the line.
+
+Weekly service
+
 The weekly service covers head play, the condition of rollers and chucks and the tightness of the lubrication system. It takes about 45 minutes and falls on Monday before the first shift.
+
+The weekly service step by step
+
+The service is carried out by a maintenance mechanic from the checklist in the machine card, ticking off each item:
+
+1. Reading the can counter and comparing it with the entry for the last roller replacement and with the shift card entries.
+
+2. Head play, the condition of rollers and chucks, the tightness of the lubrication system.
+
+3. The condition of the drive belt and the guards; whether the emergency stop works.
+
+4. Entry in the machine card: date, result, parts replaced, signature.
+
+If there is no first shift on Monday, the service is done before the first shift of the week. A fault that cannot be fixed during the service is reported by the mechanic to the maintenance manager, and the seamer does not start without the manager’s decision.
+
+Calibration
 
 The seamer is calibrated once per quarter and this is documented in the machine card. After calibration the quality department does a seam teardown on 10 cans.
 
+Calibration and the teardown after it
+
+Calibration is carried out by a maintenance mechanic with setting gauges, following the settings card of the format the seamer is running. The maintenance manager plans the calibration dates for the whole year.
+
+After calibration the seamer gets no product until the quality department has done the seam teardown. The result goes on form F-07 and in the machine card.
+
+If the teardown result is out of tolerance, the mechanic repeats the calibration and the quality department repeats the teardown.
+
+Spare parts
+
 Critical spare parts (a set of rollers, chucks, the drive belt) must always be in the store. When the last set is left, the storekeeper orders the next one the same day.
 
-Every seamer stoppage longer than 15 minutes is entered in the stoppage log with its cause and duration. The maintenance manager reviews the log every week.`,
+Spare parts store
+
+The list of critical spare parts for each seamer is kept by the maintenance manager. The storekeeper records every part issued from the maintenance store.
+
+The mechanic tells the storekeeper about a part used on the same day, so that the order is not delayed.
+
+Stoppages
+
+Every seamer stoppage longer than 15 minutes is entered in the stoppage log with its cause and duration. The maintenance manager reviews the log every week.
+
+Stoppage log and breakdowns
+
+An entry in the stoppage log gives the date, the seamer number, the start and end time of the stoppage, the cause, what was done and the mechanic’s name.
+
+On working days from 7:00 a.m. to 3:00 p.m. seamer breakdowns are reported to maintenance through the foreman. From 3:00 p.m. to 7:00 a.m. and on non-working days they are reported to the maintenance duty, extension 245.
+
+When the same cause of a stoppage occurs three times in a month on one seamer, the maintenance manager decides on corrective action and discusses it with the quality department at the quality review.
+
+Records and retention
+
+The machine card, with the records of calibrations and roller replacements, is kept by maintenance for as long as the seamer is in use. A full card is replaced with a new one, and the old one goes to the workshop archive.
+
+The stoppage log is kept for 3 years.
+
+Related documents
+
+“Can seam inspection”: seam inspection, including more frequent inspection when vibration is elevated, and restarting the line after an out-of-tolerance result.
+
+“Workstation instruction: seamer operator, line 2”: lubrication and vibration from the point of view of the seamer Z-2 operator.
+
+“Line cleaning and hygiene”: cleaning the seamer after the shift.
+
+Records: the machine card, the stoppage log, shift control card F-07, the list of critical spare parts.
+
+Change history
+
+Version 1, 1 February 2019: first issue. Rollers replaced according to their condition, a service once a month.
+
+Version 2, 1 April 2022: rollers replaced every 500,000 cans, the weekly service on Friday after the last shift, stoppages longer than 30 minutes in the log, vibration above 4 mm/s means a stop.
+
+Version 3, 1 March 2026: a warning state for vibration from 3 to 4 mm/s, with a service within 48 hours and seam inspection every 15 minutes, the weekly service on Monday before the first shift, stoppages longer than 15 minutes in the log, a permanent stock of critical spare parts.`,
   },
   {
     id: "proces-07",
@@ -455,11 +1720,73 @@ Every seamer stoppage longer than 15 minutes is entered in the stoppage log with
     summary: "Line cleaning after each shift, acid cleaning, allergen cleaning after mustard sauce, hand hygiene.",
     content: `Line cleaning and hygiene
 
+Document details
+
 Version 2, in force from 1 October 2025. The procedure is owned by the quality department. It applies to lines 1–3, from the feed table to the seamer.
+
+Approval and distribution
+
+Version 2 replaces version 1 of 1 March 2021. The procedure was prepared by the quality department and approved by Piotr Zielak, quality and food safety manager.
+
+The version in the document system is the one that applies. A printed copy hangs at every line, next to cleaning card M-2.
+
+Purpose and scope
+
+The procedure makes sure that the line starts clean and disinfected, and that residues of a product containing an allergen do not carry over into the next product.
+
+Besides cleaning the line, it covers verifying that cleaning works, cleaning agents and staff hygiene in the hall. It does not cover the retorts and the chilling water (the “Retort sterilization” procedure) or the servicing of the seamer (the “Seamer maintenance” procedure).
+
+Definitions
+
+Cleaning – removing product residues and soil from a surface with water and a detergent. Disinfection – killing microorganisms on a cleaned surface with a disinfectant.
+
+Food-contact surface – any surface touched by fish, oil, sauce or the inside of an open can: tables, belts, dosing units, guides and the can track in the seamer.
+
+Protein strip test – a quick test that shows by a change of colour whether protein residues remain on the surface it was wiped over. Swab – a sample taken from a surface with a sterile swab and tested in a laboratory for microorganisms.
+
+Cleaning crew – shift employees trained by the quality department and entered on the list of people allowed to clean the line. Line cleaning log – a book kept at every line in which each clean and its check are recorded.
+
+Responsibilities
+
+The cleaning crew cleans and disinfects the line according to cleaning card M-2, takes apart and washes the dosing units and records every clean in the line cleaning log.
+
+Before the clean the seamer operator empties the can end magazine and clears the can track.
+
+The foreman checks cleanliness after the clean, signs the entry in the line cleaning log and only then hands the line over to production.
+
+The quality inspector carries out the strip test after an allergen clean, signs the line off after such a clean and checks the solution strengths once a week.
+
+The quality department takes the swabs, approves the cleaning agents and cleaning card M-2, keeps the allergen list and trains the cleaning crew. Maintenance keeps the dosing station for cleaning agents in working order.
+
+Cleaning after the shift
 
 The line is cleaned after every shift in four steps: a water rinse, alkaline foam for 10 minutes, a second rinse and disinfection. Oil and sauce dosing units are taken apart and washed by hand.
 
+Cleaning after the shift step by step
+
+1. Preparation. The operators clear cans and can ends off the line. The cleaning crew removes fish residues dry, before using any water, and puts them into the bins for animal by-products.
+
+2. Cleaning in the four steps of the section “Cleaning after the shift”. Solution strengths are given on cleaning card M-2. The line is cleaned section by section so that the foam does not dry on the surface.
+
+3. Dosing units. The parts of the dismantled oil and sauce dosing units are washed by hand in the parts sink, rinsed and left on a rack to dry. The cleaning crew reassembles the dosing units before the next shift.
+
+4. Floor. The floor under the line and the drains are cleaned last, so that water from the floor does not splash the cleaned surfaces.
+
+5. Record. The cleaning crew enters the clean in the line cleaning log: date, shift, type of clean, agents used and the time it finished. The foreman then checks the line (section “Checking cleanliness”).
+
+Acid cleaning
+
 Once a week, on Saturday, an acid clean is done to remove scale. No production is planned for the third shift that day.
+
+Acid cleaning in practice
+
+The acid clean follows the normal clean after the second shift: the acid agent, a water rinse and disinfection.
+
+Acid agents are never mixed with chlorine-based agents, which release toxic chlorine gas, or with alkaline agents, which react violently. The line is always rinsed with water between them.
+
+When the line does not run at all on a Saturday, the acid clean is done after the last shift of the week.
+
+Allergen cleaning
 
 When sprat in mustard sauce has been produced, an allergen clean is required, because the seasoning is an allergen. The normal clean after the shift is then not enough.
 
@@ -467,11 +1794,107 @@ In this mode the line is rinsed with water at 60°C for 25 minutes and foamed tw
 
 The allergen clean is confirmed with a protein strip test. A positive result means the clean is repeated, and the line must not be started “just to try”.
 
+Allergens at the plant
+
+The allergen list is kept by the quality department, based on the product specifications. Fish is in every product, so it does not call for an allergen clean. The only other allergen on the current list is mustard. A product with a new allergen does not start until the quality department has added it to the list and set an allergen clean for it.
+
+Sprat in mustard sauce is scheduled for the last part of a shift, so that the allergen clean takes the place of the normal clean after that shift. Containers and tools for mustard sauce are marked yellow.
+
+Allergen clean step by step
+
+1. The cleaning crew empties the sauce tank and the sauce dosing unit and puts the remaining mustard sauce into the waste bin. The sauce dosing unit is always taken apart, even when it looks clean.
+
+2. The line is rinsed and foamed in the mode described in the section “Allergen cleaning”, then disinfected as after a normal clean.
+
+3. The quality inspector carries out the protein strip test at the points marked on cleaning card M-2, always including the sauce dosing nozzle and the can track in front of the seamer. The result for each point goes into the line cleaning log.
+
+4. Negative at every point: the quality inspector signs the line off in the log, with the time and a signature. Without this entry the foreman does not hand the line over to production.
+
+5. Positive: the clean is repeated as set out in the section “Allergen cleaning”. A second positive result in a row is reported by the quality inspector to the quality manager, who decides on the next steps.
+
+If a product without mustard has been packed without the quality inspector’s sign-off in the log, those cans are put on hold under the “Batch hold and release” procedure. The quality manager decides what happens next.
+
+Checking cleanliness
+
 Cleanliness after a normal clean is judged visually by the foreman. Twice a week the quality department takes swabs from 5 points on the line.
+
+Visual check in practice
+
+The foreman inspects the food-contact surfaces. The line is clean when there are no fish, oil or sauce residues, no traces of foam, no deposits and no standing water on it.
+
+Any place that does not meet these conditions is cleaned again by the cleaning crew and checked again by the foreman. The foreman enters the result in the line cleaning log and signs it.
+
+Swabs
+
+Swabs are taken by a quality inspector after cleaning and disinfection, before production starts. The five fixed points are the feed table belt, the oil dosing nozzle, the sauce dosing nozzle, the guides in front of the seamer and the can track in the seamer.
+
+The swabs are tested by an external laboratory. The acceptable results are set out in the quality department’s swab plan, and a result usually comes back after a few days.
+
+After a result above the acceptable level, the quality department reviews how that point is cleaned and takes a repeat swab from it after the next clean. Two such results in a row at the same point call for a corrective action, set by the quality manager.
+
+Solution strengths
+
+Once a week the quality inspector checks the solution strengths with the cleaning agent supplier’s test kit and enters the result in the line cleaning log. A strength outside the range on card M-2 is reported to maintenance, which adjusts the dosing station. Until then the cleaning crew makes up the solution by hand.
+
+Hand hygiene
 
 Employees wash and disinfect their hands at every entry to the production hall and after every break. Gloves are changed every 2 hours or straight away when damaged.
 
-Cleaning agents are stored in a locked cabinet outside the production hall. Solution strengths are given on cleaning card M-2, which hangs next to every line.`,
+Clothing and conduct in the hall
+
+The hall is entered only through the hygiene station, which has wash basins, hand disinfectant dispensers and a boot washer. Gloves are put on only after the hands have been washed and disinfected, and go into the bin in the hygiene station on leaving the hall.
+
+In the hall staff wear clean work clothing, issued and laundered by the plant, a cap that covers all the hair and, with a beard, a beard cover. Watches and all jewellery, wedding rings included, stay in the locker. Work clothing is not worn outside the plant.
+
+There is no eating, drinking or chewing gum in the hall. Smoking is allowed only in the designated place outside the building, after taking off the apron and cap.
+
+The quality department trains every hall employee in these rules on joining and then once a year.
+
+Staff health
+
+Every production employee holds a valid medical certificate for work with food. Without a valid certificate an employee does not enter the hall.
+
+Diarrhoea, vomiting, fever, a skin infection on the hands or forearms and a runny nose are reported to the foreman before entering the hall, or by phone before coming to work if the symptoms started at home. The foreman decides together with the quality inspector whether the employee may work and at which station.
+
+After diarrhoea or vomiting, an employee goes back to work with open product no earlier than 48 hours after the symptoms have stopped.
+
+A cut is covered with a blue plaster from the first-aid kit in the hygiene station, with a glove over the hand. An employee with a wound on the hand is sent by the foreman to work without contact with open product, usually to carton packing.
+
+Cleaning agents
+
+Cleaning agents are stored in a locked cabinet outside the production hall. Solution strengths are given on cleaning card M-2, which hangs next to every line.
+
+Cleaning agents in practice
+
+Only agents approved by the quality department for food-contact surfaces are used on the line.
+
+The shift foreman holds the cabinet key. Agents are decanted only into labelled containers that carry the agent’s name, never into drink bottles or food containers.
+
+Only the quality department changes cleaning card M-2. The issue hanging at the line is always the one in the document system.
+
+Records and retention
+
+Line cleaning logs, swab results, the cleaning crew list and training attendance lists are kept by the quality department for 4 years.
+
+Related documents
+
+“Batch hold and release”: cans packed after an allergen clean without the quality inspector’s sign-off.
+
+“Labeling and batch code”: allergens on the label and the product specification.
+
+“Workstation instruction: seamer operator, line 2”: preparing the seamer for cleaning.
+
+“Retort sterilization”: the retorts and the chilling water.
+
+“Seamer maintenance”: servicing the seamer.
+
+Records: the line cleaning log, cleaning card M-2, the swab plan, the allergen list, the cleaning crew list.
+
+Change history
+
+Version 1, 1 March 2021: first issue. Cleaning after the shift in four steps, an acid clean once a month, after mustard sauce two normal cleans in a row and a visual check. Swabs once a week from 3 points, gloves changed every 4 hours.
+
+Version 2, 1 October 2025: an acid clean every week, on Saturday. The allergen clean after mustard sauce in a section of its own, with a protein strip test. Swabs twice a week from 5 points, gloves changed every 2 hours, cleaning card M-2 at every line.`,
   },
   {
     id: "proces-08",
@@ -484,23 +1907,173 @@ Cleaning agents are stored in a locked cabinet outside the production hall. Solu
     summary: "Receiving fresh and frozen fish, histamine, delivery documents, checks of empty cans and ends.",
     content: `Receiving raw material and packaging
 
+Document details
+
 Version 3, in force from 1 May 2026. The procedure is owned by the quality department. It applies to deliveries of fish, oil, empty cans and can ends.
+
+Approval and distribution
+
+Version 3 replaces version 2 of 1 March 2023. The procedure was prepared by the quality department together with the purchasing department and approved by Piotr Zielak, quality and food safety manager.
+
+The version in the document system is the one that applies. Printed copies hang at the intake bay and in the packaging store.
+
+Purpose and scope
+
+The procedure makes sure that only safe raw material of known origin goes into production, and that every delivery can be linked to the batches of finished product. Sterilization cannot make up for poor raw material.
+
+It covers receipt from the arrival of the vehicle to the issue of raw material to production. It does not cover sauce ingredients such as tomato concentrate, mustard and spices, which are received under the quality department’s purchasing specifications, or labels (the “Labeling and batch code” procedure).
+
+Definitions
+
+Delivery – goods from one supplier brought in one vehicle on one supplier document. Delivery number – the number of the PZ goods received note, given by the warehouse system in the format PZ/YYYY/MM/NNNN, for example PZ/2026/05/0142.
+
+Core temperature – the temperature in the flesh, measured with a thermometer probe pushed into the back of a fish or inserted into the drilled hole of a block, not on the surface.
+
+Histamine – a compound that bacteria form from histidine, an amino acid in fish flesh, when the fish is kept too warm. It can cause poisoning and is not destroyed by sterilization.
+
+Commercial identification document – the supplier’s document that gives the species and origin of the fish and the vessel or plant number.
+
+Responsibilities
+
+The storekeeper receives the delivery in the warehouse system, checks the quantity and the condition of the packaging, labels the raw material, stores it and issues it to production.
+
+The quality inspector checks the vehicle, the temperature, the documents and the condition of the raw material, takes samples, decides under this procedure whether the delivery is accepted or rejected and signs the delivery receipt record.
+
+The Rybex laboratory tests the samples for histamine. The quality manager settles matters this procedure does not settle and approves each new supplier.
+
+The purchasing department keeps the list of approved suppliers and notifies suppliers of rejected deliveries. The shift manager plans processing within the time limits.
+
+Receiving step by step
+
+1. Arrival. The storekeeper checks that the supplier is on the list of approved suppliers and that the delivery was ordered. A delivery from a supplier not on the list is not accepted.
+
+2. Vehicle and temperature. For a fish delivery the quality inspector checks the vehicle (section “Vehicle”) and measures the temperature as set out in the section “Fresh fish” or “Frozen fish”.
+
+3. Documents, condition and samples. The quality inspector checks the documents, assesses the appearance and smell of the fish and takes the sample for the histamine test. Packaging and oil are checked as set out in the sections “Checking cans and can ends in practice” and “Oil”.
+
+4. Unloading. The storekeeper weighs the raw material, compares the quantity with the supplier’s document, assigns the delivery number, labels the raw material and moves it to its storage place.
+
+5. Decision. The quality inspector enters the results and the decision in the delivery receipt record and signs it.
+
+Receiving fish
 
 Every fish delivery is received by the storekeeper together with a quality inspector. Unloading does not start without the inspector, even when the driver is in a hurry.
 
+Vehicle
+
+Fish is delivered in a clean refrigerated vehicle without any foreign smell. For frozen fish the quality inspector also checks the printout from the vehicle’s temperature recorder for the whole journey.
+
+A dirty vehicle, or a break in refrigeration on the printout, is entered in the record by the quality inspector, and the quality manager decides whether the delivery is accepted.
+
+Fresh fish
+
 Fresh fish, delivered on ice, must have a temperature of 0 to 2°C on receipt, measured in the flesh. A delivery warmer than 4°C is sent back without unloading.
+
+Measuring and assessing fresh fish
+
+The quality inspector measures the core temperature of several fish from crates at the front, the middle and the back of the load. The highest reading goes into the record.
+
+When the highest reading is above 2°C but not above 4°C, the delivery is accepted conditionally. The fish is re-iced at once and processed first, “conditional acceptance” is entered in the record, and the purchasing department tells the supplier.
+
+The quality inspector also assesses the eyes, gills, firmness and smell of the fish and looks for visible parasites. A smell of spoilage or soft flesh that falls apart means the delivery is rejected. In doubtful cases the quality manager decides.
+
+Frozen fish
 
 Frozen fish is delivered in 10 kg blocks. It has a different limit and a different way of measuring than fish on ice.
 
 On receipt the blocks must have a temperature no higher than −18°C, measured with a probe in a drilled hole. A reading of −15°C is accepted if it lasted less than half an hour during unloading.
 
+Measuring frozen fish and unloading
+
+The quality inspector measures the temperature of blocks from the front, the middle and the back of the load and notes the time unloading started. The quality manager decides whether to accept blocks that show signs of thawing, for example blocks stuck together.
+
+A reading warmer than −15°C means the delivery is rejected. Blocks reading warmer than −18°C are measured again after 30 minutes; if they are still warmer than −18°C, the delivery is rejected.
+
+Frozen fish is unloaded without breaks, straight into the raw material freezer store. Pallets are not left on the ramp.
+
+Histamine
+
 A sample of 9 fish is taken from every delivery for a histamine test. A result above 100 mg/kg means the whole delivery is rejected.
+
+Taking and testing the sample
+
+The quality inspector takes the fish for the sample from different crates or blocks of the delivery, labels the sample with the delivery number and hands it to the Rybex laboratory, which tests each fish of the sample the same day with a rapid test.
+
+Until the result is known, the delivery stays in the raw material chill store or freezer store with the label “AWAITING RESULT” and does not go into production. A result within the limit is entered in the record by the quality inspector, who then removes the label.
+
+When a rapid test result is doubtful or the supplier disputes it, the quality manager orders a test from an external laboratory. The delivery waits for its result.
+
+Delivery documents
 
 Documents are checked too: the commercial identification document, the vessel or plant number and the catch date. A delivery without a catch date is not accepted.
 
+Missing documents
+
+When the commercial identification document or the vessel or plant number is missing, the quality inspector reports it to the quality manager, who decides whether to accept the delivery. Unloading does not start until then.
+
+Empty cans and can ends
+
 Empty cans and can ends are checked at random, 50 pieces from each pallet. A pallet with more than 2 dented cans in the sample goes back to the supplier.
 
-Accepted raw material gets a label with the receipt date and the delivery number. Fresh fish must be processed within 18 hours, thawed fish within 12 hours.`,
+Checking cans and can ends in practice
+
+Empty cans and can ends are checked by the quality inspector in the packaging store. Packaging without the supplier’s current declaration of compliance for food-contact materials is not accepted.
+
+Faulty pieces from the sample are thrown away, even when the pallet is accepted. If there is rust, dirt or torn film, the quality inspector examines the whole pallet and decides whether it goes back to the supplier.
+
+The seam is not measured at receipt, because the cans are empty; seam dimensions are checked after closing under the “Can seam inspection” procedure.
+
+Oil
+
+Oil is received in drums or containers sealed by the supplier. The quality inspector checks the seal and the packaging, assesses the colour and smell of the oil and compares the lot number with the supplier’s certificate of quality.
+
+Oil without a certificate of quality stays in the store with the label “AWAITING DOCUMENTS” and does not go into production until the certificate arrives. Oil with a broken seal or a foreign smell goes back to the supplier.
+
+Labels and processing time
+
+Accepted raw material gets a label with the receipt date and the delivery number. Fresh fish must be processed within 18 hours, thawed fish within 12 hours.
+
+Storage and issue to production
+
+Fresh fish is kept on ice in the raw material chill store, with the ice topped up at least once a shift. Frozen fish is kept in the raw material freezer store, cans and can ends in the packaging store and oil in the raw material store, always on pallets.
+
+The storekeeper issues raw material and packaging to production in the warehouse system, with the delivery number, line and production date, oldest delivery first. This links the delivery number to the batch code (the “Labeling and batch code” procedure, section “Traceability”).
+
+Processing time in practice
+
+The processing time of fresh fish counts from the time of receipt, which is written on the label and in the record. The processing time of thawed fish counts from the time thawing ended, written on the label.
+
+Fish that has not been processed within this time is not used in production. The quality inspector marks it with the label “DO NOT USE” and notes this in the delivery record. The fish is collected by a contractor authorised to take animal by-products.
+
+Rejecting a delivery
+
+The quality inspector describes a rejection in the rejection record, with the reason and the readings. The driver signs it too, and the purchasing department sends a copy to the supplier the same day.
+
+A delivery rejected before unloading is not unloaded. Raw material rejected after unloading, for example after a histamine result, stays in a separate place with the label “REJECTED” until the supplier or the disposal contractor collects it.
+
+Records and retention
+
+The delivery receipt record is kept in the warehouse system: delivery number, date and time, supplier, vehicle, readings, assessment of the fish, documents, histamine result, decision and signatures.
+
+Receipt and rejection records with copies of the supplier documents, histamine results, oil certificates of quality and the declarations of compliance for packaging are kept by the quality department for 4 years.
+
+Related documents
+
+“Labeling and batch code”: the delivery number in batch traceability, label checks.
+
+“Can seam inspection”: the seam check after the can is closed.
+
+“Batch hold and release”: finished product about which there are doubts. Raw material at receipt is not put on hold under that procedure; its acceptance or rejection is set out in the “Receiving raw material and packaging” procedure.
+
+Records: the delivery receipt record, the rejection record, histamine test results, the list of approved suppliers.
+
+Change history
+
+Version 1, 15 May 2019: first issue. Fresh fish accepted up to 4°C, histamine tested in every fifth delivery.
+
+Version 2, 1 March 2023: histamine tested in every delivery, on a sample of 9 fish, rejection above 100 mg/kg. Empty cans and can ends checked 50 pieces from each pallet. Fresh fish processed within 24 hours.
+
+Version 3, 1 May 2026: fresh fish at 0 to 2°C in the flesh, with conditional acceptance up to 4°C. A reading of −15°C accepted if it lasted less than half an hour during unloading. No acceptance of a delivery without a catch date. Fresh fish processed within 18 hours instead of 24 hours. A new section on oil.`,
   },
   {
     id: "faq-01",
@@ -515,6 +2088,8 @@ Accepted raw material gets a label with the receipt date and the delivery number
 
 The questions were collected by the quality department, last updated 10 September 2026. They come from workstation training and from the box by the changing room. The answers are a summary, and if anything differs the procedure applies.
 
+At the line
+
 Are the autoclave and the retort the same thing? Yes, “autoclave” is the everyday name for the retort. The settings are in the “Retort sterilization” procedure: for 170 g cans it is 121°C for 40 minutes.
 
 What is a “lid”? Procedures call the lid a can end. Can ends are put on by the seamer, and the dimensions of the seam that joins the end to the can are described in the “Can seam inspection” procedure.
@@ -527,18 +2102,68 @@ Who may stop the line? Any employee who sees a hazard to people or to quality. N
 
 What to do when the code printer stops printing in the middle of a shift? Stop feeding cans and call the foreman. Cans without a code are put aside separately and marked under the “Labeling and batch code” procedure.
 
+Seam and seamer
+
+The old card said “every 60 minutes”, and the foreman says “every 30”. Which is it? Every 30 minutes. Since 1 September 2026 version 3 of the “Can seam inspection” procedure applies, and version 2, with an inspection every 60 minutes, is archived. What changed is set out in “Notice 7/2026: change to the seam inspection procedure”.
+
+The vibration indicator on the seamer shows 3.5 mm/s. Should I stop it? No, that is the warning state. Report it to the foreman and check the seam every 15 minutes, and maintenance will service the seamer within 48 hours. You stop the seamer only above 4 mm/s. The details are in the “Seamer maintenance” procedure.
+
+Batches and sterilization
+
+I can see something suspicious on a pallet in the warehouse. Can I put the batch on hold, or is that up to a manager? You can. Just report it to the foreman. You do not have to be certain, and you do not need your manager’s permission. Within 2 hours of the report the batch gets the status “ON HOLD” in the system, and its pallets go to zone K. This is set out in the “Batch hold and release” procedure.
+
+Who can release a batch that is on hold? Only the quality manager or their deputy, on form F-12 “Batch decision”. The signature of a foreman or a shift manager is not enough. That is what the “Batch hold and release” procedure says.
+
+After the retort I can see a bulging can. Can I open it and see what is inside? No. A bulging can is never opened in the hall: put it in a sealed bag, label it with the batch code and where it was found, and take it to the laboratory. With a bulging can the batch is always put on hold, even for a single can (the “Batch hold and release” procedure).
+
+The cans from the retort look dry. Can we label them now? Not before 6 hours in the drying area, and only once the quality inspector has signed the batch card. Until then they are not touched with bare hands. The rules are in the “Retort sterilization” procedure.
+
+Line cleaning and raw material
+
+After sprat in mustard sauce we are packing sprat in oil. Is the normal clean after the shift enough? No. Mustard is an allergen, so an allergen clean with a protein strip test is required, and the line starts only after the quality inspector has signed it off in the line cleaning log. The water temperature and time are in the “Line cleaning and hygiene” procedure.
+
+The driver bringing the fish is in a hurry and wants to unload before the quality inspector arrives. Can we start? No. Unloading does not start without the quality inspector, because the temperature of the fish has to be measured and the documents checked first. That is what the “Receiving raw material and packaging” procedure says.
+
+How long do we have to process fresh fish? 18 hours from receipt, and thawed fish 12 hours from the end of thawing. Fish that has not been processed in that time is not used in production (the “Receiving raw material and packaging” procedure).
+
+Staff matters
+
 May I take a can from the hall home? No, not even a damaged one. Products for employees are sold in the plant shop on Fridays.
 
 Where do I report an improvement idea or a mistake in a procedure? On form F-20 at the foreman’s desk or by e-mail to the quality department. A reply comes within 10 working days.
 
-I have a cold or a cut on my hand, may I work with open product? Tell the foreman before you enter the hall. With a wound on the hand you work only with a dressing and a glove, usually at carton packing.`,
+Training and procedure versions
+
+I was on leave when the training on the new seam inspection took place. Can I go straight to the seamer? Not on your own. You are trained on your first shift back, before you run a seamer alone. That is what “Notice 7/2026: change to the seam inspection procedure” announced.
+
+There is a printout of a procedure by the machine, and the system has a newer version. Which one applies? The one in the document system. The procedures themselves say so, for example “Can seam inspection”.
+
+Health and personal hygiene
+
+I have a cold or a cut on my hand, may I work with open product? Tell the foreman before you enter the hall. With a wound on the hand you work only with a dressing and a glove, usually at carton packing.
+
+Hygiene in the hall
+
+How often do gloves have to be changed? Every 2 hours, or straight away when they are damaged. When you leave the hall you throw them away in the hygiene station, and you put on new ones after washing and disinfecting your hands. The rules are in the “Line cleaning and hygiene” procedure.
+
+Do I have to take off my wedding ring too? Yes. Watches and all jewellery, wedding rings included, stay in the locker (the “Line cleaning and hygiene” procedure).
+
+I have had diarrhoea since yesterday, and today I feel better. Can I come to work with the fish? Call the foreman before you come in. You go back to work with open product no earlier than 48 hours after the symptoms have stopped, and the foreman decides on your station together with the quality inspector. The rules are in the “Line cleaning and hygiene” procedure.
+
+Customer complaints
+
+A neighbour bought our sprat and says the can is bulging. What should I tell him? Not to throw the can away or eat what is in it, but to report a complaint to the complaints team: by e-mail, or by phone on working days from 8:00 a.m. to 4:00 p.m. A bulging can is not sent by courier; the quality department arranges its collection. The rules are in the “Complaint handling” procedure.
+
+A trade customer called me on my own phone with a complaint and wants a refund. Can I promise it? No. A trade customer does not get a cash refund, only a credit note or a corrected invoice, and only if the complaint is upheld. Pass the case to the complaints team, which registers it on the same working day (the “Complaint handling” procedure).
+
+Can a customer complaint stop a batch that we still have in the warehouse? Yes. A report of a possible hazard, for example a bulging can, is handed over by the complaints team to the quality department within 24 hours. The quality department decides whether to put the batch on hold, and for a bulging can it always does. This is set out in the “Complaint handling” and “Batch hold and release” procedures.`,
   },
 ]
 
 export const SUGGESTED_QUESTIONS: { question: string; hint: string }[] = [
   {
     question: "A customer reports a bulging can and a crushed carton in a delivery. What do we do and by when?",
-    hint: "Complaint handling: transport damage plus the food safety hazard. The action and the 24-hour deadline are in the paragraph “In that case…”, right after the rule. Draft version 6 says 12 hours and 3 days."
+    hint: "Complaint handling: transport damage plus the food safety hazard. The action and the 24-hour deadline are in the paragraph “In that case…”, right after the rule. Draft version 6 says 12 hours."
   },
   {
     question: "Up to what amount can I approve a refund myself?",
@@ -554,7 +2179,7 @@ export const SUGGESTED_QUESTIONS: { question: string; hint: string }[] = [
   },
   {
     question: "Has the delivery of batch RYB-261031-L2 reached the shop yet?",
-    hint: "The procedures do not know. The answer is only in the dispatch system record (current data)."
+    hint: "The procedures do not know. The answer is only in the record “Dispatch system: WZ/2026/11/0318” (current data): this delivery with the batch reached Sklep Pod Żaglami on 10 November 2026."
   },
   {
     question: "What is the phone number of the customer who filed complaint R-2026-311?",

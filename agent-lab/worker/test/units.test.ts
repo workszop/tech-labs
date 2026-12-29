@@ -1,34 +1,41 @@
 import { createExecutionContext, createScheduledController, env, waitOnExecutionContext } from 'cloudflare:test'
 import { describe, expect, it } from 'vitest'
-import { CROCKFORD, generateCode, normalizeCode } from '../src/codes'
+import { CROCKFORD, generateCode, hashCode, normalizeCode } from '../../../packages/worker-core/src/codes'
 import worker from '../src/index'
-import { hashEmbedding, looksPolish, stem, stemPl, terms } from '../src/providers/mock'
+import { LAB } from '../src/lab'
+import { hashEmbedding, looksPolish, stem, stemPl, terms } from '../../../packages/worker-core'
 import { newSession, sampleContextPl } from './helpers'
-import { sha256Hex } from '../src/crypto'
+import { sha256Hex } from '../../../packages/worker-core/src/crypto'
 
 describe('access codes', () => {
   it('format AGT-XXXX-XXXX-XXXX-XXXX-XXXX with ≥ 100 bits of entropy', () => {
-    const c = generateCode()
+    const c = generateCode(LAB)
     expect(c).toMatch(/^AGT(-[0-9A-HJKMNP-TV-Z]{4}){5}$/)
     const symbols = c.replace(/^AGT-/, '').replace(/-/g, '').length
     expect(symbols * Math.log2(CROCKFORD.length)).toBeGreaterThanOrEqual(100)
   })
 
+  it('the stored hash of a code never changes (live codes depend on it)', async () => {
+    expect(await hashCode(LAB, 'test-pepper-0123456789abcdef0123456789', 'ABCD0123EFGH4567JKMN')).toBe(
+      'a4918699de7e1445b3e863646207806e4643ea731fa0acf837f67bb7fa654cc5',
+    )
+  })
+
   it('symbols are roughly uniform (no modulo bias)', () => {
     const counts = new Map<string, number>()
-    for (let i = 0; i < 2000; i++) for (const ch of generateCode().slice(4).replace(/-/g, '')) counts.set(ch, (counts.get(ch) ?? 0) + 1)
+    for (let i = 0; i < 2000; i++) for (const ch of generateCode(LAB).slice(4).replace(/-/g, '')) counts.set(ch, (counts.get(ch) ?? 0) + 1)
     expect(counts.size).toBe(32)
     for (const n of counts.values()) expect(n).toBeGreaterThan(900) // expected 1250
   })
 
   it('normalises input', () => {
     const body = 'ABCD0123EFGH4567JKMN'
-    expect(normalizeCode('AGT-ABCD-0123-EFGH-4567-JKMN')).toBe(body)
-    expect(normalizeCode(' agt abcd o123 efgh 4567 jkmn ')).toBe(body)
-    expect(normalizeCode('abcd-0I23-efgh-4567-jkmn')).toBe(body)
-    expect(normalizeCode('ABCDOL23EFGH4567JKMN')).toBe(body)
-    expect(normalizeCode('AGT-ABCD-0123-EFGH-4567-JKMU')).toBeNull() // U is not Crockford
-    expect(normalizeCode('AGT-ABCD')).toBeNull()
+    expect(normalizeCode(LAB, 'AGT-ABCD-0123-EFGH-4567-JKMN')).toBe(body)
+    expect(normalizeCode(LAB, ' agt abcd o123 efgh 4567 jkmn ')).toBe(body)
+    expect(normalizeCode(LAB, 'abcd-0I23-efgh-4567-jkmn')).toBe(body)
+    expect(normalizeCode(LAB, 'ABCDOL23EFGH4567JKMN')).toBe(body)
+    expect(normalizeCode(LAB, 'AGT-ABCD-0123-EFGH-4567-JKMU')).toBeNull() // U is not Crockford
+    expect(normalizeCode(LAB, 'AGT-ABCD')).toBeNull()
   })
 })
 
@@ -138,7 +145,7 @@ describe('scheduled cleanup', () => {
   })
 })
 
-describe('config defaults (final fix finding 2)', () => {
+describe('config defaults', () => {
   it('a new code gets 600 requests and 1 500 000 tokens unless the vars say otherwise', async () => {
     const { loadConfig } = await import('../src/env')
     const cfg = loadConfig({} as never)

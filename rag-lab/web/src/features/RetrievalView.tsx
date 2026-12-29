@@ -1,15 +1,14 @@
-import { useMemo } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { Bot, ChevronRight, FileSearch, ListOrdered, MessageSquareText, Search, Sparkles, Layers } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import { Switch } from '@/components/ui/switch'
 import { cn, formatMs, formatNumber } from '@/lib/utils'
-import { openChunkInDocument, previewMessages } from '@/state/actions'
-import { setSettings, setUi, useStore, type QueryRun } from '@/state/store'
+import { openRunSource, previewMessages } from '@/state/actions'
+import { setUi, useStore, type QueryRun } from '@/state/store'
 import type { ChunkRecord } from '@/rag/db'
 import type { ChatMessage } from '@shared/api-types'
 import { useT } from '@/i18n'
-import { Alert, ChunkLabelLine, EmptyState, Explain, FolderDot, docFlag, LearnCard, QuestionQuote, ScoreBar, SectionCard, StatusBadge, VectorPreview, type Tone } from './common'
+import { Alert, ChunkLabelLine, EmptyState, Explain, FolderDot, docFlag, isOutdatedDoc, LearnCard, QuestionQuote, ScoreBar, SectionCard, StatusBadge, VectorPreview, type Tone } from './common'
 
 export function RetrievalView() {
   const run = useStore((s) => (s.activeRunId ? s.runs[s.activeRunId] : null))
@@ -87,14 +86,21 @@ export function EmbedSection({ run }: { run: QueryRun }) {
   )
 }
 
+/** Ranked chunks shown before "Show all". */
+const RANKED_FIRST = 20
+
 export function SearchSection({ run }: { run: QueryRun }) {
   const chunks = useStore((s) => s.index.chunks)
-  const showAll = useStore((s) => s.settings.showAllScores)
   const byId = useMemo(() => new Map(chunks.map((c) => [c.id, c])), [chunks])
   const s = run.search
   const tx = useT().lab.retrieval
   const included = new Set(run.context.included)
-  const list = s.ranked ? (showAll ? s.ranked : s.ranked.slice(0, Math.max(run.topK + 3, 6))) : []
+  // The Tech face shows every score, the first RANKED_FIRST at once: with all 15 documents the
+  // ranking has a few hundred chunks, too long to scroll past on the way to the context.
+  const [showAll, setShowAll] = useState(false)
+  const ranked = s.ranked ?? []
+  const first = Math.max(RANKED_FIRST, run.topK)
+  const list = showAll ? ranked : ranked.slice(0, first)
   return (
     <Section
       icon={<Search />}
@@ -111,9 +117,6 @@ export function SearchSection({ run }: { run: QueryRun }) {
           </LearnCard>
           <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5 text-xs text-[var(--ink-2)]">
             <span className="flex items-center gap-1.5"><ListOrdered className="size-3.5" /> {tx.topK(run.topK, run.threshold != null ? run.threshold.toFixed(2) : null)} <Explain topic="topk" /></span>
-            <label className="flex items-center gap-2">
-              {tx.showAll(s.ranked.length)} <Switch checked={showAll} onCheckedChange={(v) => setSettings({ showAllScores: v })} />
-            </label>
           </div>
           <ol className="divide-y divide-hairline overflow-hidden rounded-lg border" data-testid="ranked-results">
             {list.map((r) => {
@@ -128,7 +131,7 @@ export function SearchSection({ run }: { run: QueryRun }) {
                       <FolderDot folder={c.folder} />
                       <button className="truncate font-semibold hover:underline cursor-pointer" onClick={() => setUi({ inspectChunkId: c.id })}>{c.docTitle}</button>
                       <span className="font-mono text-[11px] text-muted-foreground" title={c.id}>{tx.chunkNo(c.chunkIndex + 1)}</span>
-                      {docFlag(c.docId) && <Badge variant="warn">{docFlag(c.docId) === 'draft' ? tx.draft : tx.outdated}</Badge>}
+                      {isOutdatedDoc(c.docId) && <Badge variant="warn">{docFlag(c.docId) === 'draft' ? tx.draft : tx.outdated}</Badge>}
                       {hit && <Badge variant="ok">{tx.inContext}</Badge>}
                     </div>
                     <ScoreBar score={r.score} highlight={hit} className="my-1" />
@@ -138,6 +141,11 @@ export function SearchSection({ run }: { run: QueryRun }) {
               )
             })}
           </ol>
+          {ranked.length > first && (
+            <Button variant="outline" size="sm" className="w-full" onClick={() => setShowAll(!showAll)} aria-expanded={showAll} data-testid="ranked-show-all">
+              {showAll ? tx.rankedShowFewer(first) : tx.rankedShowAll(ranked.length)}
+            </Button>
+          )}
           {run.context.included.length === 0 && <Alert>{tx.noneAboveThreshold}</Alert>}
         </div>
       )}
@@ -164,8 +172,8 @@ export function ContextSection({ run }: { run: QueryRun }) {
                 <Badge variant="ok">[{i + 1}]</Badge>
                 <span className="min-w-0 truncate font-semibold">{c.docTitle}</span>
                 <span className="shrink-0 font-mono text-[11px] text-muted-foreground" title={c.id}>{tx.chunkNo(c.chunkIndex + 1)}</span>
-                {docFlag(c.docId) && <Badge variant="warn">{docFlag(c.docId) === 'draft' ? tx.draft : tx.outdated}</Badge>}
-                <button className="ml-auto shrink-0 font-medium text-doc underline underline-offset-2 cursor-pointer" onClick={() => openChunkInDocument(c.id)}>{tx.openInDocument}</button>
+                {isOutdatedDoc(c.docId) && <Badge variant="warn">{docFlag(c.docId) === 'draft' ? tx.draft : tx.outdated}</Badge>}
+                <button className="ml-auto shrink-0 font-medium text-doc underline underline-offset-2 cursor-pointer" onClick={() => openRunSource(run, run.context.included.indexOf(c.id))}>{tx.openInDocument}</button>
               </div>
               <p className="line-clamp-4 whitespace-pre-wrap text-[12px] leading-relaxed text-[var(--ink-2)]">{c.text}</p>
             </div>
@@ -223,10 +231,32 @@ export function PromptView({ messages, echoed }: { messages: ChatMessage[]; echo
             <pre className="scroll-thin max-h-72 overflow-auto whitespace-pre-wrap rounded-md bg-muted p-2.5 font-mono text-[11.5px] leading-relaxed text-foreground">{m.content}</pre>
           </div>
         ))}
-        <Button variant="ghost" size="xs" onClick={() => navigator.clipboard?.writeText(messages.map((m) => `## ${m.role}\n${m.content}`).join('\n\n'))}>
-          {tx.copyPrompt}
-        </Button>
+        <CopyButton text={() => messages.map((m) => `## ${m.role}\n${m.content}`).join('\n\n')} />
       </div>
     </details>
+  )
+}
+
+/** Copies the prompt and says whether it worked (the clipboard may be blocked or missing). */
+function CopyButton({ text }: { text: () => string }) {
+  const tx = useT().lab.retrieval
+  const [result, setResult] = useState<'copied' | 'failed' | null>(null)
+  useEffect(() => {
+    if (!result) return
+    const id = setTimeout(() => setResult(null), 2500)
+    return () => clearTimeout(id)
+  }, [result])
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(text())
+      setResult('copied')
+    } catch {
+      setResult('failed')
+    }
+  }
+  return (
+    <Button variant="ghost" size="xs" onClick={() => void copy()} data-testid="copy-prompt">
+      <span role="status">{result === 'copied' ? tx.promptCopied : result === 'failed' ? tx.promptCopyFailed : tx.copyPrompt}</span>
+    </Button>
   )
 }

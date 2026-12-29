@@ -23,13 +23,3 @@ export function t(): Dict {
 export function getLang(): Lang {
   return getState().settings.lang
 }
-
-/** Polish needs three plural forms (1 plik, 2 pliki, 5 plików); English uses `one` and `many`. */
-export function plural(n: number, one: string, few: string, many: string): string {
-  if (getLang() === 'en') return n === 1 ? one : many
-  const m10 = n % 10
-  const m100 = n % 100
-  if (n === 1) return one
-  if (m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14)) return few
-  return many
-}

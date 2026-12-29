@@ -1,38 +1,62 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { ArrowUp, ChevronDown, Download, Eraser, FileSearch, Lightbulb, Loader2, MessageSquare, Square, Database, GitCompare, Bot } from 'lucide-react'
+import { ArrowUp, ChevronDown, Download, Eraser, FileSearch, Lightbulb, Loader2, MessageSquare, Square, Database, Bot } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
-import { Switch } from '@/components/ui/switch'
 import { Textarea } from '@/components/ui/input'
 import { Tooltip } from '@/components/ui/tooltip'
 import { useCorpus } from '@/data/corpus'
 import { useT, type Dict } from '@/i18n'
 import { cn, formatMs } from '@/lib/utils'
-import { ask, cancelQuery, clearConversation, downloadTestLog, indexCompatibility, openChunkInDocument, showActivation } from '@/state/actions'
-import { setSettings, setUi, useStore, type GenerationResult, type QueryRun } from '@/state/store'
+import { ask, cancelQuery, clearConversation, downloadTestLog, indexCompatibility, openRunSource, showActivation } from '@/state/actions'
+import { setUi, useStore, type ContextDoc, type GenerationResult, type QueryRun } from '@/state/store'
+import { goTo, showRunDetails } from '@/state/nav'
+import { answerMode } from '@/state/answerMode'
+import { chatBusy, chatRunsById } from '@/state/chatRuns'
+import { ContextList } from './ContextList'
 import { Alert, Explain, IconBadge, ScoreBar, StatusIcon, docFlag, isOutdatedDoc } from './common'
 
 import { PromptView } from './RetrievalView'
 
 export function ChatPanel() {
   const chat = useStore((s) => s.chat)
-  const runs = useStore((s) => s.runs)
+  // Only the chat's own runs: a benchmark writing its traces meanwhile does not re-render the chat.
+  const runsRef = useRef<Record<string, QueryRun> | null>(null)
+  const runs = useStore((s) => (runsRef.current = chatRunsById(s.runs, runsRef.current)))
   const settings = useStore((s) => s.settings)
   const authStatus = useStore((s) => s.auth.status)
   const caps = useStore((s) => s.auth.session?.capabilities)
   const indexEmpty = useStore((s) => s.index.chunks.length === 0)
   const tx = useT().lab.chat
+  const modes = useT().lab.generator.modes
+  const mode = answerMode(settings)
+  // The Tech faces of Generator and Vector database show these decisions read-only: there the links say "see".
+  const tech = settings.view === 'tech'
   const { suggestedQuestions } = useCorpus()
   const [text, setText] = useState('')
   const scrollRef = useRef<HTMLDivElement>(null)
-  const busy = Object.values(runs).some((r) => r.generate.status === 'processing' || r.embed.status === 'processing' || r.baseline?.status === 'processing')
+  // Only the chat's own questions: a benchmark running meanwhile does not block or stop the chat.
+  const busy = chatBusy(runs)
   const lastRun = chat.length ? runs[chat[chat.length - 1].runId] : null
   const compat = indexCompatibility()
 
+  // A growing answer keeps the end in view only while the reader is there; a new question always goes to the end.
+  // Scrolled up = above where this effect last left the list: read from the element, because the scroll event of
+  // a reader who just moved can come after the next token.
+  const follow = useRef({ on: true, top: 0, entries: 0 })
   useEffect(() => {
     const el = scrollRef.current
-    if (el && chat.length > 0) el.scrollTop = el.scrollHeight
-  }, [chat.length, lastRun?.generate.answer, lastRun?.baseline?.answer])
+    const f = follow.current
+    if (chat.length !== f.entries) Object.assign(f, { on: true, entries: chat.length })
+    else if (el && el.scrollTop < f.top - 4) f.on = false
+    if (!el || chat.length === 0 || !f.on) return
+    el.scrollTop = el.scrollHeight
+    f.top = el.scrollTop
+  }, [chat.length, lastRun?.generate.answer, lastRun?.baseline?.answer, lastRun?.generate.status, lastRun?.baseline?.status])
+  /** Back at the end by hand: follow the answer again. */
+  function onScroll(e: React.UIEvent<HTMLDivElement>) {
+    const el = e.currentTarget
+    if (el.scrollHeight - el.scrollTop - el.clientHeight < 8) Object.assign(follow.current, { on: true, top: el.scrollTop })
+  }
 
   function send(q?: string) {
     const question = (q ?? text).trim()
@@ -61,7 +85,7 @@ export function ChatPanel() {
         </Tooltip>
       </div>
 
-      <div ref={scrollRef} className="scroll-thin min-h-0 flex-1 space-y-4 overflow-y-auto px-4 py-4" aria-live="polite">
+      <div ref={scrollRef} onScroll={onScroll} data-testid="chat-scroll" className="scroll-thin min-h-0 flex-1 space-y-4 overflow-y-auto px-4 py-4" aria-live="polite">
         {chat.length === 0 && (
           <div className="space-y-3">
             {indexEmpty && settings.ragEnabled ? (
@@ -96,23 +120,17 @@ export function ChatPanel() {
 
       <div className="border-t border-hairline bg-subtle px-3 pb-3 pt-2.5">
         {!compat.ok && <Alert tone="danger" className="mb-2">{compat.reason}</Alert>}
-        <div className="mb-2 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-[12px]">
-          <label className="flex items-center gap-1.5">
-            <Switch checked={settings.ragEnabled} onCheckedChange={(v) => setSettings({ ragEnabled: v })} aria-label={tx.ragAria} />
-            <span className={cn('font-semibold', !settings.ragEnabled && 'rounded-full bg-primary px-2 py-0.5 text-primary-foreground')}>{tx.ragState(settings.ragEnabled)}</span>
-          </label>
-          <label className={cn('flex items-center gap-1.5', !settings.ragEnabled && 'text-muted-foreground')}>
-            <Switch checked={settings.compareMode} disabled={!settings.ragEnabled} onCheckedChange={(v) => setSettings({ compareMode: v })} aria-label={tx.compareAria} />
-            <GitCompare className="size-3.5" /> {tx.compare} <Explain topic="compare" />
-          </label>
-          <label className={cn('ml-auto flex items-center gap-1.5', !settings.ragEnabled && 'text-muted-foreground')}>
-            {tx.topK} <Explain topic="topk" />
-            <select className="h-6 rounded-md border border-input bg-card px-1 font-mono text-xs disabled:opacity-50" value={settings.topK} onChange={(e) => setSettings({ topK: Number(e.target.value) })} disabled={!settings.ragEnabled} aria-label={tx.topKAria}>
-              {Array.from({ length: 10 }, (_, i) => i + 1).map((k) => (
-                <option key={k} value={k}>{k}</option>
-              ))}
-            </select>
-          </label>
+        {/* Read-only: the answer mode is decided in Generator, top-k in Vector database. */}
+        <div className="mb-2 flex flex-wrap items-center gap-x-1.5 gap-y-1 text-[12px]" data-testid="chat-decisions" data-mode={mode}>
+          <span className="text-muted-foreground">{tx.modeLine}</span>
+          <button type="button" className="rounded-full border border-input bg-card px-2 py-0.5 font-semibold transition-colors hover:bg-muted cursor-pointer" onClick={() => goTo('generator')} title={tech ? tx.seeInGenerator : tx.changeInGenerator} aria-label={`${modes[mode]}. ${tech ? tx.seeInGenerator : tx.changeInGenerator}`} data-testid="chat-mode-link">
+            {modes[mode]}
+          </button>
+          {settings.ragEnabled && (
+            <button type="button" className="rounded-full border border-input bg-card px-2 py-0.5 font-mono transition-colors hover:bg-muted cursor-pointer" onClick={() => goTo('vectors')} title={tech ? tx.seeInVectors : tx.changeInVectors} aria-label={`${tx.topK} ${settings.topK}. ${tech ? tx.seeInVectors : tx.changeInVectors}`} data-testid="chat-topk-link">
+              {tx.topK} {settings.topK}
+            </button>
+          )}
         </div>
         {authStatus !== 'active' ? (
           <Button variant="accent" className="w-full" onClick={showActivation}>{tx.enterCode}</Button>
@@ -168,7 +186,7 @@ function stageLine(run: QueryRun, tx: Dict['lab']['chat']['stages']) {
 }
 
 function AssistantMessage({ run }: { run: QueryRun }) {
-  const showDetails = useStore((s) => s.settings.showRetrievalDetails)
+  const view = useStore((s) => s.settings.view)
   const [open, setOpen] = useState(false)
   const tx = useT().lab.chat
   return (
@@ -182,7 +200,9 @@ function AssistantMessage({ run }: { run: QueryRun }) {
         <AnswerCard run={run} gen={run.generate} title={run.baseline ? tx.withRag : undefined} />
         {run.baseline && <AnswerCard run={run} gen={run.baseline} title={tx.withoutRag} baseline />}
       </div>
-      {run.ragEnabled && run.search.ranked && showDetails && (
+      {/* Students: the fragments that reached the model, always shown. Tech: the ranking, with a way to the full trace. */}
+      {view === 'students' && run.ragEnabled && run.context.status === 'completed' && <ContextList run={run} />}
+      {view === 'tech' && run.ragEnabled && run.search.ranked && (
         <div className="overflow-hidden rounded-xl border bg-card">
           <button className="flex w-full items-center gap-1.5 px-3 py-2 text-left text-[12px] font-semibold transition-colors cursor-pointer hover:bg-muted" onClick={() => setOpen(!open)} aria-expanded={open}>
             <Database className="size-3.5 shrink-0" /> {tx.retrieved(run.context.included.length, run.search.compared ?? 0)}
@@ -196,7 +216,7 @@ function AssistantMessage({ run }: { run: QueryRun }) {
                   <ScoreBar score={r.score} highlight={run.context.included.includes(r.chunkId)} />
                 </button>
               ))}
-              <Button size="xs" variant="outline" onClick={() => setUi({ centerTab: 'retrieval', mobileTab: 'lab' })}>
+              <Button size="xs" variant="outline" onClick={() => showRunDetails(run.id)} data-testid="full-details">
                 <FileSearch /> {tx.fullDetails}
               </Button>
             </div>
@@ -215,7 +235,7 @@ function AnswerCard({ run, gen, title, baseline }: { run: QueryRun; gen: Generat
   const sources = run.context.included.map((id, i) => {
     const chunk = chunks.find((c) => c.id === id)
     const doc = run.context.docs?.[i]
-    return { n: i + 1, id, chunk, docId: chunk?.docId ?? doc?.docId, title: chunk?.docTitle ?? doc?.docTitle ?? id }
+    return { n: i + 1, id, chunk, doc, run, docId: chunk?.docId ?? doc?.docId, title: chunk?.docTitle ?? doc?.docTitle ?? id }
   })
   const pending = gen.status === 'processing' && !gen.answer
   const dict = useT()
@@ -249,7 +269,7 @@ function AnswerCard({ run, gen, title, baseline }: { run: QueryRun; gen: Generat
             {sources.map((s) => (
               <button
                 key={s.id}
-                onClick={() => openChunkInDocument(s.id)}
+                onClick={() => openSource(s)}
                 data-cited={cited.has(s.n)}
                 className={cn('flex max-w-full items-center gap-1 rounded-full border px-2 py-0.5 text-[11px] transition-colors cursor-pointer', cited.has(s.n) ? 'border-transparent bg-ok text-white hover:bg-foreground' : 'border-input bg-card text-[var(--ink-2)] hover:bg-muted')}
                 title={cited.has(s.n) ? tx.cited : tx.notCited}
@@ -287,8 +307,15 @@ function AnswerCard({ run, gen, title, baseline }: { run: QueryRun; gen: Generat
   )
 }
 
+type Source = { n: number; id: string; doc?: ContextDoc; run: QueryRun }
+
+/** Opens the passage the model received (see openRunSource). */
+function openSource(src: Source) {
+  openRunSource(src.run, src.n - 1)
+}
+
 /** Render the answer with [n] citations turned into clickable chips. */
-function AnswerText({ text, sources, baseline }: { text: string; sources: { n: number; id: string }[]; baseline?: boolean }) {
+function AnswerText({ text, sources, baseline }: { text: string; sources: Source[]; baseline?: boolean }) {
   const parts = text.split(/(\[\d+\])/g)
   const tx = useT().lab.chat
   return (
@@ -298,7 +325,7 @@ function AnswerText({ text, sources, baseline }: { text: string; sources: { n: n
         if (!m || baseline) return <span key={i}>{p}</span>
         const src = sources.find((s) => s.n === Number(m[1]))
         return src ? (
-          <button key={i} onClick={() => openChunkInDocument(src.id)} className="mx-0.5 inline-flex h-4 min-w-4 items-center justify-center rounded-[var(--r-xs)] bg-ok px-1 align-text-top font-mono text-[10.5px] font-medium text-white transition-colors hover:bg-foreground cursor-pointer" title={tx.openSource(src.id)}>
+          <button key={i} onClick={() => openSource(src)} className="mx-0.5 inline-flex h-4 min-w-4 items-center justify-center rounded-[var(--r-xs)] bg-ok px-1 align-text-top font-mono text-[10.5px] font-medium text-white transition-colors hover:bg-foreground cursor-pointer" title={tx.openSource(src.id)}>
             {m[1]}
           </button>
         ) : (

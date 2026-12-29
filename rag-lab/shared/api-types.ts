@@ -17,7 +17,7 @@ export type ApiErrorCode =
   | 'invalid_code' // 401 activation: unknown code
   | 'expired_code' // 403 activation or later: the code passed its expiry date
   | 'revoked_code' // 403 the administrator revoked / disabled the code
-  | 'too_many_sessions' // 403 activation: code reached max concurrent sessions
+  | 'too_many_sessions' // 403 sent only by Workers deployed before sessions were replaced (least recently used first)
   | 'unauthorized' // 401 missing / unknown bearer token
   | 'session_expired' // 401 session past expires_at or revoked
   | 'quota_exceeded' // 402 request or token budget of the code is spent
@@ -66,10 +66,6 @@ export interface Capabilities {
   maxQuestionChars: number
   maxOutputTokens: NumberRange
   temperature: NumberRange
-  /** The Worker accepts `profile: 'own'` and `instructions` on /api/chat. Missing on older Workers. */
-  ownProfile?: boolean
-  /** USD per 1M embedding tokens, for cost estimates. Missing on older Workers. */
-  embeddingPricePerMTok?: number
   streaming: boolean
 }
 
@@ -138,9 +134,6 @@ export interface ContextChunk {
 
 export type ChatMode = 'rag' | 'no-rag'
 
-/** Which system prompt the Worker uses: the Rybex case (default) or the user's own documents. */
-export type PromptProfile = 'rybex' | 'own'
-
 /** POST /api/chat */
 /** Language of the documents, the prompt template and the answer. */
 export type Lang = 'pl' | 'en'
@@ -156,10 +149,6 @@ export interface ChatRequest {
   maxTokens?: number
   /** Default true. When true the response is text/event-stream (see ChatStreamEvent). */
   stream?: boolean
-  /** Default 'rybex'. */
-  profile?: PromptProfile
-  /** Team instructions, only with profile 'own' (max 2000 characters). */
-  instructions?: string
 }
 
 export interface ChatMessage {

@@ -1,5 +1,5 @@
 /**
- * Result of a knowledge-base search. Declared here so the tools (Task 3) can use
+ * Result of a knowledge-base search. Declared here so the tools can use
  * it before the search module exists; `kb/search.ts` re-exports it.
  */
 export interface KnowledgeHit {

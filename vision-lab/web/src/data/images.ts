@@ -1,5 +1,5 @@
 import type { Sample } from '../types'
-import { toInput } from '../ml/features'
+import { toInput } from '../ml/input'
 
 const urls = new WeakMap<Blob, string>()
 /** A URL that an <img> can show. */
@@ -9,6 +9,11 @@ export function sampleUrl(s: Sample): string {
   let u = urls.get(s.blob)
   if (!u) { u = URL.createObjectURL(s.blob); urls.set(s.blob, u) }
   return u
+}
+/** Frees the picture behind the URL of a sample that is being replaced. */
+export function releaseUrl(s: Sample) {
+  const u = s.blob && urls.get(s.blob)
+  if (u) { URL.revokeObjectURL(u); urls.delete(s.blob!) }
 }
 /** The 224 x 224 picture the model sees. */
 export async function loadCanvas(s: Sample): Promise<HTMLCanvasElement> {

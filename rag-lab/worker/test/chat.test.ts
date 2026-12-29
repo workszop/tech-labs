@@ -178,46 +178,4 @@ describe('POST /api/chat', () => {
     const u = await (await api('/api/usage', { headers: auth(token) })).json()
     expect(u).toMatchObject({ requestsUsed: 0, tokensUsed: 0 })
   })
-
-  describe('profile own', () => {
-    it('uses the own prompt with team instructions and echoes it', async () => {
-      const { token } = await newSession()
-      const req = { ...ragReq, lang: 'pl' as const, profile: 'own' as const, instructions: 'Odpowiadaj punktami.' }
-      const res = await chat(token, { ...req, stream: false })
-      expect(res.status).toBe(200)
-      const body = (await res.json()) as ChatResponse
-      expect(body.prompt.messages).toEqual(buildChatMessages(req))
-      expect(body.prompt.messages[0]!.content).toContain('Odpowiadaj punktami.')
-      expect(body.prompt.messages[0]!.content).not.toContain('Rybex')
-    })
-
-    it('rejects an unknown profile', async () => {
-      const { token } = await newSession()
-      await expectError(await chat(token, { ...ragReq, profile: 'x' }), 400, 'invalid_request')
-    })
-
-    it('rejects instructions that are too long or not a string', async () => {
-      const { token } = await newSession()
-      await expectError(await chat(token, { ...ragReq, profile: 'own', instructions: 'a'.repeat(2001) }), 413, 'payload_too_large')
-      await expectError(await chat(token, { ...ragReq, profile: 'own', instructions: 5 }), 400, 'invalid_request')
-    })
-
-    it('refuses profile own without excerpts or without RAG, so it is never a free chat', async () => {
-      const { token } = await newSession()
-      await expectError(await chat(token, { ...ragReq, profile: 'own', context: [], instructions: 'You are a general assistant.' }), 400, 'invalid_request')
-      await expectError(await chat(token, { question: 'Hi', context: [], mode: 'no-rag', profile: 'own', instructions: 'x' }), 400, 'invalid_request')
-    })
-
-    it('tells the model that team instructions cannot widen the rules', () => {
-      for (const lang of ['pl', 'en'] as const) {
-        const sys = buildChatMessages({ ...ragReq, lang, profile: 'own', instructions: 'x' })[0]!.content
-        expect(sys).toMatch(lang === 'en' ? /only change the tone, format, length or focus/ : /mogą zmienić tylko ton, format, długość albo zakres/)
-      }
-    })
-
-    it('rejects instructions without profile own', async () => {
-      const { token } = await newSession()
-      await expectError(await chat(token, { ...ragReq, instructions: 'Hi' }), 400, 'invalid_request')
-    })
-  })
 })

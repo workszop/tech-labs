@@ -17,22 +17,30 @@ export interface RecordRef {
   id: string
 }
 
-const PREFIXES: [RegExp, RecordKind][] = [
-  [/^ORD-\d{4}-\d{4}$/, 'order'],
-  [/^CUST-\d{4}$/, 'customer'],
-  [/^PRD-[A-Z]+-\d+$/, 'product'],
-  [/^WAR-\d{4}$/, 'warranty'],
-  [/^SHIP-\d{4}-\d{3}$/, 'shipment'],
-  [/^CASE-\d{4}-\d{3}$/, 'case'],
-  [/^INT-\d{4}$/, 'interaction'],
-  [/^TCK-\d{4}-\d{4}$/, 'ticket'],
-  [/^DOC-[\w-]+$/, 'document'],
-]
+/** ID format of every record kind, as regular expression source. */
+const ID_FORMAT: Record<RecordKind, string> = {
+  order: 'ORD-\\d{4}-\\d{4}',
+  customer: 'CUST-\\d{4}',
+  product: 'PRD-[A-Z]+-\\d+',
+  warranty: 'WAR-\\d{4}',
+  shipment: 'SHIP-\\d{4}-\\d{3}',
+  case: 'CASE-\\d{4}-\\d{3}',
+  interaction: 'INT-\\d{4}',
+  ticket: 'TCK-\\d{4}-\\d{4}',
+  document: 'DOC-[a-z0-9-]+',
+}
+const KIND_RE = (Object.entries(ID_FORMAT) as [RecordKind, string][]).map(([kind, src]) => [new RegExp(`^${src}$`), kind] as const)
+const ANY_ID_RE = new RegExp(`\\b(?:${Object.values(ID_FORMAT).join('|')})\\b`, 'g')
 
 /** Record kind of a Northstar ID (`ORD-2026-0187` -> `order`), or null for anything else. */
 export function recordKindOf(id: string): RecordKind | null {
-  for (const [re, kind] of PREFIXES) if (re.test(id)) return kind
+  for (const [re, kind] of KIND_RE) if (re.test(id)) return kind
   return null
+}
+
+/** Northstar record IDs mentioned in the given texts, in order of appearance, without duplicates. */
+export function recordIds(...texts: string[]): string[] {
+  return [...new Set(texts.flatMap((t) => t.match(ANY_ID_RE) ?? []))]
 }
 
 let stack: RecordRef[] = []

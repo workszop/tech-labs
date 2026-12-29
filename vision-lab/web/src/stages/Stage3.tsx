@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useMemo, useState } from 'react'
+import { useShortcuts } from '../ui/shortcuts'
 import { useT } from '../i18n'
 import { addNoise, autoLabel, restoreLabels, setLabel, setMode, useStore } from '../store'
 import { Explain, Field, NextStage, Notice, Panel, ProgressBar, Range, Seg, Thumb } from '../ui/common'
@@ -11,6 +12,7 @@ export default function Stage3() {
   const t = useT()
   const samples = useStore((s) => s.samples)
   const mode = useStore((s) => s.mode)
+  const modelMode = useStore((s) => s.classifier?.mode)
   const classes = classesFor(mode)
   const pool = useMemo(() => samples.filter((s) => isActive(s) && s.selected), [samples])
   const todo = pool.filter((s) => classIndex(s.label, mode) === null)
@@ -29,22 +31,18 @@ export default function Stage3() {
     const i = todo.findIndex((s) => s.id === current.id)
     setCurrentId(todo[i + 1]?.id ?? todo.find((s) => s.id !== current.id)?.id ?? null)
   }
-  useEffect(() => {
-    const key = (e: KeyboardEvent) => {
-      if ((e.target as HTMLElement).tagName === 'INPUT' || (e.target as HTMLElement).tagName === 'SELECT') return
-      const n = Number(e.key); if (n >= 1 && n <= classes.length) assign(classes[n - 1])
-    }
-    window.addEventListener('keydown', key); return () => window.removeEventListener('keydown', key)
-  })
+  useShortcuts((key) => { const n = Number(key); if (n >= 1 && n <= classes.length) assign(classes[n - 1]) })
+  const known = todo.filter((s) => s.truth !== null && !s.meta.lowQuality).length
   const listed = view === 'todo' ? todo : pool.filter((s) => { const i = classIndex(s.label, mode); return i !== null && classes[i] === view })
   return (
     <>
       <Explain {...t.s3.explain} />
       <Panel title={t.s3.modeTitle}>
         <div className="toolbar">
-          <Seg value={mode} onChange={setMode} options={[{ value: 'basic', label: t.s3.basic }, { value: 'advanced', label: t.s3.advanced }]} />
+          <Seg label={t.s3.modeTitle} value={mode} onChange={setMode} options={[{ value: 'basic', label: t.s3.basic }, { value: 'advanced', label: t.s3.advanced }]} />
           <span className="muted">{mode === 'basic' ? t.s3.basicHint : t.s3.advancedHint}</span>
         </div>
+        {modelMode && modelMode !== mode && <Notice tone="warn">{t.s3.modelMode(modelMode === 'basic' ? t.s3.basic : t.s3.advanced)}</Notice>}
       </Panel>
       <div className="grid side">
         <Panel title={t.s3.annotateTitle} meta={`${done} / ${pool.length}`}>
@@ -66,14 +64,15 @@ export default function Stage3() {
               </div>
             </div>
           ) : <Notice tone="good">{t.s3.allDone}</Notice>}
-          {todo.length > 0 && (
+          {todo.length > 0 && known === 0 && <Notice>{t.s3.autoLeft(todo.length)}</Notice>}
+          {known > 0 && (
             <div className="assist">
               <div><b>{t.s3.autoTitle}</b><p className="muted">{t.s3.autoText}</p></div>
-              <button className="btn" onClick={autoLabel}>{t.s3.autoButton(todo.filter((s) => s.truth !== null && !s.meta.lowQuality).length)}</button>
+              <button className="btn" onClick={autoLabel}>{t.s3.autoButton(known)}</button>
             </div>
           )}
           <div className="toolbar">
-            <Seg value={view} onChange={setView} options={[{ value: 'todo' as const, label: `${t.s3.unlabelled} ${todo.length}` }, ...classes.map((c) => ({ value: c, label: `${t.clsShort[c]} ${counts[c] ?? 0}` }))]} />
+            <Seg label={t.s3.filterLabel} value={view} onChange={setView} options={[{ value: 'todo' as const, label: `${t.s3.unlabelled} ${todo.length}` }, ...classes.map((c) => ({ value: c, label: `${t.clsShort[c]} ${counts[c] ?? 0}` }))]} />
           </div>
           <div className="thumbs scroll short">
             {listed.map((s) => <Thumb key={s.id} s={s} onClick={() => setCurrentId(s.id)} tone={current?.id === s.id ? 'warn' : audit && isWrong(s, mode) ? 'bad' : undefined} badge={audit && isWrong(s, mode) ? '!' : undefined} />)}
@@ -88,6 +87,7 @@ export default function Stage3() {
           </Panel>
           <Panel title={t.s3.qualityTitle} meta={`${wrong.length}`}>
             <p>{t.s3.qualityText(wrong.length, done)}</p>
+            <p className="muted">{t.s3.auditNote}</p>
             <div className="toolbar">
               <button className="btn" onClick={() => setAudit(!audit)}>{audit ? t.s3.auditHide : t.s3.auditShow}</button>
               {wrong.length > 0 && <button className="btn" onClick={restoreLabels}>{t.s3.restore}</button>}

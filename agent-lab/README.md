@@ -11,7 +11,7 @@ What it teaches:
 - human approval: the one state-changing tool, `create_service_ticket`, waits for the customer's Approve or Reject
 - limits: steps, tool calls, tokens, timeouts and repeated calls end a run with an honest message, never silently
 
-The app is bilingual. It opens in **Polish**; the PL/EN switch in the header changes the interface, the company texts, the knowledge base and the agent's system prompt, and starts a new conversation. Nine predefined scenarios (an error code on a coffee machine, a delayed replacement part, a warranty question, a repeated fault, a sensor error, a complaint about an overdue repair, an ambiguous request, a paid repair that needs a ticket, and someone else's order) cover the typical paths; you can also write your own messages and sign in as any of the 20 customers.
+The app is bilingual. It opens in the language chosen on the labs index page (**Polish** if none was chosen), and a language chosen here applies there too. The PL/EN switch in the header changes the interface, the company texts, the knowledge base and the agent's system prompt, and starts a new conversation; if there is a conversation to lose, it asks first. Nine predefined scenarios (an error code on a coffee machine, a delayed replacement part, a warranty question, a repeated fault, a sensor error, a complaint about an overdue repair, an ambiguous request, a paid repair that needs a ticket, and someone else's order) cover the typical paths; you can also write your own messages and sign in as any of the 20 customers.
 
 Every number on screen comes from a real operation: the tool calls the model really made, the arguments and results exchanged, durations measured in the browser, token usage reported by the provider, and the real cosine scores of the knowledge-base search. The model's reasoning is never shown or requested; only tool calls, results, statuses and the text the customer sees. Business dates (warranty, delivery estimates) use the fixed simulation date **2026-11-24** (`shared/sim.ts`), so the scenarios behave the same on every day.
 
@@ -34,6 +34,9 @@ Every number on screen comes from a real operation: the tool calls the model rea
 | `web/` | The browser app. Main parts: `src/data/` (company records, knowledge base in both languages, the nine scenarios), `src/sim/` (simulation database and the ten tool implementations), `src/kb/` (chunking, indexing, search), `src/agent/` (agent loop and client-side limits), `src/api/` (Worker client), `src/state/` (store and actions), `src/features/` (UI), `scripts/e2e.mjs` (end-to-end check). |
 | `worker/` | The Cloudflare Worker API gateway, D1 migrations, admin CLI and tests. See [`worker/README.md`](worker/README.md). |
 | `shared/` | Code both sides import: the API contract (`api-types.ts`), the tool registry (`tools.ts`), the agent system prompt (`agent-prompt.ts`) and the simulation date (`sim.ts`). |
+| `../packages/worker-core/` | The Worker parts this lab shares with RAG Lab: access codes and sessions, rate limits, quotas and billing, the admin API and CLI, the provider clients. See [its README](../packages/worker-core/README.md). |
+| `../packages/web-core/` | Interface components, number and date formats, and the chunking, similarity and tokenizer code shared by the two web apps. See [its README](../packages/web-core/README.md). |
+| `../packages/shared/` | Code the browser and the Workers of both labs share: the token estimate and the event-stream parser. |
 | `../.github/workflows/pages.yml` | CI for both labs and the GitHub Pages deployment of the whole site. |
 | `../.github/workflows/agent-lab-worker-deploy.yml` | Manual deployment of this lab's Worker. |
 
@@ -201,6 +204,8 @@ npm run admin -- revoke <id>              # immediate; ends every session of tha
 
 Codes look like `AGT-XXXX-XXXX-XXXX-XXXX-XXXX`: 100 random bits in Crockford base32. Input is normalised (case, spaces and dashes are ignored, O/I/L are corrected). Only an HMAC-SHA256 of each code is stored; the plaintext is printed **once**, when the code is created.
 
+One code per learner is the simplest setup. If a whole class shares one code, set `--max-sessions` to at least the number of devices: with fewer, each new activation ends the least recently used session, so the devices log each other out. Raise `--requests` and `--tokens` for the group as well.
+
 ## 6. Limits
 
 The Worker enforces its limits; the browser adds its own run guards. The UI only displays them.
@@ -212,8 +217,8 @@ The Worker enforces its limits; the browser adds its own run guards. The UI only
 | Concurrent sessions per code | 3 (a 4th activation ends the least recently used session) | `max_sessions` (`DEFAULT_MAX_SESSIONS`) |
 | Session lifetime | 4 h | `SESSION_TTL_MINUTES` |
 | Requests per session per minute | 90 | `RATE_LIMIT_PER_MINUTE`. Indexing the knowledge base costs about 7 embedding requests per language and every agent step is one request. |
-| Failed activation attempts per IP | 10 / 15 min | `ACTIVATION_MAX_ATTEMPTS`, `ACTIVATION_WINDOW_SECONDS`. Successful activations are not counted, so this does not limit how often a valid code is activated. |
-| Global failed activations | 60 / min | `ACTIVATION_GLOBAL_FAILURES_PER_MINUTE` |
+| Failed activation attempts per IP | 100 / 15 min | `ACTIVATION_MAX_ATTEMPTS`, `ACTIVATION_WINDOW_SECONDS`. High enough for a classroom behind one IP address. Successful activations are not counted, so this does not limit how often a valid code is activated. |
+| Global failed activations | 600 / min | `ACTIVATION_GLOBAL_FAILURES_PER_MINUTE` |
 | Model turns per run | 8 (the last one without tools) | `AGENT_MAX_STEPS` |
 | Tool calls per run / per turn | 12 / 5 (then one last turn without tools) | `AGENT_MAX_TOOL_CALLS` / Worker constant |
 | Tokens per run | 80,000 (the turn whose estimate would cross it runs without tools) | `AGENT_MAX_RUN_TOKENS` |
@@ -225,6 +230,8 @@ The Worker enforces its limits; the browser adds its own run guards. The UI only
 A run that reaches a limit always ends with a visible notice and an honest final message: the step, tool-call and token limits of a run all end the same way, with one last model turn without tools (`forcedFinal`), so the customer still gets an answer. `run_limit_exceeded` (409) only refuses a client that keeps calling after that turn.
 
 Quotas are reserved **atomically** before each upstream call and reconciled to the provider's token counts afterwards. Parallel requests therefore cannot overshoot the code's request and token limits or a run's step limit. A run's token budget can be exceeded by at most one model turn (its forced final turn, at most about 24,700 estimated tokens), and its tool-call budget by at most the calls of one step per parallel request.
+
+The estimate used for reservations and limits counts about 4 characters per token, and every non-ASCII character (Polish letters with diacritics) as 2.5 tokens. Polish text therefore reaches the estimated limits earlier than English text of the same length; a completed request is still charged by the provider's own count.
 
 **What a code needs with a real model** (estimates for `gpt-4o-mini`, Polish or English): indexing the knowledge base costs about 25,000-35,000 tokens per language. Every model turn re-sends the system prompt (about 1,000 tokens), the tool definitions (about 1,300 tokens), the conversation and all earlier tool results, so a typical run of 3-4 turns costs about 15,000-25,000 tokens, and a follow-up question in a long conversation more. A workshop code with the defaults (1,500,000 tokens, 600 requests) therefore covers indexing both languages plus about 60 typical runs (each run is 3-4 requests, so the token budget runs out first), at the default prices about USD 0.25. For a longer workshop raise `--tokens`; to size codes exactly, run the nine scenarios once with one code and read its usage with `admin list`.
 
@@ -255,9 +262,10 @@ Quotas are reserved **atomically** before each upstream call and reconciled to t
 | `rate_limited` while the knowledge base is indexed or right after a language switch | Indexing a language takes about 7 embedding requests; raise `RATE_LIMIT_PER_MINUTE` (default 90) for heavy use or wait a minute. |
 | The knowledge base shows "Error" or the search tool reports "not ready" | The index of the current language is built after activation and after a language switch. Network errors, rate limits and provider errors are retried automatically (three times, with growing waits); after that, or after an error a wait cannot fix (for example a spent quota), the header status and the line above the message box show the failure with a **Retry** button, and a new activation retries too. A search during a run while the index is not ready returns an honest `index_not_ready` error result. |
 | "This browser does not let the lab store its simulated company data" | IndexedDB is blocked (some private windows, or site data blocked in the settings). The lab cannot run there: open it in a normal window or allow the site to store data, then reload. |
-| A run ended as "cancelled" although nobody stopped it | Known limitation: when the session expires or is replaced in the middle of a run (4-hour lifetime, or the same code was activated elsewhere and this was its least recently used session), the run is recorded as cancelled instead of with its own reason. Nothing is written. Enter the code again and repeat the question. |
-| After an update of the lab, company records look outdated | Known limitation: the simulated company data has no version number, so a release that changes the seed data does not replace data already stored in a browser. Use **Reset -> Reset everything**. Give the seed data a version before the first release that changes it. |
-| Two tabs of the lab show different conversations or a run marked as interrupted | Both tabs share one browser database without coordination (the last one to write wins). Use the lab in one tab. Tickets still need approval and keep unique IDs. |
+| A run ended with "Your session ended while the agent was working" | The session expired or was replaced in the middle of the run (4-hour lifetime, or the same code was activated elsewhere and this was its least recently used session). Enter the code again and send the message again. |
+| "The example company data has a newer version" | The lab was updated with new company records and this browser still has the old ones. **Update the data** replaces them and starts a new conversation; tickets, runs and tool switches stay. A browser without any runs, conversation or tickets is updated without asking. |
+| "The lab is open in another tab" | Both tabs share one browser database and the last one to write wins, so conversations and settings can overwrite each other. Close one of the tabs. Tickets still need approval and keep unique IDs. |
+| A knowledge search says "unknown model" or "read as" | The agent asked for a product model by a name that is not in the catalogue. A close name is matched to the models it fits; for an unknown one the search covers the documents of all products. |
 | A learner is logged out after someone else activated the same code | The code reached its session limit and the newest activation ended the least recently used session. Give each learner a code, or raise `--max-sessions`. |
 | The agent with a real model never calls tools | The chat model does not support function calling. Use a model that does. |
 | `quota_exceeded` | The code's request or token budget is spent. Raise it with `admin update <id> --tokens ...` or `--reset-usage`. |

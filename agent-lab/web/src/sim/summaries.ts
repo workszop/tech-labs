@@ -4,14 +4,12 @@
  */
 import type { Lang } from '@shared/api-types'
 import type { CaseStatus, ShipmentStatus, Ticket } from '@/data/company/types'
+import { pluralPl } from '@/i18n/plural'
+import type { ModelMatch } from '@/kb/productModel'
 import type { ToolErrorCode } from './tools'
 
 function plural(lang: Lang, n: number, forms: { en: [string, string]; pl: [string, string, string] }): string {
-  if (lang === 'en') return `${n} ${n === 1 ? forms.en[0] : forms.en[1]}`
-  const m10 = n % 10
-  const m100 = n % 100
-  const w = n === 1 ? forms.pl[0] : m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14) ? forms.pl[1] : forms.pl[2]
-  return `${n} ${w}`
+  return `${n} ${lang === 'en' ? (n === 1 ? forms.en[0] : forms.en[1]) : pluralPl(n, ...forms.pl)}`
 }
 
 const SHIPMENT_STATUS: Record<ShipmentStatus, { en: string; pl: string }> = {
@@ -88,10 +86,14 @@ export const summarize = {
     return lang === 'pl' ? `${n}, ostatnia ${lastDate}` : `${n}, last on ${lastDate}`
   },
 
-  knowledge: (lang: Lang, count: number, bestTitle: string | null) => {
-    if (!count || !bestTitle) return lang === 'pl' ? 'Brak pasujących fragmentów' : 'No matching passages'
+  /** `model`: how the optional product filter was understood; said when it was not an exact catalogue name. */
+  knowledge: (lang: Lang, count: number, bestTitle: string | null, model: ModelMatch | null = null) => {
+    let filter = ''
+    if (model?.kind === 'similar') filter = lang === 'pl' ? `; model „${model.asked}” odczytany jako: ${model.models.join(', ')}` : `; model "${model.asked}" read as: ${model.models.join(', ')}`
+    else if (model?.kind === 'unknown') filter = lang === 'pl' ? `; nieznany model „${model.asked}”, przeszukano dokumenty wszystkich produktów` : `; unknown model "${model.asked}", searched the documents of all products`
+    if (!count || !bestTitle) return (lang === 'pl' ? 'Brak pasujących fragmentów' : 'No matching passages') + filter
     const n = plural(lang, count, { en: ['passage', 'passages'], pl: ['fragment', 'fragmenty', 'fragmentów'] })
-    return lang === 'pl' ? `${n}, najlepszy: ${bestTitle}` : `${n}, best: ${bestTitle}`
+    return (lang === 'pl' ? `${n}, najlepszy: ${bestTitle}` : `${n}, best: ${bestTitle}`) + filter
   },
 
   serviceCase: (lang: Lang, id: string, status: CaseStatus, overdue: boolean) => {
@@ -107,6 +109,8 @@ export const summarize = {
     if (kind === 'customer') return lang === 'pl' ? 'Brak dostępu: dane innego klienta' : "Access denied: another customer's data"
     return lang === 'pl' ? `Brak dostępu: ${KIND[kind].pl} należy do innego klienta` : `Access denied: the ${KIND[kind].en} belongs to another customer`
   },
+
+  notOwnedAnymore: (lang: Lang) => (lang === 'pl' ? 'Odmowa: klient nie ma już tego produktu' : 'Refused: the customer no longer has this product'),
 
   notFound: (lang: Lang, kind: RecordKind) =>
     lang === 'pl' ? `Nie znaleziono ${KIND[kind].plGen}` : `Not found: no such ${KIND[kind].en}`,

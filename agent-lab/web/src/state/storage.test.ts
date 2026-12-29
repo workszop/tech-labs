@@ -16,7 +16,7 @@ const SESSION = {
   capabilities: { provider: 'mock', embeddingModel: 'mock-embed', chatModel: 'mock-rule-based-agent', agent: { maxSteps: 8, maxToolCalls: 12, maxParallelToolCalls: 5, maxRunTokens: 80000, maxMessageChars: 1000 } },
 } as unknown as SessionInfo
 
-describe('IndexedDB unavailable (final fix finding 15)', () => {
+describe('IndexedDB unavailable', () => {
   it('finishes loading, flags the storage as unavailable and starts no indexing', async () => {
     expect(typeof indexedDB).toBe('undefined')
     await initApp()

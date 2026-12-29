@@ -3,7 +3,8 @@ import type { RunRecord, TraceEvent } from '@/agent/types'
 import type { SystemId } from '@shared/tools'
 import type { ToolResult } from '@/sim/tools'
 import type { KnowledgeHit } from '@/data/kb/types'
-import { draftKeepsScenario, runSources, runSteps, runView, stepStatusOf, ticketIdOf, handsOver } from './model'
+import { draftKeepsScenario, runSources, runSteps, runView, ticketIdOf, handsOver } from './model'
+import { statusOfResult } from '@/features/workspace/trace'
 
 let seq = 0
 function started(callId: string, name: string, system: SystemId | null = 'orders'): TraceEvent {
@@ -25,12 +26,12 @@ const HIT = (docId: string, docTitle: string): KnowledgeHit => ({ chunkId: `${do
 
 describe('step status', () => {
   it('classifies results: success, real errors, neutral "did not run", warnings', () => {
-    expect(stepStatusOf(ok({}))).toBe('ok')
-    for (const c of ['failed', 'forbidden', 'not_found', 'invalid_arguments', 'unknown_tool', 'tool_disabled', 'too_many_calls', 'index_not_ready'] as const) expect(stepStatusOf(err(c))).toBe('error')
-    expect(stepStatusOf(err('not_executed'))).toBe('neutral')
-    expect(stepStatusOf(err('result_unknown'))).toBe('neutral')
-    expect(stepStatusOf(err('rejected_by_user'))).toBe('warning')
-    expect(stepStatusOf(err('duplicate_call'))).toBe('warning')
+    expect(statusOfResult(ok({}))).toBe('ok')
+    for (const c of ['failed', 'forbidden', 'not_found', 'invalid_arguments', 'unknown_tool', 'tool_disabled', 'too_many_calls', 'index_not_ready'] as const) expect(statusOfResult(err(c))).toBe('error')
+    expect(statusOfResult(err('not_executed'))).toBe('neutral')
+    expect(statusOfResult(err('result_unknown'))).toBe('neutral')
+    expect(statusOfResult(err('rejected_by_user'))).toBe('warning')
+    expect(statusOfResult(err('duplicate_call'))).toBe('warning')
   })
 
   it('lists steps in seq order with running and awaiting states', () => {
@@ -161,7 +162,7 @@ describe('escalation', () => {
   })
 })
 
-describe('scenario label of an edited message (final fix finding 20)', () => {
+describe('scenario label of an edited message', () => {
   it('keeps the scenario only while the draft is the scenario text', () => {
     const msg = 'My Barista Pro 500 shows E04.'
     expect(draftKeepsScenario(msg, msg)).toBe(true)

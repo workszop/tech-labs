@@ -1,13 +1,20 @@
-// End-to-end check of the acceptance scenarios against a running stack:
+// End-to-end check of the five-part app (Case, Data, Vector database, Generator, Benchmark) and its
+// Students / Tech switch, against a running stack:
 //   worker:  cd rag-lab/worker && npm run dev            (PROVIDER=mock, http://localhost:8787)
 //   web:     cd rag-lab/web && npm run build && npm run preview   (http://localhost:4173)
 // Usage: node scripts/e2e.mjs [--shots <dir>]
-// Each run makes failed activation attempts on purpose. After ~4 runs within 15 minutes the
-// Worker's brute-force protection (10 attempts / IP / 15 min) blocks activation — that is the
+// Playwright is resolved with require(), so a globally installed one (NODE_PATH) works; it is not a
+// dependency of this app. Without Playwright's own browsers, point RAG_LAB_CHROME at a Chrome binary:
+//   NODE_PATH=<dir with playwright> RAG_LAB_CHROME=/usr/bin/google-chrome node scripts/e2e.mjs
+// Other ports: RAG_LAB_API, RAG_LAB_WEB (the Worker's ALLOWED_ORIGINS must contain the web origin).
+// Each run makes failed activation attempts on purpose. After ~40 runs within 15 minutes the
+// Worker's brute-force protection (100 attempts / IP / 15 min) blocks activation – that is the
 // throttle working. Reset it locally with:
 //   cd ../worker && npx wrangler d1 execute DB --local --command "DELETE FROM rate_limits"
+// Step c asks all 20 built-in cases (40 requests), above the Worker's default 30 requests per minute per
+// session: the run usually pauses for the limit and goes on, so the script takes 1-3 minutes. The Worker's
+// window is minute-aligned, so a pause is not certain; when the Worker refuses a request, the countdown is checked.
 import { createRequire } from 'node:module'
-// Resolved with require() so a globally installed Playwright (NODE_PATH) also works.
 const { chromium } = createRequire(import.meta.url)('playwright')
 import { readdirSync, readFileSync } from 'node:fs'
 import path from 'node:path'
@@ -15,14 +22,16 @@ import path from 'node:path'
 const API = process.env.RAG_LAB_API ?? 'http://localhost:8787'
 const WEB = process.env.RAG_LAB_WEB ?? 'http://localhost:4173/'
 const ADMIN = process.env.RAG_LAB_ADMIN_TOKEN ?? 'dev-admin-token-change-me-0123456789'
+const CHROME = process.env.RAG_LAB_CHROME
 const shotsIdx = process.argv.indexOf('--shots')
 const SHOTS = shotsIdx > 0 ? process.argv[shotsIdx + 1] : null
+const PARTS = ['case', 'data', 'vectors', 'generator', 'benchmark']
 
 let failures = 0
 const ok = (name) => console.log(`  ✓ ${name}`)
 const fail = (name, e) => {
   failures++
-  console.log(`  ✗ ${name}\n    ${e?.message ?? e}`)
+  console.log(`  ✗ ${name}\n    ${e?.message?.split('\n')[0] ?? e}`)
 }
 async function step(name, fn) {
   try {
@@ -43,26 +52,59 @@ async function admin(method, p, body) {
   return res.json()
 }
 
-const { codes } = await admin('POST', '/api/admin/codes', { count: 2, label: 'e2e', requestLimit: 200, tokenLimit: 500000 })
+const { codes } = await admin('POST', '/api/admin/codes', { count: 2, label: 'e2e', requestLimit: 300, tokenLimit: 500000 })
 const code = codes[0].code
 const revoked = codes[1]
 await admin('DELETE', `/api/admin/codes/${revoked.id}`)
 
-const browser = await chromium.launch()
+const browser = await chromium.launch(CHROME ? { executablePath: CHROME } : {})
 // The app opens in Polish by default; these checks use the English labels.
 const useEnglish = () => {
   if (!localStorage.getItem('rag-lab-prefs-v1')) localStorage.setItem('rag-lab-prefs-v1', JSON.stringify({ settings: { lang: 'en' }, selection: [] }))
 }
-const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } })
+const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, acceptDownloads: true })
 await ctx.addInitScript(useEnglish)
 const page = await ctx.newPage()
+page.setDefaultTimeout(15000)
 const errors = []
 page.on('pageerror', (e) => errors.push(String(e)))
+page.on('crash', () => errors.push('the page crashed'))
 const shot = async (n) => SHOTS && page.screenshot({ path: path.join(SHOTS, `${n}.png`) })
+
+// ---------------------------------------------------------------- helpers
+const nav = (part) => page.getByTestId(`nav-${part}`).click()
+const face = (v) => page.getByTestId(`view-${v}`).click()
+const viewOf = (part) => page.getByTestId(`part-${part}`).getAttribute('data-view')
+const guideButton = () => page.locator('header').getByRole('button', { name: /guide/i })
 
 async function activateWith(c) {
   await page.getByLabel('Access code').fill(c)
   await page.getByRole('button', { name: 'Activate' }).click()
+}
+async function build() {
+  await nav('vectors')
+  await page.getByTestId('rebuild-index').click()
+  // Done when the button says the database matches the decisions (disabled) and no build is in progress.
+  await page.waitForFunction(() => {
+    const b = document.querySelector('[data-testid=rebuild-index]')
+    return b?.disabled && !document.querySelector('[data-testid=build-progress]')
+  }, null, { timeout: 30000 })
+}
+async function ask(q) {
+  await nav('case')
+  const n = await page.getByTestId('answer').count()
+  await page.getByTestId('chat-input').fill(q)
+  await page.getByTestId('chat-input').press('Enter')
+  await page.getByTestId('answer').nth(n).locator('text=/\\d+ in \\/ \\d+ out tokens/').waitFor({ timeout: 30000 })
+}
+/** Click a document's checkbox in Data · Students; opens each folder that is still closed (folders keep their open state). */
+async function tick(titles) {
+  await nav('data')
+  for (const f of ['complaints', 'quality', 'production']) {
+    const t = page.locator(`[data-folder-toggle=${f}]`)
+    if ((await t.getAttribute('aria-label'))?.startsWith('Expand')) await t.click()
+  }
+  for (const d of titles) await page.getByLabel(`Select ${d}`, { exact: true }).click({ timeout: 3000 })
 }
 
 console.log('RAG Lab e2e')
@@ -77,29 +119,72 @@ await step('B: invalid and revoked codes are refused', async () => {
   assert(r.status === 401, `unauthenticated embeddings returned ${r.status}`)
 })
 
-await step('A: valid code activates the app', async () => {
+await step('A: valid code activates the app in the Students face', async () => {
   await shot('01-activation')
   await activateWith(code)
-  await page.getByText('Rybex').first().waitFor({ timeout: 5000 })
+  await page.getByTestId('parts-bar').waitFor({ timeout: 5000 })
+  for (const p of PARTS) await page.getByTestId(`nav-${p}`).waitFor()
+  assert((await page.getByTestId('view-students').getAttribute('aria-checked')) === 'true', 'the app should open in the Students face')
+})
+
+await step('guide: one step at a time, leading into its part; parts bar without numbers', async () => {
+  // The parts are parts of the stack, not steps: no leading numbers.
+  for (const p of PARTS) {
+    const label = await page.getByTestId(`nav-${p}`).innerText()
+    assert(!/^\s*\d/.test(label), `nav-${p} starts with a number: ${label}`)
+  }
+  // The Case part shows exactly one step card (no list of all steps); the strip is one line there.
+  assert((await page.locator('[data-testid=part-case] [data-testid=guide-step-card]').count()) === 1, 'the Case part should show exactly one step card')
+  assert((await page.locator('[data-testid=part-case] [data-guide-step]').count()) === 1, 'no other step on the Case page')
+  assert((await page.getByTestId('step-strip').getAttribute('data-compact')) === 'true', 'the strip is one line on the Case part')
+  // The quiet marker in the parts bar shows where step 1 works.
+  await page.getByTestId('step-here-data').waitFor()
+  await page.getByTestId('step-go').click()
+  assert((await page.getByTestId('nav-data').getAttribute('aria-current')) === 'page', 'Start should open Data')
+  const strip = page.getByTestId('step-strip')
+  assert(/Step 1 of 11/i.test(await strip.getByTestId('step-count').innerText()), 'the strip shows step 1 of 11 on Data')
+  // On a wide screen the strip opens by itself the first time a step reaches its part (on a phone it does not: see below).
+  assert((await strip.getAttribute('data-expanded')) === 'true', 'the strip should arrive open at 1440 px')
+  assert((await strip.getAttribute('data-guide-step')) === 'sources', 'step 1 is "sources"')
+  await strip.getByTestId('step-next').click()
+  assert((await strip.getAttribute('data-guide-step')) === 'refund', 'Next moves to step 2')
+  assert((await page.getByTestId('nav-vectors').getAttribute('aria-current')) === 'page', 'step 2 lands on Vector database')
+  await strip.getByTestId('step-next').click()
+  assert((await strip.getAttribute('data-guide-step')) === 'outdated', 'Next moves to step 3')
+  assert((await page.getByTestId('nav-data').getAttribute('aria-current')) === 'page', 'step 3 lands on Data')
+  // Back to the first step for the rest of the run; nothing was done, so nothing is ticked.
+  await strip.getByTestId('step-prev').click()
+  await strip.getByTestId('step-prev').click()
+  assert((await strip.getAttribute('data-guide-step')) === 'sources' && (await strip.getAttribute('data-done')) === 'false', 'back at step 1, not ticked')
+  // The Tech face is for looking under the hood: no strip; its Guide tab shows the same single card.
+  await face('tech')
+  assert((await page.getByTestId('step-strip').count()) === 0, 'no strip in the Tech face')
+  await nav('case')
+  await page.getByTestId('tab-guide').click()
+  assert((await page.locator('[data-testid=part-case] [data-testid=guide-step-card]').count()) === 1, 'the Guide tab shows one step card')
+  await face('students')
 })
 
 await step('C: select three documents and build a real vector index', async () => {
-  for (const f of ['Complaints and customers', 'Quality and batches', 'Production and seamers']) await page.getByLabel(`Expand ${f}`).click()
-  for (const d of ['Select Complaint handling', 'Select Batch hold and release', 'Select Can seam inspection']) await page.getByLabel(d, { exact: true }).click()
-  await page.getByTestId('build-index').click()
-  await page.getByText('Index summary').waitFor()
-  await page.waitForFunction(() => document.body.innerText.includes('3 indexed'), null, { timeout: 30000 })
+  await tick(['Complaint handling', 'Batch hold and release', 'Can seam inspection'])
+  await build()
+  await page.getByTestId('vectors-result').filter({ hasText: /from 3 documents/ }).waitFor()
   await shot('02-build')
 })
 
-await step('D+E: ask a question → real cosine ranking, streamed answer with citations', async () => {
-  await page.getByTestId('chat-input').fill('Up to what amount can I approve a refund myself?')
-  await page.getByTestId('chat-input').press('Enter')
+await step('D+E: ask → fragments under the answer (Students), real cosine ranking via Full details (Tech)', async () => {
+  await ask('Up to what amount can I approve a refund myself?')
   const answer = page.getByTestId('answer').last()
-  await answer.locator('text=/\\d+ in \\/ \\d+ out tokens/').waitFor({ timeout: 30000 })
-  const txt = await answer.innerText()
-  assert(/\[1\]|\b1\b/.test(txt), 'answer should cite a source')
-  await page.getByTestId('tab-retrieval').click()
+  assert(/\b1\b/.test(await answer.innerText()), 'answer should cite a source')
+  await page.locator('[data-panel=chat] [data-testid=context-list]').last().waitFor()
+  await face('tech')
+  assert((await viewOf('case')) === 'tech', 'the Case part should stay open in the Tech face')
+  // Leave Retrieval first (it is the default tab), so the check below proves that "Full details" selects it.
+  await page.getByTestId('tab-pipeline').click()
+  assert((await page.getByTestId('tab-retrieval').getAttribute('data-state')) === 'inactive', 'Retrieval should be left before "Full details"')
+  await page.locator('[data-panel=chat] button[aria-expanded]').last().click()
+  await page.getByTestId('full-details').last().click()
+  assert((await page.getByTestId('tab-retrieval').getAttribute('data-state')) === 'active', '"Full details" should open the Retrieval tab')
   const ranked = page.getByTestId('ranked-results')
   await ranked.waitFor()
   const first = await ranked.locator('li').first().innerText()
@@ -109,14 +194,14 @@ await step('D+E: ask a question → real cosine ranking, streamed answer with ci
 })
 
 await step('E: citation opens the source document with the chunk highlighted', async () => {
-  await page.getByTestId('answer').last().getByRole('button', { name: /\[1\]/ }).first().click()
-  await page.locator('mark.mark-hit').waitFor({ timeout: 5000 })
+  await page.getByTestId('answer').last().getByRole('button', { name: /\[1\]|^1$/ }).first().click()
+  await page.locator('mark.mark-hit, .mark-hit').first().waitFor({ timeout: 5000 })
   await shot('04-citation')
   await page.keyboard.press('Escape')
 })
 
-await step('F: vector map shows document and query points; pipeline shows completed stages', async () => {
-  await page.getByTestId('tab-map').click()
+await step('F: vector map (Vector database · Tech) and pipeline (Case · Tech) show the real run', async () => {
+  await nav('vectors')
   await page.locator('[data-testid=embedding-plot] .main-svg').first().waitFor({ timeout: 20000 })
   const legend = await page.locator('[data-testid=embedding-plot]').innerText()
   assert(/Your question/.test(legend), 'question in the centre of the question view')
@@ -124,27 +209,169 @@ await step('F: vector map shows document and query points; pipeline shows comple
   await page.getByRole('tab', { name: '2D', exact: true }).click()
   await page.waitForFunction(() => /Questions/.test(document.querySelector('[data-testid=embedding-plot]')?.innerText ?? ''), null, { timeout: 10000 })
   await shot('05-map')
-  await page.getByRole('tab', { name: 'Pipeline' }).click()
+  await nav('case')
+  await page.getByTestId('tab-pipeline').click()
   await page.locator('.react-flow__node').first().waitFor()
   const completed = await page.locator('.react-flow__node', { hasText: 'Completed' }).count()
   assert(completed >= 9, `expected ≥ 9 completed stages, got ${completed}`)
-  await page.locator('.react-flow__node', { hasText: 'Similarity Search' }).click()
-  await page.getByTestId('ranked-results').waitFor()
   await shot('06-pipeline')
 })
 
-await step('Compare mode: RAG vs no-RAG answers', async () => {
-  await page.getByLabel('Compare with no-RAG answer').click()
+await step('a: the switch keeps the part and changes its face', async () => {
+  await nav('vectors')
+  const before = await viewOf('vectors')
+  await face(before === 'tech' ? 'students' : 'tech')
+  await page.getByTestId('part-vectors').waitFor()
+  const after = await viewOf('vectors')
+  assert(after && after !== before, `data-view should change, stayed ${after}`)
+  assert((await page.getByTestId('nav-vectors').getAttribute('aria-current')) === 'page', 'still on Vector database')
+  await face('students')
+})
+
+await step('guide button shows the guide in both faces without changing the face', async () => {
+  for (const v of ['students', 'tech']) {
+    await face(v)
+    await nav('generator')
+    await guideButton().click()
+    assert((await viewOf('case')) === v, `the face changed from ${v}`)
+    await page.locator('[data-testid=part-case] [data-testid=guide-step-card]').waitFor()
+    assert((await page.locator('[data-testid=part-case] [data-testid=guide-step-card]').count()) === 1, 'one step card')
+    if (v === 'tech') assert((await page.getByTestId('tab-guide').getAttribute('data-state')) === 'active', 'Guide tab not selected')
+  }
+  await face('students')
+})
+
+await step('Compare mode (Generator · Students): answers with and without documents', async () => {
+  await nav('generator')
+  await page.getByTestId('answer-mode').getByRole('button').nth(2).click()
+  assert((await page.getByTestId('answer-mode').getAttribute('data-mode')) === 'both', 'answer mode "both"')
+  await nav('case')
   await page.getByTestId('chat-input').fill('How often is the can seam inspected?')
   await page.getByTestId('chat-input').press('Enter')
   await page.getByTestId('baseline-answer').last().locator('text=/out tokens/').waitFor({ timeout: 30000 })
   await shot('07-compare')
+  await nav('generator')
+  await page.getByTestId('answer-mode').getByRole('button').nth(0).click()
 })
 
-await step('G: the local vector index survives a reload', async () => {
+await step('b: untick a document → stale alert (also in Data · Tech); the Tech face of Vector database builds it away', async () => {
+  await tick(['Can seam inspection'])
+  await page.getByTestId('data-stale').waitFor()
+  // The Tech face is where the run bar, the chat and the guide send a participant to build: it must be able to.
+  await face('tech')
+  await page.getByTestId('data-stale').waitFor({ timeout: 3000 })
+  await build()
+  assert((await viewOf('vectors')) === 'tech', 'the build happened in the Tech face')
+  await page.getByTestId('vectors-result').filter({ hasText: /from 2 documents/ }).waitFor()
+  await face('students')
+  await nav('data')
+  assert((await page.getByTestId('data-stale').count()) === 0, 'stale alert should be gone after the build')
+  // The folders opened by tick() are still open after leaving Data and coming back.
+  assert((await page.locator('[data-folder-toggle=production]').getAttribute('aria-label'))?.startsWith('Collapse'), 'folders should keep their open state')
+})
+
+await step('c: a benchmark run gives every built-in case a verdict mark (pass, fail, or waiting for the participant); the build waits; the CSV downloads', async () => {
+  await nav('benchmark')
+  await page.getByTestId('bench-cost').filter({ hasText: /questions = \d+ requests, you have \d+ left/ }).waitFor()
+  // The mock answers in milliseconds: slow each answer down so the run is still going while we look.
+  const slow = (route) => setTimeout(() => route.continue().catch(() => {}), 2500)
+  await page.route('**/api/chat', slow)
+  try {
+    assert(/pause for the requests-per-minute limit/.test(await page.getByTestId('bench-rate-note').innerText()), 'the cost line should say a full run will pause')
+    await page.getByTestId('bench-run').click()
+    await page.getByTestId('bench-progress').waitFor()
+    // The build is held back, with its reason, while the run lasts. (Changing a decision now would end the
+    // run: a benchmark never scores a database that differs from the decisions on screen.)
+    await nav('vectors')
+    await page.getByTestId('build-blocked-bench').waitFor({ timeout: 3000 })
+    // The chat is not held by the benchmark: its send button is no Stop, and a question gets its answer.
+    await nav('case')
+    assert((await page.locator('[data-panel=chat]').getByRole('button', { name: 'Stop' }).count()) === 0, 'the chat shows Stop during a benchmark')
+    await ask('What does the complaint procedure say about refunds?')
+    await nav('benchmark')
+    assert((await page.getByTestId('bench-progress').count()) === 1, 'the chat answer should arrive while the benchmark still runs')
+  } finally {
+    await page.unroute('**/api/chat', slow)
+  }
+  await nav('benchmark')
+  // 40 requests are above the Worker's 30 per minute, but its window is aligned to the wall-clock minute
+  // (worker/src/db.ts, hitCounter): a burst that straddles a minute boundary can stay under the limit in
+  // both windows. So the check is conditional and deterministic: the run ends done with every case, and IF
+  // the Worker refused a request for the limit (a 429), THEN the run showed its countdown, with a number
+  // the Worker's window allows (1 to 60 s).
+  const refusals = []
+  const on429 = (res) => {
+    if (res.status() === 429 && /\/api\/(chat|embeddings)/.test(res.url())) refusals.push(res.url())
+  }
+  page.on('response', on429)
+  const countdowns = []
+  try {
+    const deadline = Date.now() + 240000
+    while ((await page.getByTestId('bench-progress').count()) > 0) {
+      assert(Date.now() < deadline, 'the full run did not finish within 4 minutes')
+      const wait = page.getByTestId('bench-rate-wait')
+      if (await wait.count()) {
+        const m = /Requests-per-minute limit: waiting (\d+) s/.exec(await wait.innerText().catch(() => ''))
+        if (m) countdowns.push(Number(m[1]))
+      }
+      await page.waitForTimeout(250)
+    }
+  } finally {
+    page.off('response', on429)
+  }
+  assert((await page.getByTestId('bench-runs').locator('tbody tr').first().getAttribute('data-status')) === 'done', 'the full run should finish done (after its pauses, if any)')
+  if (refusals.length) {
+    assert(countdowns.length > 0, `the Worker refused ${refusals.length} request(s) for the limit, but no countdown was shown`)
+    assert(countdowns.every((n) => n >= 1 && n <= 60), `countdown outside 1-60 s: ${[...new Set(countdowns)].join(', ')}`)
+  }
+  console.log(`    (rate limit: ${refusals.length} refusal(s), countdown seen: ${countdowns.length ? Math.max(...countdowns) + ' s at most' : 'no'})`)
+  const verdicts = await page.locator('[data-testid=bench-cases] [data-case]').evaluateAll((rows) => rows.map((r) => r.getAttribute('data-verdict')))
+  assert(verdicts.length >= 20, `expected the 20 built-in cases, got ${verdicts.length}`)
+  // 'waiting' is a verdict mark too: the case waits for the participant's own verdict.
+  assert(verdicts.every((v) => v === 'pass' || v === 'fail' || v === 'waiting'), `every case needs a verdict mark: ${verdicts.join(',')}`)
+  await nav('vectors')
+  assert((await page.getByTestId('build-blocked-bench').count()) === 0, 'the build-blocked note should go away when the run ends')
+  await nav('benchmark')
+  await page.getByTestId('bench-runs').locator('tbody tr').first().waitFor()
+  // An override flips the row's verdict; undo brings the automatic one back.
+  const row = page.locator('[data-testid=bench-cases] [data-case]').filter({ has: page.getByTestId('bench-override-pass') }).first()
+  const caseId = await row.getAttribute('data-case')
+  const auto = await row.getAttribute('data-verdict')
+  const target = auto === 'pass' ? 'fail' : 'pass'
+  await row.getByTestId(`bench-override-${target}`).click()
+  const same = page.locator(`[data-testid=bench-cases] [data-case="${caseId}"]`)
+  await page.waitForFunction(([id, v]) => document.querySelector(`[data-testid=bench-cases] [data-case="${id}"]`)?.getAttribute('data-verdict') === v, [caseId, target], { timeout: 5000 })
+  await same.getByTestId('bench-undo').click()
+  await page.waitForFunction(([id, v]) => document.querySelector(`[data-testid=bench-cases] [data-case="${id}"]`)?.getAttribute('data-verdict') === v, [caseId, auto], { timeout: 5000 })
+  await same.getByTestId(`bench-override-${target}`).click() // kept for the reload check
+  const [download] = await Promise.all([page.waitForEvent('download'), page.getByTestId('bench-export').click()])
+  assert(/\.csv$/.test(download.suggestedFilename()), `CSV expected, got ${download.suggestedFilename()}`)
+  const csv = readFileSync(await download.path(), 'utf8')
+  assert(csv.split('\r\n').length >= 6 && /Run time;/.test(csv), 'CSV header and one row per case')
+  await shot('08-benchmark')
+})
+
+await step('G: the local vector index, the benchmark runs (with an override), the guide position and its ticks survive a reload', async () => {
+  // The guide at step 5, with the ticks earned so far (the full run, the CSV): a reload keeps both.
+  await face('students')
+  await nav('case')
+  const ticked = async () => (await page.locator('[data-testid=part-case] [data-dot][data-done=true]').evaluateAll((els) => els.map((e) => e.getAttribute('data-dot')))).join(',')
+  const before = await ticked()
+  assert(before.includes('log'), `the CSV download should have ticked step 11 before the reload: ${before}`)
+  await page.locator('[data-testid=part-case] [data-dot=split]').click()
+  assert((await page.getByTestId('step-strip').getAttribute('data-guide-step')) === 'split', 'the strip shows step 5 before the reload')
   await page.reload()
   await activateWith(code)
-  await page.waitForFunction(() => document.body.innerText.includes('3 indexed'), null, { timeout: 10000 })
+  await page.getByTestId('parts-bar').waitFor({ timeout: 5000 })
+  assert((await page.getByTestId('step-strip').getAttribute('data-guide-step')) === 'split', 'the strip should still show step 5 after the reload')
+  assert(/Step 5 of 11/i.test(await page.getByTestId('step-strip').getByTestId('step-count').innerText()), 'the strip says step 5 of 11 after the reload')
+  await nav('case')
+  assert((await ticked()) === before, `the same dots should be ticked after the reload: ${before} / ${await ticked()}`)
+  await nav('vectors')
+  await page.getByTestId('vectors-result').filter({ hasText: /from 2 documents/ }).waitFor({ timeout: 10000 })
+  await nav('benchmark')
+  await page.getByTestId('bench-runs').locator('tbody tr').first().waitFor({ timeout: 10000 })
+  await page.getByTestId('bench-overridden').first().waitFor({ timeout: 3000 })
 })
 
 await step('I: no provider secrets in the bundle or browser storage', async () => {
@@ -158,14 +385,128 @@ await step('I: no provider secrets in the bundle or browser storage', async () =
   assert(!/token|RAG-[0-9A-Z]{4}/.test(ls.replace(/"rag-lab-(theme|prefs-v1)"/g, '')), 'session token or code found in web storage')
 })
 
-await step('Mobile layout uses tabs', async () => {
-  const m = await browser.newPage({ viewport: { width: 390, height: 844 } })
-  await m.addInitScript(useEnglish)
-  await m.goto(WEB)
-  await m.getByText('Explore the documents first').click()
-  await m.getByRole('navigation', { name: 'Sections' }).waitFor()
-  if (SHOTS) await m.screenshot({ path: path.join(SHOTS, '08-mobile.png') })
-  await m.close()
+// Before the language switch, which clears the work: the sweep must see ticked documents, a built
+// database, chat answers and a benchmark run, not an empty app.
+await step('d: at 390 px nothing overflows sideways, in any part or face, with the work on screen', async () => {
+  // The reload in G emptied the chat: one answer puts its fragment list back on the Case part.
+  await ask('Up to what amount can I approve a refund myself?')
+  await page.locator('[data-panel=chat] [data-testid=context-list]').last().waitFor()
+  await nav('benchmark')
+  assert((await page.getByTestId('bench-runs').locator('tbody tr').count()) > 0 && (await page.getByTestId('mark-vectors').count()) === 1, 'the sweep needs a run and a database to look at')
+  await page.setViewportSize({ width: 390, height: 844 })
+  const over = []
+  for (const v of ['students', 'tech']) {
+    await face(v)
+    for (const p of PARTS) {
+      await nav(p)
+      await page.getByTestId(`part-${p}`).waitFor()
+      await page.waitForTimeout(p === 'vectors' && v === 'tech' ? 1500 : 200)
+      const { sw, iw } = await page.evaluate(() => ({ sw: document.documentElement.scrollWidth, iw: innerWidth }))
+      if (sw > iw) over.push(`${v}/${p}: ${sw} > ${iw}`)
+    }
+  }
+  await face('students')
+  await nav('benchmark')
+  await shot('09-mobile-benchmark')
+  await page.setViewportSize({ width: 1440, height: 900 })
+  assert(over.length === 0, over.join('; '))
+})
+
+await step('a language switch clears the benchmark runs (they measured the other language)', async () => {
+  await nav('benchmark')
+  assert((await page.getByTestId('bench-runs').locator('tbody tr').count()) > 0, 'a run to clear')
+  await page.getByTestId('lang-switch').getByRole('button', { name: 'pl', exact: true }).click()
+  await page.getByRole('button', { name: 'Switch and clear' }).click()
+  await page.waitForFunction(() => document.documentElement.lang === 'pl', null, { timeout: 5000 })
+  await page.getByTestId('bench-runs').locator('tbody tr').waitFor({ state: 'detached', timeout: 5000 }).catch(() => {})
+  assert((await page.getByTestId('bench-runs').locator('tbody tr').count()) === 0, 'runs should be cleared by the language switch')
+})
+
+await step('R: Reset (header) erases the work and starts the exercise again; a reload brings nothing back', async () => {
+  // Back to English (the switch above cleared everything, so it asks nothing), then work to erase:
+  // ticks, a built database, a finished benchmark run, a changed setting, the Tech face of Case.
+  await page.getByTestId('lang-switch').getByRole('button', { name: 'en', exact: true }).click()
+  await page.waitForFunction(() => document.documentElement.lang === 'en', null, { timeout: 5000 })
+  // The ticks survived the switch; tick() toggles, so only the documents not ticked yet.
+  await tick([])
+  // With the unapproved draft too, so the benchmark rows can show the warning badge.
+  for (const d of ['Complaint handling', 'Batch hold and release', 'Can seam inspection', 'Complaint handling – draft version 6']) {
+    const box = page.getByLabel(`Select ${d}`, { exact: true })
+    if (!(await box.isChecked())) await box.click()
+  }
+  await build()
+  await nav('benchmark')
+  // One kind is enough to have a run to erase (a full run is checked in step c).
+  await page.locator('[data-scope-option=kind]').click()
+  await page.locator('[data-kind-option=ordinary]').click()
+  await page.getByTestId('bench-run').click()
+  await page.waitForFunction(() => !document.querySelector('[data-testid=bench-progress]'), null, { timeout: 200000 })
+  await page.getByTestId('mark-benchmark').waitFor()
+  await page.getByTestId('mark-vectors').waitFor()
+  // The run's row records the temperature and answer length it asked with (the defaults, untouched here).
+  const cells = await page.getByTestId('bench-runs').locator('tbody tr').first().locator('td').allInnerTexts()
+  assert(cells.includes('0.2') && cells.includes('500'), `the run row should show temperature 0.2 and answer length 500: ${cells.join(' | ')}`)
+  // The draft reached the model in at least one case: that row carries the warning badge, naming the flag.
+  const badges = page.locator('[data-testid=bench-cases] [data-testid=bench-row-warning]')
+  assert((await badges.count()) > 0, 'a row with the draft in its context should carry the warning badge')
+  assert(/draft/.test((await badges.first().getAttribute('data-flags')) ?? ''), 'the badge names the draft flag')
+  assert(/draft/i.test(await badges.first().innerText()), 'the badge says which flag, as text')
+  await face('tech')
+  // The guide is moved off step 1, so "back at the first step" below can fail.
+  await nav('case')
+  await page.getByTestId('tab-guide').click()
+  await page.locator('[data-dot=outdated]').click()
+  await page.locator('[data-testid=guide-step-card][data-guide-step=outdated]').waitFor({ timeout: 3000 })
+  // Cancel keeps everything.
+  await page.getByTestId('reset-app').click()
+  await page.getByTestId('reset-dialog').waitFor()
+  assert((await page.evaluate(() => document.activeElement?.getAttribute('data-testid'))) === 'reset-cancel', 'Cancel should have the focus')
+  await page.keyboard.press('Escape')
+  await page.getByTestId('reset-dialog').waitFor({ state: 'detached' })
+  assert((await page.getByTestId('mark-data').count()) === 1, 'Cancel must not erase anything')
+  await page.getByTestId('reset-app').click()
+  await page.getByTestId('reset-confirm').click()
+  await page.getByTestId('reset-dialog').waitFor({ state: 'detached', timeout: 10000 })
+  const check = async (when) => {
+    assert((await page.getByTestId('nav-case').getAttribute('aria-current')) === 'page', `${when}: the Case part should be open`)
+    for (const p of ['data', 'vectors', 'benchmark']) assert((await page.getByTestId(`mark-${p}`).count()) === 0, `${when}: the ${p} mark should be gone`)
+    // The view is the participant's: still Tech; its Guide tab shows the guide back at step 1.
+    assert((await viewOf('case')) === 'tech', `${when}: the view changed`)
+    await page.getByTestId('tab-guide').click()
+    await page.locator('[data-testid=guide-step-card][data-guide-step=sources]').waitFor({ timeout: 5000 })
+    assert((await page.locator('[data-dot][data-done=true]').count()) === 0, `${when}: no guide step should be ticked`)
+    assert((await page.locator('[data-testid=guide-step-card]').getAttribute('data-done')) === 'false', `${when}: step 1 should not be ticked`)
+    await nav('benchmark')
+    assert((await page.getByTestId('bench-runs').locator('tbody tr').count()) === 0, `${when}: benchmark runs should be gone`)
+    await nav('case')
+  }
+  await check('after the reset')
+  assert((await page.getByTestId('account-button').count()) === 1 && (await page.getByTestId('lang-switch').getByRole('button', { name: 'en', exact: true }).getAttribute('aria-pressed')) === 'true', 'the language stays')
+  assert((await page.getByRole('button', { name: 'Activate' }).count()) === 0, 'the session stays active')
+  await shot('09-reset')
+  await page.reload()
+  await activateWith(code)
+  await page.getByTestId('parts-bar').waitFor({ timeout: 5000 })
+  await check('after a reload')
+})
+
+await step('A2: at 390 px the strip arrives closed and the part\'s main control is in view', async () => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  try {
+    // After the reset the strip starts fresh: step 1 has not been shown on its part yet.
+    await face('students')
+    await nav('case')
+    await page.getByTestId('step-go').click()
+    assert((await page.getByTestId('nav-data').getAttribute('aria-current')) === 'page', 'Start should open Data')
+    const strip = page.getByTestId('step-strip')
+    assert((await strip.getAttribute('data-guide-step')) === 'sources', 'step 1 in the strip')
+    assert((await strip.getAttribute('data-expanded')) === 'false', 'the strip should arrive closed on a phone')
+    const box = await page.locator('[data-folder-toggle=complaints]').boundingBox()
+    assert(box && box.y >= 0 && box.y + box.height <= 844, `the first folder should be in view, at ${box && Math.round(box.y)}`)
+    await shot('10-mobile-strip')
+  } finally {
+    await page.setViewportSize({ width: 1440, height: 900 })
+  }
 })
 
 await step('no uncaught page errors', async () => assert(errors.length === 0, errors.join('\n')))

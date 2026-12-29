@@ -21,9 +21,11 @@ import { getTokenCounter } from './tokenizer'
 export const KB_CHUNK_SIZE = 220
 export const KB_CHUNK_OVERLAP = 40
 export const KB_EMBED_BATCH = 32
+/** Changes of the embedding model accepted while one index is built. */
+const MAX_MODEL_SWITCHES = 2
 
 /**
- * Embeds texts through the Worker (`api.embed` in Task 6). The optional `model`
+ * Embeds texts through the Worker (`api.embed`). The optional `model`
  * property names the embedding model the caller expects (the session's model):
  * indexing then targets that model directly, so a model change is re-indexed
  * without a probe call. Without it, indexing targets the model of the previous
@@ -180,6 +182,7 @@ export async function indexKnowledgeBase(
   let model: string | null = embed.model ?? previous?.model ?? null
   let dimensions = model && previous?.model === model ? previous.dimensions : 0
   let embedded = 0
+  let switches = 0
   /** Hashes embedded in this run for the current `model`. */
   const fresh = new Set<string>()
   let pending: string[] = allHashes
@@ -206,6 +209,8 @@ export async function indexKnowledgeBase(
     const switched = model !== null && model !== res.model
     model = res.model
     if (switched) {
+      // Two providers behind one URL could alternate for ever, re-embedding (and paying) each time.
+      if (++switches > MAX_MODEL_SWITCHES) throw new Error(`The server keeps changing the embedding model (now ${res.model}); the index cannot be built.`)
       dimensions = 0
       fresh.clear()
     }

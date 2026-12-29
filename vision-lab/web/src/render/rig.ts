@@ -8,14 +8,30 @@ export const IMG = 224
 
 export interface Rig { key: THREE.DirectionalLight; fill: THREE.DirectionalLight; hemi: THREE.HemisphereLight; glare: THREE.PointLight }
 
-export function setupRenderer(renderer: THREE.WebGLRenderer, scene: THREE.Scene) {
+/** Returns a function that frees the environment map. */
+export function setupRenderer(renderer: THREE.WebGLRenderer, scene: THREE.Scene): () => void {
   renderer.outputColorSpace = THREE.SRGBColorSpace
   renderer.toneMapping = THREE.NeutralToneMapping
   renderer.shadowMap.enabled = true
   renderer.shadowMap.type = THREE.PCFSoftShadowMap
   const pmrem = new THREE.PMREMGenerator(renderer)
-  scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture
-  pmrem.dispose()
+  const room = new RoomEnvironment(), target = pmrem.fromScene(room, 0.04)
+  scene.environment = target.texture
+  room.dispose(); pmrem.dispose()
+  return () => { scene.environment = null; target.dispose() }
+}
+
+/** Frees the geometry, materials, textures and shadow maps of everything in the scene. */
+export function disposeScene(scene: THREE.Scene) {
+  const own = new Set<{ dispose(): void }>()
+  scene.traverse((o) => {
+    if (o instanceof THREE.Mesh) {
+      own.add(o.geometry)
+      for (const m of [o.material].flat() as THREE.Material[]) { own.add(m); for (const v of Object.values(m)) if (v instanceof THREE.Texture) own.add(v) }
+    } else if (o instanceof THREE.Light) own.add(o)
+  })
+  own.forEach((x) => x.dispose())
+  scene.clear()
 }
 
 /** Lights aimed at `target` (the inspected tin). */
@@ -60,7 +76,7 @@ export function placeCamera(cam: THREE.PerspectiveCamera, elevation: number, pan
 }
 export const newInspectionCamera = () => new THREE.PerspectiveCamera(28, 1, 0.2, 30)
 
-export const BELT_COLOR = 0x23282d
+const BELT_COLOR = 0x23282d
 /** Belt strip and light backboard as seen by the inspection camera. Centred on x = 0. */
 export function buildStationSet(length = 6, boardWidth = 3.4, rails = true): THREE.Group {
   const g = new THREE.Group()

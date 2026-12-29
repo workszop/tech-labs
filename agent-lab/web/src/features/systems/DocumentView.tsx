@@ -92,7 +92,7 @@ export function DocumentView({ doc, links }: { doc: KbDocument; links: RecordRef
   )
 }
 
-/** Markdown-light: `## ` headings, paragraphs, `- ` and `1. ` lists, **bold**. Enough for the service documents. */
+/** Markdown-light: `## ` headings, paragraphs, `- ` and `1. ` lists, **bold**, *italic* and `code`. Enough for the service documents. */
 export function Markdown({ text }: { text: string }) {
   const blocks: React.ReactNode[] = []
   let list: { ordered: boolean; items: string[] } | null = null
@@ -115,7 +115,7 @@ export function Markdown({ text }: { text: string }) {
     if (h) {
       flushPara()
       flushList()
-      blocks.push(<h3 key={blocks.length} className="mb-1.5 mt-4 font-display text-[16px] font-bold first:mt-0">{h[1]}</h3>)
+      blocks.push(<h3 key={blocks.length} className="mb-1.5 mt-4 font-display text-[16px] font-bold first:mt-0">{inline(h[1]!)}</h3>)
     } else if (ul || ol) {
       flushPara()
       const ordered = !!ol
@@ -137,6 +137,15 @@ export function Markdown({ text }: { text: string }) {
   return <>{blocks}</>
 }
 
+/** `code` first, so stars inside it stay; a single star needs a word next to it, so "2 * 3 * 4" stays as it is. */
+const INLINE_RE = /(`[^`]+`|\*\*[^*]+\*\*|(?<![\w*])\*[^\s*](?:[^*]*[^\s*])?\*(?![\w*]))/g
+
 function inline(s: string): React.ReactNode {
-  return s.split(/(\*\*[^*]+\*\*)/g).map((part, i) => (part.startsWith('**') && part.endsWith('**') && part.length > 4 ? <strong key={i} className="font-semibold">{part.slice(2, -2)}</strong> : part))
+  return s.split(INLINE_RE).map((part, i) => {
+    // split() puts the captured markup at the odd positions.
+    if (i % 2 === 0) return part
+    if (part.startsWith('`')) return <code key={i} className="rounded-[var(--r-xs)] bg-muted px-1 font-mono text-[0.9em]">{part.slice(1, -1)}</code>
+    if (part.startsWith('**')) return <strong key={i} className="font-semibold">{part.slice(2, -2)}</strong>
+    return <em key={i}>{part.slice(1, -1)}</em>
+  })
 }

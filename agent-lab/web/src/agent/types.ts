@@ -76,6 +76,7 @@ export type RunOutcome = 'answered' | 'cancelled' | 'limit' | 'error'
  */
 export type RunEndReason =
   | 'cancelled' // the user cancelled
+  | 'auth_lost' // the session ended (expired, revoked code) while the run was in progress
   | 'reload' // the page was reloaded while the run was in progress
   | 'max_steps' // client-side step guard
   | 'run_timeout' // the whole run took longer than RUN_TIMEOUT_MS
@@ -86,6 +87,9 @@ export type RunEndReason =
   | 'quota_exceeded' // Worker 402
   | 'empty_answer' // the model finished without any text
   | (string & {})
+
+/** Abort reason (`AbortSignal.reason`) of a run stopped because the session ended, not by the user. */
+export const AUTH_LOST = 'auth_lost'
 
 export interface RunInput {
   runId: string
@@ -139,6 +143,7 @@ export interface RunRecord {
 /** Localized notice texts: `shell.runNotices[key]`. */
 export type RunNoticeKey =
   | 'cancelled'
+  | 'auth_lost'
   | 'reload'
   | 'max_steps'
   | 'run_timeout'
@@ -150,7 +155,7 @@ export type RunNoticeKey =
   | 'error'
 
 export const NOTICE_KEYS: readonly RunNoticeKey[] = [
-  'cancelled', 'reload', 'max_steps', 'run_timeout', 'model_timeout', 'tool_loop', 'forced_final', 'run_limit_exceeded', 'quota_exceeded', 'error',
+  'cancelled', 'auth_lost', 'reload', 'max_steps', 'run_timeout', 'model_timeout', 'tool_loop', 'forced_final', 'run_limit_exceeded', 'quota_exceeded', 'error',
 ]
 
 export function noticeKeyFor(reason: RunEndReason | undefined, outcome: RunOutcome): RunNoticeKey {

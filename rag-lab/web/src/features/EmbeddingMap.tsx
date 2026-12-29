@@ -4,10 +4,11 @@ import { Button } from '@/components/ui/button'
 import { Switch } from '@/components/ui/switch'
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { compute } from '@/rag/compute'
+import type { IndexMeta } from '@/rag/db'
 import { cosineSimilarity } from '@/rag/similarity'
 import { useCorpus } from '@/data/corpus'
 import { useT } from '@/i18n'
-import { setSettings, setUi, useStore } from '@/state/store'
+import { setSettings, setUi, useStore, type QueryRun } from '@/state/store'
 import { cn, formatFixed } from '@/lib/utils'
 import { Alert, EmptyState, Explain, QuestionQuote, folderColor } from './common'
 
@@ -35,13 +36,72 @@ const PLOT = {
   mono: "'Roboto Mono', ui-monospace, monospace",
 }
 
+/**
+ * The questions the map's Questions layer shows: the chat's own questions, plus the active run whatever its
+ * origin (a benchmark case opened from its trace), each only when its vector has the chunks' length.
+ * Benchmark questions stay off the map otherwise: a run of 20 cases would bury the participant's questions.
+ */
+export function mapQuestionRuns(runs: Record<string, QueryRun>, activeRunId: string | null, dims: number | undefined): QueryRun[] {
+  return Object.values(runs).filter((r) => (r.origin === 'chat' || r.id === activeRunId) && !!r.vector && r.vector.length === dims)
+}
+
+/** What the map reads of a question run; the streamed answer and the timings are left out on purpose. */
+export interface MapRun {
+  id: string
+  question: string
+  createdAt: number
+  vector: Float32Array
+  topK: number
+  threshold: number | null
+  ranked: QueryRun['search']['ranked']
+  included: string[]
+}
+export interface MapRunsView {
+  runs: MapRun[]
+  /** The active run when it is on the map (it has a vector of the chunks' length), otherwise null. */
+  activeId: string | null
+}
+
+const sameMapRun = (a: MapRun, b: MapRun) =>
+  a.id === b.id && a.question === b.question && a.createdAt === b.createdAt && a.vector === b.vector && a.topK === b.topK &&
+  a.threshold === b.threshold && a.ranked === b.ranked && a.included === b.included
+
+/**
+ * The question runs the map shows, as the previous view when nothing the map draws has changed. The store
+ * replaces a run object on every streamed token (and a benchmark writes its own traces meanwhile); returning
+ * the same view keeps the plot, its hover and its zoom, from being redrawn for that.
+ */
+export function mapRunsView(runs: Record<string, QueryRun>, activeRunId: string | null, dims: number | undefined, prev: MapRunsView | null): MapRunsView {
+  const list: MapRun[] = mapQuestionRuns(runs, activeRunId, dims).map((r) => ({
+    id: r.id, question: r.question, createdAt: r.createdAt, vector: r.vector!, topK: r.topK, threshold: r.threshold,
+    ranked: r.search.ranked, included: r.context.included,
+  }))
+  const activeId = activeRunId && list.some((r) => r.id === activeRunId) ? activeRunId : null
+  if (prev && prev.activeId === activeId && prev.runs.length === list.length && prev.runs.every((r, i) => sameMapRun(r, list[i]))) return prev
+  return { runs: list, activeId }
+}
+
+/**
+ * What a projection was computed from. The fragment ids alone are not enough: a rebuild with other labels or
+ * another model keeps the ids (`proces-04#0`) and changes the vectors, so the build time and the model count too.
+ */
+export function mapFitKey(chunks: { id: string }[], meta: Pick<IndexMeta, 'updatedAt' | 'model' | 'dimensions'> | null, components: number, runIds: string[]): string {
+  const space = meta ? `${meta.updatedAt}/${meta.model}/${meta.dimensions}` : ''
+  return `${chunks.map((c) => c.id).join('|')}::${space}::${components}::${runIds.join(',')}`
+}
+
+/** Below this many chunks the map shows an empty state instead of a plot (guide step "map" uses the same number). */
+export const MAP_MIN_CHUNKS = 3
+
 /** Inner radius of the question view: the most similar chunk sits here, so it never covers the question. */
 const R_MIN = 0.2
 
 export function EmbeddingMap() {
   const chunks = useStore((s) => s.index.chunks)
-  const runs = useStore((s) => s.runs)
-  const activeRunId = useStore((s) => s.activeRunId)
+  const meta = useStore((s) => s.index.meta)
+  // Only what the map draws of the question runs: a streamed token or a benchmark trace leaves this unchanged.
+  const viewRef = useRef<MapRunsView | null>(null)
+  const view = useStore((s) => (viewRef.current = mapRunsView(s.runs, s.activeRunId, s.index.chunks[0]?.vector.length, viewRef.current)))
   const settings = useStore((s) => s.settings)
   const focusDoc = useStore((s) => s.ui.mapFocusDoc)
   const folderFilter = useStore((s) => s.ui.mapFolders)
@@ -57,34 +117,32 @@ export function EmbeddingMap() {
 
   const mode = settings.vizMode
   const dims = mode === '3d' ? 3 : 2
-  const dimsMatch = (v?: Float32Array) => !!v && v.length === chunks[0]?.vector.length
-  const queryRuns = useMemo(() => Object.values(runs).filter((r) => dimsMatch(r.vector)), [runs, chunks]) // eslint-disable-line react-hooks/exhaustive-deps
-  const queryKey = queryRuns.map((r) => r.id).join(',')
-  const fitKey = `${chunks.map((c) => c.id).join('|')}::${dims}::${queryKey}`
+  const queryRuns = view.runs
+  const fitKey = mapFitKey(chunks, meta, dims, queryRuns.map((r) => r.id))
 
   // The run shown on the map: the active one if it has a usable vector, otherwise the newest that has.
   const activeRun = useMemo(() => {
-    const a = activeRunId ? runs[activeRunId] : null
-    if (a && dimsMatch(a.vector)) return a
-    return [...queryRuns].sort((x, y) => y.createdAt - x.createdAt)[0] ?? null
-  }, [activeRunId, runs, queryRuns]) // eslint-disable-line react-hooks/exhaustive-deps
+    const a = view.activeId ? queryRuns.find((r) => r.id === view.activeId) : null
+    return a ?? [...queryRuns].sort((x, y) => y.createdAt - x.createdAt)[0] ?? null
+  }, [view, queryRuns])
   const activeIdx = activeRun ? queryRuns.findIndex((r) => r.id === activeRun.id) : -1
 
   // Exact cosine of every chunk to the shown question (same numbers the search used).
   const scores = useMemo(() => {
     if (!activeRun?.vector) return null
-    const byId = new Map(activeRun.search.ranked?.map((r) => [r.chunkId, r.score]))
-    return chunks.map((c) => byId.get(c.id) ?? cosineSimilarity(activeRun.vector!, c.vector))
+    const byId = new Map(activeRun.ranked?.map((r) => [r.chunkId, r.score]))
+    return chunks.map((c) => byId.get(c.id) ?? cosineSimilarity(activeRun.vector, c.vector))
   }, [activeRun, chunks])
 
   useEffect(() => {
-    if (chunks.length < 3) return
+    if (chunks.length < MAP_MIN_CHUNKS) return
     let alive = true
     setBusy(true)
+    setError(null)
     compute
       .pca(
         chunks.map((c) => c.vector),
-        queryRuns.map((r) => r.vector!),
+        queryRuns.map((r) => r.vector),
         dims,
       )
       .then((res) => alive && setProj({ points: res.points, extra: res.extra, ratio: res.explainedVarianceRatio, key: fitKey }))
@@ -97,7 +155,8 @@ export function EmbeddingMap() {
   }, [fitKey])
 
   const questionView = mode === 'question'
-  const canDraw = !!proj && (!questionView || (!!activeRun && !!scores))
+  // Only a projection of exactly these fragments and questions: an older one has other positions, or too few.
+  const canDraw = !!proj && proj.key === fitKey && (!questionView || (!!activeRun && !!scores))
 
   useEffect(() => {
     if (!canDraw || !proj || !plotRef.current) return
@@ -106,8 +165,8 @@ export function EmbeddingMap() {
       const Plotly = (plotlyRef.current ??= (await import('plotly.js-dist-min')).default as unknown as PlotlyModule)
       if (cancelled || !plotRef.current) return
       const is3d = dims === 3
-      const included = new Set(activeRun?.context.included ?? [])
-      const rankOf = new Map(activeRun?.search.ranked?.map((r) => [r.chunkId, r.rank]))
+      const included = new Set(activeRun?.included ?? [])
+      const rankOf = new Map(activeRun?.ranked?.map((r) => [r.chunkId, r.rank]))
 
       // Position of every chunk. PCA views: the projection. Question view: polar layout around the question,
       // angle = the chunk's PCA direction (keeps topics together), radius = its exact cosine distance, rescaled.
@@ -145,7 +204,7 @@ export function EmbeddingMap() {
           annotations.push({ x: r * Math.cos(Math.PI / 4), y: r * Math.sin(Math.PI / 4), text: label, showarrow: false, font: { size: 10, color: labelColor, family: PLOT.mono }, bgcolor: 'rgba(255,255,255,0.85)', borderpad: 1 })
         }
         for (let s = Math.ceil(sMin / step) * step; s < sMax; s += step) ring(s, PLOT.grid, 'solid', 1, tx.ringScore(formatFixed(s, 2)), PLOT.muted)
-        const ranked = activeRun?.search.ranked ?? []
+        const ranked = activeRun?.ranked ?? []
         const inCtx = ranked.filter((r) => included.has(r.chunkId))
         if (inCtx.length) {
           const last = inCtx[inCtx.length - 1].score
@@ -173,7 +232,7 @@ export function EmbeddingMap() {
           y: idxs.map((i) => pos[i][1]),
           ...(is3d ? { z: idxs.map((i) => pos[i][2]) } : {}),
           text: idxs.map((i) => (labelled(i) ? `${rankOf.get(chunks[i].id)}` : settings.showLabels ? `#${chunks[i].chunkIndex}` : '')),
-          textposition: 'top center',
+          textposition: questionView ? idxs.map((i) => outward(pos[i][0], pos[i][1])) : 'top center',
           textfont: { size: questionView ? 11 : 9, color: questionView ? PLOT.ink : PLOT.muted, family: PLOT.mono },
           customdata: idxs.map((i) => chunks[i].id),
           hovertext: idxs.map((i) => {
@@ -198,7 +257,7 @@ export function EmbeddingMap() {
         const xs: (number | null)[] = []
         const ys: (number | null)[] = []
         const zs: (number | null)[] = []
-        for (const id of activeRun.context.included) {
+        for (const id of activeRun.included) {
           const i = chunks.findIndex((c) => c.id === id)
           if (i < 0) continue
           xs.push(q[0], pos[i][0], null)
@@ -217,7 +276,7 @@ export function EmbeddingMap() {
           x: [0],
           y: [0],
           text: [tx.you],
-          textposition: 'top center',
+          textposition: questionLabelSide(activeRun.included.map((id) => pos[chunks.findIndex((c) => c.id === id)]).filter(Boolean)),
           textfont: { size: 12, color: PLOT.query, family: PLOT.sans },
           hovertext: [`<b>${tx.questionHover}</b><br>${wrap(activeRun.question)}`],
           hoverinfo: 'text',
@@ -281,13 +340,13 @@ export function EmbeddingMap() {
         const id = ev.points?.[0]?.customdata
         if (typeof id === 'string') setUi({ inspectChunkId: id })
       })
-    })()
+    })().catch((e) => !cancelled && setError((e as Error).message))
     return () => {
       cancelled = true
     }
   }, [canDraw, proj, scores, questionView, mode, settings.colorBy, settings.showLabels, settings.showConnections, focusDoc, folderFilter, activeRun, activeIdx, chunks, queryRuns, dims, revision, corpus, tx])
 
-  if (chunks.length < 3)
+  if (chunks.length < MAP_MIN_CHUNKS)
     return (
       <EmptyState icon={<MapIcon />} title={tx.emptyTitle}>
         {tx.emptyBody}
@@ -369,6 +428,22 @@ export function EmbeddingMap() {
       </p>
     </div>
   )
+}
+
+/** Plotly text position that points away from the centre, so a rank number never sits on the question. */
+export function outward(x: number, y: number) {
+  const a = Math.atan2(y, x)
+  const v = Math.sin(a) > 0.38 ? 'top' : Math.sin(a) < -0.38 ? 'bottom' : 'middle'
+  const h = Math.cos(a) > 0.38 ? 'right' : Math.cos(a) < -0.38 ? 'left' : 'center'
+  return v === 'middle' && h === 'center' ? 'top center' : `${v} ${h}`
+}
+
+/** Put the question's own label opposite the retrieved chunks, which are the dots closest to the centre. */
+export function questionLabelSide(near: number[][]) {
+  if (!near.length) return 'top center'
+  // the closer a dot is, the more its side counts (1 / r²)
+  const y = near.reduce((sum, p) => sum + p[1] / Math.max(1e-6, p[0] * p[0] + p[1] * p[1]), 0)
+  return y > 0 ? 'bottom center' : 'top center'
 }
 
 function esc(s: string) {

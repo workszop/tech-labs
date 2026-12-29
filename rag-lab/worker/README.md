@@ -56,7 +56,7 @@ curl -s localhost:8787/api/activate -H 'Content-Type: application/json' -d '{"co
 
 Trigger the cleanup cron locally: `curl "http://localhost:8787/cdn-cgi/handler/scheduled?cron=17+3+*+*+*"`.
 
-Tests (real D1 in miniflare via `@cloudflare/vitest-pool-workers`):
+Tests (real D1 in miniflare via `@cloudflare/vitest-plugin`):
 
 ```bash
 npm run typecheck
@@ -96,8 +96,8 @@ Generate secrets with `node -e "console.log(require('crypto').randomBytes(32).to
 | `SESSION_TTL_MINUTES` | 240 | absolute session lifetime (never beyond code expiry) |
 | `SESSION_IDLE_TIMEOUT_MINUTES` | 0 (off) | idle timeout using sliding `last_activity_at` |
 | `RATE_LIMIT_PER_MINUTE` | 30 | per session, embeddings + chat |
-| `ACTIVATION_MAX_ATTEMPTS` / `ACTIVATION_WINDOW_SECONDS` | 10 / 900 | per client IP (failed + in-flight attempts) |
-| `ACTIVATION_GLOBAL_FAILURES_PER_MINUTE` | 60 | all IPs together |
+| `ACTIVATION_MAX_ATTEMPTS` / `ACTIVATION_WINDOW_SECONDS` | 100 / 900 | per client IP (failed + in-flight attempts) |
+| `ACTIVATION_GLOBAL_FAILURES_PER_MINUTE` | 600 | all IPs together; keep it well above the per-IP limit, or one address can block everyone |
 | `ACTIVATION_MIN_RESPONSE_MS` | 250 | failed activations are padded to this duration |
 | `DEFAULT_REQUEST_LIMIT` / `DEFAULT_TOKEN_LIMIT` / `DEFAULT_MAX_SESSIONS` | 300 / 300000 / 3 | for new codes |
 | `CLEANUP_RETENTION_DAYS` | 7 | cron deletes sessions expired/revoked longer ago |
@@ -157,7 +157,7 @@ day (UTC). Plaintext codes are printed once; `--csv` writes them to a file with 
 | `temperature` | min 0, max 1, default 0.2 | **clamped** |
 | Chunk metadata (`chunkId`, `documentTitle`, `folder`) | 300 chars each | 413 |
 | Requests per session per minute | `RATE_LIMIT_PER_MINUTE` (30) | `rate_limited` 429 + `retryAfterSeconds` |
-| Activation attempts per IP | 10 / 15 min (failed + in-flight) | 429 |
+| Activation attempts per IP | 100 / 15 min (failed + in-flight) | 429 |
 | Failed activations, global | 60 / min | 429 |
 
 Wrong *types* (e.g. `temperature: "hot"`) are `invalid_request`; out-of-range
@@ -173,14 +173,17 @@ never choose provider URLs, models or the system prompt.
   not revoked/expired, and both budgets have room. D1 executes statements
   serially, so parallel requests cannot overshoot (tested: 10 parallel requests
   against a limit of 3 → exactly 3 succeed).
-  - estimate: embeddings = Σ ⌈len/4⌉; chat = estimated input tokens + `maxTokens`.
+  - estimate: embeddings = Σ of the shared estimate (`packages/shared/tokens.ts`: ASCII characters / 4, every other character 2.5 tokens, so Polish is not undercounted); chat = estimated input tokens + `maxTokens`.
 - Afterwards a single D1 batch replaces the estimate with the provider-reported
   usage (or the estimate if none is reported), adds the cost, and inserts a
   `usage_events` row (`ok` / `error` / `aborted`; token counts only — never prompt or document text).
 - **Upstream failure:** the token reservation is refunded; **the request stays
   counted** (it used a request slot; this also caps retry storms against a failing provider).
-  If a stream fails or the client disconnects mid-answer, the tokens already
-  streamed are charged (estimated) since the provider really produced them.
+  If a stream fails, is cut off or the client disconnects mid-answer, the tokens
+  already streamed are charged (estimated) since the provider really produced them.
+  A **timed-out or abandoned** call is charged its input estimate (usage event
+  `aborted`): the provider has usually billed the input, and aborting every
+  request must not bypass the code's token limit.
 
 ## Security notes
 
@@ -192,12 +195,16 @@ never choose provider URLs, models or the system prompt.
 - **Sessions**: 32 random bytes, base64url; only `SHA-256(token)` is stored as the
   session id. Cross-site (github.io ↔ workers.dev) → bearer tokens, no cookies,
   so no CSRF surface. Tokens live in browser memory only. `max_sessions` is
-  enforced in the same atomic statement that creates the session.
+  enforced in the same D1 batch (a transaction) that creates the session: an
+  activation beyond the limit revokes the code's least recently used session
+  instead of failing, so a reload never locks a participant out. A code shared by
+  more devices than its session limit makes them log each other out: set
+  `--max-sessions` to at least the number of devices.
 - **Brute force**: per-IP counter keyed by `HMAC(pepper, CF-Connecting-IP)` (raw IPs
   are never stored), incremented atomically *before* checking the code; successes
   give their slot back. Plus a global failed-attempts ceiling.
-  *Classroom note:* participants behind one NAT share the IP budget (10 typos /
-  15 min); raise `ACTIVATION_MAX_ATTEMPTS` for large workshops.
+  *Classroom note:* participants behind one NAT share the IP budget, so it allows
+  100 typos or simultaneous activations per 15 min; guessing a 100-bit code stays hopeless.
 - **CORS is not auth**: exact-origin allowlist, `Vary: Origin`, no credentials.
   Browser requests from other origins get 403 `origin_not_allowed`; requests
   without `Origin` (curl, CLI) pass CORS but still need auth.
@@ -213,22 +220,19 @@ never choose provider URLs, models or the system prompt.
 
 ## Layout
 
+Everything the labs' Workers have in common (router, CORS, activation, sessions,
+quotas, embeddings, admin, cleanup) lives in
+[`packages/worker-core`](../../packages/worker-core/README.md); this folder holds
+only what is specific to this lab.
+
 ```
-src/index.ts            router, CORS, error boundary, scheduled()
-src/env.ts              Env + config parsing (defaults)
+src/index.ts            assembles the Worker: profile, own route, cleanup
+src/lab.ts              lab profile: name, code prefix, HMAC label (never change it)
+src/env.ts              own vars and defaults on top of the shared config
 src/limits.ts           hard limits + Capabilities
-src/http.ts             ApiError, JSON/SSE helpers, size-limited body reader
-src/cors.ts             CORS decisions
-src/crypto.ts           random, hashes, HMAC, constant-time compare
-src/codes.ts            access-code generation / normalisation / hashing
-src/db.ts               row mapping, counters, quota reserve/settle
-src/ratelimit.ts        per-session limiter (D1 + optional binding)
-src/scheduled.ts        cleanup cron
-src/auth/session.ts     bearer session auth
-src/auth/admin.ts       admin auth (ADMIN_TOKEN, Cloudflare Access JWT)
-src/routes/*.ts         endpoint handlers
-src/providers/          Provider interface, openai-compatible, mock, SSE parser
+src/routes/chat.ts      POST /api/chat
+src/providers/          chat calls: openai-compatible, mock
 migrations/0001_init.sql
-scripts/admin.mjs       admin CLI
+scripts/admin.mjs       admin CLI (shared code, this lab's variables)
 test/*.test.ts          Vitest (workers pool, real D1)
 ```

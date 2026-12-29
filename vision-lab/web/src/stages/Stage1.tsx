@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { useShortcuts } from '../ui/shortcuts'
 import { useT } from '../i18n'
 import { setState, useStore, orderKey } from '../store'
 import { Explain, NextStage, Notice, Panel, Stat, pct } from '../ui/common'
@@ -18,7 +19,7 @@ function Pixels({ sample }: { sample: Sample | undefined }) {
   useEffect(() => {
     if (!sample) return
     const img = new Image(); img.src = sampleUrl(sample)
-    void img.decode().then(() => { const c = ref.current; if (!c) return; const x = c.getContext('2d', { willReadFrequently: true })!; x.drawImage(img, 0, img.height * 0.1, img.width, img.width, 0, 0, N, N) })
+    img.decode().then(() => { const c = ref.current; if (!c) return; const x = c.getContext('2d', { willReadFrequently: true })!; x.drawImage(img, 0, img.height * 0.1, img.width, img.width, 0, 0, N, N) }).catch(() => undefined)
   }, [sample])
   return (
     <div className="pixels">
@@ -42,9 +43,12 @@ function Manual() {
   }, [samples])
   const [i, setI] = useState(-1)
   const [answers, setAnswers] = useState<{ reject: boolean; ms: number }[]>([])
-  const shown = useRef(0)
+  /** When the current picture appeared; null while it is still loading, and then nothing can be answered. */
+  const shown = useRef<number | null>(null)
   const answer = (reject: boolean) => {
+    if (shown.current === null) return
     const next = [...answers, { reject, ms: performance.now() - shown.current }]
+    shown.current = null
     setAnswers(next)
     if (next.length === items.length) {
       const bad = items.map((s) => s.truth !== 'good')
@@ -56,19 +60,15 @@ function Manual() {
       setI(items.length)
     } else setI(next.length)
   }
-  useEffect(() => {
-    if (i < 0 || i >= items.length) return
-    const key = (e: KeyboardEvent) => { if (e.key === 'a' || e.key === 'A') answer(false); if (e.key === 'r' || e.key === 'R') answer(true) }
-    window.addEventListener('keydown', key); return () => window.removeEventListener('keydown', key)
-  })
-  const start = () => { setAnswers([]); setI(0) }
+  const start = () => { shown.current = null; setAnswers([]); setI(0) }
   const running = i >= 0 && i < items.length
+  useShortcuts((key) => { if (!running) return; if (key === 'a') answer(false); if (key === 'r') answer(true) })
   return (
     <Panel title={t.s1.manualTitle} meta={running ? `${i + 1} / ${items.length}` : undefined}>
       {!running && <p>{t.s1.manualIntro}</p>}
       {running && (
         <div className="manual">
-          <img src={sampleUrl(items[i])} alt={t.s1.manualAlt} onLoad={() => { shown.current = performance.now() }} />
+          <img key={items[i].id} src={sampleUrl(items[i])} alt={t.s1.manualAlt} onLoad={() => { shown.current = performance.now() }} onError={() => { shown.current = performance.now() }} />
           <div className="manual-actions">
             <button className="btn good big" onClick={() => answer(false)}>✓ {t.common.accept} <kbd>A</kbd></button>
             <button className="btn bad big" onClick={() => answer(true)}>✕ {t.common.reject} <kbd>R</kbd></button>

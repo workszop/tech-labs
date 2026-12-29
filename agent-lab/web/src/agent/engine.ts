@@ -15,6 +15,7 @@ import type { AgentMessage, AgentResponse, Lang, RejectedToolCall, ToolCall, Val
 import { isToolName, getTool, type ToolName } from '@shared/tools'
 import { errorSummary } from '@/sim/summaries'
 import { toolResultForModel, type ToolErrorCode, type ToolResult } from '@/sim/tools'
+import { callKey } from './callKey'
 import {
   DEFAULT_MAX_STEPS,
   MAX_IDENTICAL_CALLS,
@@ -23,25 +24,9 @@ import {
   TOOL_TIMEOUT_MS,
   fitToolContent,
 } from './limits'
-import type { EngineDeps, RunEndReason, RunInput, RunOutcome, RunResult } from './types'
+import { AUTH_LOST, type EngineDeps, type RunEndReason, type RunInput, type RunOutcome, type RunResult } from './types'
 
 // ---------------------------------------------------------------- helpers
-
-/** JSON with sorted object keys, so `{a,b}` and `{b,a}` are the same call. */
-export function canonicalJson(v: unknown): string {
-  if (Array.isArray(v)) return `[${v.map(canonicalJson).join(',')}]`
-  if (v && typeof v === 'object') {
-    return `{${Object.keys(v)
-      .sort()
-      .map((k) => `${JSON.stringify(k)}:${canonicalJson((v as Record<string, unknown>)[k])}`)
-      .join(',')}}`
-  }
-  return JSON.stringify(v ?? null)
-}
-
-export function callKey(name: string, args: Record<string, unknown>): string {
-  return `${name} ${canonicalJson(args)}`
-}
 
 /** Engine-made results; the summary is UI text in the run's language. */
 const TIMEOUT_SUMMARY: Record<Lang, string> = { en: 'The tool did not answer in time', pl: 'Narzędzie nie odpowiedziało na czas' }
@@ -75,7 +60,10 @@ class Aborted extends Error {}
 
 /** Resolves with `p`, or rejects with `Aborted` as soon as `signal` aborts (even if `p` never settles). */
 function untilAborted<T>(p: Promise<T>, signal: AbortSignal): Promise<T> {
-  if (signal.aborted) return Promise.reject(new Aborted())
+  if (signal.aborted) {
+    p.catch(() => undefined) // nobody waits for it any more
+    return Promise.reject(new Aborted())
+  }
   return new Promise<T>((resolve, reject) => {
     const onAbort = () => reject(new Aborted())
     signal.addEventListener('abort', onAbort, { once: true })
@@ -133,21 +121,24 @@ export async function runAgent(input: RunInput, deps: EngineDeps, signal: AbortS
   let step = 0
   let maxSteps = DEFAULT_MAX_STEPS
 
-  // `run` aborts on user cancel or on the run timeout; `endReason` says which came first.
+  // `run` aborts on user cancel, on a lost session or on the run timeout; `endReason` says which came first.
   const run = new AbortController()
-  let abortReason: 'cancelled' | 'run_timeout' | null = null
-  const abortRun = (why: 'cancelled' | 'run_timeout') => {
+  let abortReason: 'cancelled' | 'auth_lost' | 'run_timeout' | null = null
+  const abortRun = (why: NonNullable<typeof abortReason>) => {
     abortReason ??= why
     run.abort()
   }
-  const onUserAbort = () => abortRun('cancelled')
+  const onUserAbort = () => abortRun(signal.reason === AUTH_LOST ? 'auth_lost' : 'cancelled')
   signal.addEventListener('abort', onUserAbort)
   if (signal.aborted) onUserAbort()
   const runTimer = pausableTimer(RUN_TIMEOUT_MS, () => abortRun('run_timeout'))
   runTimer.resume()
 
-  const abortStop = (): Stop =>
-    abortReason === 'run_timeout' ? { outcome: 'limit', reason: 'run_timeout' } : { outcome: 'cancelled', reason: 'cancelled' }
+  const abortStop = (): Stop => {
+    if (abortReason === 'run_timeout') return { outcome: 'limit', reason: 'run_timeout' }
+    if (abortReason === 'auth_lost') return { outcome: 'error', reason: 'auth_lost' }
+    return { outcome: 'cancelled', reason: 'cancelled' }
+  }
 
   /** Answers every call of the last assistant message that has no tool message yet, so the transcript stays sendable. */
   const closeTranscript = () => {
@@ -224,7 +215,7 @@ export async function runAgent(input: RunInput, deps: EngineDeps, signal: AbortS
       const stop = await runToolStep(res, assistant.toolCalls, res.forcedFinal)
       if (stop) return stopWith(stop)
       if (run.signal.aborted) return stopWith(abortStop())
-      if (res.forcedFinal) return stopWith({ outcome: 'limit', reason: 'forced_final' })
+      if (res.forcedFinal) return stopWith({ outcome: 'limit', reason: 'forced_final', answer: assistant.content.trim() })
     }
   } finally {
     runTimer.stop()
@@ -370,22 +361,32 @@ export async function runAgent(input: RunInput, deps: EngineDeps, signal: AbortS
 
   /** Runs one validated call with the tool timeout; exceptions become `failed` results. */
   async function execute(v: ValidatedToolCall): Promise<ToolResult> {
+    // Stops what the tool still does (a request, a write not yet made) when its result can no longer be used.
+    // An approved write is stopped by its timeout only: a cancel waits for its real result.
+    const ctl = new AbortController()
+    const onRunAbort = () => ctl.abort()
+    if (v.readOnly) run.signal.addEventListener('abort', onRunAbort)
+    if (v.readOnly && run.signal.aborted) ctl.abort()
     let timer: ReturnType<typeof setTimeout> | undefined
     const timeout = new Promise<ToolResult>((resolve) => {
       timer = setTimeout(
-        () => resolve(errorResult(lang, 'failed', `${v.name} did not answer within ${TOOL_TIMEOUT_MS / 1000} seconds.`, TIMEOUT_SUMMARY[lang])),
+        () => {
+          resolve(errorResult(lang, 'failed', `${v.name} did not answer within ${TOOL_TIMEOUT_MS / 1000} seconds.`, TIMEOUT_SUMMARY[lang]))
+          ctl.abort()
+        },
         TOOL_TIMEOUT_MS,
       )
     })
     try {
       return await Promise.race([
-        deps.executeTool(v.name, v.arguments, deps.toolContext).catch(() =>
+        deps.executeTool(v.name, v.arguments, { ...deps.toolContext, signal: ctl.signal }).catch(() =>
           errorResult(lang, 'failed', 'The company system did not respond. The tool could not complete; try again later or offer human support.'),
         ),
         timeout,
       ])
     } finally {
       clearTimeout(timer)
+      run.signal.removeEventListener('abort', onRunAbort)
     }
   }
 }

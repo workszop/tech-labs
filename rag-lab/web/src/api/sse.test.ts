@@ -32,4 +32,19 @@ describe('parseSse', () => {
       { event: 'done', data: '{}' },
     ])
   })
+  it('a CRLF split between two chunks is one line end, so the event stays whole', async () => {
+    const evs = await collect(['event: delta\r', '\ndata: {"text":"Hi"}\r', '\n\r', '\nevent: done\r\ndata: {}\r\n\r\n'])
+    expect(evs).toEqual([
+      { event: 'delta', data: '{"text":"Hi"}' },
+      { event: 'done', data: '{}' },
+    ])
+  })
+  it('refuses an endless line instead of buffering it', async () => {
+    await expect(collect(Array.from({ length: 5 }, () => 'x'.repeat(300_000)))).rejects.toThrow(/too long/)
+  })
+  it('stops on an aborted signal', async () => {
+    const ctl = new AbortController()
+    ctl.abort()
+    await expect(parseSse(stream(['data: 1\n\n']), ctl.signal).next()).rejects.toMatchObject({ name: 'AbortError' })
+  })
 })

@@ -9,6 +9,20 @@ type ErrorCode = ApiErrorCode | 'network' | 'aborted' | 'not_configured'
 export const shell = {
   langSwitch: {
     label: 'Language',
+    confirmTitle: 'Switch to Polish?',
+    confirmBody: 'The agent works in one language per conversation, so the current conversation ends and a new one starts. Earlier runs stay in the agent workspace.',
+    confirm: 'Switch language',
+    cancel: 'Cancel',
+  },
+
+  banners: {
+    seedTitle: 'The example company data has a newer version',
+    seedBody: 'This browser still has the records of an earlier version. Updating replaces them and starts a new conversation; tickets, runs and tool switches stay.',
+    seedAction: 'Update the data',
+    seedFailed: 'The data could not be updated because this browser could not change the stored data. Try again, or reload the page.',
+    otherTabTitle: 'The lab is open in another tab',
+    otherTabBody: 'Both tabs save to the same place, so one can overwrite the conversation and settings of the other. Work in one tab only.',
+    dismiss: 'Hide this message',
   },
 
   common: {
@@ -169,6 +183,7 @@ export const shell = {
   /** Chat notices for a run that ended without a normal answer (key: RunNoticeKey). */
   runNotices: {
     cancelled: 'You stopped the agent. Nothing more was done for this message.',
+    auth_lost: 'Your session ended while the agent was working, so it stopped before it could answer. Enter your access code and send the message again.',
     reload: 'The page was reloaded while the agent was working. The run was stopped and nothing more was done.',
     max_steps: 'The agent reached its step limit and stopped before it could answer.',
     run_timeout: 'The agent took too long and was stopped. Try again, perhaps with a shorter question.',

@@ -109,7 +109,8 @@ nav.side { border-right: 1px solid var(--line-2); background: var(--paper-2); pa
 /* segmented toggle: borderless stone track, each option its own pill, the active one solid yellow */
 .seg { display: inline-flex; flex-wrap: wrap; gap: 2px; padding: 3px; background: var(--paper-2); border-radius: var(--r-pill); }
 .seg button { background: transparent; border: 0; border-radius: var(--r-pill); padding: 5px 13px; cursor: pointer; font-size: 13px; color: var(--ink-2); transition: background-color .15s; }
-.seg button:hover:not(.on) { background: var(--paper-3); }
+.seg button:disabled { opacity: .45; cursor: default; }
+.seg button:hover:not(.on):not(:disabled) { background: var(--paper-3); }
 .seg button.on { background: var(--yellow); color: var(--yellow-ink); font-weight: 600; }
 .seg.small button { padding: 3px 10px; font: 500 12px var(--font-mono); }
 .chips { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -158,12 +159,13 @@ input.name { width: 120px; font-weight: 600; }
 .progress span { position: absolute; inset: 0 auto 0 0; background: var(--yellow); transition: width .15s; }
 .progress em { position: absolute; inset: 0; font: normal 12px/22px var(--font-mono); padding: 0 12px; color: var(--ink); white-space: nowrap; }
 .toast { position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%); background: var(--ink); color: var(--paper); padding: 10px 20px; border-radius: var(--r-pill); z-index: 50; box-shadow: var(--shadow-lg); }
-.modal { position: fixed; inset: 0; background: rgba(28,25,23,.45); display: grid; place-items: center; z-index: 60; }
-.modal-box { background: var(--surface); border: 1px solid var(--line-2); border-radius: var(--r-lg); box-shadow: var(--shadow-lg); padding: 24px; max-width: 440px; display: flex; flex-direction: column; gap: 12px; }
+.modal { border: 0; padding: 0; margin: auto; background: none; max-width: min(440px, calc(100vw - 32px)); color: inherit; }
+.modal::backdrop { background: rgba(28,25,23,.45); }
+.modal-box { background: var(--surface); border: 1px solid var(--line-2); border-radius: var(--r-lg); box-shadow: var(--shadow-lg); padding: 24px; display: flex; flex-direction: column; gap: 12px; }
 .modal-box h3 { font-size: 20px; }
 
 /* ─── Image grids ─── */
-.thumbs { display: grid; grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); gap: 6px; }
+.thumbs { display: grid; grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); grid-auto-rows: max-content; gap: 6px; }
 .thumbs.scroll { max-height: 440px; overflow-y: auto; padding: 2px; }
 .thumbs.short { max-height: 190px; }
 .thumbs.four { grid-template-columns: repeat(2, 1fr); }
@@ -187,7 +189,13 @@ dl.concepts { grid-template-columns: 1fr; } dl.concepts dt { color: var(--ink); 
 /* ─── 3D line (the scene keeps its own lighting and colours) ─── */
 .line-box { position: relative; height: 380px; background: var(--ink); border-radius: var(--r-md); overflow: hidden; }
 .line-box.tall { height: 520px; border-radius: 0; }
-.line-canvas { width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; }
+.line-canvas { width: 100%; height: 100%; display: block; touch-action: pan-y; cursor: grab; }
+.line-host { width: 100%; height: 100%; }
+.line-msg { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 20px; text-align: center; color: var(--paper); }
+.line-msg p { color: inherit; }
+.line-msg .btn { color: var(--ink); }
+.crash { background: var(--surface); border: 1px solid var(--line-2); border-radius: var(--r-lg); padding: 24px; display: flex; flex-direction: column; gap: 12px; }
+.crash h2 { margin: 0; font: 600 20px var(--font-display); }
 .line-legend { display: flex; gap: 16px; flex-wrap: wrap; padding: 10px 18px; border-top: 1px solid var(--line); font-size: 13px; color: var(--ink-2); background: var(--paper-2); }
 .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; }
 .dot.good { background: var(--green-600); } .dot.bad { background: var(--red-600); } .dot.amber { background: var(--yellow-600); box-shadow: 0 0 0 1px var(--line-strong); }
@@ -227,7 +235,7 @@ pre.mono { background: var(--paper-2); border: 1px solid var(--line); border-rad
 
 /* ─── Charts: single-series marks, ink + blue-600 ─── */
 .chart { position: relative; }
-.chart svg { width: 100%; height: auto; display: block; touch-action: none; }
+.chart svg { width: 100%; height: auto; display: block; touch-action: pan-y; }
 .chart .grid { stroke: var(--line); stroke-width: 1; }
 .chart .tick { fill: var(--ink-3); font: 10.5px var(--font-mono); }
 .chart .cross { stroke: var(--ink-3); stroke-width: 1; }
@@ -308,16 +316,21 @@ pre.mono { background: var(--paper-2); border: 1px solid var(--line); border-rad
 .exp .goal { font-size: 13px; color: var(--ink-3); } .exp .goal b { color: var(--ink-2); }
 .exp footer { margin-top: auto; display: flex; gap: 10px; align-items: center; padding-top: 10px; border-top: 1px dashed var(--line-2); }
 
+.top .narrow { display: none; }
 @media (max-width: 1100px) {
   .grid.two, .grid.two-wide, .grid.side, .grid.side-left, .grid.line-layout, .gen, .versus { grid-template-columns: minmax(0, 1fr); }
   .explain { grid-template-columns: 1fr 1fr; }
   .pipeline { grid-template-columns: 1fr; } .pipe-arrow { transform: rotate(90deg); justify-self: center; }
-  .status { display: none; }
+  /* the model in use stays visible, the rest makes room */
+  .chip-status:not(.model) { display: none; }
+  .status { min-width: 0; flex-wrap: nowrap; }
+  .chip-status.model { overflow: hidden; text-overflow: ellipsis; }
 }
 @media (max-width: 768px) {
   .top { height: 64px; padding: 0 12px 0 4px; justify-content: space-between; }
   .edu-mark { width: 52px; height: 52px; }
-  .brand-rule, .brand-app { display: none; }
+  .brand-rule, .brand-app, .top .wide { display: none; } .top .narrow { display: inline; }
+  .status, .top-actions { flex: none; } .chip-status.model { max-width: 130px; }
   .shell { grid-template-columns: minmax(0, 1fr); }
   nav.side { position: static; height: auto; flex-direction: row; overflow-x: auto; border-right: 0; border-bottom: 1px solid var(--line-2); padding: 8px; }
   .side-item { flex: none; } .side-text small, .side-foot { display: none; }

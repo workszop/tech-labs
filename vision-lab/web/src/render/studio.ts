@@ -1,8 +1,8 @@
 // The synthetic image generator: an off-screen photo booth that renders one tin per image.
 import * as THREE from 'three'
-import type { Background, Lighting } from '../types'
-import { buildTin, disposeTin, type TinSpec } from './tin'
-import { applyLighting, buildStationSet, createRig, IMG, newInspectionCamera, placeCamera, setupRenderer, type Rig } from './rig'
+import type { Background, ClassId, Lighting } from '../types'
+import { buildTin, disposeTin, releaseSharedTinAssets, type TinSpec } from './tin'
+import { applyLighting, buildStationSet, createRig, disposeScene, IMG, newInspectionCamera, placeCamera, setupRenderer, type Rig } from './rig'
 
 export interface ViewSpec {
   lighting: Lighting
@@ -24,19 +24,21 @@ export interface ViewSpec {
 
 export type Flaw = 'blur' | 'overexposed' | 'cutoff' | 'empty'
 
-export class Studio {
+class Studio {
   private renderer: THREE.WebGLRenderer
   private scene = new THREE.Scene()
   private rig: Rig
   private cam = newInspectionCamera()
   private sets: Record<Background, THREE.Group>
   private guard: THREE.Mesh
+  private freeEnvironment: () => void
+  private kept = new Map<ClassId, THREE.Group>()
 
   constructor() {
     const canvas = document.createElement('canvas'); canvas.width = canvas.height = IMG
     this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true })
     this.renderer.setPixelRatio(1); this.renderer.setSize(IMG, IMG, false)
-    setupRenderer(this.renderer, this.scene)
+    this.freeEnvironment = setupRenderer(this.renderer, this.scene)
     this.rig = createRig(this.scene)
     const plain = (ground: number, back: number, metal = 0, rough = 0.9) => {
       const g = new THREE.Group()
@@ -52,6 +54,10 @@ export class Studio {
     this.guard.visible = false; this.scene.add(this.guard)
     this.scene.background = new THREE.Color(0x1a1d21)
   }
+
+  /** True when the browser took the graphics context away: every picture would come out empty. */
+  get lost() { return this.renderer.getContext().isContextLost() }
+  dispose() { this.kept.forEach(disposeTin); this.freeEnvironment(); disposeScene(this.scene); releaseSharedTinAssets(); this.renderer.dispose() }
 
   /** Renders the scene and returns a new 224 x 224 canvas. `tin = null` gives an empty frame. */
   render(tin: TinSpec | null, view: ViewSpec, flaw?: Flaw): HTMLCanvasElement {
@@ -69,7 +75,14 @@ export class Studio {
     const obj = tin && flaw !== 'empty' ? buildTin(tin) : null
     if (obj) this.scene.add(obj)
     this.renderer.render(this.scene, this.cam)
-    if (obj) { this.scene.remove(obj); disposeTin(obj) }
+    if (obj) {
+      this.scene.remove(obj)
+      // The last tin of each kind is kept: with the last user of a shader gone, three.js deletes the shader,
+      // and compiling it again for every picture took a third of the time.
+      const old = this.kept.get(tin!.defect)
+      this.kept.set(tin!.defect, obj)
+      if (old) disposeTin(old)
+    }
     const out = document.createElement('canvas'); out.width = out.height = IMG
     const x = out.getContext('2d', { willReadFrequently: true })!
     x.drawImage(this.renderer.domElement, 0, 0)
@@ -88,4 +101,12 @@ export class Studio {
 }
 
 let studio: Studio | null = null
-export const getStudio = () => (studio ??= new Studio())
+/** Renders one picture. After a lost graphics context a new studio is built and the picture is taken again. */
+export function renderImage(tin: TinSpec | null, view: ViewSpec, flaw?: Flaw): HTMLCanvasElement {
+  for (let attempt = 0; attempt < 2; attempt++) {
+    const s = (studio ??= new Studio()), picture = s.render(tin, view, flaw)
+    if (!s.lost) return picture
+    s.dispose(); studio = null
+  }
+  throw new Error('The browser does not provide a graphics context for 3D images.')
+}

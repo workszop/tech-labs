@@ -23,6 +23,12 @@ export function ratesFromLine(s: LineStats): Rates {
   }
 }
 
+/** Enough tins to speak of rates, and at least one of each kind: without defects on the belt "0% missed" means nothing. */
+export function lineIsMeasured(s: LineStats): boolean {
+  const D = s.tp + s.fn + s.reviewDefective + s.uninspectedDefective
+  return s.inspected >= 30 && D > 0 && s.inspected > D
+}
+
 export function ratesFromScores(scores: number[], defective: boolean[], threshold: number, band: number, human: boolean): Rates {
   const c = { def: { reject: 0, accept: 0, review: 0 }, good: { reject: 0, accept: 0, review: 0 } }
   scores.forEach((s, i) => { c[defective[i] ? 'def' : 'good'][decide(s, threshold, band, human)]++ })

@@ -5,9 +5,12 @@
  * requests for the same run cannot exceed the step limit, and the token budget
  * can be exceeded by at most one model turn: the turn whose estimate crosses the
  * budget is still served, without tools (a forced final answer), and the run is
- * refused (`run_limit_exceeded`) only once its tokens reach the budget.
+ * refused (`run_limit_exceeded`) once its tokens reach the budget.
+ *
+ * A forced final answer ends the run: its row is closed by storing at least
+ * `maxSteps` steps, so a client cannot keep asking for further final turns.
  */
-import { ApiError } from './http'
+import { ApiError } from '../../../packages/worker-core'
 
 export interface AgentRunRow {
   run_id: string
@@ -62,9 +65,9 @@ export async function reserveRunStep(
   }
   throw new ApiError(
     'run_limit_exceeded',
-    current.steps >= limits.maxSteps
-      ? `This agent run already used all ${limits.maxSteps} model steps.`
-      : `This agent run already used its budget of ${limits.maxRunTokens} tokens.`,
+    current.tokens >= limits.maxRunTokens
+      ? `This agent run already used its budget of ${limits.maxRunTokens} tokens.`
+      : `This agent run is finished: it reached a limit (at most ${limits.maxSteps} model steps and ${limits.maxToolCalls} tool calls) and gave its final answer.`,
   )
 }
 
@@ -80,11 +83,15 @@ export async function releaseRunStep(db: D1Database, runId: string, estimate: nu
   ])
 }
 
-/** Adds the tool calls handed to the browser and replaces this step's token estimate with its real usage. */
-export async function recordRunStep(db: D1Database, runId: string, toolCalls: number, tokens: number, estimate: number): Promise<AgentRunRow> {
+/**
+ * Adds the tool calls handed to the browser and replaces this step's token estimate
+ * with its real usage. `closeAtSteps` (the step limit) closes the run after a forced
+ * final turn: every later step is refused.
+ */
+export async function recordRunStep(db: D1Database, runId: string, toolCalls: number, tokens: number, estimate: number, closeAtSteps = 0): Promise<AgentRunRow> {
   const row = await db
-    .prepare('UPDATE agent_runs SET tool_calls = tool_calls + ?2, tokens = MAX(tokens + ?3 - ?4, 0) WHERE run_id = ?1 RETURNING *')
-    .bind(runId, toolCalls, tokens, estimate)
+    .prepare('UPDATE agent_runs SET tool_calls = tool_calls + ?2, tokens = MAX(tokens + ?3 - ?4, 0), steps = MAX(steps, ?5) WHERE run_id = ?1 RETURNING *')
+    .bind(runId, toolCalls, tokens, estimate, closeAtSteps)
     .first<AgentRunRow>()
   if (!row) throw new ApiError('internal', 'The agent run disappeared.')
   return row

@@ -32,6 +32,11 @@ export function ExplorerView({ view, data, loaded, state, onChange }: { view: Vi
   const cols = COLUMNS[view]
   const total = useMemo(() => spec.rows(data).length, [spec, data])
   const rows = useMemo(() => viewRows(view, data, { lang, query: state.query, filters: state.filters, activeCustomerId }), [view, data, lang, state, activeCustomerId])
+  const perAuthority = useMemo(() => {
+    const m = new Map<string, number>()
+    if (view === 'documents') for (const d of rows as unknown as KbDocument[]) m.set(d.authority, (m.get(d.authority) ?? 0) + 1)
+    return m
+  }, [view, rows])
   const ctx: CellCtx = { tx, lang, data }
   const dirty = state.query.trim() !== '' || spec.filters.some((f: FilterSpec<unknown>) => (state.filters[f.key] ?? f.default) !== f.default)
   const setFilter = (key: string, value: string) => onChange({ ...state, filters: { ...state.filters, [key]: value } })
@@ -126,7 +131,7 @@ export function ExplorerView({ view, data, loaded, state, onChange }: { view: Vi
                       <tr>
                         <th colSpan={cols.length} scope="colgroup" className="border-b border-hairline bg-subtle px-2.5 py-1.5 text-left">
                           <span className="font-display text-[13px] font-bold">{tx.enums.authority[authority]}</span>
-                          <span className="ml-2 font-mono text-[11px] font-normal text-muted-foreground">{rows.filter((x) => (x as KbDocument).authority === authority).length}</span>
+                          <span className="ml-2 font-mono text-[11px] font-normal text-muted-foreground">{perAuthority.get(authority)}</span>
                         </th>
                       </tr>
                     )}

@@ -29,7 +29,8 @@ const NEUTRAL_CODES: readonly ToolErrorCode[] = ['not_executed', 'result_unknown
 /** Codes of calls that were never carried out by a tool, so they have no duration. */
 const NEVER_RAN: readonly ToolErrorCode[] = ['not_executed', 'result_unknown', 'rejected_by_user', 'duplicate_call', 'unknown_tool', 'tool_disabled', 'too_many_calls']
 
-export function statusOfResult(r: ToolResult): CallStatus {
+/** Status of a finished call; the chat steps, the graph, the timeline and the comparison all use it. */
+export function statusOfResult(r: ToolResult): 'ok' | 'error' | 'warning' | 'neutral' {
   if (r.ok) return 'ok'
   if (WARNING_CODES.includes(r.error.code)) return 'warning'
   if (NEUTRAL_CODES.includes(r.error.code)) return 'neutral'

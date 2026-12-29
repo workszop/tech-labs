@@ -192,7 +192,7 @@ export function runMock(
   const calls: string[][] = []
   for (let step = 1; step <= 8; step++) {
     const forced = step === 8
-    const r = mockAgentTurn(system, messages, forced ? [] : tools, { model: 'm', temperature: 0.2, maxTokens: 700, lang, toolChoice: forced ? 'none' : 'auto' })
+    const r = mockAgentTurn(system, messages, forced ? [] : tools, { model: 'm', temperature: 0.2, maxTokens: 700, lang, enabledTools: tools.map((t) => t.name), toolChoice: forced ? 'none' : 'auto' })
     const tc = r.toolCalls.map((c) => ({ id: c.id, name: c.name, arguments: JSON.parse(c.rawArguments) as Json }))
     messages.push(tc.length ? { role: 'assistant', content: r.text, toolCalls: tc } : { role: 'assistant', content: r.text })
     if (!tc.length) return { answer: r.text, steps: step, calls, messages }

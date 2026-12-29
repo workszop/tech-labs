@@ -99,7 +99,7 @@ describe('restoring after a reload', () => {
   })
 })
 
-describe('repeatOf (Task 10)', () => {
+describe('repeatOf', () => {
   it('a run that repeats another keeps repeatOf; an older record without the field loads unchanged', async () => {
     const old = { ...run('r-old', 100), outcome: 'answered' as const, answer: 'A' }
     await saveRun(old)

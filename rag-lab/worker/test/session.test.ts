@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { SessionInfo, UsageInfo } from '../../shared/api-types'
-import { sha256Hex } from '../src/crypto'
+import { sha256Hex } from '../../../packages/worker-core/src/crypto'
 import { activate, api, auth, callWith, createCode, env, expectError, newSession } from './helpers'
 
 describe('sessions', () => {
@@ -12,8 +12,6 @@ describe('sessions', () => {
     expect(info.sessionRef).toBe(session.sessionRef)
     expect(info.label).toBe('S1')
     expect(info.capabilities.embeddingDimensions).toBe(256)
-    expect(info.capabilities.ownProfile).toBe(true)
-    expect(info.capabilities.embeddingPricePerMTok).toBe(0.02)
   })
 
   it('sessionRef is the first 8 chars of the token hash (session id)', async () => {

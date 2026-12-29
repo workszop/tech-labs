@@ -9,36 +9,28 @@ import { useMemo } from 'react'
 import { ArrowLeftRight, CircleSlash, GitCompareArrows, PowerOff } from 'lucide-react'
 import { TOOL_NAMES } from '@shared/tools'
 import { noticeKeyFor, type RunRecord } from '@/agent/types'
-import type { Customer } from '@/data/company/types'
 import { Badge } from '@/components/ui/badge'
 import { Dialog, DialogBody, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog'
-import { cn, currentLocale, formatMs } from '@/lib/utils'
+import { cn, formatMs, formatNumber } from '@/lib/utils'
 import { useT } from '@/i18n'
 import { useStore } from '@/state/store'
-import { useTable } from '@/sim/db'
 import { Markdown } from '../systems/DocumentView'
-import { IconBadge } from '../common'
+import { useExplorerData } from '../systems/ui'
+import { fmtTime, IconBadge, truncate } from '../common'
 import { SYSTEM_ICON } from '../workspace/FlowGraph'
 import type { CallStatus } from '../workspace/trace'
-import { compareRuns, type CompareCall, type CompareSide } from './compare'
-
-function timeOf(ms: number): string {
-  return new Intl.DateTimeFormat(currentLocale(), { hour: '2-digit', minute: '2-digit', second: '2-digit' }).format(ms)
-}
-function short(text: string, n = 44): string {
-  return text.length > n ? `${text.slice(0, n - 1)}…` : text
-}
+import { compareRuns, runNumber, type CompareCall, type CompareSide } from './compare'
 
 export function CompareDialog({ open, onOpenChange, a, b, onPick }: { open: boolean; onOpenChange: (o: boolean) => void; a: string | null; b: string | null; onPick: (side: 'a' | 'b', id: string) => void }) {
   const tx = useT()
   const t = tx.learn.compare
   const runs = useStore((s) => s.runs)
-  const customers = useTable<Customer>('customers')
+  const { customers } = useExplorerData().data
   const runA = runs.find((r) => r.id === a) ?? null
   const runB = runs.find((r) => r.id === b) ?? null
   const finished = runs.filter((r) => r.outcome)
   const cmp = useMemo(() => (runA && runB && runA.id !== runB.id ? compareRuns(runA, runB) : null), [runA, runB])
-  const numberOf = (id: string) => runs.findIndex((r) => r.id === id) + 1
+  const numberOf = (id: string) => runNumber(runs, id)
   const nameOf = (id: string) => customers.find((c) => c.id === id)?.name ?? id
 
   const picker = (side: 'a' | 'b', value: string | null) => (
@@ -54,7 +46,7 @@ export function CompareDialog({ open, onOpenChange, a, b, onPick }: { open: bool
           const src = r.repeatOf ? numberOf(r.repeatOf) : 0
           return (
             <option key={r.id} value={r.id}>
-              {t.option(numberOf(r.id), timeOf(r.startedAt), short(r.message))}{src > 0 ? ` (${t.repeatTag(src)})` : ''}
+              {t.option(numberOf(r.id), fmtTime(r.startedAt, true), truncate(r.message, 44))}{src > 0 ? ` (${t.repeatTag(src)})` : ''}
             </option>
           )
         })}
@@ -138,7 +130,7 @@ function Side({ label, side, name, number }: { label: 'A' | 'B'; side: CompareSi
       <div className="flex items-center gap-2 bg-subtle px-3 py-2">
         <span aria-hidden="true" className="inline-grid size-7 shrink-0 place-items-center rounded-md bg-foreground font-display text-[15px] font-bold text-[var(--yellow)]">{label}</span>
         <div className="min-w-0 flex-1">
-          <div className="font-display text-[14.5px] font-bold leading-tight">{label === 'A' ? t.runA : t.runB} <span className="font-mono text-[11px] font-normal text-[var(--ink-2)]">#{number} · {timeOf(run.startedAt)}</span></div>
+          <div className="font-display text-[14.5px] font-bold leading-tight">{label === 'A' ? t.runA : t.runB} <span className="font-mono text-[11px] font-normal text-[var(--ink-2)]">#{number} · {fmtTime(run.startedAt, true)}</span></div>
         </div>
         {side.outcome && <Badge variant={side.outcome === 'answered' ? 'ok' : side.outcome === 'error' ? 'danger' : 'warn'}>{tx.flow.finalNode[side.outcome]}</Badge>}
       </div>
@@ -182,7 +174,7 @@ function Side({ label, side, name, number }: { label: 'A' | 'B'; side: CompareSi
           [t.totals.steps, String(side.totals.steps)],
           [t.totals.toolCalls, String(side.totals.toolCalls)],
           [t.totals.duration, side.totals.durationMs === null ? '-' : formatMs(side.totals.durationMs)],
-          [t.totals.tokens, new Intl.NumberFormat(currentLocale()).format(side.totals.tokens)],
+          [t.totals.tokens, formatNumber(side.totals.tokens)],
         ] as const).map(([k, v]) => (
           <div key={k} className="px-1 py-1.5">
             <dt className="truncate font-mono text-[9.5px] font-medium uppercase tracking-[0.06em]">{k}</dt>
@@ -198,14 +190,15 @@ function CallRow({ call, side }: { call: CompareCall; side: 'A' | 'B' }) {
   const tx = useT()
   const t = tx.learn.compare
   const Icon = call.system ? SYSTEM_ICON[call.system] : CircleSlash
-  const statusWord = call.status === 'ok' || call.status === 'running' || call.status === 'waiting' ? tx.flow.callStatus[call.status] : tx.flow.state[call.status]
+  // The reason ("Access denied", "Rejected by you") says more than "Error" or "Not run".
+  const statusWord = call.code ? tx.flow.errorCode[call.code] : call.status === 'ok' || call.status === 'running' || call.status === 'waiting' ? tx.flow.callStatus[call.status] : tx.flow.state[call.status]
   return (
     <li className={cn('rounded-md border px-2 py-1', call.only ? 'border-foreground bg-[var(--warn-tint)]' : 'border-hairline')} data-call-name={call.name} data-only={call.only}>
       <div className="flex flex-wrap items-center gap-1.5">
         <span className="font-mono text-[10.5px] text-[var(--ink-2)]">#{call.seq}</span>
         <IconBadge size="sm" tone={call.system ? 'doc' : 'stone'} className="size-5 rounded-[5px] [&_svg]:size-3"><Icon /></IconBadge>
         <span className="min-w-0 break-all font-mono text-[12px] font-semibold">{call.name}</span>
-        <Badge variant={STATUS_VARIANT[call.status]} className="ml-auto">{statusWord}</Badge>
+        <Badge variant={STATUS_VARIANT[call.status]} className="ml-auto" data-code={call.code ?? undefined}>{statusWord}</Badge>
         {call.only && (
           <Badge variant="solid" title={t.onlyHint} data-testid="only-marker"><GitCompareArrows aria-hidden="true" />{t.only(side)}</Badge>
         )}

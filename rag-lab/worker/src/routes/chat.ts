@@ -10,26 +10,36 @@
  * maxTokens → [64, 1024], rounded); wrong types are `invalid_request`.
  * The echo shows the values actually used.
  */
-import type { ChatMode, ChatResponse, ChatUsage, ContextChunk, Lang, PromptEcho, PromptProfile } from '../../../shared/api-types'
-import { DEFAULT_PROMPT_LANG, MAX_INSTRUCTIONS_CHARS, buildChatMessages, estimateMessagesTokens, estimateTokens, isLang } from '../../../shared/prompt'
-import { requireSession } from '../auth/session'
-import { cost, type RequestContext } from '../context'
-import { type AccessCodeRow, reserveQuota, settleUsage, usageInfo } from '../db'
-import { ApiError, isObject, json, readJson, sseHeaders, toApiError } from '../http'
+import type { ChatMode, ChatResponse, ChatUsage, ContextChunk, Lang, PromptEcho } from '../../../shared/api-types'
+import { DEFAULT_PROMPT_LANG, buildChatMessages, estimateMessagesTokens, estimateTokens, isLang } from '../../../shared/prompt'
+import { sseEvent } from '../../../../packages/shared/sse'
+import {
+  type AccessCodeRow,
+  ApiError,
+  type TokenUsage,
+  assertNoClientModel,
+  cost,
+  enforceSessionRateLimit,
+  isObject,
+  json,
+  readJson,
+  requireSession,
+  reserveQuota,
+  settleFailure,
+  settleUsage,
+  sseHeaders,
+  toApiError,
+  usageInfo,
+} from '../../../../packages/worker-core'
+import type { RequestContext } from '../context'
 import { LIMITS, clamp } from '../limits'
 import { createProvider } from '../providers'
-import { sseEvent } from '../providers/sse'
-import type { TokenUsage } from '../providers/types'
-import { enforceSessionRateLimit } from '../ratelimit'
-import { assertNoClientModel } from './embeddings'
 
 export interface ValidatedChat {
   question: string
   context: ContextChunk[]
   mode: ChatMode
   lang: Lang
-  profile: PromptProfile
-  instructions: string
   temperature: number
   maxTokens: number
   stream: boolean
@@ -57,17 +67,6 @@ export function validateChat(body: unknown): ValidatedChat {
     lang = body.lang
   }
 
-  let profile: PromptProfile = 'rybex'
-  if (body.profile !== undefined && body.profile !== null) {
-    if (body.profile !== 'rybex' && body.profile !== 'own') throw new ApiError('invalid_request', '`profile` must be "rybex" or "own".')
-    profile = body.profile
-  }
-  let instructions = ''
-  if (body.instructions !== undefined && body.instructions !== null) {
-    if (profile !== 'own') throw new ApiError('invalid_request', '`instructions` need `profile: "own"`.')
-    instructions = str(body.instructions, 'instructions', MAX_INSTRUCTIONS_CHARS)
-  }
-
   const rawCtx = body.context ?? []
   if (!Array.isArray(rawCtx)) throw new ApiError('invalid_request', '`context` must be an array.')
   if (mode === 'no-rag' && rawCtx.length) throw new ApiError('invalid_request', '`context` must be empty in no-rag mode.')
@@ -83,11 +82,6 @@ export function validateChat(body: unknown): ValidatedChat {
       text: str(ch.text, `context[${i}].text`, LIMITS.maxChatInputTokens * 4),
     }
   })
-
-  // Profile 'own' only ever answers from excerpts: no RAG-less mode, no empty context (never a free chat).
-  if (profile === 'own' && (mode !== 'rag' || context.length === 0)) {
-    throw new ApiError('invalid_request', 'Profile "own" needs mode "rag" and at least one context chunk.')
-  }
 
   let temperature: number = LIMITS.temperature.default
   if (body.temperature !== undefined && body.temperature !== null) {
@@ -108,7 +102,7 @@ export function validateChat(body: unknown): ValidatedChat {
     if (typeof body.stream !== 'boolean') throw new ApiError('invalid_request', '`stream` must be a boolean.')
     stream = body.stream
   }
-  return { question, context, mode, lang, profile, instructions, temperature, maxTokens, stream }
+  return { question, context, mode, lang, temperature, maxTokens, stream }
 }
 
 /** POST /api/chat */
@@ -120,7 +114,7 @@ export async function handleChat(c: RequestContext): Promise<Response> {
   const provider = createProvider(c.cfg, c.fetch)
   assertNoClientModel(body as Record<string, unknown>, provider.chatModel)
 
-  const messages = buildChatMessages({ question: v.question, context: v.context, mode: v.mode, lang: v.lang, profile: v.profile, instructions: v.instructions })
+  const messages = buildChatMessages({ question: v.question, context: v.context, mode: v.mode, lang: v.lang })
   const inputEst = estimateMessagesTokens(messages)
   if (inputEst > LIMITS.maxChatInputTokens) {
     throw new ApiError(
@@ -149,6 +143,12 @@ export async function handleChat(c: RequestContext): Promise<Response> {
       est,
       Date.now(),
     )
+  const settleFailed = (error: ApiError, clientAborted: boolean) =>
+    settleFailure(
+      c.env.DB,
+      { accessCodeId: code.id, sessionId: session.id, model: provider.chatModel, operation: 'chat' },
+      { error, clientAborted, inputEstimate: inputEst, reserved: est, price: (n) => cost(c.cfg, 'chat', n, 0) },
+    )
   const opts = { model: provider.chatModel, temperature: v.temperature, maxTokens: v.maxTokens }
 
   if (!v.stream) {
@@ -167,7 +167,7 @@ export async function handleChat(c: RequestContext): Promise<Response> {
       return json(res)
     } catch (err) {
       const apiErr = toApiError(err, 'chat')
-      await settle('error', { inputTokens: 0, outputTokens: 0 }).catch((e) => toApiError(e, 'chat.refund'))
+      await settleFailed(apiErr, c.request.signal.aborted)
       throw apiErr
     }
   }
@@ -183,6 +183,9 @@ export async function handleChat(c: RequestContext): Promise<Response> {
     upstreamAbort.abort()
   }
   c.request.signal?.addEventListener('abort', onClientAbort, { once: true })
+  // A signal that is already aborted never fires the event: the client left before we got here.
+  const leftEarly = c.request.signal?.aborted === true
+  if (leftEarly) onClientAbort()
 
   const send = async (type: string, data: unknown) => {
     if (clientGone) return
@@ -197,6 +200,11 @@ export async function handleChat(c: RequestContext): Promise<Response> {
     let text = ''
     let lastQuota: AccessCodeRow = code
     try {
+      if (leftEarly) {
+        // Nothing was sent to the provider, so nothing is charged.
+        await settle('aborted', { inputTokens: 0, outputTokens: 0 })
+        return
+      }
       await send('prompt', echo)
       let finishReason: string | null = null
       let reported: TokenUsage | null = null
@@ -219,9 +227,11 @@ export async function handleChat(c: RequestContext): Promise<Response> {
       await send('done', { finishReason, usage, durationMs: Date.now() - t0, quota: usageInfo(lastQuota) })
     } catch (err) {
       const apiErr = clientGone ? new ApiError('upstream_unavailable', 'The request was cancelled.') : toApiError(err, 'chat.stream')
-      // Tokens already streamed were really consumed upstream; otherwise refund the reservation.
-      const partial = text ? { inputTokens: inputEst, outputTokens: estimateTokens(text) } : { inputTokens: 0, outputTokens: 0 }
-      await settle(clientGone ? 'aborted' : 'error', partial).catch((e) => toApiError(e, 'chat.stream.refund'))
+      // Tokens already streamed were really consumed upstream; without any, settleFailure decides.
+      if (text) {
+        const partial = { inputTokens: inputEst, outputTokens: estimateTokens(text) }
+        await settle(clientGone ? 'aborted' : 'error', partial).catch((e) => toApiError(e, 'chat.stream.settle'))
+      } else await settleFailed(apiErr, clientGone)
       await send('error', apiErr.toBody().error)
     } finally {
       c.request.signal?.removeEventListener('abort', onClientAbort)

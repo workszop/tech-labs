@@ -2,7 +2,7 @@
 import { CLASSES, type Background, type ClassId, type Design, type Lighting, type Pool, type Sample, type StressKind } from '../types'
 import { rng, type Rng } from '../rng'
 import type { TinSpec } from '../render/tin'
-import { getStudio, type Flaw, type ViewSpec } from '../render/studio'
+import type { Flaw, ViewSpec } from '../render/studio'
 
 const PHOTO_TYPE: Record<string, ClassId> = { ok: 'good', dent: 'dent', label: 'label_wrong', code: 'marking' }
 interface Manifest { sets: { red: { id: string; split: 'train' | 'val' | 'test'; type: string }[] } }
@@ -10,7 +10,9 @@ interface Manifest { sets: { red: { id: string; split: 'train' | 'val' | 'test';
 /** The RYBEX can photos: their train + val parts form the development pool, their test part is held out. */
 export async function photoSamples(): Promise<Sample[]> {
   const base = import.meta.env.BASE_URL
-  const man = (await (await fetch(`${base}data/manifest.json`)).json()) as Manifest
+  const res = await fetch(`${base}data/manifest.json`)
+  if (!res.ok) throw new Error(`photo list: HTTP ${res.status}`)
+  const man = (await res.json()) as Manifest
   const out: Sample[] = []
   for (const it of man.sets.red) {
     const truth = PHOTO_TYPE[it.type], pool: Pool = it.split === 'test' ? 'test' : 'dev'
@@ -99,12 +101,24 @@ export function canvasBlob(c: HTMLCanvasElement, quality = 0.9): Blob {
   return new Blob([bytes], { type: 'image/jpeg' })
 }
 
-export async function renderScene(s: Scene, labelled = false): Promise<Sample> {
-  const canvas = getStudio().render(s.tin, s.view, s.flaw)
+/** Rendered from a fixed seed on every computer, so an exported dataset only needs the student's decisions about it. */
+export const isStarterScene = (s: Sample) => s.source === 'synthetic' && s.id.startsWith('syn-')
+
+type Studio = typeof import('../render/studio')
+let studio: Studio | null = null
+/**
+ * Three.js is a separate download: it starts with the first picture. Fetch the studio once per batch and
+ * render the batch without awaiting in between: every await lets the 3D line on the page draw a frame,
+ * and without a graphics card one such frame costs as much as several pictures.
+ */
+export const loadStudio = async (): Promise<Studio> => (studio ??= await import('../render/studio'))
+
+export function renderScene({ renderImage }: Studio, s: Scene): Sample {
+  const canvas = renderImage(s.tin, s.view, s.flaw)
   const truth = s.flaw === 'empty' ? null : s.tin.defect
   return {
     id: s.id, source: 'synthetic', pool: s.pool, stress: s.stress, group: s.group, truth,
-    label: s.pool === 'dev' && !labelled ? null : truth, selected: s.selected, removed: false, blob: canvasBlob(canvas),
+    label: s.pool === 'dev' ? null : truth, selected: s.selected, removed: false, blob: canvasBlob(canvas),
     meta: { lighting: s.view.lighting, background: s.view.background, design: s.tin.design, elevation: Math.round(s.view.elevation), yaw: s.tin.yaw, severity: s.tin.severity, lowQuality: s.flaw ? true : undefined },
     addedAt: 0,
   }

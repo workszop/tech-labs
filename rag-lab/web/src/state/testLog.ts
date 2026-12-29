@@ -22,9 +22,13 @@ export interface TestLogWords {
   no: string
 }
 
-/** One CSV field, quoted when needed (RFC 4180). */
+/**
+ * One CSV field, quoted when needed (RFC 4180). Text that a spreadsheet would run as a formula (a question or an
+ * answer starting with = + - @, a tab or a carriage return) gets a leading apostrophe; real numbers stay numbers.
+ */
 export function csvField(v: string | number | null | undefined): string {
-  const s = v == null ? '' : String(v)
+  const raw = v == null ? '' : String(v)
+  const s = typeof v === 'string' && /^[=+\-@\t\r]/.test(raw) ? `'${raw}` : raw
   return /[";\n\r,]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s
 }
 
@@ -39,6 +43,8 @@ export function buildTestLogCsv(
   w: TestLogWords,
   chunkNo: (c: { chunkIndex: number }) => string,
   labelName: (key: string) => string,
+  /** Formats the time in the language of the export (`pl-PL`, `en-US`). */
+  locale: string,
 ): string {
   const byId = new Map(chunks.map((c) => [c.id, c]))
   const header = [w.time, w.question, w.rag, w.documents, w.chunkSize, w.overlap, w.labels, w.topK, w.threshold, w.context, w.answer]
@@ -53,7 +59,7 @@ export function buildTestLogCsv(
       })
       .join(' | ')
     return [
-      new Date(r.createdAt).toLocaleString(),
+      new Date(r.createdAt).toLocaleString(locale),
       r.question,
       r.ragEnabled ? w.yes : w.no,
       r.index ? r.index.docTitles.join(' | ') : '',

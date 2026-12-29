@@ -9,13 +9,17 @@ import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
 import type { ClassId, Design, Lighting } from '../types'
 import { CLASSES } from '../types'
 import { rng } from '../rng'
-import { buildTin, disposeTin, type TinSpec } from './tin'
-import { applyLighting, buildStationSet, createRig, IMG, newInspectionCamera, placeCamera, setupRenderer, type Rig } from './rig'
+import { batch, nextFrameAt } from './load'
+import { buildTin, disposeTin, releaseSharedTinAssets, type TinSpec } from './tin'
+import { applyLighting, buildStationSet, createRig, disposeScene, IMG, newInspectionCamera, placeCamera, setupRenderer, type Rig } from './rig'
 
 export type Decision = 'accept' | 'reject' | 'review'
 export type Actuation = 'accepted' | 'rejected' | 'review' | 'uninspected'
 export interface Outcome { id: number; truth: ClassId; actuation: Actuation }
 export interface LineParams { running: boolean; speed: number; defectRate: number; lighting: Lighting; elevation: number; pan: number; designs: Design[]; yawJitter: number; human: boolean }
+
+// counted across scenes: a rebuilt line must not repeat the numbers of tins already in the log
+let nextId = 1
 
 const SPACING = 1.3, X0 = -7, X_END = 7, X_REJECT = 2.0, X_REVIEW = 3.8
 
@@ -29,7 +33,10 @@ function box(w: number, h: number, d: number, mat: THREE.Material, x: number, y:
 export class LineScene {
   onCapture: ((image: HTMLCanvasElement, id: number) => void) | null = null
   onOutcome: ((o: Outcome) => void) | null = null
+  /** The browser took the graphics context away; this scene is finished and has to be replaced. */
+  onLost: (() => void) | null = null
   private renderer: THREE.WebGLRenderer
+  private freeEnvironment: () => void
   private scene = new THREE.Scene()
   private rig: Rig
   private view = new THREE.PerspectiveCamera(36, 1, 0.1, 80)
@@ -43,7 +50,6 @@ export class LineScene {
   private pushers: { reject: THREE.Mesh; review: THREE.Mesh }
   private pushT = { reject: 0, review: 0 }
   private tins: Tin[] = []
-  private nextId = 1
   private sinceSpawn = SPACING
   private random = rng(Date.now() & 0xffff)
   private raf = 0
@@ -53,13 +59,16 @@ export class LineScene {
   private ro: ResizeObserver
   private params: LineParams
   private frame = document.createElement('canvas')
+  private nextDraw = 0
+  private pixel = new Uint8Array(4)
 
   constructor(private canvas: HTMLCanvasElement, params: LineParams) {
     this.params = { ...params }
     this.frame.width = this.frame.height = IMG
     this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true })
     this.renderer.setPixelRatio(1)
-    setupRenderer(this.renderer, this.scene)
+    canvas.addEventListener('webglcontextlost', this.lost)
+    this.freeEnvironment = setupRenderer(this.renderer, this.scene)
     this.scene.background = new THREE.Color(0x14171a)
     this.scene.fog = new THREE.Fog(0x14171a, 16, 34)
     this.rig = createRig(this.scene)
@@ -124,6 +133,7 @@ export class LineScene {
 
     this.view.position.set(3.4, 3.6, 10.6)
     this.controls = new OrbitControls(this.view, canvas)
+    canvas.style.touchAction = 'pan-y' // OrbitControls sets 'none', which would trap page scrolling on a phone
     this.controls.target.set(0.9, 0.1, 0); this.controls.enablePan = false; this.controls.enableDamping = true
     this.controls.minDistance = 4; this.controls.maxDistance = 16; this.controls.maxPolarAngle = Math.PI / 2.05; this.controls.minAzimuthAngle = -1.1; this.controls.maxAzimuthAngle = 1.1
     this.controls.update()
@@ -149,11 +159,19 @@ export class LineScene {
     this.screen.emissive.setHex(t.decision === 'reject' ? 0xff3b30 : t.decision === 'review' ? 0xffb020 : 0x2fd16b)
   }
 
+  /** No verdict will come for this tin (the analysis failed): it passes uninspected. */
+  giveUp() { this.busy = Math.max(0, this.busy - 1) }
+
+  private lost = () => { cancelAnimationFrame(this.raf); this.onLost?.() }
+
   dispose() {
+    this.canvas.removeEventListener('webglcontextlost', this.lost)
     cancelAnimationFrame(this.raf); this.ro.disconnect(); this.controls.dispose()
-    for (const t of this.tins) disposeTin(t.obj)
+    for (const t of this.tins) { disposeTin(t.obj); this.scene.remove(t.obj) }
     this.tins = []
+    this.freeEnvironment(); disposeScene(this.scene); releaseSharedTinAssets()
     this.renderer.dispose()
+    this.renderer.forceContextLoss() // give the context back now: browsers allow only a few at a time
   }
 
   private apply() {
@@ -178,7 +196,7 @@ export class LineScene {
       defect: defective ? r.pick(CLASSES.slice(1)) : 'good', severity: r.range(0.4, 1), yaw: r.range(-1, 1) * p.yawJitter,
     }
     const obj = buildTin(spec); obj.position.set(x, 0, 0); this.scene.add(obj)
-    this.tins.push({ id: this.nextId++, obj, spec, x, y: 0, z: 0, vy: 0, phase: 'belt', decision: null, captured: false, locked: false, spin: 0 })
+    this.tins.push({ id: nextId++, obj, spec, x, y: 0, z: 0, vy: 0, phase: 'belt', decision: null, captured: false, locked: false, spin: 0 })
   }
 
   private out(t: Tin, actuation: Actuation) { this.onOutcome?.({ id: t.id, truth: t.spec.defect, actuation }) }
@@ -247,6 +265,21 @@ export class LineScene {
     const blink = this.busy > 0
     this.leds.forEach((m, i) => { m.emissiveIntensity = blink ? (Math.sin(now / 40 + i * 1.7) > 0 ? 2 : 0.1) : 0.25 })
     this.controls.update()
+    this.draw(now)
+  }
+
+  /**
+   * While images are rendered in the background, frames are drawn only now and then: without a graphics
+   * card one frame costs as much as several pictures. With one the animation stays fluid.
+   */
+  private draw(now: number) {
+    if (batch.running && now < this.nextDraw) return
+    const t0 = performance.now()
     this.renderer.render(this.scene, this.view)
+    if (!batch.running) { this.nextDraw = 0; return }
+    const gl = this.renderer.getContext()
+    gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, this.pixel) // waits until the frame is really finished
+    const end = performance.now()
+    this.nextDraw = nextFrameAt(end, end - t0)
   }
 }

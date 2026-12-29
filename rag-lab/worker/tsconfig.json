@@ -14,5 +14,5 @@
     "noImplicitOverride": true,
     "verbatimModuleSyntax": false
   },
-  "include": ["src/**/*.ts", "../shared/**/*.ts"]
+  "include": ["src/**/*.ts", "../shared/**/*.ts", "../../packages/worker-core/**/*.ts", "../../packages/shared/**/*.ts"]
 }

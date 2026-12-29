@@ -31,7 +31,7 @@ beforeEach(async () => {
   setState({ auth: { status: 'active', session: SESSION, notice: null }, settings: { lang: 'en' }, kbIndex: INITIAL_KB_INDEX })
 })
 
-describe('knowledge base index recovery (final fix finding 3)', () => {
+describe('knowledge base index recovery', () => {
   it('a transient failure is retried automatically and the index ends ready', async () => {
     embed.mockRejectedValueOnce(new ApiError('network', 'offline')).mockRejectedValueOnce(new ApiError('rate_limited', 'slow', 429)).mockImplementation(ok)
     await ensureKbIndex()

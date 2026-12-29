@@ -6,12 +6,11 @@
 import { Fragment, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { ArrowDown, ListChecks, MessagesSquare } from 'lucide-react'
 import type { ChatItem } from '@/agent/types'
-import type { Customer, Product } from '@/data/company/types'
 import { SCENARIOS, type Scenario } from '@/data/scenarios'
 import { useLang, useT } from '@/i18n'
 import { cancelRun, retryKbIndex, sendMessage, setActiveCustomer, showActivation, startNewConversation } from '@/state/actions'
 import { getState, useStore } from '@/state/store'
-import { useTable } from '@/sim/db'
+import { useExplorerData } from '../systems/ui'
 import { IconBadge } from '../common'
 import { ChatHeader, type AgentStatus } from './ChatHeader'
 import { Composer, type BlockReason } from './Composer'
@@ -38,8 +37,7 @@ export function ChatPanel() {
   const storage = useStore((s) => s.storage)
   const kb = useStore((s) => s.kbIndex)
   const activeCustomerId = useStore((s) => s.activeCustomerId)
-  const customerRows = useTable<Customer>('customers')
-  const products = useTable<Product>('products')
+  const { customers: customerRows, products } = useExplorerData().data
   const customers = useMemo(() => [...customerRows].sort((a, b) => a.id.localeCompare(b.id)), [customerRows])
 
   const [draft, setDraft] = useState('')
@@ -53,7 +51,8 @@ export function ChatPanel() {
     for (const r of runs) m.set(r.id, runView(r))
     return m
   }, [runs])
-  const viewOf = (runId: string) => views.get(runId) ?? EMPTY_VIEW
+  const viewOf = useCallback((runId: string) => views.get(runId) ?? EMPTY_VIEW, [views])
+  const reasonOf = useCallback((runId: string) => viewOf(runId).endReason, [viewOf])
 
   // ---- why the composer cannot send now
   const active = authStatus === 'active'
@@ -164,7 +163,7 @@ export function ChatPanel() {
   }
 
   // ---- screen reader announcements (polite): run started, approval asked, reply or notice
-  const announcement = useAnnouncements(conversation, currentRun, (runId) => viewOf(runId).endReason)
+  const announcement = useAnnouncements(conversation, currentRun, reasonOf)
 
   function renderItem(item: ChatItem) {
     switch (item.kind) {
@@ -315,7 +314,7 @@ function useAnnouncements(conversation: ChatItem[], currentRun: string | null, r
       setText(`${c.title}. ${c.body}`)
     }
     else if (last.kind === 'confirmation' && last.state === 'pending') setText(tx.chat.announce.waiting)
-  }, [conversation, tx])
+  }, [conversation, reasonOf, tx])
   useEffect(() => {
     if (currentRun && currentRun !== lastRun.current) setText(tx.chat.announce.working)
     lastRun.current = currentRun

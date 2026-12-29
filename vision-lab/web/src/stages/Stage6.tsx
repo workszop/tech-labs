@@ -1,12 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useT } from '../i18n'
-import { captureToDataset, emptyLineStats, getState, setLine, setState, setThreshold, snapshotLineToRun, updateLineStats, useStore } from '../store'
+import { captureToDataset, emptyLineStats, engine, getState, setLine, setState, setThreshold, snapshotLineToRun, updateLineStats, useStore } from '../store'
 import { Check, Explain, Field, NextStage, Notice, Panel, Range, Seg, Stat, Toast, pct, useToast } from '../ui/common'
 import { LineView, type LineHandle } from '../ui/LineView'
 import type { Actuation, Outcome } from '../render/line'
-import { embed } from '../ml/features'
-import { predict } from '../ml/train'
-import { getClassifier, toPrediction } from '../ml/session'
+import { toPrediction } from '../ml/classifier'
 import { decide, type Verdict } from '../ml/metrics'
 import { DESIGNS, LIGHTINGS, type ClassId, type Prediction } from '../types'
 
@@ -20,7 +18,8 @@ export default function Stage6() {
   const line = useStore((s) => s.line)
   const stats = useStore((s) => s.lineStats)
   const threshold = useStore((s) => s.threshold)
-  const version = useStore((s) => s.modelVersion)
+  const c = useStore((s) => s.classifier)
+  const restoring = useStore((s) => s.restoring)
   const currentRun = useStore((s) => s.runs.find((r) => r.id === s.currentRunId))
   const handle = useRef<LineHandle>(null)
   const recs = useRef(new Map<number, Rec>())
@@ -30,26 +29,36 @@ export default function Stage6() {
   const [openId, setOpenId] = useState<number | null>(null)
   const [filter, setFilter] = useState<'all' | 'errors' | 'review'>('all')
   const [toast, say] = useToast()
-  const c = getClassifier()
-  void version
+  const [failed, setFailed] = useState(false)
+  /** Changes when the stage is left or the counters are reset: frames still in the queue then no longer count. */
+  const session = useRef(0)
 
   const onCapture = useCallback((image: HTMLCanvasElement, id: number) => {
-    const rec: Rec = { id, image, url: image.toDataURL('image/jpeg', 0.85) }
+    const rec: Rec = { id, image, url: image.toDataURL('image/jpeg', 0.85) }, mine = session.current
     recs.current.set(id, rec)
     // one processing unit: frames are analysed one after another
     chain.current = chain.current.then(async () => {
-      const cl = getClassifier(); if (!cl) return
+      // the tin has already passed the rejector: its answer is useless, and skipping it lets the queue catch up
+      if (mine !== session.current || rec.actuation) return handle.current?.giveUp()
+      const ml = await engine()
       const t0 = performance.now()
-      const [f] = await embed([image])
-      const [probs] = await predict(cl, [f])
+      const [f] = await ml.embed([image])
+      const cl = getState().classifier
+      if (!cl) return handle.current?.giveUp()
+      const [probs] = await ml.predict(cl, [f])
+      if (mine !== session.current) return handle.current?.giveUp()
       rec.ms = performance.now() - t0
       rec.pred = toPrediction(String(id), probs)
       const s = getState()
       rec.verdict = decide(rec.pred.score, s.threshold, s.line.band, s.line.human)
       handle.current?.decide(id, rec.verdict)
       updateLineStats((x) => ({ ...x, inferenceMsSum: x.inferenceMsSum + rec.ms!, inferenceCount: x.inferenceCount + 1 }))
-      setLast({ ...rec })
-    }).catch((e) => console.error(e))
+      setLast({ ...rec }); setFailed(false)
+    }).catch((e) => {
+      console.error(e)
+      if (mine !== session.current) return
+      handle.current?.giveUp(); setFailed(true)
+    })
   }, [])
 
   // Ground truth arrives only here, after the product has left the station: it is used for scoring, never for the decision.
@@ -65,7 +74,8 @@ export default function Stage6() {
       uninspected: x.uninspected + (o.actuation === 'uninspected' ? 1 : 0), uninspectedDefective: x.uninspectedDefective + (o.actuation === 'uninspected' && bad ? 1 : 0),
     }))
     setLog((l) => [{ ...rec }, ...l.filter((r) => r.id !== rec.id)].slice(0, 80))
-    if (recs.current.size > 200) for (const k of [...recs.current.keys()].slice(0, 100)) recs.current.delete(k)
+    // only finished tins are forgotten: one still on the belt or in the queue needs its record
+    if (recs.current.size > 200) for (const [k, r] of [...recs.current].slice(0, 100)) if (r.actuation) recs.current.delete(k)
   }, [])
 
   useEffect(() => {
@@ -73,7 +83,7 @@ export default function Stage6() {
     const id = setInterval(() => updateLineStats((x) => ({ ...x, activeMs: x.activeMs + 1000 })), 1000)
     return () => clearInterval(id)
   }, [line.running, c])
-  useEffect(() => () => snapshotLineToRun(), [])
+  useEffect(() => () => { session.current++; snapshotLineToRun() }, [])
 
   const patch = (id: number, p: Partial<Rec>) => { const r = recs.current.get(id); if (r) Object.assign(r, p); setLog((l) => l.map((x) => (x.id === id ? { ...x, ...p } : x))) }
   const add = async (r: Rec) => { await captureToDataset(r.image, r.truth ?? null); patch(r.id, { added: true }) }
@@ -89,9 +99,10 @@ export default function Stage6() {
   return (
     <>
       <Explain {...t.s6.explain} />
-      {!c && <Notice tone="warn">{t.s6.noModel} <button className="link" onClick={() => setState({ stage: 4 })}>{t.nav.stages[3]}</button></Notice>}
+      {!c && restoring && <Notice>{t.s5.restoring}</Notice>}
+      {!c && !restoring && <Notice tone="warn">{t.s6.noModel} <button className="link" onClick={() => setState({ stage: 4 })}>{t.nav.stages[3]}</button></Notice>}
       <div className="grid line-layout">
-        <Panel title={t.s6.lineTitle} meta={currentRun ? t.s6.modelMeta(currentRun.name) : undefined} className="flush">
+        <Panel title={t.s6.lineTitle} meta={currentRun ? t.s6.modelMeta(currentRun.name) : c?.name ? t.s6.modelMeta(c.name) : undefined} className="flush">
           <div className="line-box tall"><LineView ref={handle} params={line} onCapture={c ? onCapture : undefined} onOutcome={onOutcome} label={t.s6.lineTitle} /></div>
           <div className="line-legend"><span><i className="dot good" />{t.s6.legendAccept}</span><span><i className="dot bad" />{t.s6.legendReject}</span><span><i className="dot amber" />{t.s6.legendReview}</span><span className="muted">{t.s6.drag}</span></div>
         </Panel>
@@ -116,19 +127,20 @@ export default function Stage6() {
                 ) : <p className="muted">{c ? t.s6.waiting : t.s6.noModelShort}</p>}
               </div>
             </div>
+            {failed && <Notice tone="bad">{t.s6.analysisFailed}</Notice>}
             <p className="muted">{t.s6.cameraNote}</p>
           </Panel>
           <Panel title={t.s6.controlsTitle}>
             <div className="toolbar">
               <button className="btn primary" onClick={() => setLine({ running: !line.running })}>{line.running ? `❚❚ ${t.s6.pause}` : `▶ ${t.s6.run}`}</button>
-              <button className="btn ghost" onClick={() => { setState({ lineStats: emptyLineStats() }); setLog([]); recs.current.clear() }}>{t.s6.resetCounters}</button>
+              <button className="btn ghost" onClick={() => { setState({ lineStats: emptyLineStats() }); setLog([]); session.current++; recs.current.clear() }}>{t.s6.resetCounters}</button>
             </div>
             <Field label={t.s6.speed} value={t.s6.perMin(line.speed)}><Range value={line.speed} min={10} max={600} step={10} onChange={(speed) => setLine({ speed })} /></Field>
             <Field label={t.s6.defectRate} value={`${line.defectRate}%`}><Range value={line.defectRate} min={0} max={60} step={1} onChange={(defectRate) => setLine({ defectRate })} /></Field>
-            <Field label={t.s2.varLighting}><Seg value={line.lighting} onChange={(lighting) => setLine({ lighting })} options={LIGHTINGS.map((l) => ({ value: l, label: t.lighting[l] }))} /></Field>
+            <Field group label={t.s2.varLighting}><Seg label={t.s2.varLighting} value={line.lighting} onChange={(lighting) => setLine({ lighting })} options={LIGHTINGS.map((l) => ({ value: l, label: t.lighting[l] }))} /></Field>
             <Field label={t.s6.camTilt} value={`${line.elevation}°`}><Range value={line.elevation} min={5} max={60} onChange={(elevation) => setLine({ elevation })} /></Field>
             <Field label={t.s6.camPan} value={`${line.pan}°`}><Range value={line.pan} min={-45} max={45} onChange={(pan) => setLine({ pan })} /></Field>
-            <Field label={t.s6.products} hint={t.s6.productsHint}><div className="chips">{DESIGNS.map((d) => { const on = line.designs.includes(d); return <button key={d} type="button" className={`chip ${on ? 'on' : ''}`} aria-pressed={on} onClick={() => setLine({ designs: on ? (line.designs.length > 1 ? line.designs.filter((x) => x !== d) : line.designs) : [...line.designs, d] })}>{t.design[d]}</button> })}</div></Field>
+            <Field group label={t.s6.products} hint={t.s6.productsHint}><div className="chips">{DESIGNS.map((d) => { const on = line.designs.includes(d); return <button key={d} type="button" className={`chip ${on ? 'on' : ''}`} aria-pressed={on} onClick={() => setLine({ designs: on ? (line.designs.length > 1 ? line.designs.filter((x) => x !== d) : line.designs) : [...line.designs, d] })}>{t.design[d]}</button> })}</div></Field>
             <Field label={t.s2.varOrientation} value={`±${Math.round((line.yawJitter * 180) / Math.PI)}°`}><Range value={line.yawJitter} min={0} max={1.2} step={0.05} onChange={(yawJitter) => setLine({ yawJitter })} /></Field>
             <Field label={t.s5.threshold} value={threshold.toFixed(2)}><Range value={threshold} min={0.02} max={0.98} step={0.01} onChange={setThreshold} /></Field>
             <Check checked={line.human} onChange={(human) => setLine({ human })}>{t.s6.human}<small>{t.s6.humanHint}</small></Check>
@@ -152,12 +164,12 @@ export default function Stage6() {
       <div className="grid side">
         <Panel title={t.s6.logTitle} meta={t.s6.logMeta}>
           <div className="toolbar">
-            <Seg value={filter} onChange={setFilter} options={[{ value: 'all', label: `${t.common.all} ${log.length}` }, { value: 'errors', label: `${t.s6.errors} ${errors.length}` }, { value: 'review', label: `${t.s6.manual} ${log.filter((r) => r.actuation === 'review').length}` }]} />
+            <Seg label={t.s6.filterLog} value={filter} onChange={setFilter} options={[{ value: 'all', label: `${t.common.all} ${log.length}` }, { value: 'errors', label: `${t.s6.errors} ${errors.length}` }, { value: 'review', label: `${t.s6.manual} ${log.filter((r) => r.actuation === 'review').length}` }]} />
             <span className="spacer" />
             <button className="btn" disabled={!errors.some((r) => !r.added)} onClick={() => void addErrors()}>{t.s6.addErrors(errors.filter((r) => !r.added).length)}</button>
           </div>
           <div className="thumbs scroll short">
-            {shown.map((r) => <button key={r.id} type="button" className={`thumb ${TONE[kindOf(r)]} ${openId === r.id ? 'sel' : ''}`} onClick={() => setOpenId(r.id)}><img src={r.url} alt="" />{r.added && <span className="badge">+</span>}</button>)}
+            {shown.map((r) => <button key={r.id} type="button" className={`thumb ${TONE[kindOf(r)]} ${openId === r.id ? 'sel' : ''}`} aria-label={`${t.s6.kind[kindOf(r)]}, #${r.id}`} aria-pressed={openId === r.id} onClick={() => setOpenId(r.id)}><img src={r.url} alt="" />{r.added && <span className="badge">+</span>}</button>)}
             {!shown.length && <p className="muted">{t.s6.logEmpty}</p>}
           </div>
           {open && (

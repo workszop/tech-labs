@@ -20,15 +20,25 @@ import {
 import { SIM_TODAY } from '../../../shared/sim'
 import { TOOLS, type ToolDef, type ToolName, getTool, isToolName, validateToolArgs } from '../../../shared/tools'
 import { recordRunStep, releaseRunStep, reserveRunStep } from '../agent-runs'
-import { requireSession } from '../auth/session'
-import { cost, type RequestContext } from '../context'
-import { reserveQuota, settleUsage, usageInfo } from '../db'
-import { ApiError, isObject, json, readJson, toApiError } from '../http'
+import {
+  ApiError,
+  assertNoClientModel,
+  cost,
+  enforceSessionRateLimit,
+  isObject,
+  json,
+  readJson,
+  requireSession,
+  reserveQuota,
+  settleFailure,
+  settleUsage,
+  toApiError,
+  usageInfo,
+} from '../../../../packages/worker-core'
+import type { RequestContext } from '../context'
 import { LIMITS } from '../limits'
 import { createProvider } from '../providers'
 import type { UpstreamToolCall } from '../providers/types'
-import { enforceSessionRateLimit } from '../ratelimit'
-import { assertNoClientModel } from './embeddings'
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 const CUSTOMER_ID = /^CUST-\d{4}$/
@@ -275,21 +285,16 @@ export async function handleAgent(c: RequestContext): Promise<Response> {
       system,
       req.messages,
       tools,
-      { model: provider.chatModel, temperature: L.temperature, maxTokens: L.maxOutputTokens, lang: req.lang, toolChoice: forcedFinal ? 'none' : 'auto' },
+      { model: provider.chatModel, temperature: L.temperature, maxTokens: L.maxOutputTokens, lang: req.lang, enabledTools: req.enabledTools, toolChoice: forcedFinal ? 'none' : 'auto' },
       c.request.signal,
     )
   } catch (err) {
     const apiErr = toApiError(err, 'agent')
-    // A timed-out or abandoned call has usually been billed for its input by the provider:
-    // charge the input estimate, so aborting every request cannot bypass the code's token limit.
-    const billed = apiErr.code === 'upstream_timeout' || c.request.signal.aborted
-    const inputTokens = billed ? inputEstimate : 0
-    await settleUsage(
+    await settleFailure(
       c.env.DB,
-      { accessCodeId: code.id, sessionId: session.id, model: provider.chatModel, operation: 'agent', inputTokens, outputTokens: 0, cost: cost(c.cfg, 'agent', inputTokens, 0), status: billed ? 'aborted' : 'error' },
-      est,
-      Date.now(),
-    ).catch((e) => toApiError(e, 'agent.refund'))
+      { accessCodeId: code.id, sessionId: session.id, model: provider.chatModel, operation: 'agent' },
+      { error: apiErr, clientAborted: c.request.signal.aborted, inputEstimate, reserved: est, price: (n) => cost(c.cfg, 'agent', n, 0) },
+    )
     await releaseRunStep(c.env.DB, req.runId, est).catch((e) => toApiError(e, 'agent.release'))
     throw apiErr
   }
@@ -320,7 +325,7 @@ export async function handleAgent(c: RequestContext): Promise<Response> {
     est,
     Date.now(),
   )
-  const after = await recordRunStep(c.env.DB, req.runId, checked.valid.length, usage.inputTokens + usage.outputTokens, est)
+  const after = await recordRunStep(c.env.DB, req.runId, checked.valid.length, usage.inputTokens + usage.outputTokens, est, forcedFinal ? limits.maxSteps : 0)
 
   const assistantMessage: AgentResponse['assistantMessage'] = { role: 'assistant', content: result.text }
   if (checked.transcript.length) assistantMessage.toolCalls = checked.transcript
@@ -341,7 +346,7 @@ export async function handleAgent(c: RequestContext): Promise<Response> {
       maxSteps: limits.maxSteps,
       maxToolCalls: limits.maxToolCalls,
       maxRunTokens: limits.maxRunTokens,
-      stepsUsed: after.steps,
+      stepsUsed: step,
       toolCallsUsed: after.tool_calls,
       runTokens: after.tokens,
     },

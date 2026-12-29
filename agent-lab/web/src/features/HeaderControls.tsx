@@ -6,16 +6,13 @@ import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Tooltip } from '@/components/ui/tooltip'
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog'
-import { cn } from '@/lib/utils'
+import { cn, formatNumber, formatUsd } from '@/lib/utils'
 import { useT } from '@/i18n'
 import { logout, resetEverything, resetScenario, retryKbIndex, startNewConversation } from '@/state/actions'
 import { DEFAULT_CUSTOMER_ID, useStore } from '@/state/store'
-import type { Customer, Ticket } from '@/data/company/types'
-import { useTable } from '@/sim/db'
 import { disabledTools } from './learn/presets'
-import { fmtNumber, fmtUsd } from './common'
 import { labStatus, quotaOf } from './headerStatus'
-import { fmtDate } from './systems/ui'
+import { fmtDate, useExplorerData } from './systems/ui'
 
 /** Two-line header stat: mono label above a short value (the full form, shown from xl). */
 const HeaderStat = forwardRef<HTMLDivElement, { icon: React.ReactNode; label: string; value: React.ReactNode; testId?: string } & Omit<React.HTMLAttributes<HTMLDivElement>, 'children'>>(
@@ -98,11 +95,11 @@ export function QuotaMeter() {
   const tx = useT().shell.header
   if (!q) return null
   return (
-    <Tooltip content={tx.usageTooltip({ requestsUsed: fmtNumber(q.usage.requestsUsed), requestLimit: fmtNumber(q.usage.requestLimit), tokensUsed: fmtNumber(q.usage.tokensUsed), tokenLimit: fmtNumber(q.usage.tokenLimit), cost: fmtUsd(q.usage.estimatedCostUsd) })}>
+    <Tooltip content={tx.usageTooltip({ requestsUsed: formatNumber(q.usage.requestsUsed), requestLimit: formatNumber(q.usage.requestLimit), tokensUsed: formatNumber(q.usage.tokensUsed), tokenLimit: formatNumber(q.usage.tokenLimit), cost: formatUsd(q.usage.estimatedCostUsd) })}>
       <div className="hidden items-center gap-2 rounded-full px-2.5 py-1.5 font-mono text-[11.5px] text-[var(--ink-2)] xl:flex" data-testid="usage-meter">
         <Gauge className="size-3.5" />
         <QuotaBar pct={q.pct} />
-        <span className={cn('tabular-nums', (q.low || q.exhausted) && 'font-medium text-danger')}>{tx.tokensLeft(fmtNumber(q.tokensLeft), Math.round(q.tokensLeft))}</span>
+        <span className={cn('tabular-nums', (q.low || q.exhausted) && 'font-medium text-danger')}>{tx.tokensLeft(formatNumber(q.tokensLeft), Math.round(q.tokensLeft))}</span>
       </div>
     </Tooltip>
   )
@@ -179,8 +176,8 @@ export function StatusButton() {
               row(
                 <Gauge aria-hidden="true" />,
                 st.quota,
-                <span className={cn('flex items-center gap-2', (q.low || q.exhausted) && 'text-danger')}><QuotaBar pct={q.pct} /> {tx.tokensLeft(fmtNumber(q.tokensLeft), Math.round(q.tokensLeft))}</span>,
-                tx.usageTooltip({ requestsUsed: fmtNumber(q.usage.requestsUsed), requestLimit: fmtNumber(q.usage.requestLimit), tokensUsed: fmtNumber(q.usage.tokensUsed), tokenLimit: fmtNumber(q.usage.tokenLimit), cost: fmtUsd(q.usage.estimatedCostUsd) }),
+                <span className={cn('flex items-center gap-2', (q.low || q.exhausted) && 'text-danger')}><QuotaBar pct={q.pct} /> {tx.tokensLeft(formatNumber(q.tokensLeft), Math.round(q.tokensLeft))}</span>,
+                tx.usageTooltip({ requestsUsed: formatNumber(q.usage.requestsUsed), requestLimit: formatNumber(q.usage.requestLimit), tokensUsed: formatNumber(q.usage.tokensUsed), tokenLimit: formatNumber(q.usage.tokenLimit), cost: formatUsd(q.usage.estimatedCostUsd) }),
                 'status-quota',
               )}
           </div>
@@ -211,8 +208,8 @@ export function ResetMenu() {
   const runs = useStore((s) => s.runs.length)
   const off = useStore((s) => disabledTools(s.enabledTools).length)
   const customerId = useStore((s) => s.activeCustomerId)
-  const customers = useTable<Customer>('customers')
-  const tickets = useTable<Ticket>('tickets').length
+  const { customers, tickets: ticketRows } = useExplorerData().data
+  const tickets = ticketRows.length
   const hasConversation = conversation.length > 0 || running
   const [open, setOpen] = useState(false)
   const [confirm, setConfirm] = useState<ResetChoice | null>(null)

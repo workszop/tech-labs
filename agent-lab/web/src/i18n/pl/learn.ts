@@ -2,16 +2,9 @@
 // Kształt musi być identyczny z en/learn.ts. Teksty pisane dla menedżera bez przygotowania technicznego.
 import type { ToolName } from '@shared/tools'
 import type { learn as en } from '../en/learn'
+import { pluralPl } from '../plural'
 
-// Lokalna kopia reguły odmiany (import z '@/i18n' tworzyłby cykl).
-function plural(n: number, one: string, few: string, many: string): string {
-  const m10 = n % 10
-  const m100 = n % 100
-  if (n === 1) return one
-  if (m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14)) return few
-  return many
-}
-const wywolania = (n: number) => `${n} ${plural(n, 'wywołanie', 'wywołania', 'wywołań')}`
+const wywolania = (n: number) => `${n} ${pluralPl(n, 'wywołanie', 'wywołania', 'wywołań')}`
 const razy = (n: number) => (n === 1 ? 'raz' : `${n} razy`)
 
 export const learn: typeof en = {
@@ -164,7 +157,7 @@ export const learn: typeof en = {
     changesData: 'Zmienia dane',
     readOnlyNote: 'Pozostałe narzędzia tylko odczytują dane.',
     switchLabel: (tool: string, system: string) => `${tool} (${system})`,
-    nodeSomeOff: (n: number) => `Wyłączone: ${n} ${plural(n, 'narzędzie', 'narzędzia', 'narzędzi')}`,
+    nodeSomeOff: (n: number) => `Wyłączone: ${n} ${pluralPl(n, 'narzędzie', 'narzędzia', 'narzędzi')}`,
   },
 
   repeat: {
@@ -216,6 +209,6 @@ export const learn: typeof en = {
     language: 'Język',
     langNames: { pl: 'polski', en: 'angielski' },
     swap: 'Zamień przebiegi A i B',
-    runs: (n: number) => `${n} ${plural(n, 'przebieg', 'przebiegi', 'przebiegów')}`,
+    runs: (n: number) => `${n} ${pluralPl(n, 'przebieg', 'przebiegi', 'przebiegów')}`,
   },
 }

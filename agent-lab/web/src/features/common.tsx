@@ -1,23 +1,16 @@
 import * as React from 'react'
 import { AlertTriangle, CheckCircle2, Info, XCircle } from 'lucide-react'
 import { cn, currentLocale } from '@/lib/utils'
-import { getLang } from '@/i18n'
 
-// ---------------------------------------------------------------- locale-aware formatting
-// These read the current language at call time; components calling them re-render on a
-// language change as long as they use useT() / useLang().
+// ---------------------------------------------------------------- formatting (active language)
 
-export { currentLocale }
-
-/** Rounded integer with the grouping of the current language (12 345 / 12,345). */
-export function fmtNumber(n: number): string {
-  return new Intl.NumberFormat(currentLocale()).format(Math.round(n))
+/** Time of day of a run or message. */
+export function fmtTime(ms: number, seconds = false): string {
+  return new Intl.DateTimeFormat(currentLocale(), { hour: '2-digit', minute: '2-digit', ...(seconds ? { second: '2-digit' } : {}) }).format(ms)
 }
-/** Dollar amount: "$0.42" in English, "0,42 USD" in Polish. Tiny amounts keep 5 decimals. */
-export function fmtUsd(n: number): string {
-  const digits = n !== 0 && n < 0.01 ? 5 : 2
-  if (getLang() === 'en') return `$${n.toFixed(digits)}`
-  return `${new Intl.NumberFormat('pl-PL', { minimumFractionDigits: digits, maximumFractionDigits: digits }).format(n)} USD`
+/** Cuts a text to at most `n` characters, ending in "…". */
+export function truncate(text: string, n: number): string {
+  return text.length > n ? `${text.slice(0, n - 1)}…` : text
 }
 
 // ---------------------------------------------------------------- edulab building blocks

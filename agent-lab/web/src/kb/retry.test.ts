@@ -5,7 +5,7 @@ import { isTransientKbError, KB_RETRY_DELAYS_MS, retryTransient } from './retry'
 beforeEach(() => vi.useFakeTimers())
 afterEach(() => vi.useRealTimers())
 
-describe('knowledge base index retry (final fix finding 3)', () => {
+describe('knowledge base index retry', () => {
   it('retries transient failures with growing delays and then succeeds', async () => {
     const task = vi.fn<() => Promise<string>>()
     task.mockRejectedValueOnce(new ApiError('network', 'offline')).mockRejectedValueOnce(new ApiError('upstream_unavailable', 'down', 502)).mockResolvedValue('ok')

@@ -5,7 +5,8 @@
  */
 import type { SystemId } from '@shared/tools'
 import type { RunRecord, TraceEvent } from '@/agent/types'
-import type { ToolErrorCode, ToolResult } from '@/sim/tools'
+import type { ToolErrorCode } from '@/sim/tools'
+import { statusOfResult } from '@/features/workspace/trace'
 import { recordKindOf, type RecordKind } from '@/features/systems/recordNav'
 
 /**
@@ -41,17 +42,8 @@ export interface RunView {
   endReason: string | null
 }
 
-const NEUTRAL: readonly ToolErrorCode[] = ['not_executed', 'result_unknown']
-const WARNING: readonly ToolErrorCode[] = ['rejected_by_user', 'duplicate_call']
 /** Errors that mean the company system itself was unavailable (not an honest refusal like `forbidden`). */
 const UNAVAILABLE: readonly ToolErrorCode[] = ['failed', 'index_not_ready']
-
-export function stepStatusOf(r: ToolResult): StepStatus {
-  if (r.ok) return 'ok'
-  if (NEUTRAL.includes(r.error.code)) return 'neutral'
-  if (WARNING.includes(r.error.code)) return 'warning'
-  return 'error'
-}
 
 /** Tool calls of the run in `seq` order, with their current status. */
 export function runSteps(events: readonly TraceEvent[]): StepView[] {
@@ -67,7 +59,7 @@ export function runSteps(events: readonly TraceEvent[]): StepView[] {
     } else if (e.type === 'tool_finished') {
       const s = steps.get(e.callId)
       if (!s) continue
-      s.status = stepStatusOf(e.result)
+      s.status = statusOfResult(e.result)
       s.summary = e.result.summary
       if (!e.result.ok) s.code = e.result.error.code
       else delete s.code

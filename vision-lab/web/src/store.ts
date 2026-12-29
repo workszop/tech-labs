@@ -1,21 +1,28 @@
 // Application state (one object, immutable updates), persistence to IndexedDB, and all actions.
 import { useSyncExternalStore } from 'react'
-import type { BusinessConfig, ClassId, EvalSummary, Label, LineSettings, LineStats, ManualResult, Mode, Run, Sample, StressKind, TrainConfig } from './types'
+import type { BusinessConfig, ClassId, EpochInfo, EvalSummary, Label, LineSettings, LineStats, ManualResult, Mode, Prediction, Run, Sample, StressKind, TrainConfig } from './types'
 import { STRESS_KINDS } from './types'
-import { dbAll, dbDeleteMany, dbGet, dbPut, dbPutMany, dbWipe } from './db'
+import { dbAll, dbDeleteMany, dbGet, dbPut, dbPutMany, dbWipe, whenDeletedElsewhere } from './db'
 import { classIndex, classesFor, countBy, injectNoise, isActive, isUsable, isWrong, limitImages, splitByGroup } from './data/dataset'
-import { canvasBlob, photoSamples, renderScene, starterScenes, type Scene } from './data/seed'
-import { blobToDataUrl, dataUrlToBlob, download, loadable } from './data/images'
-import { augmentedFeatures, backendName, clearFeatureCache, featuresFor, forgetFeatures, initBackend, loadBase } from './ml/features'
-import { predict, train, type Classifier, type EpochInfo } from './ml/train'
-import { getClassifier, loadClassifier, predictions, removeAllModels, saveClassifier, setClassifier, toPrediction } from './ml/session'
+import { canvasBlob, isStarterScene, loadStudio, photoSamples, renderScene, starterScenes, type Scene } from './data/seed'
+import { blobToDataUrl, dataUrlToBlob, download, loadable, releaseUrl } from './data/images'
+import { applyExperiment, undoExperiment, type ExperimentId, type ExperimentUndo, type Setup } from './data/experiments'
+import { datasetFile, parseDataset, runsCsv, runsJson } from './data/transfer'
+import { batch } from './render/load'
+import { loadEngine } from './ml/load'
+import { clearFeatureCache, forgetFeatures } from './ml/cache'
+import { deleteSavedModels } from './ml/saved'
+import { slotsOf, toPrediction, type Classifier } from './ml/classifier'
 import { summarize } from './ml/metrics'
+import { createPersister } from './persist'
+import { startLang, writeSharedLang, type Lang } from './lang'
 import { hashString } from './rng'
 
-export type Lang = 'pl' | 'en'
 export type StageId = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8
 export interface Progress { key: 'seed' | 'features' | 'augment' | 'evaluate' | 'model'; done: number; total: number }
-export interface Training { epoch: number; epochs: number; live: EpochInfo[]; stop: boolean }
+/** prepare: features are extracted; fit: epochs run; finish: the model is saved and tested. */
+export interface Training { phase: 'prepare' | 'fit' | 'finish'; epoch: number; epochs: number; live: EpochInfo[]; stop: boolean }
+export type EvalSet = 'test' | StressKind
 
 export interface State {
   ready: boolean
@@ -29,14 +36,29 @@ export interface State {
   train: TrainConfig
   runs: Run[]
   currentRunId: string | null
-  /** Bumped whenever the loaded classifier or its predictions change. */
-  modelVersion: number
+  /** The model in use and what it answered for the held-out images. Both are replaced, never changed in place. */
+  classifier: Classifier | null
+  predictions: ReadonlyMap<string, Prediction>
+  /** The model of the last visit is being loaded. */
+  restoring: boolean
+  /** The image set shown in stage 5. */
+  evalSet: EvalSet
   threshold: number
   line: LineSettings
   lineStats: LineStats
   business: BusinessConfig
   experiment: string | null
+  experimentUndo: ExperimentUndo | null
   backend: string
+  /** The graphics card dropped the page; calculations moved to the CPU. */
+  gpuLost: boolean
+  /** The synthetic starter images are missing: 3D code not downloaded, or not rendered. The lab goes on with the photos. */
+  seedFailed: false | 'download' | 'render'
+  saveFailed: boolean
+  /** The model in use could not be stored. Separate from saveFailed: the state may well be saved after that. */
+  modelSaveFailed: boolean
+  /** The model of the last visit could not be loaded. */
+  restoreFailed: boolean
   progress: Progress | null
   training: Training | null
   lowQualityFound: number
@@ -49,80 +71,115 @@ export const DEFAULT_BUSINESS: BusinessConfig = { dailyVolume: 40000, productVal
 
 const initial: State = {
   ready: false, error: null, lang: 'pl', stage: 1, mode: 'basic', samples: [], seeded: false, manual: null, train: DEFAULT_TRAIN, runs: [], currentRunId: null,
-  modelVersion: 0, threshold: 0.5, line: DEFAULT_LINE, lineStats: emptyLineStats(), business: DEFAULT_BUSINESS, experiment: null, backend: '', progress: null, training: null, lowQualityFound: 0,
+  classifier: null, predictions: new Map(), restoring: false, evalSet: 'test', threshold: 0.5, line: DEFAULT_LINE, lineStats: emptyLineStats(), business: DEFAULT_BUSINESS, experiment: null, experimentUndo: null, backend: '', gpuLost: false, seedFailed: false, saveFailed: false, modelSaveFailed: false, restoreFailed: false, progress: null, training: null, lowQualityFound: 0,
 }
-const PERSISTED = ['lang', 'stage', 'mode', 'seeded', 'manual', 'train', 'runs', 'currentRunId', 'threshold', 'line', 'lineStats', 'business', 'experiment'] as const
+const PERSISTED = ['lang', 'stage', 'mode', 'seeded', 'manual', 'train', 'runs', 'currentRunId', 'threshold', 'line', 'lineStats', 'business', 'experiment', 'experimentUndo'] as const
 
 let state = initial
 const listeners = new Set<() => void>()
 export const getState = () => state
-let saveTimer = 0
-const persistedSamples = new Map<string, Sample>()
+
+const persister = createPersister<Sample>(
+  () => ({ kv: Object.fromEntries(PERSISTED.map((k) => [k, state[k]])), items: state.samples }),
+  { putState: (kv) => dbPut('kv', 'state', kv), putItems: (items) => dbPutMany('samples', items), deleteItems: (ids) => dbDeleteMany('samples', ids) },
+  (ok) => { if (state.saveFailed === ok) setState({ saveFailed: !ok }) },
+)
+/** Writes pending changes at once (the page is being closed or hidden). */
+export const flushState = () => persister.flush()
 
 export function setState(patch: Partial<State> | ((s: State) => Partial<State>)) {
   const p = typeof patch === 'function' ? patch(state) : patch
   state = { ...state, ...p }
   listeners.forEach((l) => l())
-  if (state.ready) { clearTimeout(saveTimer); saveTimer = window.setTimeout(persist, 400) }
+  // after a failed start the state is empty: saving it would overwrite the student's work
+  if (state.ready && !state.error) persister.schedule()
 }
 export function useStore<T>(selector: (s: State) => T): T {
   return useSyncExternalStore((l) => { listeners.add(l); return () => listeners.delete(l) }, () => selector(state))
 }
 
-async function persist() {
-  const kv: Record<string, unknown> = {}
-  for (const k of PERSISTED) kv[k] = state[k]
-  const changed: [string, Sample][] = []
-  const seen = new Set<string>()
-  for (const s of state.samples) { seen.add(s.id); if (persistedSamples.get(s.id) !== s) { changed.push([s.id, s]); persistedSamples.set(s.id, s) } }
-  const gone = [...persistedSamples.keys()].filter((id) => !seen.has(id))
-  gone.forEach((id) => persistedSamples.delete(id))
-  try { await dbPut('kv', 'state', kv); await dbPutMany('samples', changed); await dbDeleteMany('samples', gone) } catch (e) { console.warn('persist failed', e) }
-}
+const clearProgress = (key: Progress['key']) => { if (state.progress?.key === key) setState({ progress: null }) }
+
+export function setLang(lang: Lang) { writeSharedLang(lang); setState({ lang }) }
 
 // ---------- start-up ----------
 const SEED_VERSION = 1
 export async function init() {
+  whenDeletedElsewhere(() => { void persister.stop(); location.reload() })
   try {
     const [kv, stored, version] = await Promise.all([dbGet<Partial<State>>('kv', 'state'), dbAll<Sample>('samples'), dbGet<number>('kv', 'seedVersion')])
     const fresh = version !== SEED_VERSION || !stored.length
-    stored.forEach((s) => persistedSamples.set(s.id, s))
-    const urlLang = new URLSearchParams(location.search).get('lang')
     const restored: Partial<State> = fresh ? {} : { ...kv, line: { ...DEFAULT_LINE, ...kv?.line, running: true }, train: { ...DEFAULT_TRAIN, ...kv?.train }, business: { ...DEFAULT_BUSINESS, ...kv?.business } }
-    if (urlLang === 'en' || urlLang === 'pl') restored.lang = urlLang
+    restored.lang = startLang(location.search, kv?.lang)
     let samples = fresh ? [] : stored
     if (fresh) { samples = await photoSamples(); await dbPut('kv', 'seedVersion', SEED_VERSION) }
     else {
       // bundled photos keep their current URL even when the site moved
       const base = import.meta.env.BASE_URL
       samples = samples.map((s) => (s.url ? { ...s, url: `${base}data/red/${s.id.replace(/^red-/, '')}.webp` } : s))
-      samples.forEach((s) => persistedSamples.set(s.id, s))
+      persister.known(samples)
     }
     setState({ ...restored, samples, ready: true, lowQualityFound: samples.filter((s) => s.meta.lowQuality && s.removed).length })
-    void initBackend().then((b) => setState({ backend: b }))
     if (!state.seeded) void seedSynthetic()
-    if (state.currentRunId) {
-      const c = await loadClassifier('current')
-      if (c) { setClassifier(c); setState((s) => ({ modelVersion: s.modelVersion + 1 })) } else setState({ currentRunId: null })
-    }
-  } catch (e) { setState({ error: String(e), ready: true }) }
+    if (state.currentRunId) void restoreClassifier(state.currentRunId)
+  } catch (e) { console.error(e); setState({ lang: startLang(location.search, null), error: String(e), ready: true }) }
 }
 
-/** Renders the synthetic starter scenes in the background (once per browser). */
-async function seedSynthetic() {
-  const have = new Set(state.samples.map((s) => s.id))
-  const scenes = starterScenes().filter((s) => !have.has(s.id))
-  await renderScenes(scenes, 'seed')
-  setState({ seeded: true, progress: null })
+/** Brings back the model of the last visit. */
+async function restoreClassifier(runId: string) {
+  setState({ restoring: true, restoreFailed: false })
+  try {
+    const ml = await engine()
+    let c: Classifier | null = null
+    // 'current' holds another run when the last model could not be stored; the student may have saved that one
+    for (const slot of ['current', ...slotsOf(runId)]) if (!c) c = await ml.loadClassifier(slot, runId)
+    if (state.classifier || state.currentRunId !== runId) { c?.model.dispose(); return } // a newer model is already in use
+    if (c) swapClassifier(c); else setState({ currentRunId: null })
+  } catch (e) {
+    console.error('the last model could not be loaded', e)
+    if (!state.classifier) setState({ restoreFailed: true })
+  } finally { setState({ restoring: false }) }
 }
-export async function renderScenes(scenes: Scene[], key: Progress['key'] = 'seed', labelled = false) {
-  const batch: Sample[] = []
-  const flush = () => { if (batch.length) { const add = batch.splice(0); setState((s) => ({ samples: [...s.samples, ...add] })) } }
-  for (let i = 0; i < scenes.length; i++) {
-    batch.push({ ...(await renderScene(scenes[i], labelled)), addedAt: Date.now() })
-    if (i % 12 === 11) { flush(); setState({ progress: { key, done: i + 1, total: scenes.length } }); await new Promise((r) => setTimeout(r, 0)) }
-  }
-  flush(); setState({ progress: null })
+export const retryRestore = () => { if (state.currentRunId && !state.classifier && !state.restoring) void restoreClassifier(state.currentRunId) }
+
+/** TensorFlow.js with its backend chosen. The first call downloads the library. */
+export async function engine() {
+  const e = await loadEngine()
+  e.onBackendFallback(() => setState({ backend: 'cpu', gpuLost: true }))
+  const backend = await e.initBackend()
+  if (!state.backend) setState({ backend })
+  return e
+}
+/** Downloads the machine-learning part ahead of the stages that need it. */
+export const warmUp = () => { engine().then((e) => e.warmUp()).catch((e) => console.warn('warm-up failed', e)) }
+
+let seeding: Promise<void> | null = null
+/** Renders the synthetic starter scenes in the background (once per browser). */
+export function seedSynthetic(): Promise<void> {
+  return (seeding ??= (async () => {
+    setState({ seedFailed: false })
+    let cause: 'download' | 'render' = 'download'
+    try {
+      await loadStudio(); cause = 'render'
+      const have = new Set(state.samples.map((s) => s.id))
+      await renderScenes(starterScenes().filter((s) => !have.has(s.id)))
+      setState({ seeded: true })
+    } catch (e) { console.error('starter images not rendered', e); setState({ seedFailed: cause }) } finally { seeding = null }
+  })())
+}
+export async function renderScenes(scenes: Scene[]) {
+  const studio = await loadStudio()
+  const ready: Sample[] = []
+  const flush = () => { if (ready.length) { const add = ready.splice(0); setState((s) => ({ samples: [...s.samples, ...add] })) } }
+  batch.running++
+  try {
+    let since = performance.now()
+    for (let i = 0; i < scenes.length; i++) {
+      ready.push({ ...renderScene(studio, scenes[i]), addedAt: Date.now() })
+      if (i % 12 === 11) { flush(); setState({ progress: { key: 'seed', done: i + 1, total: scenes.length } }) }
+      if (performance.now() - since > 100) { await new Promise((r) => setTimeout(r, 0)); since = performance.now() }
+    }
+  } finally { batch.running--; flush(); clearProgress('seed') }
 }
 
 // ---------- dataset actions ----------
@@ -155,42 +212,66 @@ export function setMode(mode: Mode) { setState({ mode }) }
 // ---------- training ----------
 export function trainingSet(s: State = state) { return s.samples.filter((x) => isUsable(x, s.mode)) }
 
+/** Puts a new model in place of the old one, which is freed. */
+function swapClassifier(c: Classifier | null) {
+  const old = state.classifier
+  setState({ classifier: c, predictions: new Map(), restoreFailed: false })
+  if (old && old !== c) old.model.dispose()
+}
+/** The model is usable even when the browser refuses to store it. */
+async function keepCurrent(c: Classifier, name: string) {
+  let modelSaveFailed = false
+  try { await (await engine()).saveClassifier(c, 'current', name) } catch (e) { console.warn('model not saved', e); modelSaveFailed = true }
+  if (state.classifier === c) setState({ modelSaveFailed })
+}
+const nextRunName = () => `#${Math.max(0, ...state.runs.map((r) => Number(/^#(\d+)$/.exec(r.name)?.[1] ?? 0)), state.runs.length) + 1}`
+
+/** Resolves to null when done or stopped, otherwise to 'needTwoClasses' or an error message. */
 export async function runTraining(): Promise<string | null> {
   if (state.training) return null
-  const mode = state.mode, cfg = state.train, classes = classesFor(mode)
+  const mode = state.mode, cfg = state.train, classes = classesFor(mode), experiment = state.experiment ?? undefined
   const cls = (s: Sample) => classIndex(s.label, mode)!
   const pool = limitImages(trainingSet(), cfg.maxImages, cfg.seed, cls)
   const { train: tr, val } = splitByGroup(pool, cfg.valSplit, cfg.seed, cls)
   if (new Set(tr.map(cls)).size < 2) return 'needTwoClasses'
-  setState({ training: { epoch: 0, epochs: cfg.epochs, live: [], stop: false }, progress: { key: 'model', done: 0, total: 1 } })
+  const patch = (p: Partial<Training>) => setState((s) => ({ training: s.training && { ...s.training, ...p } }))
+  const stopped = () => state.training?.stop ?? true
+  setState({ training: { phase: 'prepare', epoch: 0, epochs: cfg.epochs, live: [], stop: false }, progress: { key: 'model', done: 0, total: 1 } })
   try {
-    await loadBase()
-    const feats = await featuresFor(pool.map(loadable), (done, total) => setState({ progress: { key: 'features', done, total } }))
+    const ml = await engine()
+    await ml.warmUp()
+    const feats = await ml.featuresFor(pool.map(loadable), (done, total) => setState({ progress: { key: 'features', done, total } }), stopped)
+    if (stopped()) return null
     const x = tr.map((s) => feats.get(s.id)!), y = tr.map(cls)
     if (cfg.augment) {
-      const extra = await augmentedFeatures(tr.map(loadable), 2, cfg.seed, (done, total) => setState({ progress: { key: 'augment', done, total } }))
+      const extra = await ml.augmentedFeatures(tr.map(loadable), 2, cfg.seed, (done, total) => setState({ progress: { key: 'augment', done, total } }), stopped)
+      if (stopped()) return null
       extra.forEach((list, i) => list.forEach((f) => { x.push(f); y.push(cls(tr[i])) }))
     }
     setState({ progress: null })
-    const result = await train({ x, y }, { x: val.map((s) => feats.get(s.id)!), y: val.map(cls) }, classes.length, cfg,
-      (e) => setState((s) => ({ training: s.training && { ...s.training, epoch: e.epoch, live: [...s.training.live, e] } })),
-      () => state.training?.stop ?? false)
-    const id = `run-${Date.now().toString(36)}`
-    const classifier: Classifier = { model: result.model, mode, classes, runId: id }
-    setClassifier(classifier)
+    const { result, weights } = await ml.withRecovery(async () => {
+      patch({ phase: 'fit', epoch: 0, live: [] })
+      const result = await ml.train({ x, y }, { x: val.map((s) => feats.get(s.id)!), y: val.map(cls) }, classes.length, cfg,
+        (e) => setState((s) => ({ training: s.training && { ...s.training, epoch: e.epoch, live: [...s.training.live, e] } })), stopped)
+      return { result, weights: await ml.copyWeights(result.model) }
+    })
+    const id = `run-${Date.now().toString(36)}`, name = nextRunName()
+    const classifier: Classifier = { model: result.model, mode, classes, runId: id, name, weights, generation: ml.backendGeneration() }
     const run: Run = {
-      id, name: `#${state.runs.length + 1}`, createdAt: Date.now(), mode, experiment: state.experiment ?? undefined, config: cfg,
+      id, name, createdAt: Date.now(), mode, experiment, config: cfg,
       data: { train: x.length, val: val.length, perClass: countBy(tr, (s) => classes[cls(s)]), wrongLabels: [...tr, ...val].filter((s) => isWrong(s, mode)).length, sources: countBy(pool, (s) => s.source) },
-      history: result.history, seconds: result.seconds, backend: backendName(), threshold: state.threshold,
+      history: result.history, seconds: result.seconds, backend: ml.backendName(), threshold: state.threshold,
     }
-    setState((s) => ({ runs: [...s.runs, run], currentRunId: id, training: null, modelVersion: s.modelVersion + 1, lineStats: emptyLineStats() }))
-    await saveClassifier(classifier, 'current', run.name)
+    swapClassifier(classifier)
+    setState((s) => ({ runs: [...s.runs, run], currentRunId: id, lineStats: emptyLineStats() }))
+    patch({ phase: 'finish' })
+    await keepCurrent(classifier, name)
     await evaluate()
     return null
   } catch (e) {
-    console.error(e); setState({ training: null, progress: null })
+    console.error(e)
     return String(e)
-  }
+  } finally { setState({ training: null }); for (const k of ['model', 'features', 'augment'] as const) clearProgress(k) }
 }
 export const stopTraining = () => setState((s) => ({ training: s.training && { ...s.training, stop: true } }))
 
@@ -198,7 +279,7 @@ export const stopTraining = () => setState((s) => ({ training: s.training && { .
 export const heldOut = (s: State = state) => s.samples.filter((x) => x.pool !== 'dev' && !x.removed && x.truth !== null)
 
 export function summaryFor(samples: Sample[], threshold: number): EvalSummary | undefined {
-  const c = getClassifier(); if (!c) return undefined
+  const c = state.classifier, predictions = state.predictions; if (!c) return undefined
   const rows = samples.filter((s) => predictions.has(s.id) && s.truth !== null)
   if (!rows.length) return undefined
   const p = rows.map((s) => predictions.get(s.id)!)
@@ -207,32 +288,71 @@ export function summaryFor(samples: Sample[], threshold: number): EvalSummary | 
   return sum
 }
 function refreshRunSummaries() {
-  const id = state.currentRunId; if (!id) return
+  const id = state.classifier?.runId; if (!id) return
   const all = heldOut(), t = state.threshold
   const stress: Partial<Record<StressKind, EvalSummary>> = {}
   for (const k of STRESS_KINDS) { const s = summaryFor(all.filter((x) => x.stress === k), t); if (s) stress[k] = s }
   const test = summaryFor(all.filter((x) => x.pool === 'test'), t)
-  setState((s) => ({ runs: s.runs.map((r) => (r.id === id ? { ...r, test, stress, threshold: t } : r)), modelVersion: s.modelVersion + 1 }))
+  setState((s) => ({ runs: s.runs.map((r) => (r.id === id ? { ...r, test, stress, threshold: t } : r)) }))
 }
-/** Runs the current model on every held-out image (test and stress sets). */
-export async function evaluate() {
-  const c = getClassifier(); if (!c) return
-  const items = heldOut().filter((s) => !predictions.has(s.id))
+
+let evaluating: Promise<void> | null = null, evaluateAgain = false
+/** Runs the current model on every held-out image it has not seen yet. Only one evaluation runs at a time. */
+export function evaluate(): Promise<void> {
+  if (evaluating) { evaluateAgain = true; return evaluating }
+  evaluating = (async () => {
+    try { do { evaluateAgain = false; await evaluateOnce() } while (evaluateAgain) } finally { evaluating = null; clearProgress('evaluate') }
+  })()
+  return evaluating
+}
+async function evaluateOnce() {
+  const c = state.classifier; if (!c) return
+  const items = heldOut().filter((s) => !state.predictions.has(s.id))
   if (items.length) {
-    const feats = await featuresFor(items.map(loadable), (done, total) => setState({ progress: { key: 'evaluate', done, total } }))
-    const probs = await predict(c, items.map((s) => feats.get(s.id)!))
-    items.forEach((s, i) => predictions.set(s.id, toPrediction(s.id, probs[i])))
+    const ml = await engine()
+    const feats = await ml.featuresFor(items.map(loadable), (done, total) => setState({ progress: { key: 'evaluate', done, total } }))
+    if (state.classifier !== c) { evaluateAgain = true; return }
+    const probs = await ml.predict(c, items.map((s) => feats.get(s.id)!))
+    if (state.classifier !== c) { evaluateAgain = true; return } // answers of a model that was replaced meanwhile
+    setState({ predictions: new Map([...state.predictions, ...items.map((s, i): [string, Prediction] => [s.id, toPrediction(s.id, probs[i])])]) })
   }
-  setState({ progress: null })
   refreshRunSummaries()
 }
-export function setThreshold(threshold: number) { setState({ threshold }); if (predictions.size) refreshRunSummaries() }
+export function setThreshold(threshold: number) { setState({ threshold }); if (state.predictions.size) refreshRunSummaries() }
 
-export async function activateClassifier(c: Classifier, run?: Run) {
-  setClassifier(c)
-  setState((s) => ({ currentRunId: c.runId, mode: c.mode, runs: run && !s.runs.some((r) => r.id === run.id) ? [...s.runs, run] : s.runs, modelVersion: s.modelVersion + 1, lineStats: emptyLineStats() }))
-  await saveClassifier(c, 'current', run?.name ?? c.runId)
+/** Loads a saved or imported model. */
+export async function activateClassifier(c: Classifier) {
+  if (state.training) { c.model.dispose(); return }
+  swapClassifier(c)
+  setState({ currentRunId: c.runId, mode: c.mode, lineStats: emptyLineStats() })
+  await keepCurrent(c, c.name)
   await evaluate()
+}
+
+// ---------- experiments ----------
+/** An experiment started before the lab recorded what it changed: go back to the standard for what it can have touched. */
+function standardAfter(s: State): Setup {
+  const reselect = s.experiment === 'imbalance' || s.experiment === 'lighting', relabel = s.experiment === 'noise'
+  return {
+    train: DEFAULT_TRAIN, line: { ...DEFAULT_LINE, running: s.line.running },
+    samples: !reselect && !relabel ? s.samples : s.samples.map((x) => {
+      if (!isActive(x)) return x
+      return { ...x, selected: x.selected || reselect, label: relabel && x.truth !== null && x.label !== null ? x.truth : x.label }
+    }),
+  }
+}
+/** Takes back the previous experiment, then sets up this one. False = images have to be labelled first. */
+export function startExperiment(id: ExperimentId): boolean {
+  const r = applyExperiment(id, state.experiment && !state.experimentUndo ? standardAfter(state) : undoExperiment(state, state.experimentUndo), state.mode, Date.now() & 0xffff)
+  if (!r) return false
+  setState({ ...r.setup, experiment: id, experimentUndo: r.undo, evalSet: id === 'packaging' ? 'packaging' : 'test' })
+  return true
+}
+/** Everything selected, labels as noted by the quality team, default settings. */
+export function restoreStandard() {
+  setState((s) => ({ samples: s.samples.map((x) => (isActive(x) && !x.selected ? { ...x, selected: true } : x)) }))
+  restoreLabels()
+  setState((s) => ({ train: DEFAULT_TRAIN, line: { ...DEFAULT_LINE, running: s.line.running }, experiment: null, experimentUndo: null, evalSet: 'test' }))
 }
 
 // ---------- line ----------
@@ -251,39 +371,56 @@ export async function captureToDataset(canvas: HTMLCanvasElement, truth: ClassId
 
 // ---------- save / load / reset ----------
 export async function exportDataset() {
-  const custom = state.samples.filter((s) => s.blob && s.pool === 'dev')
-  const images = await Promise.all(custom.map(async (s) => ({ ...s, blob: undefined, data: await blobToDataUrl(s.blob!) })))
-  const photos = state.samples.filter((s) => s.url && s.pool === 'dev').map((s) => ({ id: s.id, label: s.label, selected: s.selected, removed: s.removed }))
-  download('rybex-vision-dataset.json', JSON.stringify({ kind: 'rybex-vision-dataset', version: 1, mode: state.mode, photos, images }))
+  const dev = state.samples.filter((s) => s.pool === 'dev'), known = (s: Sample) => !!s.url || isStarterScene(s)
+  const images = await Promise.all(dev.filter((s) => s.blob && !known(s)).map(async ({ blob, url: _url, ...s }) => ({ ...s, data: await blobToDataUrl(blob!) })))
+  download('rybex-vision-dataset.json', datasetFile(state.mode, dev.filter(known), images))
 }
-export async function importDataset(file: File): Promise<number> {
-  const j = JSON.parse(await file.text())
-  if (j.kind !== 'rybex-vision-dataset') throw new Error('not a dataset file')
-  const photoState = new Map<string, { label: Label | null; selected: boolean; removed: boolean }>((j.photos ?? []).map((p: { id: string }) => [p.id, p]))
-  const incoming: Sample[] = await Promise.all((j.images ?? []).map(async (im: Sample & { data: string }) => { const { data, ...rest } = im; return { ...rest, blob: await dataUrlToBlob(data) } }))
+export async function importDataset(file: File): Promise<{ loaded: number; skipped: number }> {
+  const text = await file.text()
+  await seeding // decisions about starter images need the images to be there
+  const parsed = parseDataset(text, state.samples)
+  const incoming: Sample[] = []
+  for (const im of parsed.images) {
+    try { const blob = await dataUrlToBlob(im.data); (await createImageBitmap(blob)).close(); incoming.push({ ...im.sample, blob }) } catch { parsed.skipped++ }
+  }
   const ids = new Set(incoming.map((s) => s.id))
   forgetFeatures([...ids])
-  setState((s) => ({
-    samples: [...s.samples.filter((x) => !ids.has(x.id)).map((x) => { const p = photoState.get(x.id); return p ? { ...x, label: p.label, selected: p.selected, removed: p.removed } : x }), ...incoming],
-  }))
-  return incoming.length + photoState.size
+  state.samples.filter((s) => ids.has(s.id)).forEach(releaseUrl)
+  setState((s) => ({ samples: [...s.samples.filter((x) => !ids.has(x.id)).map((x) => { const d = parsed.decisions.get(x.id); return d ? { ...x, ...d } : x }), ...incoming] }))
+  return { loaded: incoming.length + parsed.decisions.size, skipped: parsed.skipped }
 }
 export function exportRuns(format: 'json' | 'csv') {
-  const runs = state.runs
-  if (format === 'json') return download('rybex-vision-experiments.json', JSON.stringify({ kind: 'rybex-vision-experiments', exportedAt: new Date().toISOString(), manualInspection: state.manual, runs }, null, 2))
-  const cols = ['name', 'experiment', 'mode', 'train_images', 'val_images', 'wrong_labels', 'epochs', 'learning_rate', 'batch_size', 'augmentation', 'train_acc', 'val_acc', 'seconds', 'threshold', 'test_accuracy', 'test_precision', 'test_recall', 'test_f1', 'false_acceptance_rate', 'false_rejection_rate', ...STRESS_KINDS.map((k) => `stress_${k}_accuracy`)]
-  const f = (n?: number) => (n === undefined || Number.isNaN(n) ? '' : n.toFixed(4))
-  const rows = runs.map((r) => [r.name, r.experiment ?? '', r.mode, r.data.train, r.data.val, r.data.wrongLabels, r.history.acc.length, r.config.learningRate, r.config.batchSize, r.config.augment, f(r.history.acc.at(-1)), f(r.history.valAcc.at(-1)), r.seconds.toFixed(1), r.threshold, f(r.test?.accuracy), f(r.test?.precision), f(r.test?.recall), f(r.test?.f1), f(r.test?.far), f(r.test?.frr), ...STRESS_KINDS.map((k) => f(r.stress?.[k]?.accuracy))].join(','))
-  download('rybex-vision-experiments.csv', [cols.join(','), ...rows].join('\n'), 'text/csv')
+  if (format === 'json') download('rybex-vision-experiments.json', runsJson(state.runs, state.manual))
+  else download('rybex-vision-experiments.csv', runsCsv(state.runs), 'text/csv')
 }
 export const renameRun = (id: string, name: string) => setState((s) => ({ runs: s.runs.map((r) => (r.id === id ? { ...r, name } : r)) }))
-export const deleteRun = (id: string) => setState((s) => ({ runs: s.runs.filter((r) => r.id !== id || r.id === s.currentRunId) }))
+/** Removes a run from the table together with its saved model. The run in use stays. Rejects when the model could not be deleted. */
+export async function deleteRun(id: string) {
+  if (id === state.currentRunId) return
+  await removeSavedModel(id)
+  setState((s) => ({ runs: s.runs.filter((r) => r.id !== id) }))
+}
+export async function saveModel(c: Classifier, name: string) {
+  const ml = await engine(), [slot, ...older] = slotsOf(c.runId)
+  await ml.saveClassifier(c, slot, name)
+  await deleteSavedModels((x) => older.includes(x))
+  markSaved(c.runId, true)
+}
+export async function removeSavedModel(runId: string) {
+  const slots = slotsOf(runId)
+  await deleteSavedModels((x) => slots.includes(x))
+  markSaved(runId, false)
+}
 export const markSaved = (id: string, saved: boolean) => setState((s) => ({ runs: s.runs.map((r) => (r.id === id ? { ...r, saved } : r)) }))
 
+/** Deletes everything and starts again. Rejects, with the lab still working, when something could not be deleted. */
 export async function resetLab() {
-  clearTimeout(saveTimer)
-  setClassifier(null); clearFeatureCache(); persistedSamples.clear()
-  await removeAllModels(); await dbWipe()
+  await persister.stop() // from here on nothing may write the old state back
+  try {
+    await deleteSavedModels()
+    await dbWipe()
+  } catch (e) { persister.resume(); throw e }
+  clearFeatureCache()
   location.reload()
 }
 

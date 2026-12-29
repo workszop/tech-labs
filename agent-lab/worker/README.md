@@ -98,7 +98,7 @@ atomically together with the step. The last allowed step (`maxSteps`), any
 step after the run used `maxToolCalls`, and the step whose estimate would take
 the run past `maxRunTokens` are sent without tools and return
 `forcedFinal: true`, so the agent still writes an answer. Only a request after
-that (`maxSteps` steps used, or `maxRunTokens` tokens reached) is
+that (the forced final answer was given, or `maxRunTokens` tokens reached) is
 `run_limit_exceeded` (409); the forced final turn can take a run past
 `maxRunTokens` by at most that one turn. A `runId` of another session is
 `invalid_request`. A failed upstream call gives its step and its token
@@ -143,7 +143,7 @@ curl -s localhost:8787/api/activate -H 'Content-Type: application/json' -d '{"co
 
 Trigger the cleanup cron locally: `curl "http://localhost:8787/cdn-cgi/handler/scheduled?cron=17+3+*+*+*"`.
 
-Tests (real D1 in miniflare via `@cloudflare/vitest-pool-workers`):
+Tests (real D1 in miniflare via `@cloudflare/vitest-plugin`):
 
 ```bash
 npm run typecheck
@@ -194,8 +194,8 @@ Generate secrets with `node -e "console.log(require('crypto').randomBytes(32).to
 | `SESSION_IDLE_TIMEOUT_MINUTES` | 0 (off) | idle timeout using sliding `last_activity_at` |
 | `RATE_LIMIT_PER_MINUTE` | 90 | per session, embeddings + agent turns. Indexing the knowledge base takes about 7 embedding requests per language and every agent step is one request, so a learner who switches language and then runs a scenario needs well over 30 |
 | `AGENT_MAX_STEPS` / `AGENT_MAX_TOOL_CALLS` / `AGENT_MAX_RUN_TOKENS` | 8 / 12 / 80000 | per agent run; published in `capabilities.agent`; reaching any of them gives one last turn without tools |
-| `ACTIVATION_MAX_ATTEMPTS` / `ACTIVATION_WINDOW_SECONDS` | 10 / 900 | per client IP (failed + in-flight attempts) |
-| `ACTIVATION_GLOBAL_FAILURES_PER_MINUTE` | 60 | all IPs together |
+| `ACTIVATION_MAX_ATTEMPTS` / `ACTIVATION_WINDOW_SECONDS` | 100 / 900 | per client IP (failed + in-flight attempts) |
+| `ACTIVATION_GLOBAL_FAILURES_PER_MINUTE` | 600 | all IPs together; keep it well above the per-IP limit, or one address can block everyone |
 | `ACTIVATION_MIN_RESPONSE_MS` | 250 | failed activations are padded to this duration |
 | `DEFAULT_REQUEST_LIMIT` / `DEFAULT_TOKEN_LIMIT` / `DEFAULT_MAX_SESSIONS` | 600 / 1500000 / 3 | for new codes. With a real model one agent run costs about 15,000-25,000 tokens and indexing the knowledge base about 25,000-35,000 per language, so the defaults cover both languages plus about 60 runs (see `../README.md`, section 6) |
 | `CLEANUP_RETENTION_DAYS` | 7 | cron deletes sessions expired/revoked longer ago, and agent runs older than that |
@@ -252,7 +252,7 @@ day (UTC). Plaintext codes are printed once; `--csv` writes them to a file with 
 | Estimated agent input tokens (system + tools + transcript) | 24000 | 413 |
 | Agent run | 8 steps, 12 tool calls (5 per step), 80000 tokens | `forcedFinal` (one last turn without tools), then `run_limit_exceeded` 409 |
 | Requests per session per minute | `RATE_LIMIT_PER_MINUTE` (90) | `rate_limited` 429 + `retryAfterSeconds` |
-| Activation attempts per IP | 10 / 15 min (failed + in-flight) | 429 |
+| Activation attempts per IP | 100 / 15 min (failed + in-flight) | 429 |
 | Failed activations, global | 60 / min | 429 |
 
 A body with `model` different from the server's model is `model_not_allowed`;
@@ -269,14 +269,14 @@ The client can never choose provider URLs, models, tools or the system prompt.
   parallel requests cannot exceed the step limit; the run's token budget can be
   exceeded by at most one (forced final) turn, and its tool-call budget by at
   most the calls of one step per parallel request.
-  - estimate: embeddings = Σ ⌈len/4⌉; agent turn = estimated input tokens + 700.
+  - estimate: embeddings = Σ of the shared estimate (`packages/shared/tokens.ts`: ASCII characters / 4, every other character 2.5 tokens, so Polish is not undercounted); agent turn = estimated input tokens + 700.
 - Afterwards a single D1 batch replaces the estimate with the provider-reported
   usage (or the estimate if none is reported), adds the cost, and inserts a
   `usage_events` row (`ok` / `error` / `aborted`; operation `embeddings` or
   `agent`; token counts only - never prompt or document text).
 - **Upstream failure:** the token reservation is refunded; **the request stays
   counted** (it used a request slot; this also caps retry storms against a failing provider).
-  A **timed-out or abandoned** agent turn is charged its input estimate instead
+  A **timed-out or abandoned** call (agent turn or embeddings) is charged its input estimate instead
   (usage event `aborted`): the provider has usually billed the input, and
   aborting every request must not bypass the code's token limit.
   A failed agent turn also gives its step back to the run.
@@ -299,8 +299,8 @@ The client can never choose provider URLs, models, tools or the system prompt.
 - **Brute force**: per-IP counter keyed by `HMAC(pepper, CF-Connecting-IP)` (raw IPs
   are never stored), incremented atomically *before* checking the code; successes
   give their slot back. Plus a global failed-attempts ceiling.
-  *Classroom note:* participants behind one NAT share the IP budget (10 typos /
-  15 min); raise `ACTIVATION_MAX_ATTEMPTS` for large workshops.
+  *Classroom note:* participants behind one NAT share the IP budget, so it allows
+  100 typos or simultaneous activations per 15 min; guessing a 100-bit code stays hopeless.
 - **CORS is not auth**: exact-origin allowlist, `Vary: Origin`, no credentials.
   Browser requests from other origins get 403 `origin_not_allowed`; requests
   without `Origin` (curl, CLI) pass CORS but still need auth.
@@ -316,23 +316,20 @@ The client can never choose provider URLs, models, tools or the system prompt.
 
 ## Layout
 
+Everything the labs' Workers have in common (router, CORS, activation, sessions,
+quotas, embeddings, admin, cleanup) lives in
+[`packages/worker-core`](../../packages/worker-core/README.md); this folder holds
+only what is specific to this lab.
+
 ```
-src/index.ts            router, CORS, error boundary, scheduled()
-src/env.ts              Env + config parsing (defaults)
+src/index.ts            assembles the Worker: profile, own route, cleanup
+src/lab.ts              lab profile: name, code prefix, HMAC label (never change it)
+src/env.ts              own vars and defaults on top of the shared config
 src/limits.ts           hard limits + Capabilities
-src/http.ts             ApiError, JSON helpers, size-limited body reader
-src/cors.ts             CORS decisions
-src/crypto.ts           random, hashes, HMAC, constant-time compare
-src/codes.ts            access-code generation / normalisation / hashing
-src/db.ts               row mapping, counters, quota reserve/settle
+src/routes/agent.ts     POST /api/agent
 src/agent-runs.ts       per-run step / tool-call / token counters
-src/ratelimit.ts        per-session limiter (D1 + optional binding)
-src/scheduled.ts        cleanup cron
-src/auth/session.ts     bearer session auth
-src/auth/admin.ts       admin auth (ADMIN_TOKEN, Cloudflare Access JWT)
-src/routes/*.ts         endpoint handlers
-src/providers/          Provider interface, openai-compatible, mock (embeddings), mock-agent (rule-based agent)
+src/providers/          the tool-calling turn: openai-compatible, mock, mock-agent (rule-based agent)
 migrations/*.sql
-scripts/admin.mjs       admin CLI
+scripts/admin.mjs       admin CLI (shared code, this lab's variables)
 test/*.test.ts          Vitest (workers pool, real D1)
 ```

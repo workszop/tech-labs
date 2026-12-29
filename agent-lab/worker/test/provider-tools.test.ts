@@ -3,7 +3,7 @@ import { buildAgentSystemPrompt } from '../../shared/agent-prompt'
 import type { AgentMessage } from '../../shared/api-types'
 import { SIM_TODAY } from '../../shared/sim'
 import { TOOLS, TOOL_NAMES, type ToolName } from '../../shared/tools'
-import { ApiError } from '../src/http'
+import { ApiError } from '../../../packages/worker-core'
 import { mockAgentTurn, quoteSentences } from '../src/providers/mock-agent'
 import { OpenAICompatibleProvider } from '../src/providers/openai-compatible'
 import { hit, runMock } from './fake-world'
@@ -155,7 +155,7 @@ describe('mock agent (rule-based, offline)', () => {
     }
   })
 
-  it('a follow-up question in the same conversation answers from the earlier results (final fix finding 12)', () => {
+  it('a follow-up question in the same conversation answers from the earlier results', () => {
     const cases = [
       ['en', 'Hi, my Barista Pro 500 shows error E04 and will not brew coffee. What should I do, and is this covered?', 'Is it still under warranty?', 'Warranty WAR-0031 is active until 2028-03-12'],
       ['pl', 'Dzień dobry, mój ekspres Barista Pro 500 pokazuje błąd E04 i nie parzy kawy. Co mam zrobić i czy obejmuje to gwarancja?', 'Czy nadal jest na gwarancji?', 'Gwarancja WAR-0031 jest ważna do 2028-03-12'],
@@ -169,7 +169,7 @@ describe('mock agent (rule-based, offline)', () => {
     }
   })
 
-  it('"and when will it arrive?" after the delivery question answers with the tracked shipment (finding 12)', () => {
+  it('"and when will it arrive?" after the delivery question answers with the tracked shipment', () => {
     const cases = [
       ['en', 'You promised to send me a new brush motor for my robot vacuum and said it would arrive on 14 November. It still has not come. Where is it?', 'And when will it arrive?'],
       ['pl', 'Obiecaliście wysłać mi nowy silnik szczotki do robota sprzątającego i miał dotrzeć 14 listopada. Nadal go nie ma. Gdzie jest?', 'A kiedy dotrze?'],
@@ -183,7 +183,7 @@ describe('mock agent (rule-based, offline)', () => {
     }
   })
 
-  it('"ok, please book the repair" after the E04 answer proposes a ticket for the owned unit (finding 12)', () => {
+  it('"ok, please book the repair" after the E04 answer proposes a ticket for the owned unit', () => {
     const cases = [
       ['en', 'Hi, my Barista Pro 500 shows error E04 and will not brew coffee. What should I do, and is this covered?', 'OK, please book the repair.', 'Service ticket TCK-2026-0001 was created'],
       ['pl', 'Dzień dobry, mój ekspres Barista Pro 500 pokazuje błąd E04 i nie parzy kawy. Co mam zrobić i czy obejmuje to gwarancja?', 'Dobrze, proszę umówić naprawę.', 'Zgłoszenie serwisowe TCK-2026-0001 zostało utworzone'],
@@ -198,7 +198,7 @@ describe('mock agent (rule-based, offline)', () => {
     }
   })
 
-  it('a follow-up the rules do not understand gets a clarifying question, not a bare unit line (finding 12)', () => {
+  it('a follow-up the rules do not understand gets a clarifying question, not a bare unit line', () => {
     const r1 = runMock('CUST-1042', 'Hi, my Barista Pro 500 shows error E04 and will not brew coffee. What should I do, and is this covered?')
     const r2 = runMock('CUST-1042', 'Thanks. Anything else?', 'en', { history: r1.messages })
     expect(r2.calls).toEqual([])
@@ -380,6 +380,15 @@ describe('mock agent (rule-based, offline)', () => {
     const r = turn('CUST-1017', messages)
     expect(r.toolCalls).toEqual([])
     expect(r.text.startsWith(INTRO_EN)).toBe(true)
+  })
+
+  it("forced final ('none') with a tool switched off: names the missing tool instead of blaming the limit", () => {
+    const enabledTools = TOOLS.map((t) => t.name).filter((n) => n !== 'get_shipments')
+    const system = buildAgentSystemPrompt({ lang: 'en', customer: { id: 'CUST-1017', name: 'Test' }, today: SIM_TODAY, enabledTools })
+    const ask: AgentMessage[] = [{ role: 'user', content: 'Where is my parcel?' }]
+    const r = mockAgentTurn(system, ask, [], { ...opts, lang: 'en', enabledTools, toolChoice: 'none' })
+    expect(r.text).toContain('I do not have the tools get_shipments')
+    expect(r.text).not.toContain('I reached the limit')
   })
 
   it("forced final ('none'): answers with what it has and says the answer may be incomplete", () => {

@@ -11,7 +11,8 @@ import { SystemsPanel } from '@/features/systems/SystemsPanel'
 import { RecordDialogHost } from '@/features/systems/RecordDialog'
 import { WorkspacePanel } from '@/features/workspace/WorkspacePanel'
 import { ChatPanel } from '@/features/chat/ChatPanel'
-import { Alert } from '@/features/common'
+import { Banners } from '@/features/Banners'
+import { ExplorerDataProvider } from '@/features/systems/ui'
 
 /** Three resizable panels from this width; below it the app shows one panel at a time with tabs. */
 const DESKTOP_QUERY = '(min-width: 1100px)'
@@ -31,7 +32,6 @@ const Handle = () => <Separator className="w-px bg-border transition-colors data
 
 export default function App() {
   const status = useStore((s) => s.auth.status)
-  const storage = useStore((s) => s.storage)
   const mobileTab = useStore((s) => s.ui.mobileTab)
   const desktop = useIsDesktop()
   const lang = useLang()
@@ -51,44 +51,42 @@ export default function App() {
       {status === 'locked' ? (
         <ActivationScreen />
       ) : (
-        <div className="flex h-full flex-col">
-          <Header />
-          {storage === 'unavailable' && (
-            <div role="alert" className="shrink-0 border-b bg-card px-3 py-2" data-testid="storage-unavailable">
-              <Alert tone="danger" title={tx.storage.unavailable}>{tx.storage.hint}</Alert>
-            </div>
-          )}
-          {desktop ? (
-            <Group orientation="horizontal" className="min-h-0 flex-1">
-              <Panel defaultSize="30" minSize="320px" maxSize="50" className="bg-card">{systems}</Panel>
-              <Handle />
-              <Panel defaultSize="41" minSize="360px">{workspace}</Panel>
-              <Handle />
-              <Panel defaultSize="29" minSize="320px" maxSize="42" className="bg-card">{chat}</Panel>
-            </Group>
-          ) : (
-            <>
-              <main className="min-h-0 flex-1 bg-card">
-                <div className={cn('h-full', mobileTab !== 'chat' && 'hidden')}>{chat}</div>
-                <div className={cn('h-full bg-background', mobileTab !== 'workspace' && 'hidden')}>{workspace}</div>
-                <div className={cn('h-full', mobileTab !== 'systems' && 'hidden')}>{systems}</div>
-              </main>
-              <nav className="grid shrink-0 grid-cols-3 gap-1 border-t bg-card px-2 pb-[max(6px,env(safe-area-inset-bottom))] pt-1.5" aria-label={tx.app.sections}>
-                {([
-                  ['chat', tx.app.tabChat, <MessageSquare key="c" />],
-                  ['workspace', tx.app.tabWorkspace, <Bot key="w" />],
-                  ['systems', tx.app.tabSystems, <Database key="s" />],
-                ] as const).map(([id, label, icon]) => (
-                  <button key={id} onClick={() => setUi({ mobileTab: id })} className={cn('flex flex-col items-center gap-0.5 rounded-xl py-1.5 text-[11.5px] transition-colors cursor-pointer [&_svg]:size-5', mobileTab === id ? 'bg-primary font-semibold text-primary-foreground' : 'text-[var(--ink-2)] hover:bg-muted')} aria-current={mobileTab === id} data-tab={id}>
-                    {icon}
-                    {label}
-                  </button>
-                ))}
-              </nav>
-            </>
-          )}
-          <RecordDialogHost />
-        </div>
+        <ExplorerDataProvider>
+          <div className="flex h-full flex-col">
+            <Header />
+            <Banners />
+            {desktop ? (
+              <Group orientation="horizontal" className="min-h-0 flex-1">
+                <Panel defaultSize="30" minSize="320px" maxSize="50" className="bg-card">{systems}</Panel>
+                <Handle />
+                <Panel defaultSize="41" minSize="360px">{workspace}</Panel>
+                <Handle />
+                <Panel defaultSize="29" minSize="320px" maxSize="42" className="bg-card">{chat}</Panel>
+              </Group>
+            ) : (
+              <>
+                <main className="min-h-0 flex-1 bg-card">
+                  <div className={cn('h-full', mobileTab !== 'chat' && 'hidden')}>{chat}</div>
+                  <div className={cn('h-full bg-background', mobileTab !== 'workspace' && 'hidden')}>{workspace}</div>
+                  <div className={cn('h-full', mobileTab !== 'systems' && 'hidden')}>{systems}</div>
+                </main>
+                <nav className="grid shrink-0 grid-cols-3 gap-1 border-t bg-card px-2 pb-[max(6px,env(safe-area-inset-bottom))] pt-1.5" aria-label={tx.app.sections}>
+                  {([
+                    ['chat', tx.app.tabChat, <MessageSquare key="c" />],
+                    ['workspace', tx.app.tabWorkspace, <Bot key="w" />],
+                    ['systems', tx.app.tabSystems, <Database key="s" />],
+                  ] as const).map(([id, label, icon]) => (
+                    <button key={id} onClick={() => setUi({ mobileTab: id })} className={cn('flex flex-col items-center gap-0.5 rounded-xl py-1.5 text-[11.5px] transition-colors cursor-pointer [&_svg]:size-5', mobileTab === id ? 'bg-primary font-semibold text-primary-foreground' : 'text-[var(--ink-2)] hover:bg-muted')} aria-current={mobileTab === id} data-tab={id}>
+                      {icon}
+                      {label}
+                    </button>
+                  ))}
+                </nav>
+              </>
+            )}
+            <RecordDialogHost />
+          </div>
+        </ExplorerDataProvider>
       )}
     </TooltipProvider>
   )
