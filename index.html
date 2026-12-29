@@ -267,7 +267,15 @@ main { flex: 1; display: flex; flex-direction: column; }
 .tone-green { background: var(--green-soft); color: var(--green-ink); }
 
 /* ─── Lab cards ─── */
-.labs { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr)); gap: 18px; }
+/* The lab cards always fill the full width, in line with the comic tile above. */
+.labs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+@media (max-width: 960px) {
+  .labs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  /* An odd last card takes the whole row. */
+  .labs .card:last-child:nth-child(odd) { grid-column: 1 / -1; }
+  .labs .card:last-child:nth-child(odd) .card-art { max-height: 300px; object-fit: cover; object-position: 50% 60%; }
+}
+@media (max-width: 650px) { .labs { grid-template-columns: minmax(0, 1fr); } }
 .card { background: var(--surface); border: 1px solid var(--line-2); border-radius: var(--r-lg); box-shadow: var(--shadow-sm); overflow: hidden; display: flex; flex-direction: column; }
 .card-art { display: block; width: 100%; height: auto; border-bottom: 1px solid var(--line); }
 .card-head { padding: 14px 22px; background: var(--paper-2); border-bottom: 1px solid var(--line); display: flex; align-items: center; justify-content: space-between; gap: 10px; }
