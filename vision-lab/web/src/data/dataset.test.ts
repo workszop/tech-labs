@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { classIndex, classesFor, imbalance, injectNoise, isUsable, isWrong, limitImages, splitByGroup } from './dataset'
-import type { ClassId, Label, Sample } from '../types'
+import { CLASSES, type ClassId, type Label, type Sample } from '../types'
 
 const sample = (id: string, truth: ClassId, label: Label | null = truth, group = id): Sample =>
   ({ id, source: 'synthetic', pool: 'dev', group, truth, label, selected: true, removed: false, meta: {}, addedAt: 0 })
@@ -35,11 +35,52 @@ describe('splitByGroup', () => {
   })
 })
 
+describe('splitByGroup with mixed labels', () => {
+  const cls = (s: Sample) => classIndex(s.label, 'basic')!
+  it('a class seen only as the odd label of a group still reaches training', () => {
+    const items = Array.from({ length: 5 }, (_, g) => [sample(`${g}a`, 'good', 'good', `g${g}`), sample(`${g}b`, 'good', 'good', `g${g}`), sample(`${g}c`, 'good', g === 2 ? 'defect' : 'good', `g${g}`)]).flat()
+    for (let seed = 0; seed < 40; seed++) {
+      const { train, val } = splitByGroup(items, 0.4, seed, cls)
+      expect(train.some((s) => s.label === 'defect')).toBe(true)
+      expect(val.length).toBeGreaterThan(0)
+      expect(val.some((s) => train.some((x) => x.group === s.group))).toBe(false)
+    }
+  })
+  it('a group counts as its most frequent class, whatever the order of its views', () => {
+    const items = [sample('a1', 'good', 'defect', 'a'), sample('a2', 'good', 'good', 'a'), sample('a3', 'good', 'good', 'a'), sample('b', 'good'), sample('c', 'dent'), sample('d', 'dent')]
+    const back = [...items.slice(0, 3).reverse(), ...items.slice(3)]
+    const ids = (l: Sample[]) => splitByGroup(l, 0.4, 3, cls).val.map((s) => s.id).sort()
+    expect(ids(items)).toEqual(ids(back))
+  })
+})
+
 describe('limitImages / injectNoise / imbalance', () => {
   const items = [...Array.from({ length: 80 }, (_, i) => sample(`g${i}`, 'good')), ...Array.from({ length: 20 }, (_, i) => sample(`d${i}`, 'dent'))]
   it('keeps class proportions', () => {
     const out = limitImages(items, 20, 1, (s) => classIndex(s.label, 'basic')!)
     expect(out).toHaveLength(20); expect(out.filter((s) => s.label === 'dent')).toHaveLength(4)
+  })
+  it('never exceeds the limit and keeps every class when it can', () => {
+    const many = CLASSES.flatMap((c, k) => Array.from({ length: k === 0 ? 200 : 3 + k }, (_, i) => sample(`${c}${i}`, c)))
+    const cls = (s: Sample) => classIndex(s.label, 'advanced')!
+    for (const max of [1, 3, 7, 8, 10, 20, 33, 60]) {
+      const out = limitImages(many, max, 1, cls)
+      expect(out).toHaveLength(max)
+      if (max >= 7) expect(new Set(out.map(cls)).size).toBe(7)
+    }
+  })
+  it('a limited set still splits without leaking a tin', () => {
+    const pairs = Array.from({ length: 80 }, (_, i) => sample(`p${i}`, i % 4 < 2 ? 'good' : 'dent', undefined, `t${i >> 1}`))
+    const cls = (s: Sample) => classIndex(s.label, 'basic')!
+    const { train, val } = splitByGroup(limitImages(pairs, 31, 2, cls), 0.3, 2, cls)
+    expect(val.some((s) => train.some((x) => x.group === s.group))).toBe(false)
+  })
+  it('advanced noise changes only labels that are used for training', () => {
+    const mixed = [...Array.from({ length: 10 }, (_, i) => sample(`x${i}`, 'dent', 'defect')), ...Array.from({ length: 10 }, (_, i) => sample(`y${i}`, 'dent')), { ...sample('off', 'good'), selected: false }]
+    const noisy = injectNoise(mixed, 1, 4, 'advanced')
+    expect(noisy.filter((s) => s.id.startsWith('x')).every((s) => s.label === 'defect')).toBe(true)
+    expect(noisy.filter((s) => s.id.startsWith('y')).every((s) => s.label === 'good')).toBe(true)
+    expect(noisy.at(-1)!.label).toBe('good')
   })
   it('flips the requested share of labels', () => {
     const noisy = injectNoise(items, 0.3, 9, 'basic')

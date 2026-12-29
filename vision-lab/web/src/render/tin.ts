@@ -295,3 +295,12 @@ export function disposeTin(g: THREE.Object3D) {
   for (const o of (g.userData.own as { dispose(): void }[] | undefined) ?? []) o.dispose()
   g.userData.own = []
 }
+
+/**
+ * Frees the GPU copies of the label artwork and the metal, which all tins share. Every renderer that
+ * drew them holds on to them (and they to it) until this is called; one still in use uploads them again.
+ */
+export function releaseSharedTinAssets() {
+  labelTextures.forEach((t) => t.dispose())
+  metalMat.dispose()
+}

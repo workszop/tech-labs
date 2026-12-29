@@ -2,7 +2,7 @@ import { useEffect, useState, type ReactNode } from 'react'
 import type { Sample } from '../types'
 import { sampleUrl } from '../data/images'
 import { useT } from '../i18n'
-import { setState, useStore, type StageId } from '../store'
+import { setState, type StageId } from '../store'
 
 // Lucide icon paths (ISC licence), inlined so the lab needs no icon package or CDN.
 const ICONS = {
@@ -49,25 +49,29 @@ export function Stat({ label, value, tone, hint }: { label: string; value: React
   return <div className={`stat ${tone ?? ''}`} title={hint}><span className="stat-label">{label}</span><span className="stat-value">{value}</span>{hint && <span className="stat-hint">{hint}</span>}</div>
 }
 
-export function Field({ label, hint, children, value }: { label: string; hint?: string; children: ReactNode; value?: ReactNode }) {
-  return <label className="field"><span className="field-top"><span>{label}</span>{value !== undefined && <b>{value}</b>}</span>{children}{hint && <small>{hint}</small>}</label>
+/** `group`: the field holds several controls (buttons, a pair of sliders), so a click on its name must not press the first one. */
+export function Field({ label, hint, children, value, group }: { label: string; hint?: string; children: ReactNode; value?: ReactNode; group?: boolean }) {
+  const inner = <><span className="field-top"><span>{label}</span>{value !== undefined && <b>{value}</b>}</span>{children}{hint && <small>{hint}</small>}</>
+  return group ? <div className="field" role="group" aria-label={label}>{inner}</div> : <label className="field">{inner}</label>
 }
-export function Range({ value, min, max, step = 1, onChange, disabled }: { value: number; min: number; max: number; step?: number; onChange: (v: number) => void; disabled?: boolean }) {
-  return <input type="range" value={value} min={min} max={max} step={step} disabled={disabled} onChange={(e) => onChange(Number(e.target.value))} />
+export function Range({ value, min, max, step = 1, onChange, disabled, label }: { value: number; min: number; max: number; step?: number; onChange: (v: number) => void; disabled?: boolean; label?: string }) {
+  return <input type="range" aria-label={label} value={value} min={min} max={max} step={step} disabled={disabled} onChange={(e) => onChange(Number(e.target.value))} />
 }
-export function Num({ value, min = 0, step = 1, onChange }: { value: number; min?: number; step?: number; onChange: (v: number) => void }) {
-  return <input type="number" value={value} min={min} step={step} onChange={(e) => { const v = Number(e.target.value); if (Number.isFinite(v) && v >= min) onChange(v) }} />
+export function Num({ value, min = 0, max = Infinity, step = 1, onChange }: { value: number; min?: number; max?: number; step?: number; onChange: (v: number) => void }) {
+  return <input type="number" value={value} min={min} max={Number.isFinite(max) ? max : undefined} step={step} onChange={(e) => { const v = Number(e.target.value); if (Number.isFinite(v) && v >= min && v <= max) onChange(v) }} />
 }
-export function Seg<T extends string>({ value, options, onChange }: { value: T; options: { value: T; label: string }[]; onChange: (v: T) => void }) {
-  return <div className="seg" role="group">{options.map((o) => <button key={o.value} type="button" className={o.value === value ? 'on' : ''} aria-pressed={o.value === value} onClick={() => onChange(o.value)}>{o.label}</button>)}</div>
+export function Seg<T extends string>({ value, options, onChange, label }: { value: T; options: { value: T; label: string; disabled?: boolean }[]; onChange: (v: T) => void; label: string }) {
+  return <div className="seg" role="group" aria-label={label}>{options.map((o) => <button key={o.value} type="button" className={o.value === value ? 'on' : ''} aria-pressed={o.value === value} disabled={o.disabled} onClick={() => onChange(o.value)}>{o.label}</button>)}</div>
 }
 export function Check({ checked, onChange, children, disabled }: { checked: boolean; onChange: (v: boolean) => void; children: ReactNode; disabled?: boolean }) {
   return <label className="check"><input type="checkbox" checked={checked} disabled={disabled} onChange={(e) => onChange(e.target.checked)} /><span>{children}</span></label>
 }
 
 export function Thumb({ s, badge, tone, selected, onClick, dim, title }: { s: Sample; badge?: ReactNode; tone?: 'good' | 'bad' | 'warn' | 'muted'; selected?: boolean; onClick?: (e: React.MouseEvent) => void; dim?: boolean; title?: string }) {
+  const t = useT()
+  const name = [t.source[s.source], s.id, s.pool === 'dev' && (s.label ? t.cls[s.label] : t.s3.noLabel), typeof badge === 'string' && badge].filter(Boolean).join(', ')
   return (
-    <button type="button" className={`thumb ${tone ?? ''} ${selected ? 'sel' : ''} ${dim ? 'dim' : ''}`} onClick={onClick} title={title ?? s.id}>
+    <button type="button" className={`thumb ${tone ?? ''} ${selected ? 'sel' : ''} ${dim ? 'dim' : ''}`} onClick={onClick} title={title ?? s.id} aria-label={name} aria-pressed={selected}>
       <img src={sampleUrl(s)} alt="" loading="lazy" />
       {badge && <span className="badge">{badge}</span>}
     </button>
@@ -94,6 +98,3 @@ export function useToast(): [string | null, (m: string) => void] {
 export function Toast({ msg }: { msg: string | null }) { return msg ? <div className="toast" role="status">{msg}</div> : null }
 
 export const pct = (v: number | undefined, digits = 1) => (v === undefined || Number.isNaN(v) ? '–' : `${(v * 100).toFixed(digits)}%`)
-
-/** True once the synthetic starter images exist. */
-export const useSeeded = () => useStore((s) => s.seeded)

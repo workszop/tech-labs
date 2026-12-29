@@ -1,35 +1,32 @@
 import { useEffect, useRef, useState } from 'react'
 import { useT } from '../i18n'
-import { activateClassifier, DEFAULT_TRAIN, markSaved, runTraining, setState, stopTraining, trainingSet, useStore } from '../store'
+import { activateClassifier, DEFAULT_TRAIN, engine, removeSavedModel, runTraining, saveModel, setState, stopTraining, trainingSet, useStore } from '../store'
 import { Check, Explain, Field, NextStage, Notice, Panel, ProgressBar, Range, Stat, Toast, pct, useToast } from '../ui/common'
 import { Bars, LineChart } from '../ui/charts'
 import { classIndex, classesFor, countBy, isActive, limitImages } from '../data/dataset'
 import { loadable, sampleUrl } from '../data/images'
-import { featuresFor } from '../ml/features'
-import { predict } from '../ml/train'
-import { exportClassifier, getClassifier, importClassifier, listSaved, loadClassifier, removeSaved, saveClassifier } from '../ml/session'
 import type { Sample, TrainConfig } from '../types'
 
 /** Image -> feature extraction -> classifier -> prediction, drawn with the real numbers of one image. */
-function Pipeline({ sample, version }: { sample: Sample | undefined; version: number }) {
+function Pipeline({ sample }: { sample: Sample | undefined }) {
   const t = useT()
   const strip = useRef<HTMLCanvasElement>(null)
   const [probs, setProbs] = useState<number[] | null>(null)
-  const c = getClassifier()
+  const c = useStore((s) => s.classifier)
   useEffect(() => {
     let alive = true
+    setProbs(null)
     if (!sample) return
-    void featuresFor([loadable(sample)]).then(async (m) => {
-      const f = m.get(sample.id)!; if (!alive) return
+    engine().then(async (ml) => {
+      const f = (await ml.featuresFor([loadable(sample)])).get(sample.id)!; if (!alive) return
       const cv = strip.current; if (cv) {
-        const x = cv.getContext('2d')!, cols = 64, rows = 4, max = Math.max(...f.slice(0, cols * rows))
+        const x = cv.getContext('2d')!, cols = 64, rows = 4, max = Math.max(...f.slice(0, cols * rows)) || 1
         for (let i = 0; i < cols * rows; i++) { const v = Math.sqrt(f[i] / max); x.fillStyle = `rgba(23,122,168,${(0.06 + v * 0.94).toFixed(3)})`; x.fillRect((i % cols) * 5, Math.floor(i / cols) * 9, 4, 8) }
       }
-      const cl = getClassifier()
-      if (cl) { const p = await predict(cl, [f]); if (alive) setProbs(p[0]) } else setProbs(null)
-    }).catch(() => undefined)
+      if (c) { const p = await ml.predict(c, [f]); if (alive) setProbs(p[0]) }
+    }).catch((e) => console.warn('no example prediction', e))
     return () => { alive = false }
-  }, [sample, version])
+  }, [sample, c])
   return (
     <div className="pipeline">
       <div className="pipe-step"><span className="pipe-n">1</span><b>{t.s4.pipeImage}</b>{sample && <img src={sampleUrl(sample)} alt="" />}<small>224 × 224 × 3 = 150 528 {t.s4.numbers}</small></div>
@@ -49,27 +46,31 @@ function Models() {
   const t = useT()
   const runs = useStore((s) => s.runs)
   const currentId = useStore((s) => s.currentRunId)
-  const [saved, setSaved] = useState<{ slot: string; date: Date }[]>([])
+  const training = useStore((s) => !!s.training)
+  const c = useStore((s) => s.classifier)
+  const [saved, setSaved] = useState<{ slot: string; runId: string; date: Date }[]>([])
   const [toast, say] = useToast()
   const file = useRef<HTMLInputElement>(null)
-  const refresh = () => void listSaved().then(setSaved)
+  const refresh = () => { engine().then((ml) => ml.listSaved()).then(setSaved, (e) => console.warn('saved models not listed', e)) }
   useEffect(refresh, [currentId])
-  const current = runs.find((r) => r.id === currentId), c = getClassifier()
-  const nameOf = (slot: string) => runs.find((r) => `run-${r.id}` === slot)?.name ?? slot
+  const nameOf = (runId: string) => runs.find((r) => r.id === runId)?.name ?? (c?.runId === runId && c.name ? c.name : runId)
+  const save = async () => { try { await saveModel(c!, nameOf(c!.runId)); say(t.s4.saved) } catch (e) { console.error(e); say(t.s4.saveError) } refresh() }
+  const load = async (slot: string) => { try { const m = await (await engine()).loadClassifier(slot); if (m) { await activateClassifier(m); say(t.s4.loaded) } else say(t.s4.loadError) } catch (e) { console.error(e); say(t.s4.loadError) } }
+  const importFiles = async (files: File[]) => { try { const m = await (await engine()).importClassifier(files); await activateClassifier(m); say(t.s4.loaded) } catch (e) { console.warn(e); say(t.s4.importFailed) } }
   return (
     <Panel title={t.s4.modelsTitle}>
       <div className="toolbar">
-        <button className="btn" disabled={!c || !current} onClick={async () => { await saveClassifier(c!, `run-${current!.id}`, current!.name); markSaved(current!.id, true); refresh(); say(t.s4.saved) }}>{t.s4.save}</button>
-        <button className="btn" disabled={!c} onClick={() => void exportClassifier(c!, `rybex-qc-${current?.name.replace(/\W+/g, '') || 'model'}`)}>{t.s4.export}</button>
-        <button className="btn" onClick={() => file.current?.click()}>{t.s4.import}</button>
-        <input ref={file} type="file" accept=".json,.bin" multiple hidden onChange={(e) => { const f = Array.from(e.target.files ?? []); e.target.value = ''; if (f.length) importClassifier(f).then((m) => activateClassifier(m).then(() => say(t.s4.loaded)), () => say(t.s4.importFailed)) }} />
+        <button className="btn" disabled={!c || training} onClick={() => void save()}>{t.s4.save}</button>
+        <button className="btn" disabled={!c || training} onClick={() => void engine().then((ml) => ml.exportClassifier(c!, `rybex-qc-${nameOf(c!.runId).replace(/\W+/g, '') || 'model'}`))}>{t.s4.export}</button>
+        <button className="btn" disabled={training} onClick={() => file.current?.click()}>{t.s4.import}</button>
+        <input ref={file} type="file" accept=".json,.bin" multiple hidden onChange={(e) => { const f = Array.from(e.target.files ?? []); e.target.value = ''; if (f.length) void importFiles(f) }} />
       </div>
       <p className="muted">{t.s4.modelsNote}</p>
       {saved.length > 0 && (
         <table className="table"><tbody>{saved.map((m) => (
-          <tr key={m.slot}><td><b>{nameOf(m.slot)}</b></td><td className="muted">{m.date.toLocaleString()}</td>
-            <td className="right"><button className="btn small" onClick={async () => { const cl = await loadClassifier(m.slot); if (cl) { await activateClassifier(cl); say(t.s4.loaded) } }}>{t.s4.load}</button>{' '}
-              <button className="btn small ghost" onClick={async () => { await removeSaved(m.slot); markSaved(m.slot.replace('run-', ''), false); refresh() }}>{t.common.delete}</button></td></tr>
+          <tr key={m.slot}><td><b>{nameOf(m.runId)}</b></td><td className="muted">{m.date.toLocaleString()}</td>
+            <td className="right"><button className="btn small" disabled={training} onClick={() => void load(m.slot)}>{t.s4.load}</button>{' '}
+              <button className="btn small ghost" onClick={async () => { try { await removeSavedModel(m.runId) } catch (e) { console.error(e); say(t.s8.deleteFailed) } refresh() }}>{t.common.delete}</button></td></tr>
         ))}</tbody></table>
       )}
       <Toast msg={toast} />
@@ -86,7 +87,6 @@ export default function Stage4() {
   const progress = useStore((s) => s.progress)
   const runs = useStore((s) => s.runs)
   const currentId = useStore((s) => s.currentRunId)
-  const version = useStore((s) => s.modelVersion)
   const backend = useStore((s) => s.backend)
   const [error, setError] = useState<string | null>(null)
   const classes = classesFor(mode)
@@ -104,11 +104,12 @@ export default function Stage4() {
   const overfit = !training && hist && bestVal >= 0 && hist.valLoss.length - bestVal > 8 && hist.valLoss.at(-1)! > hist.valLoss[bestVal] * 1.15
   const start = async () => { setError(null); const e = await runTraining(); if (e) setError(e === 'needTwoClasses' ? t.s4.needTwo : e) }
   const example = samples.find((s) => s.id === 'red-train_010') ?? usable[0]
+  const loss = (v: number | undefined) => (v !== undefined && Number.isFinite(v) ? v.toFixed(3) : '–')
   const trainPct = Math.round((1 - cfg.valSplit) * 100)
   return (
     <>
       <Explain {...t.s4.explain} />
-      <Panel title={t.s4.pipeTitle} meta={backend ? t.s4.backend(backend) : undefined}><Pipeline sample={example} version={version} /></Panel>
+      <Panel title={t.s4.pipeTitle} meta={backend ? t.s4.backend(backend) : undefined}><Pipeline sample={example} /></Panel>
       <div className="grid side-left">
         <div className="stack">
           <Panel title={t.s4.configTitle}>
@@ -134,11 +135,11 @@ export default function Stage4() {
           </Panel>
         </div>
         <div className="stack">
-          <Panel title={t.s4.trainTitle} meta={last ? t.s4.elapsed(last.seconds.toFixed(1)) : undefined}>
+          <Panel title={t.s4.trainTitle} meta={last ? t.s4.elapsed((last.seconds ?? 0).toFixed(1)) : undefined}>
             <div className="toolbar">
               {!training ? <button className="btn primary big" onClick={() => void start()} disabled={used.length < 4}>{run ? t.s4.retrain : t.s4.start}</button>
-                : <button className="btn bad big" onClick={stopTraining}>{t.s4.stop}</button>}
-              {training && <span className="muted">{t.s4.epochOf(training.epoch, training.epochs)}</span>}
+                : <button className="btn bad big" onClick={stopTraining} disabled={training.stop || training.phase === 'finish'}>{training.stop ? t.s4.stopping : t.s4.stop}</button>}
+              {training && <span className="muted">{training.phase === 'finish' ? t.s4.finishing : t.s4.epochOf(training.epoch, training.epochs)}</span>}
             </div>
             {error && <Notice tone="bad">{error}</Notice>}
             {progress && progress.key !== 'seed' && <ProgressBar done={progress.done} total={progress.total} label={t.s4.progress[progress.key](progress.done, progress.total)} />}
@@ -146,13 +147,13 @@ export default function Stage4() {
             <div className="stats">
               <Stat label={t.s4.trainAcc} value={pct(last?.acc)} />
               <Stat label={t.s4.valAcc} value={pct(last?.valAcc)} />
-              <Stat label={t.s4.trainLoss} value={last ? last.loss.toFixed(3) : '–'} />
-              <Stat label={t.s4.valLoss} value={last && Number.isFinite(last.valLoss) ? last.valLoss.toFixed(3) : '–'} />
+              <Stat label={t.s4.trainLoss} value={loss(last?.loss)} />
+              <Stat label={t.s4.valLoss} value={loss(last?.valLoss)} />
             </div>
             <h4>{t.s4.accChart}</h4>
-            <LineChart series={[{ name: t.s4.seriesTrain, values: hist?.acc ?? [] }, { name: t.s4.seriesVal, values: hist?.valAcc ?? [] }]} yMax={1} percent xLabel={t.s4.epoch} empty={t.s4.chartEmpty} />
+            <LineChart label={t.s4.accChart} series={[{ name: t.s4.seriesTrain, values: hist?.acc ?? [] }, { name: t.s4.seriesVal, values: hist?.valAcc ?? [] }]} yMax={1} percent xLabel={t.s4.epoch} empty={t.s4.chartEmpty} />
             <h4>{t.s4.lossChart}</h4>
-            <LineChart series={[{ name: t.s4.seriesTrain, values: hist?.loss ?? [] }, { name: t.s4.seriesVal, values: hist?.valLoss ?? [] }]} xLabel={t.s4.epoch} marker={overfit ? bestVal : undefined} empty={t.s4.chartEmpty} />
+            <LineChart label={t.s4.lossChart} series={[{ name: t.s4.seriesTrain, values: hist?.loss ?? [] }, { name: t.s4.seriesVal, values: hist?.valLoss ?? [] }]} xLabel={t.s4.epoch} marker={overfit ? bestVal : undefined} empty={t.s4.chartEmpty} />
             {overfit && <Notice tone="warn">{t.s4.overfit(bestVal + 1)}</Notice>}
             {run && !training && <p className="muted">{t.s4.runNote(run.name, run.data.train, run.data.val, run.history.acc.length)}</p>}
           </Panel>

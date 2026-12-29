@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { RATES_MANUAL, RATES_NONE, ratesFromLine, ratesFromScores, scenario } from './business'
+import { lineIsMeasured, RATES_MANUAL, RATES_NONE, ratesFromLine, ratesFromScores, scenario } from './business'
 import type { BusinessConfig, LineStats } from './types'
 
 const cfg: BusinessConfig = { dailyVolume: 10000, productValue: 5, falseRejectCost: 6, complaintCost: 95, manualCost: 0.5, defectPct: 2, source: 'test' }
@@ -35,5 +35,21 @@ describe('rates', () => {
     const s: LineStats = { inspected: 20, tn: 12, tp: 3, fn: 1, fp: 2, reviewGood: 0, reviewDefective: 0, uninspected: 2, uninspectedDefective: 1, inferenceMsSum: 0, inferenceCount: 0, startedAt: 0, activeMs: 0 }
     const r = ratesFromLine(s)
     expect(r.n).toBe(20); expect(r.def.accept).toBeCloseTo(2 / 5); expect(r.good.reject).toBeCloseTo(2 / 15)
+  })
+})
+describe('nothing measured yet', () => {
+  const zero: LineStats = { inspected: 0, tn: 0, tp: 0, fn: 0, fp: 0, reviewGood: 0, reviewDefective: 0, uninspected: 0, uninspectedDefective: 0, inferenceMsSum: 0, inferenceCount: 0, startedAt: 0, activeMs: 0 }
+  it('empty input gives zeros, never NaN', () => {
+    for (const r of [ratesFromLine(zero), ratesFromScores([], [], 0.5, 0.1, true)]) {
+      expect(r.n).toBe(0)
+      for (const v of Object.values(scenario({ ...cfg, dailyVolume: 0, defectPct: 0 }, r, perfect))) expect(v).toBe(0)
+    }
+  })
+  it('a line session without defects (or without good tins) does not count as measured', () => {
+    expect(lineIsMeasured(zero)).toBe(false)
+    expect(lineIsMeasured({ ...zero, inspected: 50, tn: 50 })).toBe(false)
+    expect(lineIsMeasured({ ...zero, inspected: 40, tp: 40 })).toBe(false)
+    expect(lineIsMeasured({ ...zero, inspected: 29, tn: 28, tp: 1 })).toBe(false)
+    expect(lineIsMeasured({ ...zero, inspected: 30, tn: 29, fn: 1 })).toBe(true)
   })
 })

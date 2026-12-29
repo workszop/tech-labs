@@ -1,35 +1,13 @@
 import { useState } from 'react'
 import { useT } from '../i18n'
-import { addNoise, DEFAULT_LINE, DEFAULT_TRAIN, deleteRun, exportRuns, getState, renameRun, restoreLabels, setLine, setState, useStore, type StageId } from '../store'
-import { Notice, Panel, Seg, pct } from '../ui/common'
+import { deleteRun, exportRuns, renameRun, restoreStandard, setState, startExperiment, useStore, type StageId } from '../store'
+import { Notice, Panel, Seg, Toast, pct, useToast } from '../ui/common'
 import { Bars } from '../ui/charts'
-import { isActive } from '../data/dataset'
-import { DESIGNS, STRESS_KINDS, type Run, type Sample } from '../types'
+import { EXPERIMENT_IDS, type ExperimentId } from '../data/experiments'
+import { STRESS_KINDS, type Run } from '../types'
 
-export const EXPERIMENT_IDS = ['few', 'imbalance', 'noise', 'lighting', 'packaging', 'epochs', 'threshold', 'speed', 'human'] as const
-export type ExperimentId = (typeof EXPERIMENT_IDS)[number]
-
-const select = (f: (s: Sample) => boolean) => setState((st) => ({ samples: st.samples.map((s) => (isActive(s) && s.selected !== f(s) ? { ...s, selected: f(s) } : s)) }))
-const train = (p: Partial<typeof DEFAULT_TRAIN>) => setState((s) => ({ train: { ...s.train, ...p } }))
-
-/** Every experiment changes exactly one thing and sends the student to the stage where it shows. */
-const SETUP: Record<ExperimentId, { stage: StageId; apply(): void }> = {
-  few: { stage: 4, apply: () => train({ maxImages: 20 }) },
-  imbalance: { stage: 4, apply: () => { let kept = 0; select((s) => s.selected && (s.truth === 'good' || (s.truth !== null && kept++ < 6))) } },
-  noise: { stage: 3, apply: () => addNoise(0.3) },
-  lighting: { stage: 4, apply: () => select((s) => s.selected && s.meta.lighting === 'normal') },
-  packaging: { stage: 5, apply: () => setLine({ designs: [...DESIGNS] }) },
-  epochs: { stage: 4, apply: () => train({ epochs: 250, maxImages: 60 }) },
-  threshold: { stage: 5, apply: () => undefined },
-  speed: { stage: 6, apply: () => setLine({ speed: 600 }) },
-  human: { stage: 6, apply: () => setLine({ human: true }) },
-}
-
-function restoreStandard() {
-  select(() => true)
-  restoreLabels()
-  setState((s) => ({ train: DEFAULT_TRAIN, line: { ...DEFAULT_LINE, running: s.line.running }, experiment: null }))
-}
+/** The stage where the effect of each experiment shows. */
+const STAGE: Record<ExperimentId, StageId> = { few: 4, imbalance: 4, noise: 3, lighting: 4, packaging: 5, epochs: 4, threshold: 5, speed: 6, human: 6 }
 
 type Metric = 'accuracy' | 'recall' | 'far' | 'frr' | 'stress'
 const metricOf = (r: Run, m: Metric): number | undefined => {
@@ -42,15 +20,21 @@ export default function Stage8() {
   const runs = useStore((s) => s.runs)
   const active = useStore((s) => s.experiment)
   const currentId = useStore((s) => s.currentRunId)
+  const loadedId = useStore((s) => s.classifier?.runId)
   const [metric, setMetric] = useState<Metric>('accuracy')
-  const start = (id: ExperimentId) => { SETUP[id].apply(); setState({ experiment: id, stage: SETUP[id].stage }); window.scrollTo(0, 0) }
+  const training = useStore((s) => !!s.training)
+  const [asked, setAsked] = useState<string | null>(null)
+  const [toast, say] = useToast()
+  const start = (id: ExperimentId) => { if (!startExperiment(id)) return say(t.s8.needLabels); setState({ stage: STAGE[id] }); window.scrollTo(0, 0) }
+  // a saved model goes with its row, so that needs a second click
+  const remove = (r: Run) => { if (r.saved && asked !== r.id) return setAsked(r.id); deleteRun(r.id).catch((e) => { console.error(e); say(t.s8.deleteFailed) }) }
   const badTone = metric === 'far' || metric === 'frr'
   return (
     <>
       <Panel title={t.s8.introTitle}>
         <p>{t.s8.intro}</p>
         <div className="toolbar">
-          <button className="btn" onClick={restoreStandard}>{t.s8.restore}</button>
+          <button className="btn" disabled={training} onClick={restoreStandard}>{t.s8.restore}</button>
           {active && <span className="tag on">{t.s8.active}: {t.s8.exp[active as ExperimentId]?.name}</span>}
         </div>
       </Panel>
@@ -63,7 +47,7 @@ export default function Stage8() {
               <p className="goal">{t.s8.goal}: <b>{e.goal}</b></p>
               <p>{e.todo}</p>
               <p className="muted">{e.watch}</p>
-              <footer><button className="btn primary" onClick={() => start(id)}>{t.s8.setup}</button>{n > 0 && <span className="muted">{t.s8.runsCount(n)}</span>}</footer>
+              <footer><button className="btn primary" disabled={training} onClick={() => start(id)}>{t.s8.setup}</button>{n > 0 && <span className="muted">{t.s8.runsCount(n)}</span>}</footer>
             </article>
           )
         })}
@@ -76,26 +60,27 @@ export default function Stage8() {
               <button className="btn" onClick={() => exportRuns('csv')}>{t.s8.exportCsv}</button>
             </div>
             <div className="table-wrap"><table className="table num">
-              <thead><tr><th>{t.s8.colRun}</th><th>{t.s8.colExperiment}</th><th>{t.s8.colImages}</th><th>{t.s8.colWrong}</th><th>{t.s8.colEpochs}</th><th>{t.s8.colTrain}</th><th>{t.s8.colVal}</th><th>{t.s8.colTest}</th><th>{t.terms.far}</th><th>{t.terms.frr}</th><th>{t.s8.colStress}</th><th>{t.s8.colLine}</th><th /></tr></thead>
+              <thead><tr><th>{t.s8.colRun}</th><th>{t.s8.colExperiment}</th><th>{t.s8.colImages}</th><th>{t.s8.colWrong}</th><th>{t.s8.settings}</th><th>{t.s8.colEpochs}</th><th>{t.s8.colTrain}</th><th>{t.s8.colVal}</th><th>{t.s8.colTest}</th><th>{t.terms.far}</th><th>{t.terms.frr}</th><th>{t.s8.colStress}</th><th>{t.s8.colLine}</th><th /></tr></thead>
               <tbody>{runs.map((r) => (
-                <tr key={r.id} className={r.id === currentId ? 'current' : ''}>
-                  <th><input className="name" value={r.name} aria-label={t.s8.colRun} onChange={(e) => renameRun(r.id, e.target.value)} />{r.id === currentId && <span className="tag on">{t.s8.loaded}</span>}</th>
+                <tr key={r.id} className={r.id === loadedId ? 'current' : ''}>
+                  <th><input className="name" value={r.name} aria-label={t.s8.colRun} onChange={(e) => renameRun(r.id, e.target.value)} />{r.id === loadedId && <span className="tag on">{t.s8.loaded}</span>}</th>
                   <td className="left">{r.experiment ? t.s8.exp[r.experiment as ExperimentId]?.name ?? r.experiment : '–'}<br /><small className="muted">{r.mode === 'basic' ? t.s3.basic : t.s3.advanced}</small></td>
-                  <td>{r.data.train}</td><td>{r.data.wrongLabels}</td><td>{r.history.acc.length}</td>
+                  <td>{r.data.train} + {r.data.val}</td><td>{r.data.wrongLabels}</td><td className="left">{[r.config.augment && t.s8.setAugment, r.config.balance && t.s8.setBalance].filter(Boolean).join(', ') || '–'}</td><td>{r.history.acc.length}</td>
                   <td>{pct(r.history.acc.at(-1))}</td><td>{pct(r.history.valAcc.at(-1))}</td><td>{pct(r.test?.accuracy)}</td><td>{pct(r.test?.far)}</td><td>{pct(r.test?.frr)}</td>
                   <td>{pct(metricOf(r, 'stress'))}</td>
                   <td>{r.line && r.line.inspected ? `${r.line.tp + r.line.tn}/${r.line.inspected}` : '–'}</td>
-                  <td>{r.id !== currentId && <button className="btn small ghost" onClick={() => { if (getState().runs.length) deleteRun(r.id) }}>{t.common.delete}</button>}</td>
+                  <td>{r.id !== currentId && <button className="btn small ghost" onClick={() => remove(r)}>{asked === r.id ? t.s8.deleteSaved : t.common.delete}</button>}</td>
                 </tr>
               ))}</tbody>
             </table></div>
             <h4>{t.s8.compare}</h4>
-            <div className="toolbar"><Seg value={metric} onChange={setMetric} options={[{ value: 'accuracy', label: t.s8.mAccuracy }, { value: 'recall', label: t.terms.recall }, { value: 'far', label: t.terms.far }, { value: 'frr', label: t.terms.frr }, { value: 'stress', label: t.s8.colStress }]} /></div>
+            <div className="toolbar"><Seg label={t.s8.compareBy} value={metric} onChange={setMetric} options={[{ value: 'accuracy', label: t.s8.mAccuracy }, { value: 'recall', label: t.terms.recall }, { value: 'far', label: t.terms.far }, { value: 'frr', label: t.terms.frr }, { value: 'stress', label: t.s8.colStress }]} /></div>
             <Bars max={1} rows={runs.map((r) => { const v = metricOf(r, metric); return { label: `${r.name}${r.experiment ? ' · ' + (t.s8.exp[r.experiment as ExperimentId]?.name ?? '') : ''}`, value: v ?? 0, note: pct(v), tone: badTone ? 'bad' as const : 'b' as const } })} />
             <p className="muted">{t.s8.compareNote}</p>
           </>
         ) : <Notice>{t.s8.noRuns}</Notice>}
       </Panel>
+      <Toast msg={toast} />
     </>
   )
 }

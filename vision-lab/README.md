@@ -48,12 +48,13 @@ image 224×224 ──► MobileNet v1 0.50 (pretrained, frozen) ──► 1024 f
 |------|------|
 | `src/render/tin.ts` | Procedural tin: metal body, lid, label artwork, date code and the six defect types |
 | `src/render/rig.ts`, `studio.ts`, `line.ts` | Lighting and camera shared by the synthetic image generator (`studio`) and the 3D production line (`line`) |
-| `src/data/` | Starting dataset (`seed.ts`), dataset logic: group split, label noise, class counts (`dataset.ts`) |
-| `src/ml/` | Feature extraction and cache (`features.ts`), training (`train.ts`), metrics (`metrics.ts`), model save / load / export (`session.ts`) |
+| `src/data/` | Starting dataset (`seed.ts`), dataset logic: group split, label noise, class counts (`dataset.ts`), the guided experiments (`experiments.ts`), dataset files and the results table as JSON / CSV (`transfer.ts`) |
+| `src/ml/` | Feature extraction with recovery from a lost graphics context (`features.ts`), feature cache (`cache.ts`), training (`train.ts`), metrics (`metrics.ts`), model save / load / export (`session.ts`). TensorFlow.js is downloaded on demand through `load.ts` |
 | `src/business.ts` | Cost model of stage 7 |
-| `src/store.ts`, `src/db.ts` | State, actions and persistence in IndexedDB |
+| `src/store.ts`, `src/persist.ts`, `src/db.ts` | State and actions, delayed saving with retries, IndexedDB |
 | `src/stages/` | One file per stage, plus the experiments page |
-| `src/i18n.ts` | All interface text, English and Polish |
+| `src/i18n/` | All interface text, English (`en.ts`) and Polish (`pl.ts`) |
+| `src/lang.ts` | Start language: `?lang=`, then the choice made in the lab, then the one made on the site's front page |
 | `public/data/red/`, `public/models/` | Photos and MobileNet weights |
 | `scripts/e2e.mjs` | End-to-end check of the whole journey in headless Chromium |
 
@@ -66,7 +67,7 @@ cd vision-lab/web
 npm install
 npm run dev          # http://localhost:5175/
 npm run typecheck
-npm test             # unit tests: metrics, dataset logic, cost model
+npm test             # unit tests: dataset logic and leakage, metrics, training, storage, cost model
 npm run build && npm run preview   # production build on http://localhost:4175/
 node scripts/e2e.mjs               # needs Playwright with Chromium and the preview server running
 ```

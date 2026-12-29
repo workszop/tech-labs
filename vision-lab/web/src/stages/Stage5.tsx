@@ -1,31 +1,31 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useMemo, useState } from 'react'
 import { useT } from '../i18n'
-import { evaluate, heldOut, setState, setThreshold, summaryFor, useStore } from '../store'
+import { heldOut, setState, setThreshold, summaryFor, useStore, type EvalSet } from '../store'
+import { useEvaluation } from '../ui/evaluation'
 import { Explain, Field, NextStage, Notice, Panel, ProgressBar, Range, Seg, Stat, Thumb, pct } from '../ui/common'
 import { Bars, ConfusionMatrix, ScoreHistogram, ThresholdChart } from '../ui/charts'
-import { getClassifier, predictions } from '../ml/session'
 import { confusion, histogram, sweep } from '../ml/metrics'
-import { CLASSES, STRESS_KINDS, type Sample, type StressKind } from '../types'
+import { CLASSES, STRESS_KINDS, type Sample } from '../types'
 import { sampleUrl } from '../data/images'
 
-type SetId = 'test' | StressKind
 type Show = 'all' | 'fa' | 'fr' | 'ok'
 
 export default function Stage5() {
   const t = useT()
-  const version = useStore((s) => s.modelVersion)
   const threshold = useStore((s) => s.threshold)
   const samples = useStore((s) => s.samples)
   const progress = useStore((s) => s.progress)
   const run = useStore((s) => s.runs.find((r) => r.id === s.currentRunId))
-  const seeded = useStore((s) => s.seeded)
-  const [setId, setSetId] = useState<SetId>('test')
+  const setId = useStore((s) => s.evalSet)
+  const predictions = useStore((s) => s.predictions)
+  const c = useStore((s) => s.classifier)
+  const evalFailed = useEvaluation()
+  const restoring = useStore((s) => s.restoring)
   const [show, setShow] = useState<Show>('all')
   const [openId, setOpenId] = useState<string | null>(null)
-  const c = getClassifier()
   const all = useMemo(() => heldOut(), [samples])
-  useEffect(() => { if (c && seeded && all.some((s) => !predictions.has(s.id))) void evaluate() }, [c, seeded, all.length, version])
 
+  if (!c && restoring) return (<><Explain {...t.s5.explain} /><Notice>{t.s5.restoring}</Notice></>)
   if (!c) return (<><Explain {...t.s5.explain} /><Notice tone="warn">{t.s5.noModel} <button className="link" onClick={() => setState({ stage: 4 })}>{t.nav.stages[3]}</button></Notice></>)
 
   const inSet = (s: Sample) => (setId === 'test' ? s.pool === 'test' : s.stress === setId)
@@ -41,16 +41,18 @@ export default function Stage5() {
   const multi = c.mode === 'advanced'
   const matrix = multi ? confusion(rows.map((s) => CLASSES.indexOf(s.truth!)), preds.map((p) => p.top), CLASSES.length) : null
   const trainAcc = run?.history.acc.at(-1), valAcc = run?.history.valAcc.at(-1)
-  const setName = (k: SetId) => (k === 'test' ? t.s5.testSet : t.stress[k])
+  const setName = (k: EvalSet) => (k === 'test' ? t.s5.testSet : t.stress[k])
   return (
     <>
       <Explain {...t.s5.explain} />
       {progress?.key === 'evaluate' && <Notice><ProgressBar done={progress.done} total={progress.total} label={t.s5.evaluating(progress.done, progress.total)} /></Notice>}
+      {evalFailed && <Notice tone="bad">{t.s5.evalFailed}</Notice>}
       <Panel title={t.s5.setTitle} meta={t.s5.setMeta}>
         <div className="toolbar">
-          <Seg value={setId} onChange={(v) => { setSetId(v); setOpenId(null) }} options={(['test', ...STRESS_KINDS] as SetId[]).map((k) => ({ value: k, label: setName(k) }))} />
+          <Seg label={t.s5.setTitle} value={setId} onChange={(evalSet) => { setState({ evalSet }); setOpenId(null) }} options={(['test', ...STRESS_KINDS] as EvalSet[]).map((k) => ({ value: k, label: setName(k) }))} />
         </div>
         <p className="muted">{setId === 'test' ? t.s5.testNote : t.stressNote[setId]}</p>
+        {setId === 'test' && rows.some((s) => s.source === 'photo') && <p className="muted">{t.s5.testMix(rows.filter((s) => s.source === 'photo').length, rows.filter((s) => s.source === 'synthetic').length)}</p>}
       </Panel>
       <div className="grid side">
         <div className="stack">
@@ -91,7 +93,7 @@ export default function Stage5() {
         </div>
         <div className="stack">
           <Panel title={t.s5.browseTitle} meta={`${listed.length}`}>
-            <div className="toolbar"><Seg value={show} onChange={setShow} options={(['all', 'fa', 'fr', 'ok'] as Show[]).map((k) => ({ value: k, label: t.s5.show[k] }))} /></div>
+            <div className="toolbar"><Seg label={t.s5.showErrors} value={show} onChange={setShow} options={(['all', 'fa', 'fr', 'ok'] as Show[]).map((k) => ({ value: k, label: t.s5.show[k] }))} /></div>
             {open && (
               <div className="inspect">
                 <img src={sampleUrl(open.s)} alt="" />

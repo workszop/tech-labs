@@ -1,9 +1,9 @@
 import { useT } from '../i18n'
-import { heldOut, setState, useStore } from '../store'
+import { heldOut, setState, summaryFor, useStore } from '../store'
+import { useEvaluation } from '../ui/evaluation'
 import { Explain, Field, NextStage, Notice, Num, Panel, Seg, Stat, pct } from '../ui/common'
 import { Bars } from '../ui/charts'
-import { RATES_MANUAL, RATES_NONE, ratesFromLine, ratesFromScores, scenario, type Human } from '../business'
-import { getClassifier, predictions } from '../ml/session'
+import { RATES_MANUAL, RATES_NONE, lineIsMeasured, ratesFromLine, ratesFromScores, scenario, type Human } from '../business'
 import type { BusinessConfig } from '../types'
 
 export default function Stage7() {
@@ -13,12 +13,13 @@ export default function Stage7() {
   const manual = useStore((s) => s.manual)
   const threshold = useStore((s) => s.threshold)
   const line = useStore((s) => s.line)
-  const run = useStore((s) => s.runs.find((r) => r.id === s.currentRunId))
-  useStore((s) => s.modelVersion)
+  const c = useStore((s) => s.classifier)
+  const predictions = useStore((s) => s.predictions)
+  useEvaluation()
   const set = (p: Partial<BusinessConfig>) => setState((s) => ({ business: { ...s.business, ...p } }))
-  const c = getClassifier()
   const test = heldOut().filter((s) => s.pool === 'test' && predictions.has(s.id))
-  const lineEnough = stats.inspected >= 30
+  const testSum = summaryFor(test, threshold)
+  const lineEnough = lineIsMeasured(stats)
   const source = cfg.source === 'line' && lineEnough ? 'line' : 'test'
   const scores = test.map((s) => predictions.get(s.id)!.score), bad = test.map((s) => s.truth !== 'good')
   const reviewed = stats.reviewGood + stats.reviewDefective
@@ -48,7 +49,7 @@ export default function Stage7() {
   const best = rows.reduce((a, b) => (b.s.total < a.s.total ? b : a))
   const inspectors = manual ? (cfg.dailyVolume * (manual.avgMs / 1000)) / (7 * 3600) : null
   const escaped = stats.fn + stats.uninspectedDefective
-  const num = (k: keyof BusinessConfig, label: string, step = 1, unit = '') => <Field label={label}><div className="unit"><Num value={cfg[k] as number} step={step} onChange={(v) => set({ [k]: v })} />{unit && <span>{unit}</span>}</div></Field>
+  const num = (k: keyof BusinessConfig, label: string, step = 1, unit = '', max?: number) => <Field label={label}><div className="unit"><Num value={cfg[k] as number} step={step} max={max} onChange={(v) => set({ [k]: v })} />{unit && <span>{unit}</span>}</div></Field>
   return (
     <>
       <Explain {...t.s7.explain} />
@@ -66,9 +67,9 @@ export default function Stage7() {
         </div>
         <h4>{t.s7.fromTest}</h4>
         <div className="stats">
-          <Stat label={t.terms.accuracy} value={pct(run?.test?.accuracy)} />
-          <Stat label={t.terms.far} value={pct(run?.test?.far)} />
-          <Stat label={t.terms.frr} value={pct(run?.test?.frr)} />
+          <Stat label={t.terms.accuracy} value={pct(testSum?.accuracy)} />
+          <Stat label={t.terms.far} value={pct(testSum?.far)} />
+          <Stat label={t.terms.frr} value={pct(testSum?.frr)} />
           <Stat label={t.s7.yourManual} value={manual ? `${manual.correct} / ${manual.total}` : '–'} hint={manual ? `${(manual.avgMs / 1000).toFixed(1)} s ${t.s1.perTin}` : t.s7.noManual} />
         </div>
         {!c && <Notice tone="warn">{t.s7.noModel}</Notice>}
@@ -76,13 +77,13 @@ export default function Stage7() {
       <div className="grid side-left">
         <Panel title={t.s7.assumptionsTitle} meta={<span className="tag">{t.s7.tagAssumption}</span>}>
           {num('dailyVolume', t.s7.volume, 1000, t.s7.unitTins)}
-          {num('defectPct', t.s7.defectPct, 0.5, '%')}
+          {num('defectPct', t.s7.defectPct, 0.5, '%', 100)}
           {num('productValue', t.s7.value, 0.5, 'zł')}
           {num('falseRejectCost', t.s7.rejectCost, 0.5, 'zł')}
           {num('complaintCost', t.s7.complaintCost, 10, 'zł')}
           {num('manualCost', t.s7.manualCost, 0.05, 'zł')}
-          <Field label={t.s7.source} hint={!lineEnough ? t.s7.sourceHint : undefined}>
-            <Seg value={source} onChange={(v) => set({ source: v })} options={[{ value: 'test', label: t.s7.sourceTest }, { value: 'line', label: t.s7.sourceLine }]} />
+          <Field group label={t.s7.source} hint={!lineEnough ? t.s7.sourceHint : undefined}>
+            <Seg label={t.s7.source} value={source} onChange={(v) => set({ source: v })} options={[{ value: 'test', label: t.s7.sourceTest }, { value: 'line', label: t.s7.sourceLine, disabled: !lineEnough }]} />
           </Field>
         </Panel>
         <div className="stack">

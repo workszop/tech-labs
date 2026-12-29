@@ -1,13 +1,12 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useT } from '../i18n'
-import { addSamples, exportDataset, importDataset, removeSamples, renderScenes, restoreRemoved, setSelected, useStore } from '../store'
+import { addSamples, exportDataset, importDataset, removeSamples, renderScenes, restoreRemoved, seedSynthetic, setSelected, useStore } from '../store'
 import { Explain, Field, NextStage, Notice, Panel, ProgressBar, Range, Seg, Thumb, Toast, useToast } from '../ui/common'
 import { Bars } from '../ui/charts'
 import { BACKGROUNDS, CLASSES, DESIGNS, LIGHTINGS, type ClassId, type Sample, type Source } from '../types'
 import { countBy, imbalance, isActive } from '../data/dataset'
-import { DEFAULT_VARIATION, randomTin, randomView, canvasBlob, type Scene, type Variation } from '../data/seed'
-import { getStudio } from '../render/studio'
-import { toInput } from '../ml/features'
+import { DEFAULT_VARIATION, randomTin, randomView, loadStudio, canvasBlob, type Scene, type Variation } from '../data/seed'
+import { toInput } from '../ml/input'
 import { rng } from '../rng'
 import { sampleUrl } from '../data/images'
 
@@ -26,21 +25,29 @@ function Generator() {
   const [toast, say] = useToast()
   const pickDefect = (r: ReturnType<typeof rng>, i: number): ClassId => (defect === 'mix' ? (i % 3 === 0 ? 'good' : r.pick(CLASSES.slice(1))) : defect)
   useEffect(() => {
-    const id = setTimeout(() => {
-      const r = rng(99)
-      setPreview([0, 1, 2, 3].map((i) => getStudio().render(randomTin(r, pickDefect(r, i + 1), v), randomView(r, v)).toDataURL('image/jpeg', 0.85)))
+    let alive = true
+    const id = setTimeout(async () => {
+      const r = rng(99), out: string[] = []
+      try {
+        // one picture at a time, so that dragging a slider stays smooth
+        for (let i = 0; i < 4; i++) {
+          out.push((await loadStudio()).renderImage(randomTin(r, pickDefect(r, i + 1), v), randomView(r, v)).toDataURL('image/jpeg', 0.85))
+          await new Promise((next) => setTimeout(next, 0))
+          if (!alive) return
+        }
+        setPreview(out)
+      } catch (e) { console.warn('no preview', e) }
     }, 120)
-    return () => clearTimeout(id)
+    return () => { alive = false; clearTimeout(id) }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [v, defect])
   const generate = async () => {
     const r = rng(Date.now() & 0xfffff), stamp = Date.now().toString(36)
     const scenes: Scene[] = Array.from({ length: count }, (_, i) => { const id = `gen-${stamp}-${i}`; return { id, group: id, pool: 'dev', tin: randomTin(r, pickDefect(r, i), v), view: randomView(r, v), selected: true } })
-    await renderScenes(scenes)
-    say(t.s2.generated(count))
+    try { await renderScenes(scenes); say(t.s2.generated(count)) } catch (e) { console.error(e); say(t.s2.genFailed) }
   }
   const multi = <T extends string>(label: string, all: readonly T[], key: 'lightings' | 'backgrounds' | 'designs', names: Record<T, string>) => (
-    <Field label={label}><div className="chips">{all.map((o) => { const on = (v[key] as string[]).includes(o); return <button key={o} type="button" className={`chip ${on ? 'on' : ''}`} aria-pressed={on} onClick={() => setV({ ...v, [key]: toggle([...new Set(v[key] as string[])], o) })}>{names[o]}</button> })}</div></Field>
+    <Field group label={label}><div className="chips">{all.map((o) => { const on = (v[key] as string[]).includes(o); return <button key={o} type="button" className={`chip ${on ? 'on' : ''}`} aria-pressed={on} onClick={() => setV({ ...v, [key]: toggle([...new Set(v[key] as string[])], o) })}>{names[o]}</button> })}</div></Field>
   )
   return (
     <Panel title={t.s2.genTitle} meta={t.s2.genMeta}>
@@ -52,16 +59,16 @@ function Generator() {
               <option value="mix">{t.s2.genMix}</option>{CLASSES.map((c) => <option key={c} value={c}>{t.cls[c]}</option>)}
             </select>
           </Field>
-          <Field label={t.s2.genSeverity} value={`${Math.round(v.severity[0] * 100)}–${Math.round(v.severity[1] * 100)}%`} hint={t.s2.genSeverityHint}>
-            <div className="pair"><Range value={v.severity[0]} min={0.03} max={1} step={0.01} onChange={(x) => setV({ ...v, severity: [Math.min(x, v.severity[1]), v.severity[1]] })} />
-              <Range value={v.severity[1]} min={0.03} max={1} step={0.01} onChange={(x) => setV({ ...v, severity: [v.severity[0], Math.max(x, v.severity[0])] })} /></div>
+          <Field label={t.s2.genSeverity} value={`${Math.round(v.severity[0] * 100)}–${Math.round(v.severity[1] * 100)}%`} hint={t.s2.genSeverityHint} group>
+            <div className="pair"><Range label={`${t.s2.genSeverity} min`} value={v.severity[0]} min={0.03} max={1} step={0.01} onChange={(x) => setV({ ...v, severity: [Math.min(x, v.severity[1]), v.severity[1]] })} />
+              <Range label={`${t.s2.genSeverity} max`} value={v.severity[1]} min={0.03} max={1} step={0.01} onChange={(x) => setV({ ...v, severity: [v.severity[0], Math.max(x, v.severity[0])] })} /></div>
           </Field>
           {multi(t.s2.varLighting, LIGHTINGS, 'lightings', t.lighting)}
           {multi(t.s2.varBackground, BACKGROUNDS, 'backgrounds', t.background)}
           {multi(t.s2.varDesign, DESIGNS, 'designs', t.design)}
-          <Field label={t.s2.varAngle} value={`${v.elevation[0]}°–${v.elevation[1]}°`}>
-            <div className="pair"><Range value={v.elevation[0]} min={5} max={60} onChange={(x) => setV({ ...v, elevation: [Math.min(x, v.elevation[1]), v.elevation[1]] })} />
-              <Range value={v.elevation[1]} min={5} max={60} onChange={(x) => setV({ ...v, elevation: [v.elevation[0], Math.max(x, v.elevation[0])] })} /></div>
+          <Field label={t.s2.varAngle} value={`${v.elevation[0]}°–${v.elevation[1]}°`} group>
+            <div className="pair"><Range label={`${t.s2.varAngle} min`} value={v.elevation[0]} min={5} max={60} onChange={(x) => setV({ ...v, elevation: [Math.min(x, v.elevation[1]), v.elevation[1]] })} />
+              <Range label={`${t.s2.varAngle} max`} value={v.elevation[1]} min={5} max={60} onChange={(x) => setV({ ...v, elevation: [v.elevation[0], Math.max(x, v.elevation[0])] })} /></div>
           </Field>
           <Field label={t.s2.varOrientation} value={`±${Math.round((v.yaw * 180) / Math.PI)}°`}><Range value={v.yaw} min={0} max={1.2} step={0.05} onChange={(yaw) => setV({ ...v, yaw })} /></Field>
           <Field label={t.s2.varReflections} value={`${Math.round(v.glare[1] * 100)}%`}><Range value={v.glare[1]} min={0} max={1} step={0.05} onChange={(g) => setV({ ...v, glare: [0, g] })} /></Field>
@@ -78,11 +85,14 @@ function Generator() {
   )
 }
 
+const MAX_FILES = 100, MAX_BYTES = 25 * 1024 * 1024
+
 export default function Stage2() {
   const t = useT()
   const samples = useStore((s) => s.samples)
   const progress = useStore((s) => s.progress)
   const found = useStore((s) => s.lowQualityFound)
+  const seedFailed = useStore((s) => s.seedFailed)
   const [src, setSrc] = useState<SourceFilter>('all')
   const [status, setStatus] = useState<StatusFilter>('all')
   const [openId, setOpenId] = useState<string | null>(null)
@@ -100,15 +110,20 @@ export default function Stage2() {
 
   const upload = async (files: FileList | null) => {
     if (!files?.length) return
-    const add: Sample[] = []
-    for (const f of Array.from(files)) {
+    const all = Array.from(files), add: Sample[] = [], stamp = Date.now().toString(36)
+    for (const f of all.slice(0, MAX_FILES)) {
+      if (f.size > MAX_BYTES) continue
       try {
         const bmp = await createImageBitmap(f)
-        const id = `upload-${Date.now().toString(36)}-${add.length}`
-        add.push({ id, source: 'upload', pool: 'dev', group: id, truth: null, label: null, selected: true, removed: false, blob: canvasBlob(toInput(bmp)), meta: {}, addedAt: Date.now() })
-      } catch { /* not an image: skipped */ }
+        try {
+          const id = `upload-${stamp}-${add.length}`
+          add.push({ id, source: 'upload', pool: 'dev', group: id, truth: null, label: null, selected: true, removed: false, blob: canvasBlob(toInput(bmp)), meta: {}, addedAt: Date.now() })
+        } finally { bmp.close() }
+      } catch { /* not a picture: counted as skipped below */ }
     }
-    addSamples(add); say(t.s2.uploaded(add.length)); setSrc('upload')
+    const bad = all.length - add.length
+    if (add.length) { addSamples(add); setSrc('upload') }
+    say(bad ? t.s2.uploadSkipped(add.length, bad) : t.s2.uploaded(add.length))
   }
   const variation = (key: 'lighting' | 'background' | 'design', names: Record<string, string>) => {
     const c = countBy(chosen, (s) => s.meta[key] ?? null)
@@ -119,11 +134,12 @@ export default function Stage2() {
     <>
       <Explain {...t.s2.explain} />
       {progress?.key === 'seed' && <Notice><ProgressBar done={progress.done} total={progress.total} label={t.s2.rendering(progress.done, progress.total)} /></Notice>}
+      {seedFailed && <Notice tone="warn">{seedFailed === 'download' ? t.s2.seedNotDownloaded : t.s2.seedFailed} <button className="link" onClick={() => void seedSynthetic()}>{t.app.retry}</button></Notice>}
       <div className="grid side">
         <Panel title={t.s2.poolTitle} meta={t.s2.poolMeta(chosen.length, active.length)}>
           <div className="toolbar">
-            <Seg value={src} onChange={setSrc} options={(['all', 'photo', 'synthetic', 'line', 'upload'] as SourceFilter[]).filter((k) => k === 'all' || sources[k] || k === 'upload').map((k) => ({ value: k, label: k === 'all' ? t.common.all : `${t.source[k]} ${sources[k] ?? 0}` }))} />
-            <Seg value={status} onChange={setStatus} options={(['all', 'selected', 'unselected', 'removed'] as StatusFilter[]).map((k) => ({ value: k, label: t.s2.status[k] }))} />
+            <Seg label={t.s2.filterSource} value={src} onChange={setSrc} options={(['all', 'photo', 'synthetic', 'line', 'upload'] as SourceFilter[]).filter((k) => k === 'all' || sources[k] || k === 'upload').map((k) => ({ value: k, label: k === 'all' ? t.common.all : `${t.source[k]} ${sources[k] ?? 0}` }))} />
+            <Seg label={t.s2.filterStatus} value={status} onChange={setStatus} options={(['all', 'selected', 'unselected', 'removed'] as StatusFilter[]).map((k) => ({ value: k, label: t.s2.status[k] }))} />
           </div>
           <div className="toolbar">
             <button className="btn" onClick={() => setSelected(shown.map((s) => s.id), true)}>{t.s2.selectShown}</button>
@@ -133,7 +149,7 @@ export default function Stage2() {
             <span className="spacer" />
             <button className="btn ghost" onClick={() => void exportDataset()}>{t.s2.saveDataset}</button>
             <button className="btn ghost" onClick={() => dsRef.current?.click()}>{t.s2.loadDataset}</button>
-            <input ref={dsRef} type="file" accept="application/json" hidden onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) importDataset(f).then((n) => say(t.s2.loaded(n)), () => say(t.s2.loadFailed)) }} />
+            <input ref={dsRef} type="file" accept="application/json" hidden onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) importDataset(f).then((r) => say(t.s2.loaded(r.loaded, r.skipped)), () => say(t.s2.loadFailed)) }} />
           </div>
           <p className="muted">{t.s2.poolHint}</p>
           <div className="thumbs scroll">
