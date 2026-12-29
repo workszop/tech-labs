@@ -2,6 +2,8 @@
 # (custom domain https://tech-labs.warsztaty-ai.com/). A repository has exactly one
 # Pages deployment, so this one workflow assembles the site:
 #   /             labs index (index.html)
+#   /art/         illustrations of the index
+#   /comic/       the comic, Polish and English (built by hand: python3 comic/src/build.py)
 #   /rag-lab/     RAG Lab (rag-lab/web)
 #   /agent-lab/   Service Agent Lab (agent-lab/web)
 #   /vision-lab/  RYBEX Vision Lab (vision-lab/web; static, no Worker and no variable)
@@ -22,9 +24,9 @@ name: Tech Labs -> GitHub Pages
 on:
   push:
     branches: [main]
-    paths: ['rag-lab/**', 'agent-lab/**', 'vision-lab/**', 'packages/**', 'index.html', '.github/workflows/pages.yml']
+    paths: ['rag-lab/**', 'agent-lab/**', 'vision-lab/**', 'packages/**', 'index.html', 'art/**', 'comic/**', '.github/workflows/pages.yml']
   pull_request:
-    paths: ['rag-lab/**', 'agent-lab/**', 'vision-lab/**', 'packages/**', 'index.html', '.github/workflows/pages.yml']
+    paths: ['rag-lab/**', 'agent-lab/**', 'vision-lab/**', 'packages/**', 'index.html', 'art/**', 'comic/**', '.github/workflows/pages.yml']
   workflow_dispatch:
 
 permissions:
@@ -177,9 +179,13 @@ jobs:
         run: |
           mkdir -p _site/rag-lab _site/agent-lab _site/vision-lab
           cp index.html .nojekyll _site/
+          cp -r art comic _site/
+          rm -r _site/comic/src
           cp -r build/rag-lab/. _site/rag-lab/
           cp -r build/agent-lab/. _site/agent-lab/
           cp -r build/vision-lab/. _site/vision-lab/
+          test -f _site/comic/index.html
+          test -f _site/comic/en/index.html
           test -f _site/rag-lab/index.html
           test -f _site/agent-lab/index.html
           test -f _site/vision-lab/index.html

@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { ArrowRight, BookOpen, KeyRound, Loader2, Lock, ShieldCheck } from 'lucide-react'
+import welcomeArt from '@/assets/rag-welcome.webp'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { ApiError, API_BASE_URL } from '@/api/client'
@@ -56,9 +57,13 @@ export function ActivationScreen() {
       </header>
 
       <main className="flex-1 px-[var(--gutter)] pb-16 pt-8 md:pt-11">
-        <div className="border-b pb-8">
+        <div className="border-b pb-8 md:flex md:items-center md:justify-between md:gap-10">
+          <div className="min-w-0">
           <h1 className="font-display text-[clamp(2.3rem,5vw,3.3rem)] font-extrabold leading-[1.05] tracking-[-0.025em] text-foreground">{tx.title}</h1>
           <p className="mt-3.5 text-[1.15rem] leading-[1.6] text-[var(--ink-2)]">{tx.subtitle}</p>
+          </div>
+          {/* Decorative; phones go straight to the form. */}
+          <img src={welcomeArt} alt="" width={760} height={507} className="hidden h-auto w-[17rem] shrink-0 rounded-xl md:block lg:w-[21rem]" />
         </div>
 
         <div className="mt-8 grid items-start gap-6 lg:grid-cols-[minmax(0,30rem)_minmax(0,1fr)]">

@@ -4,6 +4,7 @@ import { resetLab, retryRestore, setLang, setState, useStore, warmUp, type Stage
 import { ErrorBoundary } from './ui/ErrorBoundary'
 import { Notice } from './ui/common'
 import { ExperimentStrip } from './ui/ExperimentStrip'
+import { StageArt } from './ui/StageArt'
 import { classIndex, isActive, isWrong } from './data/dataset'
 import { CORRECTED } from './data/reference'
 import Stage1 from './stages/Stage1'
@@ -93,6 +94,7 @@ export default function App() {
           <div className="stage-head">
             <h1>{t.nav.stages[s.stage - 1]}</h1>
             <p>{t.nav.leads[s.stage - 1]}</p>
+            <StageArt stage={s.stage} />
           </div>
           {s.saveFailed && <Notice tone="bad">{t.app.saveFailed}</Notice>}
           {s.modelSaveFailed && <Notice tone="bad">{t.app.modelSaveFailed}</Notice>}

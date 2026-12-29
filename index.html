@@ -243,8 +243,9 @@ body { margin: 0; padding: 0; min-height: 100vh; display: flex; flex-direction: 
 .edu-seg button[aria-pressed="true"] { background: var(--yellow); color: var(--yellow-ink); }
 
 /* ─── Page head ─── */
-.page-head { padding: 44px var(--gutter) 52px; text-align: left; }
+.page-head { padding: 44px var(--gutter) 52px; text-align: left; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 48px; align-items: center; }
 .app-title { font-family: var(--font-display); font-weight: 800; font-size: clamp(2.3rem, 5vw, 3.3rem); letter-spacing: -.025em; line-height: 1.05; color: var(--ink); margin: 0 0 14px; }
+.page-head-art { display: block; width: 100%; height: auto; border-radius: var(--r-xl); }
 .edu-lead { font-size: 1.15rem; line-height: 1.6; color: var(--ink-2); margin: 0; }
 
 /* ─── Section band ─── */
@@ -266,11 +267,16 @@ main { flex: 1; display: flex; flex-direction: column; }
 .tone-green { background: var(--green-soft); color: var(--green-ink); }
 
 /* ─── Lab cards ─── */
-.labs { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); gap: 18px; }
+.labs { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr)); gap: 18px; }
 .card { background: var(--surface); border: 1px solid var(--line-2); border-radius: var(--r-lg); box-shadow: var(--shadow-sm); overflow: hidden; display: flex; flex-direction: column; }
+.card-art { display: block; width: 100%; height: auto; border-bottom: 1px solid var(--line); }
 .card-head { padding: 14px 22px; background: var(--paper-2); border-bottom: 1px solid var(--line); display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 .tile-h { display: flex; align-items: center; gap: 12px; min-width: 0; }
 .tile-h h3 { margin: 0; font-size: 22px; }
+/* Three cards in a row: a slightly smaller title keeps the lab name on one line. */
+.labs .card-head { padding-inline: 16px; }
+.labs .tile-h { gap: 10px; }
+.labs .tile-h h3 { font-size: 19px; }
 .card-meta { font-family: var(--font-mono); font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3); white-space: nowrap; }
 .card-body { padding: 20px 22px; flex: 1; }
 .card-body p { margin: 0; }
@@ -278,8 +284,15 @@ main { flex: 1; display: flex; flex-direction: column; }
 .edu-btn { display: inline-flex; align-items: center; gap: 8px; font-family: var(--font-display); font-weight: 600; font-size: 16px; text-decoration: none; background: var(--yellow); color: var(--on-primary); border-radius: var(--r-pill); padding: 12px 22px; box-shadow: var(--shadow-primary); transition: background-color .15s; }
 .edu-btn:hover { background: var(--yellow-600); }
 
+/* ─── Comic tile: one wide card above the labs ─── */
+.comic { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); margin-bottom: 44px; }
+.comic-art { display: block; width: 100%; height: 100%; min-height: 260px; max-height: 340px; object-fit: cover; object-position: 60% 50%; }
+.comic-text { display: flex; flex-direction: column; min-width: 0; }
+
 @media (max-width: 768px) {
-  .page-head { padding: 28px var(--gutter) 32px; }
+  .page-head { padding: 28px var(--gutter) 32px; grid-template-columns: 1fr; gap: 24px; }
+  .comic { grid-template-columns: 1fr; }
+  .comic-art { min-height: 0; max-height: 240px; }
   .sec { padding: 36px 0 44px; }
   .sec-head { flex-wrap: wrap; }
   .sec-head h2 { flex: 1; min-width: 0; }
@@ -300,11 +313,33 @@ main { flex: 1; display: flex; flex-direction: column; }
 
 <main>
   <header class="page-head">
+    <div>
     <h1 class="app-title">Tech Labs</h1>
     <p class="edu-lead" data-en="Interactive labs that show how AI systems work, step by step. Everything runs in your browser.">Interaktywne laboratoria, które pokazują krok po kroku, jak działają systemy AI. Wszystko dzieje się w przeglądarce.</p>
+    </div>
+    <img class="page-head-art" src="art/hero.webp" alt="" width="1200" height="800">
   </header>
 
   <section class="sec"><div class="wrap">
+    <article class="card comic">
+      <img class="comic-art" src="art/comic.webp" alt="" width="900" height="774">
+      <div class="comic-text">
+        <div class="card-head">
+          <span class="tile-h">
+            <span class="badge tone-ink"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7v14"/><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/></svg></span>
+            <h3 data-en="One Bad Can">Jedna zła puszka</h3>
+          </span>
+          <span class="card-meta" data-en="Comic">Komiks</span>
+        </div>
+        <div class="card-body">
+          <p data-en="Matylda starts work at a cannery, and a box with a bulging can lands on her desk. Three AI helpers, one from each lab, show her how to deal with it. A good place to start if you are new here.">Matylda zaczyna pracę w fabryce konserw, a na jej biurko trafia karton z wybrzuszoną puszką. Trzy pomocnice AI, po jednej z każdego laboratorium, pokazują jej, co z tym zrobić. Dobry początek, jeśli jesteś tu pierwszy raz.</p>
+        </div>
+        <div class="card-foot">
+          <a class="edu-btn" id="comic-link" href="comic/index.html"><span data-en="Read the comic">Przeczytaj komiks</span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></a>
+        </div>
+      </div>
+    </article>
+
     <div class="sec-head">
       <span class="badge badge-lg tone-ink"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2v6a2 2 0 0 0 .245.96l5.51 10.08A2 2 0 0 1 18 22H6a2 2 0 0 1-1.755-2.96l5.51-10.08A2 2 0 0 0 10 8V2"/><path d="M6.453 15h11.094"/><path d="M8.5 2h7"/></svg></span>
       <h2 data-en="Labs">Laboratoria</h2>
@@ -314,6 +349,7 @@ main { flex: 1; display: flex; flex-direction: column; }
       <!-- One <article class="card"> per lab. To add a lab: copy this block, change the
            icon, texts (Polish in the tag, English in data-en) and the link to the lab's folder. -->
       <article class="card">
+        <img class="card-art" src="art/card-rag.webp" alt="" width="800" height="533">
         <div class="card-head">
           <span class="tile-h">
             <span class="badge tone-grape"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5V19A9 3 0 0 0 21 19V5"/><path d="M3 12A9 3 0 0 0 21 12"/></svg></span>
@@ -329,6 +365,7 @@ main { flex: 1; display: flex; flex-direction: column; }
         </div>
       </article>
       <article class="card">
+        <img class="card-art" src="art/card-agent.webp" alt="" width="800" height="533">
         <div class="card-head">
           <span class="tile-h">
             <span class="badge tone-blue"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8V4H8"/><rect width="16" height="12" x="4" y="8" rx="2"/><path d="M2 14h2"/><path d="M20 14h2"/><path d="M15 13v2"/><path d="M9 13v2"/></svg></span>
@@ -344,6 +381,7 @@ main { flex: 1; display: flex; flex-direction: column; }
         </div>
       </article>
       <article class="card">
+        <img class="card-art" src="art/card-vision.webp" alt="" width="800" height="533">
         <div class="card-head">
           <span class="tile-h">
             <span class="badge tone-green"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg></span>
@@ -378,6 +416,7 @@ main { flex: 1; display: flex; flex-direction: column; }
     document.documentElement.lang = lang;
     document.title = TITLE[lang];
     meta.content = DESC[lang];
+    document.getElementById('comic-link').setAttribute('href', lang === 'en' ? 'comic/en/index.html' : 'comic/index.html');
     labelled.forEach(function (n) { n.setAttribute('aria-label', n.dataset[lang + 'Label']); });
     nodes.forEach(function (n) { n.textContent = n.dataset[lang]; });
     document.querySelectorAll('.edu-seg button').forEach(function (b) {

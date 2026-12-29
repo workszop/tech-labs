@@ -1,5 +1,6 @@
 /** The nine scenario cards: title, what the scenario teaches, and the customer it signs in as. */
 import { Coffee, KeyRound, Megaphone, PackageSearch, Repeat2, ShieldCheck, Wind, Wrench, HelpCircle, UserRoundCheck, type LucideIcon } from 'lucide-react'
+import scenariosArt from '@/assets/agent-scenarios.webp'
 import type { Customer } from '@/data/company/types'
 import { SCENARIOS, numberedTitle, type Scenario } from '@/data/scenarios'
 import { useLang, useT } from '@/i18n'
@@ -21,6 +22,8 @@ export function ScenarioList({ customers, onPick }: { customers: Customer[]; onP
   const tx = useT().chat.scenarios
   const lang = useLang()
   return (
+    <>
+    <img src={scenariosArt} alt="" width={1000} height={333} className="mb-4 block h-auto w-full rounded-xl" />
     <ul className="grid gap-2.5 @lg:grid-cols-2" data-testid="scenario-list">
       {SCENARIOS.map((s) => {
         const Icon = ICON[s.id] ?? HelpCircle
@@ -53,5 +56,6 @@ export function ScenarioList({ customers, onPick }: { customers: Customer[]; onP
         )
       })}
     </ul>
+    </>
   )
 }

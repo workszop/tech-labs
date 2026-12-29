@@ -1,5 +1,6 @@
 import { lazy, Suspense } from 'react'
 import { Compass, FileSearch, Loader2, Workflow } from 'lucide-react'
+import caseArt from '@/assets/rag-case.webp'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { setUi, useStore, type CaseTechTab } from '@/state/store'
 import { useT } from '@/i18n'
@@ -33,6 +34,9 @@ export function CasePart() {
       {view === 'students' ? (
         <>
           <div className="scroll-thin lg:min-h-0 lg:overflow-y-auto">
+            <div className="mx-auto max-w-[54rem] px-4 pt-5 sm:px-8">
+              <img src={caseArt} alt="" className="block h-auto w-full rounded-xl" width={1300} height={322} />
+            </div>
             <Guide face="students" />
           </div>
           <div className="lg:min-h-0 lg:border-l">{chat}</div>
