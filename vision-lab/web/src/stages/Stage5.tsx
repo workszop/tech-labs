@@ -5,7 +5,7 @@ import { useEvaluation } from '../ui/evaluation'
 import { Explain, Field, NextStage, Notice, Panel, ProgressBar, Range, Seg, Stat, Thumb, pct } from '../ui/common'
 import { Bars, ConfusionMatrix, ScoreHistogram, ThresholdChart } from '../ui/charts'
 import { confusion, histogram, sweep } from '../ml/metrics'
-import { ADVICE_STAGE, SEVERITY, adviceFor, findingOf, guessLevel, nearGuess } from '../ml/verdict'
+import { ADVICE_STAGE, SEVERITY, adviceFor, findingOf, guessLevel, nearGuess, rejectSplit } from '../ml/verdict'
 import { classIndex, isActive } from '../data/dataset'
 import { CLASSES, STRESS_KINDS, type Sample } from '../types'
 import { sampleUrl } from '../data/images'
@@ -20,6 +20,7 @@ function Verdict({ rows, testRows, setId }: { rows: Sample[]; testRows: Sample[]
   const t = useT()
   const threshold = useStore((s) => s.threshold)
   const run = useStore((s) => s.runs.find((r) => r.id === s.classifier?.runId))
+  const predictions = useStore((s) => s.predictions)
   const unlabelled = useStore((s) => s.samples.filter((x) => isActive(x) && x.selected && !x.meta.lowQuality && classIndex(x.label, s.mode) === null).length)
   const find = (list: Sample[], at: number) => { const s = summaryFor(list, at), g = guessesFor(list); return s && findingOf(s, g.guess, g.classGuess) }
   const sum = summaryFor(rows, threshold), finding = find(rows, threshold)
@@ -30,11 +31,13 @@ function Verdict({ rows, testRows, setId }: { rows: Sample[]; testRows: Sample[]
   // another set is shown, but the cause is general: say how the test set fits in
   const link = test && test.now !== 'good' && advice !== 'thresholdTest' && advice !== 'threshold' ? (finding === 'good' ? t.s5.testWorse : t.s5.testToo) + ' ' : ''
   const to = ADVICE_STAGE[advice]
+  const split = rejectSplit(rows.filter((s) => s.truth === 'good').map((s) => ({ photo: s.source === 'photo', rejected: predictions.get(s.id)!.score >= threshold })))
   const n = { ...sum, accuracy: pct(sum.accuracy), guess: pct(guess), classAccuracy: pct(sum.classAccuracy), classGuess: pct(classGuess) }
   return (
     <Notice tone={(['good', 'warn', 'bad'] as const)[SEVERITY[finding]]}>
       <div className="verdict-text" data-finding={finding} data-advice={advice}>
         <p><b>{t.s5.finding[finding](n)}</b> {link}{advice === 'conditions' && setId === 'occluded' ? t.s5.adviceOccluded : t.s5.advice[advice]}</p>
+        {split && <p data-split={split.worse}>{t.s5.split(split)}</p>}
         <button className="btn small" onClick={() => { if (to === null) return setThreshold(DEFAULT_THRESHOLD); setState({ stage: to }); window.scrollTo(0, 0) }}>{to === null ? t.s5.resetThreshold(DEFAULT_THRESHOLD.toFixed(2)) : t.nav.goTo(to, t.nav.stages[to - 1])}</button>
       </div>
     </Notice>

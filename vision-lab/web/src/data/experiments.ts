@@ -4,12 +4,13 @@ import { rng, shuffled } from '../rng'
 import { DESIGNS, type Label, type LineSettings, type Mode, type Run, type Sample, type TrainConfig } from '../types'
 import type { StageId } from '../store'
 import { injectNoise, isActive } from './dataset'
+import { oldTest } from './reference'
 
 export const EXPERIMENT_IDS = ['few', 'imbalance', 'noise', 'lighting', 'packaging', 'epochs', 'threshold', 'speed', 'human'] as const
 export type ExperimentId = (typeof EXPERIMENT_IDS)[number]
 
 export interface Setup { samples: Sample[]; train: TrainConfig; line: LineSettings }
-export interface ExperimentUndo { deselected: string[]; labels: { id: string; from: Label | null; to: Label | null }[]; train: Partial<TrainConfig>; line: Partial<LineSettings>; /** When it started. */ at?: number; /** An older experiment, without a record, may have left flipped labels. */ labelsLeft?: boolean }
+export interface ExperimentUndo { deselected: string[]; labels: { id: string; from: Label | null; to: Label | null; /** It had been flipped before. */ flipped?: boolean }[]; train: Partial<TrainConfig>; line: Partial<LineSettings>; /** When it started. */ at?: number; /** An older experiment, without a record, may have left flipped labels. */ labelsLeft?: boolean }
 
 const TRAIN: Partial<Record<ExperimentId, Partial<TrainConfig>>> = { few: { maxImages: 20 }, epochs: { epochs: 250, maxImages: 60 } }
 const LINE: Partial<Record<ExperimentId, Partial<LineSettings>>> = { packaging: { designs: [...DESIGNS] }, speed: { speed: 600 }, human: { human: true } }
@@ -40,7 +41,7 @@ export function applyExperiment(id: ExperimentId, s: Setup, mode: Mode, seed: nu
   samples.forEach((x, i) => {
     const old = s.samples[i]
     if (old.selected && !x.selected) undo.deselected.push(x.id)
-    if (old.label !== x.label) undo.labels.push({ id: x.id, from: old.label, to: x.label })
+    if (old.label !== x.label) undo.labels.push({ id: x.id, from: old.label, to: x.label, ...(old.flipped && { flipped: true }) })
   })
   if (id === 'noise' && !undo.labels.length) return null
   return { setup: { samples, train: { ...s.train, ...TRAIN[id] }, line: { ...s.line, ...LINE[id] } }, undo }
@@ -65,7 +66,7 @@ export function undoExperiment(id: ExperimentId | null, s: Setup, undo: Experime
     train: { ...s.train, ...untouched(s.train, undo.train, TRAIN[id]) }, line: { ...s.line, ...untouched(s.line, undo.line, LINE[id]) },
     samples: s.samples.map((x) => {
       const l = labels.get(x.id), relabel = !!l && x.label === l.to, reselect = off.has(x.id) && !x.selected
-      return relabel || reselect ? { ...x, label: relabel ? l!.from : x.label, selected: reselect || x.selected } : x
+      return relabel || reselect ? { ...x, ...(relabel && { label: l!.from, flipped: l!.flipped }), selected: reselect || x.selected } : x
     }),
   }
 }
@@ -85,6 +86,9 @@ const COMPARE = { few: 'accuracy', imbalance: 'recall', noise: 'accuracy', light
 /** The number of the last normal model to compare with. null = this experiment is not about comparing two models. */
 export function baselineOf(id: ExperimentId, runs: Run[], mode: Mode) {
   if (!(id in COMPARE)) return null
-  const metric = COMPARE[id as keyof typeof COMPARE], r = runs.filter((x) => !x.experiment && x.mode === mode && x.test).at(-1)
+  const metric = COMPARE[id as keyof typeof COMPARE], normal = runs.filter((x) => !x.experiment && x.mode === mode && x.test)
+  const r = (metric === 'lighting' ? normal : normal.filter((x) => !oldTest(x))).at(-1)
+  // only models tested before the reference was corrected: there is one, but it cannot be compared with
+  if (!r && normal.length) return { metric, name: normal.at(-1)!.name, value: undefined, old: true }
   return { metric, name: r?.name ?? '', value: metric === 'lighting' ? r?.stress?.lighting?.accuracy : r?.test?.[metric] }
 }

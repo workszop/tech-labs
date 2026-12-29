@@ -1,6 +1,7 @@
 // The starting dataset: the RYBEX can photos, plus synthetic scenes rendered in the browser.
 import { CLASSES, type Background, type ClassId, type Design, type Lighting, type Pool, type Sample, type StressKind } from '../types'
 import { rng, type Rng } from '../rng'
+import { correctReference } from './reference'
 import type { TinSpec } from '../render/tin'
 import type { Flaw, ViewSpec } from '../render/studio'
 
@@ -21,7 +22,7 @@ export async function photoSamples(): Promise<Sample[]> {
       url: `${base}data/red/${it.id}.webp`, meta: { lighting: 'normal', background: 'booth', design: 'photo_red' }, addedAt: 0,
     })
   }
-  return out
+  return correctReference(out) // the browser may still hold the old list
 }
 
 export interface Scene { id: string; group: string; pool: Pool; stress?: StressKind; tin: TinSpec; view: ViewSpec; flaw?: Flaw; selected: boolean }

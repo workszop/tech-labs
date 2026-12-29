@@ -4,7 +4,8 @@ import { resetLab, retryRestore, setLang, setState, useStore, warmUp, type Stage
 import { ErrorBoundary } from './ui/ErrorBoundary'
 import { Notice } from './ui/common'
 import { ExperimentStrip } from './ui/ExperimentStrip'
-import { classIndex } from './data/dataset'
+import { classIndex, isActive, isWrong } from './data/dataset'
+import { CORRECTED } from './data/reference'
 import Stage1 from './stages/Stage1'
 import Stage2 from './stages/Stage2'
 import Stage3 from './stages/Stage3'
@@ -54,7 +55,7 @@ export default function App() {
   const labelPool = s.samples.filter((x) => x.pool === 'dev' && !x.removed && x.selected)
   const done: Record<number, boolean> = {
     1: !!s.manual, 2: s.seeded && s.lowQualityFound > 0, 3: labelPool.length > 0 && labelPool.filter((x) => !x.meta.lowQuality && x.truth !== null).every((x) => classIndex(x.label, s.mode) !== null),
-    4: !!model, 5: !!model && s.seen.includes(5), 6: s.lineStats.inspected > 0 && !!model, 7: !!model && s.seen.includes(7), 8: s.runs.some((r) => r.experiment),
+    4: !!model, 5: !!model && s.seen.includes(5), 6: (s.lineStats.inspected > 0 || !!s.lineKept) && !!model, 7: !!model && s.seen.includes(7), 8: s.runs.some((r) => r.experiment),
   }
   const go = (stage: StageId) => { setState({ stage }); window.scrollTo(0, 0) }
   return (
@@ -97,6 +98,7 @@ export default function App() {
           {s.modelSaveFailed && <Notice tone="bad">{t.app.modelSaveFailed}</Notice>}
           {s.restoreFailed && <Notice tone="bad">{t.app.restoreFailed} <button className="link" onClick={retryRestore}>{t.app.retry}</button></Notice>}
           {s.gpuLost && <Notice tone="warn">{t.app.gpuLost}</Notice>}
+          {s.corrected && <Notice>{t.app.corrected(s.samples.filter((x) => CORRECTED.has(x.id) && isActive(x) && x.selected && isWrong(x, s.mode)).length)} <button className="link" onClick={() => setState({ corrected: false })}>{t.app.close}</button></Notice>}
           <ExperimentStrip />
           <ErrorBoundary key={s.stage}><Stage /></ErrorBoundary>
         </main>

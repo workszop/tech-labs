@@ -83,9 +83,12 @@ export function injectNoise(samples: Sample[], fraction: number, seed: number, m
   return samples.map((s) => {
     if (!flip.has(s.id)) return s
     const label: Label = s.label === 'good' ? (mode === 'basic' ? 'defect' : r.pick(defects)) : 'good'
-    return { ...s, label }
+    return { ...s, label, flipped: true }
   })
 }
+
+/** The student's own answers, the only ones worth comparing with the notes of the quality team. */
+export const isOwn = (s: Sample) => s.label !== null && s.by === 'own' && !s.flipped
 
 export function countBy<T>(items: T[], key: (s: T) => string | null): Record<string, number> {
   const out: Record<string, number> = {}

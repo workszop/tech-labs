@@ -1,9 +1,12 @@
 // Shared types of the RYBEX Vision Lab.
+import type { Actuation } from './render/line'
+import type { Verdict } from './ml/metrics'
 
 export const CLASSES = ['good', 'dent', 'lid', 'label_missing', 'label_wrong', 'label_damaged', 'marking'] as const
 export type ClassId = (typeof CLASSES)[number]
 /** A user label: a specific class, or the generic "defective" of the basic (binary) mode. */
 export type Label = ClassId | 'defect'
+export type LabelBy = 'own' | 'notes'
 export type Mode = 'basic' | 'advanced'
 export type Source = 'photo' | 'synthetic' | 'upload' | 'line'
 /** dev = may be used for training and validation; test = held out; stress = held-out hard cases. */
@@ -40,6 +43,10 @@ export interface Sample {
   truth: ClassId | null
   /** The label the student assigned. */
   label: Label | null
+  /** Who gave the label: the student, or the notes of the quality team. Missing = not known (an older version of the lab). */
+  by?: LabelBy
+  /** The label was turned round on purpose (stage 3 or an experiment). */
+  flipped?: boolean
   selected: boolean
   removed: boolean
   /** Static URL (bundled photos) ... */
@@ -92,12 +99,14 @@ export interface Run {
   mode: Mode
   experiment?: string
   config: TrainConfig
-  data: { train: number; val: number; perClass: Record<string, number>; wrongLabels: number; sources: Record<string, number> }
+  data: { train: number; val: number; perClass: Record<string, number>; wrongLabels: number; sources: Record<string, number>; /** The version of the photo reference `wrongLabels` was counted with. */ reference?: number }
   history: History
   seconds: number
   backend: string
   threshold: number
   test?: EvalSummary
+  /** The version of the photo reference `test` was judged with (data/reference.ts). */
+  reference?: number
   stress?: Partial<Record<StressKind, EvalSummary>>
   line?: LineStats
   saved?: boolean
@@ -134,6 +143,9 @@ export interface LineStats {
   activeMs: number
 }
 
+/** One tin of the line session: what the camera saw, what the model said and what really happened. */
+export interface LineRecord { id: number; image: HTMLCanvasElement; url: string; pred?: Prediction; verdict?: Verdict; ms?: number; truth?: ClassId; actuation?: Actuation; human?: 'accept' | 'reject'; added?: boolean }
+
 export interface BusinessConfig {
   dailyVolume: number
   productValue: number
@@ -157,6 +169,8 @@ export interface ManualResult {
   avgMs: number
   /** The pictures of this attempt, so that the next one shows others. */
   ids?: string[]
+  /** The version of the photo reference it was judged with. */
+  reference?: number
 }
 
 export interface Prediction {

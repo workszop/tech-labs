@@ -29,7 +29,7 @@ const samples: Sample[] = [
   ...Array.from({ length: 30 }, (_, i) => sample(`d${i}`, i % 2 ? 'dent' : 'good')),
   ...Array.from({ length: 6 }, (_, i) => sample(`t${i}`, i % 2 ? 'dent' : 'good', undefined, { pool: 'test' })),
 ]
-beforeEach(() => { net.down = false; vi.clearAllMocks(); vi.spyOn(console, 'error').mockImplementation(() => undefined); vi.spyOn(console, 'warn').mockImplementation(() => undefined); S.setState({ samples, runs: [], currentRunId: null, classifier: null, predictions: new Map(), training: null, progress: null, saveFailed: false, modelSaveFailed: false, restoreFailed: false, train: S.DEFAULT_TRAIN, experiment: null, experimentUndo: null, experimentEnded: null, line: S.DEFAULT_LINE }) })
+beforeEach(() => { net.down = false; vi.clearAllMocks(); vi.spyOn(console, 'error').mockImplementation(() => undefined); vi.spyOn(console, 'warn').mockImplementation(() => undefined); S.setState({ samples, runs: [], currentRunId: null, classifier: null, predictions: new Map(), training: null, progress: null, saveFailed: false, modelSaveFailed: false, restoreFailed: false, train: S.DEFAULT_TRAIN, experiment: null, experimentUndo: null, experimentEnded: null, line: S.DEFAULT_LINE, lineStats: S.emptyLineStats(), lineLog: [], lineKept: null, lineKeptLog: [], lineMixed: false, mode: 'basic' }) })
 
 describe('training', () => {
   it('stop during preparation ends it without a run', async () => {
@@ -46,7 +46,7 @@ describe('training', () => {
     let seen: unknown[] = []
     ml.saveClassifier.mockImplementationOnce(async () => { seen = [S.getState().training?.phase, await S.runTraining()]; return undefined })
     await S.runTraining()
-    expect(seen).toEqual(['finish', null]); expect(S.getState().runs).toHaveLength(1); expect(S.getState().runs[0].test?.n).toBe(6); expect(S.getState().training).toBeNull()
+    expect(seen).toEqual(['finish', null]); expect(S.getState().runs).toHaveLength(1); expect(S.getState().runs[0].test?.n).toBe(6); expect(S.getState().runs[0].data.reference).toBe(2); expect(S.getState().training).toBeNull()
   })
   it('a model that cannot be stored is still used and tested', async () => {
     ml.saveClassifier.mockRejectedValueOnce(new Error('quota'))
@@ -155,6 +155,64 @@ describe('experiments', () => {
   })
 })
 
+describe('the line session', () => {
+  const tins = (n: number) => ({ ...S.emptyLineStats(), inspected: n, tn: n })
+  const log = [{ id: 1 }] as unknown as ReturnType<typeof S.getState>['lineLog']
+  const seen = () => S.getState().lineStats.inspected
+  it('every experiment counts from zero, and the normal session comes back at the end', () => {
+    S.setState({ runs: [run('a')], currentRunId: 'a', lineStats: tins(64), lineLog: log })
+    const before = S.getState().lineSession
+    S.startExperiment('speed'); expect(seen()).toBe(0); expect(S.getState().lineLog).toEqual([]); expect(S.getState().lineSession).not.toBe(before)
+    S.setState({ lineStats: tins(217) }); S.snapshotLineToRun() // leaving stage 6
+    expect(S.getState().runs[0].line!.inspected).toBe(64) // the run keeps its normal session
+    S.startExperiment('human'); expect(seen()).toBe(0)
+    S.setState({ lineStats: tins(30) }); S.endExperiment()
+    expect(seen()).toBe(64); expect(S.getState()).toMatchObject({ lineLog: log, lineKept: null, experimentEnded: { line: 'back' } })
+  })
+  it('a session of another model does not come back: its result stays with its run, and the lab says so', () => {
+    S.setState({ runs: [run('a'), run('b', { experiment: 'few' })], currentRunId: 'a', lineStats: tins(64) })
+    S.startExperiment('few'); S.setState({ currentRunId: 'b', lineStats: tins(40) }); S.endExperiment()
+    expect(seen()).toBe(0); expect(S.getState().experimentEnded!.line).toBe('otherRun'); expect(S.getState().runs.map((r) => r.line!.inspected)).toEqual([64, 40])
+  })
+  it('the standard setup ends an experiment on the line too, and leaves a normal session alone', () => {
+    S.setState({ currentRunId: 'a', lineStats: tins(64) }); S.restoreStandard(); expect(seen()).toBe(64)
+    S.startExperiment('speed'); S.setState({ lineStats: tins(9) }); S.restoreStandard(); expect(seen()).toBe(64); expect(S.getState().lineKept).toBeNull()
+  })
+  it('an experiment from before the update: its counters are mixed, and the lab says that they start again', () => {
+    const old = (p: object) => S.fromStorage({ experiment: 'speed', lineStats: tins(12), ...p }).lineMixed
+    expect([old({}), old({ lineKept: null }), old({ experiment: null }), old({ lineStats: tins(0) }), old({ lineMixed: true, lineKept: null })]).toEqual([true, false, false, false, true])
+    S.setState({ experiment: 'speed', lineMixed: true, lineStats: tins(12) }); S.startExperiment('human')
+    expect(seen()).toBe(0); expect(S.getState().lineMixed).toBe(true)
+    S.endExperiment(); expect(S.getState()).toMatchObject({ lineMixed: false, experimentEnded: { line: 'mixed' } })
+    S.setState({ experiment: 'speed', lineMixed: true, lineStats: tins(12) }); S.restoreStandard()
+    expect(S.getState()).toMatchObject({ lineMixed: false, experimentEnded: { line: 'mixed', standard: true } })
+  })
+  it('a new model starts a new session', async () => { S.setState({ lineStats: tins(64), lineLog: log }); await S.runTraining(); expect(seen()).toBe(0); expect(S.getState().lineLog).toEqual([]) })
+})
+
+describe('who gave a label', () => {
+  const by = () => S.getState().samples.filter((s) => s.pool === 'dev').map((s) => s.by)
+  const blank = samples.map((s) => (s.pool === 'dev' ? { ...s, label: null } : s))
+  it('own answers, copied notes and flipped labels are told apart', () => {
+    S.setState({ samples: blank }); S.setLabel(['d0', 'd1'], 'good'); S.autoLabel()
+    expect(by().filter((x) => x === 'own')).toHaveLength(2); expect(by().filter((x) => x === 'notes')).toHaveLength(28)
+    S.startExperiment('noise'); expect(S.getState().samples.filter((s) => s.flipped).length).toBe(S.getState().experimentUndo!.labels.length)
+    S.endExperiment(); expect(S.getState().samples.some((s) => s.flipped)).toBe(false); expect(by().filter((x) => x === 'own')).toHaveLength(2)
+    S.setState({ samples: blank, mode: 'advanced' }); S.setLabel(['d1', 'd2'], 'defect'); S.setLabel(['d3'], 'lid'); S.autoLabel()
+    const got = (id: string) => { const s = S.getState().samples.find((x) => x.id === id)!; return [s.label, s.by] }
+    expect(['d1', 'd2', 'd3'].map(got)).toEqual([['dent', 'notes'], ['good', 'notes'], ['lid', 'own']]) // "defective" is no class here
+    S.setState({ samples: blank, mode: 'basic' }); S.setLabel(['d1'], 'defect'); S.setLabel(['d3'], 'lid'); S.autoLabel(); expect(['d1', 'd3'].map(got)).toEqual([['defect', 'own'], ['lid', 'own']])
+    S.setLabel(['d1'], 'good')
+    S.restoreLabels(); expect(S.getState().samples.find((s) => s.id === 'd1')).toMatchObject({ label: 'dent', by: 'notes' })
+  })
+})
+
+it('one removed picture comes back, the others stay removed', () => {
+  S.setState({ samples: samples.map((s, i) => (i < 3 ? { ...s, meta: { lowQuality: i < 2 } } : s)) }); S.removeSamples(['d0', 'd1', 'd2']); expect(S.getState().lowQualityFound).toBe(2)
+  S.restoreRemoved(['d2']); expect(S.getState().samples.filter((s) => s.removed).map((s) => s.id)).toEqual(['d0', 'd1']); expect(S.getState().lowQualityFound).toBe(2)
+  S.restoreRemoved(); expect(S.getState().samples.some((s) => s.removed)).toBe(false); expect(S.getState().lowQualityFound).toBe(0)
+})
+
 describe('a state saved by an earlier version', () => {
   const none = { ...summarize([0.1, 0.2], [true, false], 0.5), precision: 0 }, some = summarize([0.9, 0.2], [true, false], 0.5)
   it('gets the assumptions about people and keeps the costs the student typed in', () => {
@@ -178,6 +236,14 @@ it('reset without TensorFlow.js: deletes everything, or says that it did not', a
   S.setState({ ready: true }); await S.flushState(); S.setState({ ready: false }) // the lab goes on and still saves
   expect(await dbGet('kv', 'state')).not.toEqual({ mine: true })
   del.mockRestore()
+})
+
+it('a tin added to the training data is on disk when the lab says so, together with the state', async () => {
+  const { dbAll, dbGet } = await import('./db')
+  S.setState({ ready: true, error: null, samples: [...samples], experiment: 'speed' }); vi.stubGlobal('atob', () => 'x')
+  const id = await S.captureToDataset({ toDataURL: () => 'data:image/jpeg;base64,eA==' } as unknown as HTMLCanvasElement, 'dent')
+  expect((await dbAll<Sample>('samples')).map((s) => s.id)).toContain(id); expect(await dbGet('kv', 'state')).toMatchObject({ experiment: 'speed' })
+  S.setState({ ready: false }); vi.unstubAllGlobals()
 })
 
 it('a failed start never overwrites the saved work', async () => {

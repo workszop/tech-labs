@@ -25,6 +25,16 @@ export function findingOf(s: EvalSummary, guess: number, classGuess: number): Fi
   return 'good'
 }
 
+const SPLIT_GAP = 0.2, SPLIT_MIN = 3
+/** Good tins thrown away, by the kind of picture. null when photos and generated images fare about the same. */
+export function rejectSplit(rows: { photo: boolean; rejected: boolean }[]) {
+  const of = (photo: boolean) => { const l = rows.filter((r) => r.photo === photo); return { rejected: l.filter((r) => r.rejected).length, good: l.length } }
+  const photo = of(true), generated = of(false)
+  if (!photo.good || !generated.good) return null
+  const gap = generated.rejected / generated.good - photo.rejected / photo.good
+  return Math.abs(gap) >= SPLIT_GAP && Math.max(photo.rejected, generated.rejected) >= SPLIT_MIN ? { photo, generated, worse: gap > 0 ? 'generated' as const : 'photo' as const } : null
+}
+
 export type Advice = 'line' | 'threshold' | 'thresholdTest' | 'conditions' | 'fixLabels' | 'limit' | 'label' | 'collect' | 'epochs' | 'settings'
 /** The stage each piece of advice leads to; the threshold is on the same page as the verdict. */
 export const ADVICE_STAGE = { line: 6, threshold: null, thresholdTest: null, conditions: 2, fixLabels: 3, limit: 4, label: 3, collect: 2, epochs: 4, settings: 4 } as const satisfies Record<Advice, number | null>

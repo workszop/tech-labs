@@ -1,5 +1,7 @@
+import { en } from './i18n/en'
+import { pl } from './i18n/pl'
 import { describe, expect, it } from 'vitest'
-import { humanOf, lineIsMeasured, RATES_MANUAL, RATES_NONE, ratesFromLine, ratesFromScores, scenario } from './business'
+import { cheaperOf, humanOf, lineIsMeasured, RATES_MANUAL, RATES_NONE, ratesFromLine, ratesFromScores, scenario } from './business'
 import type { BusinessConfig, LineStats } from './types'
 
 const cfg: BusinessConfig = { dailyVolume: 10000, productValue: 5, falseRejectCost: 6, complaintCost: 95, manualCost: 0.5, defectPct: 2, humanFarPct: 10, humanFrrPct: 5, source: 'test' }
@@ -56,5 +58,15 @@ describe('nothing measured yet', () => {
     expect(lineIsMeasured({ ...zero, inspected: 40, tp: 40 })).toBe(false)
     expect(lineIsMeasured({ ...zero, inspected: 29, tn: 28, tp: 1 })).toBe(false)
     expect(lineIsMeasured({ ...zero, inspected: 30, tn: 29, fn: 1 })).toBe(true)
+  })
+})
+
+describe('which is cheaper', () => {
+  it('follows the amounts on screen, a tie included', () => { expect([cheaperOf(10, 20), cheaperOf(61684, 50200), cheaperOf(100.4, 99.6)]).toEqual(['ai', 'manual', 'same']) })
+  it('both languages say it, and what a zero of the speed experiment means', () => {
+    for (const t of [en, pl]) {
+      expect(new Set(Object.values(t.s7.cheaper)).size).toBe(3); expect(new Set(Object.values(t.s7.tryIt)).size).toBe(3)
+      expect(t.s8.speedResult(0, 400, 23)).toMatch(/23 ms/); expect(t.s8.speedResult(11, 400, 46)).toMatch(/11 (z|of) 400/)
+    }
   })
 })

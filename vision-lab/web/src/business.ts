@@ -54,3 +54,9 @@ export function scenario(cfg: BusinessConfig, rates: Rates, human: Human): Scena
   const rejectCost = falseRejects * cfg.falseRejectCost, manualCost = manual * cfg.manualCost
   return { escaped, falseRejects, caught: D - escaped, manual, complaints, rejectCost, manualCost, total: complaints + rejectCost + manualCost, escapedModel, escapedHuman, falseRejectsModel, falseRejectsHuman }
 }
+
+/** Which costs less, in the whole złoty shown on screen. */
+export function cheaperOf(ai: number, manual: number): 'ai' | 'manual' | 'same' {
+  const a = Math.round(ai), m = Math.round(manual)
+  return a < m ? 'ai' : a > m ? 'manual' : 'same'
+}

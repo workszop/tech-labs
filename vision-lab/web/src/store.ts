@@ -1,12 +1,13 @@
 // Application state (one object, immutable updates), persistence to IndexedDB, and all actions.
 import { useSyncExternalStore } from 'react'
-import type { BusinessConfig, ClassId, EpochInfo, EvalSummary, Label, LineSettings, LineStats, ManualResult, Mode, Prediction, Run, Sample, StressKind, TrainConfig } from './types'
+import type { BusinessConfig, ClassId, EpochInfo, EvalSummary, Label, LineRecord, LineSettings, LineStats, ManualResult, Mode, Prediction, Run, Sample, StressKind, TrainConfig } from './types'
 import { STRESS_KINDS } from './types'
-import { dbAll, dbDeleteMany, dbGet, dbPut, dbPutMany, dbWipe, whenDeletedElsewhere } from './db'
+import { dbAll, dbGet, dbPut, dbSave, dbWipe, whenDeletedElsewhere } from './db'
 import { classIndex, classesFor, countBy, injectNoise, isActive, isUsable, isWrong, limitImages, splitByGroup } from './data/dataset'
 import { canvasBlob, isStarterScene, loadStudio, photoSamples, renderScene, starterScenes, type Scene } from './data/seed'
 import { blobToDataUrl, dataUrlToBlob, download, loadable, releaseUrl } from './data/images'
 import { applyExperiment, dropExperimentValues, undoExperiment, type ExperimentId, type ExperimentUndo, type Setup } from './data/experiments'
+import { correctReference, oldTest, REFERENCE } from './data/reference'
 import { datasetFile, parseDataset, runsCsv, runsJson } from './data/transfer'
 import { batch } from './render/load'
 import { loadEngine } from './ml/load'
@@ -22,7 +23,9 @@ export interface Progress { key: 'seed' | 'features' | 'augment' | 'evaluate' | 
 /** prepare: features are extracted; fit: epochs run; finish: the model is saved and tested. */
 export interface Training { phase: 'prepare' | 'fit' | 'finish'; epoch: number; epochs: number; live: EpochInfo[]; stop: boolean }
 /** recorded: the lab knew exactly what to take back. reselected (only without a record): all pictures were selected again. */
-export interface ExperimentEnd { recorded: boolean; reselected: boolean; labelsLeft: boolean }
+export interface ExperimentEnd { recorded: boolean; reselected: boolean; labelsLeft: boolean; /** The normal line session: its counters are back, or another model is in use and they stay with the old one's run (if it has one). */ line?: 'back' | 'otherRun' | 'gone' | 'mixed'; /** Ended by going back to the standard setup. */ standard?: boolean }
+/** The line session from before the experiments. It comes back when they end, if its model is still in use. */
+export interface KeptLine { stats: LineStats; runId: string | null }
 export type EvalSet = 'test' | StressKind
 
 export interface State {
@@ -47,6 +50,14 @@ export interface State {
   threshold: number
   line: LineSettings
   lineStats: LineStats
+  /** The latest tins of the line session, newest first. Not saved: a reload empties it. */
+  lineLog: LineRecord[]
+  /** Changes whenever the counters start again: tins still on the belt belong to the old session. */
+  lineSession: number
+  lineKept: KeptLine | null
+  lineKeptLog: LineRecord[]
+  /** The experiment started before the lab kept sessions apart: its counters may hold normal tins too. */
+  lineMixed: boolean
   business: BusinessConfig
   experiment: string | null
   experimentUndo: ExperimentUndo | null
@@ -65,6 +76,8 @@ export interface State {
   progress: Progress | null
   training: Training | null
   lowQualityFound: number
+  /** Say that the reference of five photos was corrected in this lab, until the student closes the message. */
+  corrected: boolean
   /** Stages 5 and 7 count as done once they were opened with a model. */
   seen: StageId[]
 }
@@ -77,9 +90,9 @@ export const DEFAULT_BUSINESS: BusinessConfig = { dailyVolume: 40000, productVal
 
 const initial: State = {
   ready: false, error: null, lang: 'pl', stage: 1, mode: 'basic', samples: [], seeded: false, manual: null, train: DEFAULT_TRAIN, runs: [], currentRunId: null,
-  classifier: null, predictions: new Map(), restoring: false, evalSet: 'test', threshold: DEFAULT_THRESHOLD, line: DEFAULT_LINE, lineStats: emptyLineStats(), business: DEFAULT_BUSINESS, experiment: null, experimentUndo: null, experimentEnded: null, backend: '', gpuLost: false, seedFailed: false, saveFailed: false, modelSaveFailed: false, restoreFailed: false, progress: null, training: null, lowQualityFound: 0, seen: [],
+  classifier: null, predictions: new Map(), restoring: false, evalSet: 'test', threshold: DEFAULT_THRESHOLD, line: DEFAULT_LINE, lineStats: emptyLineStats(), lineLog: [], lineSession: 0, lineKept: null, lineKeptLog: [], lineMixed: false, business: DEFAULT_BUSINESS, experiment: null, experimentUndo: null, experimentEnded: null, backend: '', gpuLost: false, seedFailed: false, saveFailed: false, modelSaveFailed: false, restoreFailed: false, progress: null, training: null, lowQualityFound: 0, corrected: false, seen: [],
 }
-const PERSISTED = ['lang', 'stage', 'mode', 'seeded', 'manual', 'train', 'runs', 'currentRunId', 'threshold', 'line', 'lineStats', 'business', 'experiment', 'experimentUndo', 'seen'] as const
+const PERSISTED = ['lang', 'stage', 'mode', 'seeded', 'manual', 'train', 'runs', 'currentRunId', 'threshold', 'line', 'lineStats', 'lineKept', 'lineMixed', 'business', 'experiment', 'experimentUndo', 'corrected', 'seen'] as const
 
 let state = initial
 const listeners = new Set<() => void>()
@@ -87,7 +100,7 @@ export const getState = () => state
 
 const persister = createPersister<Sample>(
   () => ({ kv: Object.fromEntries(PERSISTED.map((k) => [k, state[k]])), items: state.samples }),
-  { putState: (kv) => dbPut('kv', 'state', kv), putItems: (items) => dbPutMany('samples', items), deleteItems: (ids) => dbDeleteMany('samples', ids) },
+  dbSave,
   (ok) => { if (state.saveFailed === ok) setState({ saveFailed: !ok }) },
 )
 /** Writes pending changes at once (the page is being closed or hidden). */
@@ -119,7 +132,7 @@ export function fromStorage(kv: Partial<State> | undefined): Partial<State> {
     stress: r.stress && Object.fromEntries(Object.entries(r.stress).map(([k, v]) => [k, clean(v)])),
   }))
   return {
-    ...kv, runs, seen: kv?.seen ?? (runs.some((r) => r.test) ? [5] : []),
+    ...kv, runs, lineMixed: kv?.lineMixed ?? (!!kv?.experiment && kv.lineKept === undefined && !!kv.lineStats?.inspected), seen: kv?.seen ?? (runs.some((r) => r.test) ? [5] : []),
     line: { ...DEFAULT_LINE, ...kv?.line, running: true }, train: { ...DEFAULT_TRAIN, ...kv?.train }, business: { ...DEFAULT_BUSINESS, ...kv?.business },
   }
 }
@@ -137,6 +150,8 @@ export async function init() {
       const base = import.meta.env.BASE_URL
       samples = samples.map((s) => (s.url ? { ...s, url: `${base}data/red/${s.id.replace(/^red-/, '')}.webp` } : s))
       persister.known(samples)
+      const right = correctReference(samples)
+      if (right !== samples) { samples = right; restored.corrected = true }
     }
     setState({ ...restored, samples, ready: true, lowQualityFound: samples.filter((s) => s.meta.lowQuality && s.removed).length })
     if (!state.seeded) void seedSynthetic()
@@ -154,6 +169,8 @@ async function restoreClassifier(runId: string) {
     for (const slot of ['current', ...slotsOf(runId)]) if (!c) c = await ml.loadClassifier(slot, runId)
     if (state.classifier || state.currentRunId !== runId) { c?.model.dispose(); return } // a newer model is already in use
     if (c) swapClassifier(c); else setState({ currentRunId: null })
+    // its test result was judged with the old reference: judge it again
+    if (c && state.seeded && state.runs.some((r) => r.id === runId && oldTest(r))) evaluate().catch((e) => console.warn('old result not refreshed', e))
   } catch (e) {
     console.error('the last model could not be loaded', e)
     if (!state.classifier) setState({ restoreFailed: true })
@@ -206,22 +223,25 @@ const mapSamples = (ids: Iterable<string>, f: (s: Sample) => Sample) => {
   const set = new Set(ids)
   setState((s) => ({ samples: s.samples.map((x) => (set.has(x.id) ? f(x) : x)) }))
 }
-export const setLabel = (ids: string[], label: Label | null) => mapSamples(ids, (s) => ({ ...s, label }))
+export const setLabel = (ids: string[], label: Label | null) => mapSamples(ids, (s) => ({ ...s, label, by: label === null ? undefined : 'own', flipped: undefined }))
 export const setSelected = (ids: string[], selected: boolean) => mapSamples(ids, (s) => ({ ...s, selected }))
 export function removeSamples(ids: string[]) {
   mapSamples(ids, (s) => ({ ...s, removed: true }))
   setState((s) => ({ lowQualityFound: s.samples.filter((x) => x.meta.lowQuality && x.removed).length }))
 }
-export function restoreRemoved() {
-  setState((s) => ({ samples: s.samples.map((x) => (x.removed ? { ...x, removed: false } : x)), lowQualityFound: 0 }))
+/** Brings back the given pictures, or every removed one. */
+export function restoreRemoved(ids: string[] = state.samples.map((s) => s.id)) {
+  mapSamples(ids, (s) => (s.removed ? { ...s, removed: false } : s))
+  setState((s) => ({ lowQualityFound: s.samples.filter((x) => x.meta.lowQuality && x.removed).length }))
 }
-export const addSamples = (add: Sample[]) => setState((s) => ({ samples: [...s.samples, ...add] }))
-/** Fills every still unlabelled training image with the reference label of the quality team. */
+/** Saved at once: a browser that is leaving the page no longer stores new image files. Resolves when they are on disk (or could not be stored). */
+export function addSamples(add: Sample[]): Promise<void> { setState((s) => ({ samples: [...s.samples, ...add] })); return flushState() }
+/** Copies the notes of the quality team for every training image without a class of the current mode: unlabelled, or only "defective" in the advanced one. */
 export function autoLabel() {
-  setState((s) => ({ samples: s.samples.map((x) => (isActive(x) && x.label === null && x.truth !== null && !x.meta.lowQuality ? { ...x, label: x.truth } : x)) }))
+  setState((s) => ({ samples: s.samples.map((x) => (isActive(x) && classIndex(x.label, s.mode) === null && x.truth !== null && !x.meta.lowQuality ? { ...x, label: x.truth, by: 'notes' as const, flipped: undefined } : x)) }))
 }
 export function restoreLabels() {
-  setState((s) => ({ samples: s.samples.map((x) => (isActive(x) && x.truth !== null && x.label !== null && x.label !== x.truth ? { ...x, label: x.truth } : x)) }))
+  setState((s) => ({ samples: s.samples.map((x) => (isActive(x) && x.truth !== null && x.label !== null && x.label !== x.truth ? { ...x, label: x.truth, by: 'notes' as const, flipped: undefined } : x)) }))
 }
 export function addNoise(fraction: number) {
   setState((s) => ({ samples: injectNoise(s.samples, fraction, Date.now() & 0xffff, s.mode) }))
@@ -278,11 +298,11 @@ export async function runTraining(): Promise<string | null> {
     const classifier: Classifier = { model: result.model, mode, classes, runId: id, name, weights, generation: ml.backendGeneration() }
     const run: Run = {
       id, name, createdAt: Date.now(), mode, experiment, config: cfg,
-      data: { train: x.length, val: val.length, perClass: countBy(tr, (s) => classes[cls(s)]), wrongLabels: [...tr, ...val].filter((s) => isWrong(s, mode)).length, sources: countBy(pool, (s) => s.source) },
+      data: { train: x.length, val: val.length, perClass: countBy(tr, (s) => classes[cls(s)]), wrongLabels: [...tr, ...val].filter((s) => isWrong(s, mode)).length, sources: countBy(pool, (s) => s.source), reference: REFERENCE },
       history: result.history, seconds: result.seconds, backend: ml.backendName(), threshold: state.threshold,
     }
     swapClassifier(classifier)
-    setState((s) => ({ runs: [...s.runs, run], currentRunId: id, lineStats: emptyLineStats() }))
+    setState((s) => ({ runs: [...s.runs, run], currentRunId: id, ...newLineSession(s) }))
     patch({ phase: 'finish' })
     await keepCurrent(classifier, name)
     await evaluate()
@@ -312,7 +332,7 @@ function refreshRunSummaries() {
   const stress: Partial<Record<StressKind, EvalSummary>> = {}
   for (const k of STRESS_KINDS) { const s = summaryFor(all.filter((x) => x.stress === k), t); if (s) stress[k] = s }
   const test = summaryFor(all.filter((x) => x.pool === 'test'), t)
-  setState((s) => ({ runs: s.runs.map((r) => (r.id === id ? { ...r, test, stress, threshold: t } : r)) }))
+  setState((s) => ({ runs: s.runs.map((r) => (r.id === id ? { ...r, test, stress, threshold: t, reference: REFERENCE } : r)) }))
 }
 
 let evaluating: Promise<void> | null = null, evaluateAgain = false
@@ -343,7 +363,7 @@ export function setThreshold(threshold: number) { setState({ threshold }); if (s
 export async function activateClassifier(c: Classifier) {
   if (state.training) { c.model.dispose(); return }
   swapClassifier(c)
-  setState({ currentRunId: c.runId, mode: c.mode, lineStats: emptyLineStats() })
+  setState((s) => ({ currentRunId: c.runId, mode: c.mode, ...newLineSession(s) }))
   await keepCurrent(c, c.name)
   await evaluate()
 }
@@ -365,38 +385,56 @@ const unrecorded = (s: State) => !!s.experiment && !s.experimentUndo
 const withoutExperiment = (s: State): Setup => (unrecorded(s) ? standardAfter(s) : undoExperiment(s.experiment as ExperimentId | null, s, s.experimentUndo))
 /** Labels flipped by an experiment without a record are still there. */
 const labelsLeft = (s: State) => (s.experimentUndo?.labelsLeft || (unrecorded(s) && s.experiment === 'noise')) && s.samples.some((x) => isActive(x) && isWrong(x, s.mode))
+/** Every experiment counts its own tins from zero. The normal session waits until the experiments end. */
+function lineForExperiment(s: State): Partial<State> {
+  const kept = s.experiment ? {} : { lineKept: s.lineStats.inspected ? { stats: s.lineStats, runId: s.currentRunId } : null, lineKeptLog: s.lineLog }
+  return { ...kept, ...newLineSession(s), lineMixed: s.lineMixed }
+}
+function lineAfterExperiment(s: State): Partial<State> {
+  const back = s.lineKept && s.lineKept.runId === s.currentRunId
+  return { ...newLineSession(s), ...(back && { lineStats: s.lineKept!.stats, lineLog: s.lineKeptLog }), lineKept: null, lineKeptLog: [] }
+}
+/** What becomes of the normal session when the experiments end. */
+const lineFate = (s: State): ExperimentEnd['line'] => (s.lineMixed ? 'mixed' : !s.lineKept ? undefined : s.lineKept.runId === s.currentRunId ? 'back' : s.runs.some((r) => r.id === s.lineKept!.runId) ? 'otherRun' : 'gone')
 /** Takes back the previous experiment, then sets up this one. False = images have to be labelled first. */
 export function startExperiment(id: ExperimentId): boolean {
   const r = applyExperiment(id, withoutExperiment(state), state.mode, Date.now() & 0xffff)
   if (!r) return false
   const undo: ExperimentUndo = { ...r.undo, at: Date.now(), ...(labelsLeft(state) && { labelsLeft: true }) }
-  setState({ ...r.setup, experiment: id, experimentUndo: undo, experimentEnded: null, evalSet: id === 'packaging' ? 'packaging' : 'test' })
+  snapshotLineToRun()
+  setState({ ...r.setup, ...lineForExperiment(state), experiment: id, experimentUndo: undo, experimentEnded: null, evalSet: id === 'packaging' ? 'packaging' : 'test' })
   return true
 }
 /** Takes back only what the experiment changed; the student's own work stays. */
 export function endExperiment() {
   const { samples, train, line } = withoutExperiment(state)
   const ended: ExperimentEnd = { recorded: !unrecorded(state), reselected: unrecorded(state) && samples !== state.samples, labelsLeft: !!labelsLeft(state) }
-  setState({ samples, train, line, experiment: null, experimentUndo: null, experimentEnded: ended, evalSet: 'test' })
+  ended.line = lineFate(state)
+  snapshotLineToRun()
+  setState({ samples, train, line, ...lineAfterExperiment(state), experiment: null, experimentUndo: null, experimentEnded: ended, evalSet: 'test' })
 }
 /** Everything selected, labels as noted by the quality team, default settings. */
 export function restoreStandard() {
   setState((s) => ({ samples: s.samples.map((x) => (isActive(x) && !x.selected ? { ...x, selected: true } : x)) }))
-  restoreLabels()
-  setState((s) => ({ train: DEFAULT_TRAIN, line: { ...DEFAULT_LINE, running: s.line.running }, experiment: null, experimentUndo: null, experimentEnded: null, evalSet: 'test' }))
+  restoreLabels(); snapshotLineToRun()
+  const line = state.experiment ? lineFate(state) : undefined
+  setState((s) => ({ ...(s.experiment && lineAfterExperiment(s)), train: DEFAULT_TRAIN, line: { ...DEFAULT_LINE, running: s.line.running }, experiment: null, experimentUndo: null, experimentEnded: line ? { recorded: true, reselected: false, labelsLeft: false, standard: true, line } : null, evalSet: 'test' }))
 }
 
 // ---------- line ----------
 export const setLine = (p: Partial<LineSettings>) => setState((s) => ({ line: { ...s.line, ...p } }))
 export const updateLineStats = (f: (s: LineStats) => LineStats) => setState((s) => ({ lineStats: f(s.lineStats) }))
+export const newLineSession = (s: State) => ({ lineStats: emptyLineStats(), lineLog: [], lineSession: s.lineSession + 1, lineMixed: false })
+/** Writes the session to the run of its model. A run trained outside the active experiment keeps its normal session. */
 export function snapshotLineToRun() {
-  setState((s) => ({ runs: s.runs.map((r) => (r.id === s.currentRunId ? { ...r, line: s.lineStats } : r)) }))
+  if (!state.lineStats.inspected) return
+  setState((s) => ({ runs: s.runs.map((r) => (r.id === s.currentRunId && (!s.experiment || r.experiment === s.experiment) ? { ...r, line: s.lineStats } : r)) }))
 }
 /** A camera frame from the line becomes an unlabelled training image (the feedback loop). */
 export async function captureToDataset(canvas: HTMLCanvasElement, truth: ClassId | null): Promise<string> {
   const blob = canvasBlob(canvas, 0.92)
   const id = `line-${Date.now().toString(36)}-${Math.floor(Math.random() * 1e4)}`
-  addSamples([{ id, source: 'line', pool: 'dev', group: id, truth, label: null, selected: true, removed: false, blob, meta: { background: 'station', lighting: state.line.lighting }, addedAt: Date.now() }])
+  await addSamples([{ id, source: 'line', pool: 'dev', group: id, truth, label: null, selected: true, removed: false, blob, meta: { background: 'station', lighting: state.line.lighting }, addedAt: Date.now() }])
   return id
 }
 
@@ -412,7 +450,7 @@ export async function importDataset(file: File): Promise<{ loaded: number; skipp
   const parsed = parseDataset(text, state.samples)
   const incoming: Sample[] = []
   for (const im of parsed.images) {
-    try { const blob = await dataUrlToBlob(im.data); (await createImageBitmap(blob)).close(); incoming.push({ ...im.sample, blob }) } catch { parsed.skipped++ }
+    try { const blob = await dataUrlToBlob(im.data); (await createImageBitmap(blob)).close(); incoming.push(...correctReference([{ ...im.sample, blob }])) } catch { parsed.skipped++ }
   }
   const ids = new Set(incoming.map((s) => s.id))
   forgetFeatures([...ids])

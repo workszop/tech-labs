@@ -123,7 +123,7 @@ export default function Stage2() {
       } catch { /* not a picture: counted as skipped below */ }
     }
     const bad = all.length - add.length
-    if (add.length) { addSamples(add); setSrc('upload') }
+    if (add.length) { void addSamples(add); setSrc('upload') }
     say(bad ? t.s2.uploadSkipped(add.length, bad) : t.s2.uploaded(add.length))
   }
   const variation = (key: 'lighting' | 'background' | 'design', names: Record<string, string>) => {
@@ -175,6 +175,7 @@ export default function Stage2() {
                 <div className="toolbar">
                   {!open.removed && <button className="btn" onClick={() => setSelected([open.id], !open.selected)}>{open.selected ? t.s2.exclude : t.s2.include}</button>}
                   {!open.removed && <button className="btn bad" onClick={() => { removeSamples([open.id]); say(open.meta.lowQuality ? t.s2.goodCatch : t.s2.removed) }}>{t.s2.remove}</button>}
+                  {open.removed && <button className="btn" onClick={() => { restoreRemoved([open.id]); say(t.s2.restored) }}>{t.s2.restoreOne}</button>}
                 </div>
               </div>
             ) : <p className="muted">{t.s2.inspectHint}</p>}
@@ -182,7 +183,7 @@ export default function Stage2() {
           <Panel title={t.s2.qualityTitle} meta={`${found} / ${lowTotal}`}>
             <p>{t.s2.qualityText(lowTotal)}</p>
             <ProgressBar done={found} total={Math.max(1, lowTotal)} />
-            {dev.some((s) => s.removed) && <button className="btn ghost" onClick={restoreRemoved}>{t.s2.restore}</button>}
+            {dev.some((s) => s.removed) && <button className="btn ghost" onClick={() => restoreRemoved()}>{t.s2.restore}</button>}
           </Panel>
           <Panel title={t.s2.distTitle} meta={t.s2.distMeta}>
             <Bars rows={CLASSES.map((c) => ({ label: t.cls[c], value: counts[c] ?? 0, tone: c === 'good' ? 'good' as const : 'bad' as const }))} />

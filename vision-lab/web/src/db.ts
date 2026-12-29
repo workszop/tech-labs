@@ -60,6 +60,19 @@ export async function dbDeleteMany(store: Store, keys: string[]): Promise<void> 
   for (const k of keys) tx.objectStore(store).delete(k)
   return new Promise((resolve, reject) => { tx.oncomplete = () => resolve(); tx.onerror = () => reject(tx.error); tx.onabort = () => reject(tx.error) })
 }
+/**
+ * Saves the state together with the changed and deleted samples: all of it or nothing. The explicit commit matters
+ * when the page is being closed: without it the browser waits for an answer to this page and then drops everything.
+ */
+export async function dbSave(state: unknown, samples: [string, unknown][], gone: string[]): Promise<void> {
+  const db = await open()
+  const tx = db.transaction(['kv', 'samples'], 'readwrite'), store = tx.objectStore('samples')
+  for (const [k, v] of samples) store.put(v, k)
+  for (const k of gone) store.delete(k)
+  tx.objectStore('kv').put(state, 'state')
+  tx.commit?.()
+  return new Promise((resolve, reject) => { tx.oncomplete = () => resolve(); tx.onerror = () => reject(tx.error); tx.onabort = () => reject(tx.error) })
+}
 /** Deletes the whole database (Reset the laboratory). Rejects when it is still there. */
 export async function dbWipe(): Promise<void> {
   if (dbp) { (await dbp).close(); dbp = null }

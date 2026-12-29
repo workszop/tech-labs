@@ -6,6 +6,7 @@ import { Explain, NextStage, Notice, Panel, Stat, pct } from '../ui/common'
 import { LineView } from '../ui/LineView'
 import { sampleUrl } from '../data/images'
 import { manualSet } from '../data/manual'
+import { REFERENCE, oldManual } from '../data/reference'
 import { rng } from '../rng'
 import type { LineParams } from '../render/line'
 import type { Sample } from '../types'
@@ -44,6 +45,8 @@ function Manual() {
   const [answers, setAnswers] = useState<{ reject: boolean; ms: number }[]>([])
   /** When the current picture appeared; null while it is still loading, and then nothing can be answered. */
   const shown = useRef<number | null>(null)
+  const [openId, setOpenId] = useState<string | null>(null)
+  const open = items.findIndex((s) => s.id === openId)
   const answer = (reject: boolean) => {
     if (shown.current === null) return
     const next = [...answers, { reject, ms: performance.now() - shown.current }]
@@ -54,12 +57,12 @@ function Manual() {
       setState({ manual: {
         total: items.length, correct: next.filter((a, k) => a.reject === bad[k]).length,
         falseAccept: next.filter((a, k) => !a.reject && bad[k]).length, falseReject: next.filter((a, k) => a.reject && !bad[k]).length,
-        defective: bad.filter(Boolean).length, good: bad.filter((b) => !b).length, avgMs: next.reduce((s, a) => s + a.ms, 0) / next.length, ids: items.map((s) => s.id),
+        defective: bad.filter(Boolean).length, good: bad.filter((b) => !b).length, avgMs: next.reduce((s, a) => s + a.ms, 0) / next.length, ids: items.map((s) => s.id), reference: REFERENCE,
       } })
       setI(items.length)
     } else setI(next.length)
   }
-  const start = () => { shown.current = null; setItems(manualSet(samples, saved?.ids ?? [], rng(Date.now()))); setAnswers([]); setI(0) }
+  const start = () => { shown.current = null; setItems(manualSet(samples, saved?.ids ?? [], rng(Date.now()))); setAnswers([]); setOpenId(null); setI(0) }
   const running = i >= 0 && i < items.length
   useShortcuts((key) => { if (!running) return; if (key === 'a') answer(false); if (key === 'r') answer(true) })
   return (
@@ -83,11 +86,25 @@ function Manual() {
             <Stat label={t.terms.falseReject} value={saved.falseReject} tone={saved.falseReject ? 'warn' : 'good'} hint={t.s1.ofGood(saved.good)} />
           </div>
           <p className="muted">{t.s1.manualKept((3600 / (saved.avgMs / 1000)) | 0)}</p>
+          {oldManual(saved) && <p>{t.s1.manualOld}</p>}
           {items.length > 0 && i === items.length && (
+            <>
+            <p className="muted">{t.s1.manualFrames}</p>
             <div className="thumbs wide">
               {items.map((s, k) => { const ok = answers[k].reject === (s.truth !== 'good'); return (
-                <figure key={s.id} className={`thumb ${ok ? 'good' : 'bad'}`}><img src={sampleUrl(s)} alt="" /><span className="badge">{s.truth ? t.cls[s.truth] : ''}</span></figure>) })}
+                <button key={s.id} type="button" className={`thumb ${ok ? 'good' : 'bad'} ${openId === s.id ? 'sel' : ''}`} aria-pressed={openId === s.id} aria-label={`${k + 1}: ${t.cls[s.truth!]}, ${ok ? t.s1.right : t.s1.mistake}`} onClick={() => setOpenId(openId === s.id ? null : s.id)}><img src={sampleUrl(s)} alt="" /><span className="badge">{t.clsShort[s.truth!]}</span></button>) })}
             </div>
+            {open >= 0 && (
+              <div className="inspect large">
+                <img src={sampleUrl(items[open])} alt="" />
+                <dl>
+                  <dt>{t.s5.actual}</dt><dd>{t.cls[items[open].truth!]}<br /><small>{t.clsHint[items[open].truth!]}</small></dd>
+                  <dt>{t.s1.yourDecision}</dt><dd>{answers[open].reject ? t.common.reject : t.common.accept}</dd>
+                  <dt>{t.s5.verdict}</dt><dd className={answers[open].reject === (items[open].truth !== 'good') ? 'tgood' : 'tbad'}>{answers[open].reject === (items[open].truth !== 'good') ? t.s1.right : t.s1.mistake}</dd>
+                </dl>
+              </div>
+            )}
+            </>
           )}
         </>
       )}

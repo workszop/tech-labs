@@ -1,3 +1,4 @@
+import { REFERENCE } from './reference'
 import { describe, expect, it } from 'vitest'
 import { EXPERIMENT_IDS, applyExperiment, baselineOf, nextStep, undoExperiment, type Setup } from './experiments'
 import { CLASSES } from '../types'
@@ -69,9 +70,15 @@ describe('the next step of an experiment', () => {
   it('every experiment has a way on from every stage', () => { for (const id of EXPERIMENT_IDS) for (const s of [2, 3, 4, 5, 6, 7] as const) expect(nextStep(id, s, at).go).not.toBe(s) })
   it('wrong labels are judged by accuracy: one kind of mistake alone can fall', () => { expect(baselineOf('noise', [], 'basic')!.metric).toBe('accuracy') })
   it('compares with the last normal model of the same mode', () => {
-    const t = summarize([0.9, 0.1], [true, false], 0.5)
-    const runs = [run('a', { test: t }), run('b', { test: t }), run('c', { test: t, experiment: 'few' }), run('d', { test: t, mode: 'advanced' })]
+    const t = summarize([0.9, 0.1], [true, false], 0.5), reference = REFERENCE
+    const runs = [run('a', { test: t, reference }), run('b', { test: t, reference }), run('c', { test: t, reference, experiment: 'few' }), run('d', { test: t, reference, mode: 'advanced' })]
     expect(baselineOf('few', runs, 'basic')).toEqual({ metric: 'accuracy', name: 'b', value: 1 })
     expect(baselineOf('lighting', runs, 'basic')!.value).toBeUndefined(); expect(baselineOf('few', [], 'basic')!.value).toBeUndefined(); expect(baselineOf('speed', runs, 'basic')).toBeNull()
+  })
+  it('a model tested before the reference was corrected is no baseline, except for the lighting set, which holds no photos', () => {
+    const t = summarize([0.9, 0.1], [true, false], 0.5), now = run('a', { test: t, stress: { lighting: t }, reference: REFERENCE }), old = run('b', { test: t, stress: { lighting: t } })
+    expect(baselineOf('few', [now, old], 'basic')).toMatchObject({ name: 'a', value: 1 })
+    expect(baselineOf('few', [old], 'basic')).toEqual({ metric: 'accuracy', name: 'b', value: undefined, old: true })
+    expect(baselineOf('lighting', [now, old], 'basic')).toEqual({ metric: 'lighting', name: 'b', value: 1 })
   })
 })

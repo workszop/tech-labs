@@ -15,6 +15,7 @@ describe('dataset file', () => {
     const p = parseDataset(text, existing)
     expect(p.skipped).toBe(0)
     expect(p.decisions.get('red-1')).toEqual({ label: 'defect', selected: true, removed: false })
+    expect(parseDataset(datasetFile('basic', [sample('red-1', 'dent', 'good', { by: 'own', flipped: true })], []), [sample('red-1', 'dent')]).decisions.get('red-1')).toMatchObject({ by: 'own', flipped: true })
     expect(p.decisions.get('syn-dev-1')!.removed).toBe(true)
     expect(p.images.map((i) => i.sample.id)).toEqual(['u1'])
   })

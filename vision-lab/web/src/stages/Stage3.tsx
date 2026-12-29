@@ -4,7 +4,7 @@ import { useT } from '../i18n'
 import { addNoise, autoLabel, restoreLabels, setLabel, setMode, useStore } from '../store'
 import { Explain, Field, NextStage, Notice, Panel, ProgressBar, Range, Seg, Thumb } from '../ui/common'
 import { Bars } from '../ui/charts'
-import { classIndex, classesFor, countBy, imbalance, isActive, isWrong } from '../data/dataset'
+import { classIndex, classesFor, countBy, imbalance, isActive, isOwn, isWrong } from '../data/dataset'
 import { sampleUrl } from '../data/images'
 import type { Label } from '../types'
 
@@ -26,6 +26,11 @@ export default function Stage3() {
   const [view, setView] = useState<Label | 'todo'>('todo')
   const current = pool.find((s) => s.id === currentId) ?? todo[0] ?? null
   const wrong = pool.filter((s) => isWrong(s, mode))
+  const answered = pool.filter((s) => classIndex(s.label, mode) !== null)
+  const mine = answered.filter(isOwn), compared = mine.filter((s) => s.truth !== null), mineWrong = compared.filter((s) => isWrong(s, mode)).length
+  // labels from before the lab recorded who gave them: probably the student's, but nobody knows
+  const unknown = answered.filter((s) => !s.by && !s.flipped).length, own = mine.length + unknown
+  const copied = answered.filter((s) => s.by === 'notes' && !s.flipped).length
   /** The answer on the buttons of this mode: in basic mode a named defect is simply "defective". */
   const answer = (label: Label): Label => { const i = classIndex(label, mode); return i === null ? label : classes[i] }
   const describe = (label: Label) => (answer(label) === label ? t.cls[label] : t.s3.withDefect(t.cls[answer(label)], t.cls[label].toLowerCase()))
@@ -39,6 +44,8 @@ export default function Stage3() {
   }
   useShortcuts((key) => { const n = Number(key); if (n >= 1 && n <= classes.length) assign(classes[n - 1]) })
   const known = todo.filter((s) => s.truth !== null && !s.meta.lowQuality).length
+  /** "Defective" from basic mode: the notes name the class. */
+  const vague = todo.some((s) => s.label !== null && s.truth !== null && !s.meta.lowQuality)
   const listed = view === 'todo' ? todo : pool.filter((s) => { const i = classIndex(s.label, mode); return i !== null && classes[i] === view })
   return (
     <>
@@ -73,7 +80,7 @@ export default function Stage3() {
           {todo.length > 0 && known === 0 && <Notice>{t.s3.autoLeft(todo.length)}</Notice>}
           {known > 0 && (
             <div className="assist">
-              <div><b>{t.s3.autoTitle}</b>{done < OWN_FIRST && <p>{t.s3.ownFirst(OWN_FIRST, done)}</p>}<p className="muted">{t.s3.autoText}</p></div>
+              <div><b>{t.s3.autoTitle}</b>{own < OWN_FIRST && <p>{t.s3.ownFirst(OWN_FIRST, own)}</p>}<p className="muted">{t.s3.autoText}{vague && ` ${t.s3.autoVague}`}</p></div>
               <button className="btn" onClick={autoLabel}>{t.s3.autoButton(known)}</button>
             </div>
           )}
@@ -91,11 +98,14 @@ export default function Stage3() {
             {ratio >= 4 && <Notice tone="warn">{t.s3.imbalance(ratio.toFixed(1))}</Notice>}
             {classes.some((c) => !counts[c]) && done > 0 && <Notice tone="warn">{t.s3.emptyClass}</Notice>}
           </Panel>
-          <Panel title={t.s3.qualityTitle} meta={`${wrong.length}`}>
-            <p>{t.s3.qualityText(wrong.length, done)}</p>
+          <Panel title={t.s3.qualityTitle} meta={compared.length ? `${mineWrong} / ${compared.length}` : '–'}>
+            <p><b>{t.s3.ownResult(mineWrong, compared.length)}</b>{compared.length > 0 && compared.length < OWN_FIRST && ` ${t.s3.ownFew}`}</p>
+            {copied > 0 && <p>{t.s3.copied(copied)}</p>}
+            {unknown > 0 && <p>{t.s3.unknownBy(unknown)}</p>}
+            {wrong.length > mineWrong && <p>{t.s3.otherWrong(wrong.length - mineWrong)}</p>}
             <p className="muted">{t.s3.auditNote}</p>
             <div className="toolbar">
-              <button className="btn" onClick={() => setAudit(!audit)}>{audit ? t.s3.auditHide : t.s3.auditShow}</button>
+              <button className="btn" disabled={!wrong.length && !audit} onClick={() => setAudit(!audit)}>{audit ? t.s3.auditHide : t.s3.auditShow}</button>
               {wrong.length > 0 && <button className="btn" onClick={restoreLabels}>{t.s3.restore}</button>}
             </div>
             {audit && wrong.length > 0 && <div className="thumbs short scroll">{wrong.map((s) => <Thumb key={s.id} s={s} tone="bad" onClick={() => setCurrentId(s.id)} badge={s.label ? t.clsShort[answer(s.label)] : ''} />)}</div>}

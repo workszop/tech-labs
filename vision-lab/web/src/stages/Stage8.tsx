@@ -4,6 +4,7 @@ import { deleteRun, endExperiment, exportRuns, renameRun, restoreStandard, setSt
 import { Notice, Panel, ScrollX, Seg, Toast, pct, useToast } from '../ui/common'
 import { Bars } from '../ui/charts'
 import { EXPERIMENT_IDS, type ExperimentId } from '../data/experiments'
+import { oldCount, oldTest } from '../data/reference'
 import { STRESS_KINDS, type Run } from '../types'
 
 /** The stage where the effect of each experiment shows. */
@@ -28,6 +29,7 @@ export default function Stage8() {
   const start = (id: ExperimentId) => { if (!startExperiment(id)) return say(t.s8.needLabels); setState({ stage: STAGE[id] }); window.scrollTo(0, 0) }
   // a saved model goes with its row, so that needs a second click
   const remove = (r: Run) => { if (r.saved && asked !== r.id) return setAsked(r.id); deleteRun(r.id).catch((e) => { console.error(e); say(t.s8.deleteFailed) }) }
+  const star = (r: Run) => (oldTest(r) ? ' *' : '')
   const badTone = metric === 'far' || metric === 'frr'
   return (
     <>
@@ -66,17 +68,18 @@ export default function Stage8() {
                 <tr key={r.id} className={r.id === loadedId ? 'current' : ''}>
                   <th><input className="name" value={r.name} aria-label={t.s8.colRun} onChange={(e) => renameRun(r.id, e.target.value)} />{r.id === loadedId && <span className="tag on">{t.s8.loaded}</span>}</th>
                   <td className="left">{r.experiment ? t.s8.exp[r.experiment as ExperimentId]?.name ?? r.experiment : '–'}<br /><small className="muted">{r.mode === 'basic' ? t.s3.basic : t.s3.advanced}</small></td>
-                  <td>{r.data.train} + {r.data.val}</td><td>{r.data.wrongLabels}</td><td className="left">{[r.config.augment && t.s8.setAugment, r.config.balance && t.s8.setBalance].filter(Boolean).join(', ') || '–'}</td><td>{r.history.acc.length}</td>
-                  <td>{pct(r.history.acc.at(-1))}</td><td>{pct(r.history.valAcc.at(-1))}</td><td>{pct(r.test?.accuracy)}</td><td>{pct(r.test?.far)}</td><td>{pct(r.test?.frr)}</td>
+                  <td>{r.data.train} + {r.data.val}</td><td>{r.data.wrongLabels}{oldCount(r) && ' *'}</td><td className="left">{[r.config.augment && t.s8.setAugment, r.config.balance && t.s8.setBalance].filter(Boolean).join(', ') || '–'}</td><td>{r.history.acc.length}</td>
+                  <td>{pct(r.history.acc.at(-1))}</td><td>{pct(r.history.valAcc.at(-1))}</td><td>{pct(r.test?.accuracy)}{star(r)}</td><td>{pct(r.test?.far)}{star(r)}</td><td>{pct(r.test?.frr)}{star(r)}</td>
                   <td>{pct(metricOf(r, 'stress'))}</td>
                   <td>{r.line && r.line.inspected ? `${r.line.tp + r.line.tn}/${r.line.inspected}` : '–'}</td>
                   <td>{r.id !== currentId && <button className="btn small ghost" onClick={() => remove(r)}>{asked === r.id ? t.s8.deleteSaved : t.common.delete}</button>}</td>
                 </tr>
               ))}</tbody>
             </table></ScrollX>
+            {(runs.some(oldTest) || runs.some(oldCount)) && <Notice tone="warn">{runs.some(oldTest) && <p>* {t.s8.oldTest}</p>}{runs.some(oldCount) && <p>* {t.s8.oldCount}</p>}</Notice>}
             <h4>{t.s8.compare}</h4>
             <div className="toolbar"><Seg label={t.s8.compareBy} value={metric} onChange={setMetric} options={[{ value: 'accuracy', label: t.s8.mAccuracy }, { value: 'recall', label: t.terms.recall }, { value: 'far', label: t.terms.far }, { value: 'frr', label: t.terms.frr }, { value: 'stress', label: t.s8.colStress }]} /></div>
-            <Bars max={1} rows={runs.map((r) => { const v = metricOf(r, metric); return { label: `${r.name}${r.experiment ? ' · ' + (t.s8.exp[r.experiment as ExperimentId]?.name ?? '') : ''}`, value: v ?? 0, note: pct(v), tone: badTone ? 'bad' as const : 'b' as const } })} />
+            <Bars max={1} rows={runs.map((r) => { const v = metricOf(r, metric), old = metric !== 'stress' && oldTest(r); return { label: `${r.name}${r.experiment ? ' · ' + (t.s8.exp[r.experiment as ExperimentId]?.name ?? '') : ''}`, value: v ?? 0, note: pct(v) + (old ? ' *' : ''), tone: old ? 'muted' as const : badTone ? 'bad' as const : 'b' as const } })} />
             <p className="muted">{t.s8.compareNote}</p>
           </>
         ) : <Notice>{t.s8.noRuns}</Notice>}

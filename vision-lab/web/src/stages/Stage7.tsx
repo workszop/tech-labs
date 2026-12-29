@@ -3,7 +3,8 @@ import { heldOut, setState, summaryFor, useStore } from '../store'
 import { useEvaluation } from '../ui/evaluation'
 import { Explain, Field, NextStage, Notice, Num, Panel, ScrollX, Seg, Stat, pct } from '../ui/common'
 import { Bars } from '../ui/charts'
-import { RATES_MANUAL, RATES_NONE, humanOf, lineIsMeasured, ratesFromLine, ratesFromScores, scenario } from '../business'
+import { RATES_MANUAL, RATES_NONE, cheaperOf, humanOf, lineIsMeasured, ratesFromLine, ratesFromScores, scenario } from '../business'
+import { oldManual } from '../data/reference'
 import type { BusinessConfig } from '../types'
 
 export default function Stage7() {
@@ -45,6 +46,7 @@ export default function Stage7() {
   // In the AI + person column both make mistakes, so the count is split between them.
   const split = (key: string, model: number, person: number) => key === 'hybrid' && model + person >= 0.5
     ? <small>{t.s7.byModel} {n0(model)} + {t.s7.byHuman} {n0(person)}</small> : null
+  const cheaper = cheaperOf(ai?.s.total ?? NaN, manualRow.s.total)
   const best = rows.reduce((a, b) => (b.s.total < a.s.total ? b : a))
   const inspectors = manual ? (cfg.dailyVolume * (manual.avgMs / 1000)) / (7 * 3600) : null
   const escaped = stats.fn + stats.uninspectedDefective
@@ -125,7 +127,7 @@ export default function Stage7() {
               <h4>{t.s7.howTitle}</h4>
               <ul className="list">
                 <li>{t.s7.howVolume(n0(cfg.dailyVolume), n0(defects), `${cfg.defectPct}%`, n0(cfg.dailyVolume - defects))}</li>
-                <li>{t.s7.howHuman(`${cfg.humanFarPct}%`, `${cfg.humanFrrPct}%`)} {manual ? t.s7.ownResult(manual.falseAccept + manual.falseReject, manual.total) : t.s7.noOwnResult}</li>
+                <li>{t.s7.howHuman(`${cfg.humanFarPct}%`, `${cfg.humanFrrPct}%`)} {manual ? `${t.s7.ownResult(manual.falseAccept + manual.falseReject, manual.total)}${oldManual(manual) ? ` ${t.s1.manualOld}` : ''}` : t.s7.noOwnResult}</li>
                 {ai && <li>{t.s7.howModel(pct(rAi.def.accept), pct(rAi.good.reject), source === 'line' ? t.s7.srcLine : t.s7.srcTest(threshold.toFixed(2)))}</li>}
                 {hybrid && <li>{source === 'line' ? t.s7.howHybridLine(hybridShare) : t.s7.howHybrid(Math.max(0, threshold - line.band).toFixed(2), Math.min(1, threshold + line.band).toFixed(2), hybridShare)}</li>}
               </ul>
@@ -137,7 +139,7 @@ export default function Stage7() {
               <Stat label={t.s7.escapedYear} value={n0(ai.s.escaped * 250)} hint={t.s7.perYear} />
               {inspectors !== null && <Stat label={t.s7.inspectors} value={inspectors.toFixed(1)} hint={t.s7.inspectorsHint} />}
             </div>}
-            {ai && <p>{t.s7.dependsOn}</p>}
+            {ai && <p data-cheaper={cheaper}>{t.s7.dependsOn} <b>{t.s7.cheaper[cheaper]}</b> {t.s7.tryIt[cheaper]}{cheaper !== 'ai' && (source === 'line' ? ` ${t.s7.thresholdLine}` : ` ${t.s7.thresholdTest}`)}</p>}
             <Notice>{t.s7.disclaimer}</Notice>
           </Panel>
         </div>

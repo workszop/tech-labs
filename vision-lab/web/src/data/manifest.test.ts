@@ -2,6 +2,7 @@ import { readdirSync, readFileSync, statSync } from 'node:fs'
 import { createHash } from 'node:crypto'
 import { describe, expect, it, vi } from 'vitest'
 import { isStarterScene, photoSamples, starterScenes } from './seed'
+import { CORRECTED } from './reference'
 import { CLASSES, STRESS_KINDS } from '../types'
 
 const DIR = 'public/data/red/'
@@ -21,6 +22,18 @@ describe('photo manifest', () => {
   })
   it('no picture occurs twice under different names', () => {
     expect(new Set(items.map((x) => createHash('sha256').update(readFileSync(`${DIR}${x.id}.webp`)).digest('hex'))).size).toBe(items.length)
+  })
+  it('the five dented tins once recorded as good are dents', () => {
+    const type = Object.fromEntries(items.map((x) => [`red-${x.id}`, x.type]))
+    expect([...CORRECTED].sort()).toEqual(['red-test_016', 'red-test_040', 'red-train_007', 'red-val_011', 'red-val_045'])
+    for (const id of CORRECTED) expect(type[id]).toBe('dent')
+    const n = (split: string, good: boolean) => items.filter((x) => (x.split === 'test') === (split === 'test') && (x.type === 'ok') === good).length
+    expect([n('test', true), n('test', false), n('dev', true) + n('dev', false)]).toEqual([40, 20, 150])
+  })
+  it('an old list from the browser cache gets the same answers', async () => {
+    const old = text.replace(/("(?:test_016|test_040|train_007|val_011|val_045)","split":"\w+","type":)"dent"/g, '$1"ok"'); expect(old).not.toBe(text)
+    vi.stubGlobal('fetch', async () => new Response(old)); const got = await photoSamples(); vi.unstubAllGlobals()
+    expect(got).toEqual(await photos())
   })
   it('a missing list is an error, not an empty lab', async () => {
     vi.stubGlobal('fetch', async () => new Response('not found', { status: 404 }))

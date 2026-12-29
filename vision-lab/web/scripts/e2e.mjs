@@ -122,6 +122,11 @@ await page.getByRole('button', { name: 'Add to training data' }).click()
 await waitState(`s => s.samples.length === ${pool + 1} && s.samples.at(-1).source === "line" && s.samples.at(-1).label === null`)
 check(true, 'camera frame captured into the training pool (unlabelled)')
 
+// leaving the stage keeps the log
+const kept = await state('s => s.lineLog.length')
+await stage(7); await stage(6)
+check(kept > 0 && await state('s => s.lineLog.length') >= kept && await page.locator('.thumbs.short .thumb').count() >= kept, 'the inspection log survives leaving the stage')
+
 // Stage 7
 await stage(7)
 check(await page.locator('table.num tbody tr.total td').count() >= 3, 'business comparison shows manual and AI scenarios')
@@ -137,6 +142,21 @@ const strip = page.locator('.strip')
 check(await strip.innerText().then((t) => t.includes('Experiment 1: Very few images')), 'the task of the experiment stays visible')
 await strip.getByRole('button', { name: 'End the experiment' }).click()
 check(await state('s => s.train.maxImages === 0 && s.experiment === null'), 'ending the experiment restores the settings')
+const normal = await state('s => s.lineStats.inspected')
+await stage(8); await page.locator('.exp').nth(7).getByRole('button').click()
+check(normal > 0 && await state('s => s.experiment === "speed" && s.lineStats.inspected') < 10, 'an experiment counts tins from zero')
+// the line never pauses: a picture added now has to be on disk within seconds, without closing the page
+await waitState('s => s.stage === 6 && s.lineStats.inspected > 0 && s.lineLog.length > 0')
+const size = await state('s => s.samples.length')
+// the log moves with every tin, so no pointer clicks here
+await page.locator('.thumbs.short .thumb').first().dispatchEvent('click'); await page.getByRole('button', { name: 'Add to training data' }).dispatchEvent('click')
+await waitState(`s => s.samples.length === ${size + 1}`)
+const stored = () => page.evaluate(() => new Promise((res) => { const q = indexedDB.open('rybex-vision-lab'); q.onsuccess = () => { const tx = q.result.transaction(['kv', 'samples']), s = tx.objectStore('kv').get('state'), k = tx.objectStore('samples').count(); tx.oncomplete = () => { q.result.close(); res([s.result.experiment, s.result.lineStats.inspected, k.result]) } } }))
+const total = await state('s => s.samples.length'); let disk = []
+for (let i = 0; i < 40 && !(disk[0] === 'speed' && disk[1] > 0 && disk[2] === total); i++) { await page.waitForTimeout(1000); disk = await stored() }
+check(disk[0] === 'speed' && disk[1] > 0 && disk[2] === total, 'work is saved while the line runs', disk.join(', '))
+await strip.getByRole('button', { name: 'End the experiment' }).click()
+check(await state('s => s.lineStats.inspected') >= normal, 'the normal line session comes back')
 await stage(8); await shot('8-experiments')
 await page.getByRole('button', { name: 'Restore the standard setup' }).click()
 

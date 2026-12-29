@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { ADVICE_STAGE, adviceFor, findingOf, guessLevel, nearGuess, type Evidence, type Finding } from './verdict'
+import { ADVICE_STAGE, adviceFor, findingOf, guessLevel, nearGuess, rejectSplit, type Evidence, type Finding } from './verdict'
 import { en } from '../i18n/en'
 import { pl } from '../i18n/pl'
 import { run } from '../testutil'
@@ -62,6 +62,13 @@ describe('advice', () => {
     expect(adviceFor('wastesGood', ev({ atDefault: 'wastesGood', run: trained(300, { good: 150, defect: 100 }, { wrong: 90 }) }))).toBe('fixLabels')
     expect(adviceFor('guessing', ev({ atDefault: 'guessing', run: trained(300, { good: 150, dent: 50, lid: 50 }, { acc: 0.6 }) }))).toBe('epochs')
     expect(adviceFor('missesDefects', ev({ atDefault: 'missesDefects' }))).toBe('collect'); expect(adviceFor('missesDefects', ev({ run: undefined }))).toBe('collect')
+  })
+  it('names the kind of picture whose good tins are thrown away, only when the difference is large', () => {
+    const rows = (photo: [number, number], generated: [number, number]) => [[true, ...photo], [false, ...generated]].flatMap(([p, bad, all]) => Array.from({ length: all as number }, (_, i) => ({ photo: p as boolean, rejected: i < (bad as number) })))
+    expect(rejectSplit(rows([0, 40], [9, 18]))).toEqual({ photo: { rejected: 0, good: 40 }, generated: { rejected: 9, good: 18 }, worse: 'generated' })
+    expect(rejectSplit(rows([20, 40], [1, 18]))!.worse).toBe('photo')
+    for (const [p, g] of [[[0, 40], [2, 18]], [[40, 40], [18, 18]], [[0, 0], [9, 18]], [[8, 40], [4, 18]]] as [[number, number], [number, number]][]) expect(rejectSplit(rows(p, g))).toBeNull()
+    for (const t of [en, pl]) expect(t.s5.split(rejectSplit(rows([0, 40], [9, 18]))!)).not.toBe(t.s5.split(rejectSplit(rows([20, 40], [1, 18]))!))
   })
   it('both languages have a text for every finding and every piece of advice, with the numbers in it', () => {
     const n = { accuracy: '52.6%', guess: '52.6%', classAccuracy: '30.0%', classGuess: '52.6%', good: 60, defective: 54, tp: 0, fp: 0, fn: 54 }

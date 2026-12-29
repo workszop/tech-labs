@@ -98,7 +98,8 @@ nav.side { border-right: 1px solid var(--line-2); background: var(--paper-2); pa
 .btn.primary:hover:not(:disabled) { background: var(--yellow-600); border-color: var(--yellow-600); }
 .btn.good { background: var(--green-soft); border-color: var(--green-soft); color: var(--green-ink); }
 .btn.bad { background: var(--red-soft); border-color: var(--red-soft); color: var(--red-ink); }
-.btn.good:hover:not(:disabled), .btn.bad:hover:not(:disabled) { filter: brightness(.92); }
+.btn.good:hover:not(:disabled) { background: var(--green-soft); filter: brightness(.92); }
+.btn.bad:hover:not(:disabled) { background: var(--red-soft); filter: brightness(.92); }
 .btn.ghost { background: transparent; color: var(--ink-2); }
 .btn.big { padding: 11px 24px; font-size: 16px; }
 .btn.small { padding: 4px 11px; font-size: 13px; }
@@ -174,15 +175,17 @@ input.name { width: 120px; font-weight: 600; }
 .thumbs.short { max-height: 190px; }
 .thumbs.four { grid-template-columns: repeat(2, 1fr); }
 .thumbs.wide { grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); }
-.thumb { position: relative; margin: 0; padding: 0; border: 2px solid var(--line); border-radius: var(--r-sm); overflow: hidden; background: var(--paper-3); cursor: pointer; aspect-ratio: 1; display: block; }
+.thumb { position: relative; margin: 0; padding: 0; border: 2px solid var(--line); border-radius: var(--r-sm); overflow: hidden; background: var(--paper-3); cursor: pointer; display: flex; flex-direction: column; }
 figure.thumb { cursor: default; }
-.thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+/* the whole picture: a square cut out of a photo would hide dents at its top and bottom, and so would a badge on it */
+.thumb img { width: 100%; aspect-ratio: 1; object-fit: contain; display: block; }
 .thumb.dim img { opacity: .35; }
 .thumb.sel { border-color: var(--ink-2); }
 .thumb.good { border-color: var(--green-600); } .thumb.bad { border-color: var(--red-600); } .thumb.warn { border-color: var(--yellow-600); } .thumb.amber { border-color: var(--yellow-600); border-style: dashed; } .thumb.muted { border-color: var(--ink-3); border-style: dotted; }
-.thumb .badge { position: absolute; left: 0; bottom: 0; background: rgba(28,25,23,.86); font: 10.5px var(--font-mono); padding: 1px 5px; border-top-right-radius: var(--r-xs); color: var(--paper); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.thumb .badge { margin-top: auto; background: var(--ink); font: 10.5px var(--font-mono); padding: 1px 5px; text-align: center; color: var(--paper); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .inspect { container: inspect / inline-size; display: grid; grid-template-columns: 150px 1fr; gap: 14px; align-items: start; }
 .inspect.row { grid-template-columns: 120px 1fr; border-top: 1px dashed var(--line-2); padding-top: 12px; }
+.inspect.large { grid-template-columns: minmax(0, 300px) 1fr; }
 .inspect img { width: 100%; border-radius: var(--r-sm); border: 1px solid var(--line-2); }
 .inspect .toolbar, .inspect .bars, .inspect > .btn { grid-column: 1 / -1; justify-self: start; }
 .inspect .bars { justify-self: stretch; }
@@ -233,7 +236,7 @@ pre.mono { background: var(--paper-2); border: 1px solid var(--line); border-rad
 /* ─── Training pipeline: one picture through the network ─── */
 .pipeline { display: grid; grid-template-columns: 1fr auto 1.5fr auto 1fr auto 1.3fr; gap: 10px; align-items: stretch; }
 .pipe-step { border: 1px solid var(--line-2); border-radius: var(--r-md); background: var(--paper-2); padding: 12px; display: flex; flex-direction: column; gap: 6px; min-width: 0; position: relative; }
-.pipe-step img { width: 84px; height: 84px; object-fit: cover; border-radius: var(--r-xs); }
+.pipe-step img { height: 150px; max-width: 100%; object-fit: contain; align-self: flex-start; border-radius: var(--r-xs); }
 .pipe-step canvas { width: 100%; height: 36px; image-rendering: pixelated; background: var(--paper); border-radius: var(--r-xs); }
 .pipe-n { font: 600 11px var(--font-mono); color: var(--yellow); background: var(--ink); border-radius: 50%; width: 20px; height: 20px; display: inline-grid; place-items: center; flex: none; }
 .pipe-step .pipe-n { position: absolute; right: 10px; top: 10px; }
@@ -361,7 +364,7 @@ pre.mono { background: var(--paper-2); border: 1px solid var(--line); border-rad
   nav.side { position: static; height: auto; flex-direction: row; overflow-x: auto; border-right: 0; border-bottom: 1px solid var(--line-2); padding: 8px; }
   .side-item { flex: none; } .side-text small, .side-foot { display: none; }
   .main { padding: 20px 16px 48px; }
-  .explain, .gen-controls, .annotate, .feed, .inspect, .inspect.row { grid-template-columns: minmax(0, 1fr); }
+  .explain, .gen-controls, .annotate, .feed, .inspect, .inspect.row, .inspect.large { grid-template-columns: minmax(0, 1fr); }
   .line-box.tall { height: 360px; }
   .scroll-x:has(.biz) { display: none; } .biz-cards { display: flex; }
 }

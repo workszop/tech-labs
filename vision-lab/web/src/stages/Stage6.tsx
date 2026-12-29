@@ -1,14 +1,13 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useT } from '../i18n'
-import { captureToDataset, emptyLineStats, engine, getState, setLine, setState, setThreshold, snapshotLineToRun, updateLineStats, useStore } from '../store'
+import { captureToDataset, engine, getState, newLineSession, setLine, setState, setThreshold, snapshotLineToRun, updateLineStats, useStore } from '../store'
 import { Check, Explain, Field, NextStage, Notice, Panel, Range, Seg, Stat, Toast, pct, useToast } from '../ui/common'
 import { LineView, type LineHandle } from '../ui/LineView'
-import type { Actuation, Outcome } from '../render/line'
+import type { Outcome } from '../render/line'
 import { toPrediction } from '../ml/classifier'
-import { decide, type Verdict } from '../ml/metrics'
-import { DESIGNS, LIGHTINGS, type ClassId, type Prediction } from '../types'
+import { decide } from '../ml/metrics'
+import { DESIGNS, LIGHTINGS, type LineRecord as Rec } from '../types'
 
-interface Rec { id: number; image: HTMLCanvasElement; url: string; pred?: Prediction; verdict?: Verdict; ms?: number; truth?: ClassId; actuation?: Actuation; human?: 'accept' | 'reject'; added?: boolean }
 type Kind = 'ok' | 'fa' | 'fr' | 'review' | 'late'
 const kindOf = (r: Rec): Kind => r.actuation === 'uninspected' ? 'late' : r.actuation === 'review' ? 'review' : (r.truth !== 'good') === (r.actuation === 'rejected') ? 'ok' : r.truth !== 'good' ? 'fa' : 'fr'
 const TONE: Record<Kind, string> = { ok: 'good', fa: 'bad', fr: 'warn', review: 'amber', late: 'muted' }
@@ -24,29 +23,30 @@ export default function Stage6() {
   const handle = useRef<LineHandle>(null)
   const recs = useRef(new Map<number, Rec>())
   const chain = useRef<Promise<void>>(Promise.resolve())
-  const [log, setLog] = useState<Rec[]>([])
+  const log = useStore((s) => s.lineLog)
+  const setLog = (f: (l: Rec[]) => Rec[]) => setState((s) => ({ lineLog: f(s.lineLog) }))
   const [last, setLast] = useState<Rec | null>(null)
   const [openId, setOpenId] = useState<number | null>(null)
   const [filter, setFilter] = useState<'all' | 'errors' | 'review'>('all')
   const [toast, say] = useToast()
   const [failed, setFailed] = useState(false)
-  /** Changes when the stage is left or the counters are reset: frames still in the queue then no longer count. */
-  const session = useRef(0)
+  /** The stage was left, or the counters started again: frames still in the queue no longer count. */
+  const left = useRef(false), session = useStore((s) => s.lineSession)
 
   const onCapture = useCallback((image: HTMLCanvasElement, id: number) => {
-    const rec: Rec = { id, image, url: image.toDataURL('image/jpeg', 0.85) }, mine = session.current
+    const rec: Rec = { id, image, url: image.toDataURL('image/jpeg', 0.85) }, mine = getState().lineSession, stale = () => left.current || mine !== getState().lineSession
     recs.current.set(id, rec)
     // one processing unit: frames are analysed one after another
     chain.current = chain.current.then(async () => {
       // the tin has already passed the rejector: its answer is useless, and skipping it lets the queue catch up
-      if (mine !== session.current || rec.actuation) return handle.current?.giveUp()
+      if (stale() || rec.actuation) return handle.current?.giveUp()
       const ml = await engine()
       const t0 = performance.now()
       const [f] = await ml.embed([image])
       const cl = getState().classifier
       if (!cl) return handle.current?.giveUp()
       const [probs] = await ml.predict(cl, [f])
-      if (mine !== session.current) return handle.current?.giveUp()
+      if (stale()) return handle.current?.giveUp()
       rec.ms = performance.now() - t0
       rec.pred = toPrediction(String(id), probs)
       const s = getState()
@@ -56,7 +56,7 @@ export default function Stage6() {
       setLast({ ...rec }); setFailed(false)
     }).catch((e) => {
       console.error(e)
-      if (mine !== session.current) return
+      if (stale()) return
       handle.current?.giveUp(); setFailed(true)
     })
   }, [])
@@ -83,7 +83,9 @@ export default function Stage6() {
     const id = setInterval(() => updateLineStats((x) => ({ ...x, activeMs: x.activeMs + 1000 })), 1000)
     return () => clearInterval(id)
   }, [line.running, c])
-  useEffect(() => () => { session.current++; snapshotLineToRun() }, [])
+  useEffect(() => { left.current = false; return () => { left.current = true; snapshotLineToRun() } }, [])
+  // tins still on the belt belong to the session that has ended
+  useEffect(() => { recs.current.clear() }, [session])
 
   const patch = (id: number, p: Partial<Rec>) => { const r = recs.current.get(id); if (r) Object.assign(r, p); setLog((l) => l.map((x) => (x.id === id ? { ...x, ...p } : x))) }
   const add = async (r: Rec) => { await captureToDataset(r.image, r.truth ?? null); patch(r.id, { added: true }) }
@@ -133,7 +135,7 @@ export default function Stage6() {
           <Panel title={t.s6.controlsTitle}>
             <div className="toolbar">
               <button className="btn primary" onClick={() => setLine({ running: !line.running })}>{line.running ? `❚❚ ${t.s6.pause}` : `▶ ${t.s6.run}`}</button>
-              <button className="btn ghost" onClick={() => { setState({ lineStats: emptyLineStats() }); setLog([]); session.current++; recs.current.clear() }}>{t.s6.resetCounters}</button>
+              <button className="btn ghost" onClick={() => setState(newLineSession)}>{t.s6.resetCounters}</button>
             </div>
             <Field label={t.s6.speed} value={t.s6.perMin(line.speed)}><Range value={line.speed} min={10} max={600} step={10} onChange={(speed) => setLine({ speed })} /></Field>
             <Field label={t.s6.defectRate} value={`${line.defectRate}%`}><Range value={line.defectRate} min={0} max={60} step={1} onChange={(defectRate) => setLine({ defectRate })} /></Field>
@@ -170,7 +172,7 @@ export default function Stage6() {
           </div>
           <div className="thumbs scroll short">
             {shown.map((r) => <button key={r.id} type="button" className={`thumb ${TONE[kindOf(r)]} ${openId === r.id ? 'sel' : ''}`} aria-label={`${t.s6.kind[kindOf(r)]}, #${r.id}`} aria-pressed={openId === r.id} onClick={() => setOpenId(r.id)}><img src={r.url} alt="" />{r.added && <span className="badge">+</span>}</button>)}
-            {!shown.length && <p className="muted">{t.s6.logEmpty}</p>}
+            {!shown.length && <p className="muted">{!log.length && stats.inspected > 0 ? t.s6.logGone : t.s6.logEmpty}</p>}
           </div>
           {open && (
             <div className="inspect row">
