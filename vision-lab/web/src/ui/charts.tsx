@@ -4,7 +4,7 @@ import { useRef, useState, type ReactNode } from 'react'
 import { ScrollX } from './common'
 
 // edulab chart series: ink, then blue-600 (literal hex: SVG attributes do not resolve var()).
-export const SERIES = ['#1C1917', '#177AA8'] as const
+export const SERIES = ['#35263F', '#1C6894'] as const
 export interface Series { name: string; values: number[] }
 
 const W = 560, PAD = { l: 44, r: 16, t: 10, b: 34 }

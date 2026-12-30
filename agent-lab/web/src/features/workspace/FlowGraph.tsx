@@ -4,10 +4,11 @@
  * selected run's recorded events (`TraceView`). Nodes are buttons, so they are
  * reachable with Tab and selectable with Enter; nodes cannot be dragged.
  */
+import face from '@/assets/face.webp'
 import { createContext, useContext, useEffect, useMemo, useRef, useState } from 'react'
 import { BaseEdge, Handle, MarkerType, Position, ReactFlow, ReactFlowProvider, getBezierPath, getViewportForBounds, useReactFlow, type Edge, type EdgeProps, type Node, type NodeProps } from '@xyflow/react'
 import {
-  BookText, Bot, Check, Contact, MessageSquareText, Package, PauseCircle, Receipt, ShieldCheck, Ticket, Truck, User, X, type LucideIcon,
+  BookText, Check, Contact, MessageSquareText, Package, PauseCircle, Receipt, ShieldCheck, Ticket, Truck, User, X, type LucideIcon,
 } from 'lucide-react'
 import { TOOLS, type SystemId } from '@shared/tools'
 import { cn } from '@/lib/utils'
@@ -79,12 +80,12 @@ const WIDE_NODES = toNodes(WIDE)
 
 // React Flow draws edges in SVG with colours passed from JS: literal edulab hex (tokens in index.css).
 const EDGE = {
-  idle: '#C9C2B7', // --line-2
-  base: '#857C69', // --line-strong
-  ink: '#1C1917', // --ink
-  done: '#078342', // --green-600
-  error: '#C92823', // --red-600
-  warn: '#625B53', // --ink-3
+  idle: '#BDD5E2', // --line-2
+  base: '#83718C', // --line-strong
+  ink: '#35263F', // --ink
+  done: '#2F6B3C', // --green-600
+  error: '#B23A2E', // --red-600
+  warn: '#64546F', // --ink-3
 }
 
 // ---------------------------------------------------------------- node look
@@ -208,7 +209,7 @@ function AgentNode() {
       <Handle type="source" position={Position.Right} className={handle} isConnectable={false} />
       <Handle type="source" position={Position.Bottom} id="bottom" className={handle} isConnectable={false} />
       <div className="flex items-center gap-1.5">
-        <span aria-hidden="true" className="inline-grid size-[26px] shrink-0 place-items-center rounded-md bg-query text-[var(--grape-ink)] [&_svg]:size-4"><Bot /></span>
+        <img src={face} alt="" width={200} height={200} draggable={false} className="paint-face size-[26px]" />
         <span className="font-display text-[12.5px] font-bold leading-tight">{tx.nodes.agent}</span>
       </div>
       <div className="mt-1.5 flex flex-wrap items-center gap-1">

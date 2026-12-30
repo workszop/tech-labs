@@ -13,7 +13,7 @@ export function Header() {
   const status = useStore((s) => s.auth.status)
   const tx = useT().shell.header
   return (
-    <header className="flex h-[72px] shrink-0 items-center gap-2.5 border-b bg-card pl-1.5 pr-3 sm:gap-3 sm:pl-3 sm:pr-5">
+    <header className="flex h-[72px] paint-bar shrink-0 items-center gap-2.5 border-b pl-1.5 pr-3 sm:gap-3 sm:pl-3 sm:pr-5">
       <div className="flex shrink-0 items-center">
         <Logo className="size-14 sm:size-[60px]" />
         <span className="hidden font-display text-[22px] font-bold leading-none tracking-[-0.02em] text-foreground sm:inline">edulab</span>

@@ -5,8 +5,10 @@ import { FileExplorer } from '../FileExplorer'
 export function DataPart() {
   const view = useStore((s) => s.settings.view)
   return (
-    <div data-testid="part-data" data-view={view} className="mx-auto h-full max-w-[54rem] border-x bg-card">
-      <FileExplorer view={view} />
+    <div className="h-full p-3">
+      <div data-testid="part-data" data-view={view} className="paint-pane mx-auto h-full max-w-[54rem]">
+        <FileExplorer view={view} />
+      </div>
     </div>
   )
 }

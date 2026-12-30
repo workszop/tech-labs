@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="pl">
+<html lang="pl" data-lab="agent">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -9,10 +9,10 @@
     <link rel="icon" type="image/png" sizes="32x32" href="./favicon-32.png?v=202611240748" />
     <link rel="icon" type="image/png" sizes="16x16" href="./favicon-16.png?v=202611240748" />
     <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=202611240748" />
-    <meta name="theme-color" content="#FFD500" />
+    <meta name="theme-color" content="#F6C445" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=IBM+Plex+Sans:wght@400;500;600;700&family=Roboto+Mono:wght@400;500&display=swap" />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Grandstander:wght@500;600;700;800&family=Nunito:wght@400;500;600;700&family=Roboto+Mono:wght@400;500&display=swap" />
     <!-- Boot gate (edulab): the UI is rendered by JS, so the body stays hidden until the
          first render is in the DOM and the brand fonts are ready (4 s CSS fallback). -->
     <style>
@@ -28,7 +28,7 @@
       // Reveal: first React render in #root + brand fonts (or 1.5 s), then show the page.
       (function () {
         var root = document.getElementById('root');
-        var fonts = ['400 1em Outfit', '700 1em Outfit', '400 1em "IBM Plex Sans"', '600 1em "IBM Plex Sans"', '400 1em "Roboto Mono"'];
+        var fonts = ['400 1em Grandstander', '700 1em Grandstander', '400 1em "Nunito"', '600 1em "Nunito"', '400 1em "Roboto Mono"'];
         var fontsReady = Promise.race([
           Promise.all(fonts.map(function (f) { return document.fonts.load(f).catch(function () { return null; }); })),
           new Promise(function (r) { setTimeout(r, 1500); }),

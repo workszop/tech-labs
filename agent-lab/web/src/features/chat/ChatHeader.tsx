@@ -1,6 +1,7 @@
 /** The support widget's head: Northstar mark, agent avatar and status, the signed-in customer and the scenario picker. */
+import face from '@/assets/face.webp'
 import { useId, useState } from 'react'
-import { Bot, ListChecks, Star, UserRoundCheck } from 'lucide-react'
+import { ListChecks, Star, UserRoundCheck } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogBody, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import type { Customer } from '@/data/company/types'
@@ -9,7 +10,6 @@ import { cn } from '@/lib/utils'
 import { useT } from '@/i18n'
 import { useSwitchCustomer } from '@/features/systems/ChatIdentity'
 import { useStore } from '@/state/store'
-import { IconBadge } from '../common'
 import { ScenarioList } from './Scenarios'
 import { InfoTip } from '../learn/InfoTip'
 
@@ -41,7 +41,7 @@ export function ChatHeader({ status, customers, onPickScenario }: { status: Agen
       </div>
       <div className="flex items-center gap-2.5 border-b border-hairline bg-subtle px-3 py-2">
         <span className="relative shrink-0">
-          <IconBadge tone="query"><Bot /></IconBadge>
+          <img src={face} alt="" width={200} height={200} className="paint-face size-10" />
           <span aria-hidden="true" className={cn('absolute -bottom-0.5 -right-0.5 size-3 rounded-full border-2 border-[var(--paper-2)]', DOT[status])} />
         </span>
         <div className="min-w-0 flex-1">

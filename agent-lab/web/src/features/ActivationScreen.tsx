@@ -47,7 +47,7 @@ export function ActivationScreen() {
 
   return (
     <div className="flex min-h-full flex-col bg-background">
-      <header className="sticky top-0 z-40 border-b bg-card">
+      <header className="paint-bar border-b">
         <div className="flex items-center gap-3 px-[var(--gutter)] py-2">
           <div className="-ml-2 flex items-center">
             <Logo className="size-16" />

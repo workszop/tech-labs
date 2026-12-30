@@ -256,14 +256,14 @@ export function ScoreBar({ score, highlight, className }: { score: number; highl
  * Grape is left out on purpose (it is the colour of the user's question), red means risk.
  */
 export const FOLDER_COLORS: Record<string, string> = {
-  complaints: '#177AA8', // --blue-600
-  quality: '#078342', // --green-600
+  complaints: '#1C6894', // --blue-600
+  quality: '#2F6B3C', // --green-600
   production: '#C6478B', // --play-berry
   hygiene: '#9A7B00', // ochre: a deep step of --yellow
-  staff: '#625B53', // --ink-3
+  staff: '#64546F', // --ink-3
 }
 export function folderColor(id: string) {
-  return FOLDER_COLORS[id] ?? '#44403C' // --ink-2
+  return FOLDER_COLORS[id] ?? '#51415C' // --ink-2
 }
 export function FolderDot({ folder, className }: { folder: string; className?: string }) {
   return <span className={cn('inline-block size-2 shrink-0 rounded-full', className)} style={{ background: folderColor(folder) }} />

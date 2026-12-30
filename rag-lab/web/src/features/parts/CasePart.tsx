@@ -25,7 +25,7 @@ export function CasePart() {
   // In the store, so the chat's "Full details" can select it and it survives leaving the part.
   const tab = useStore((s) => s.ui.caseTechTab)
   const chat = (
-    <div className="h-[80vh] min-h-[28rem] border-t bg-card lg:h-full lg:min-h-0 lg:border-t-0">
+    <div className="paint-pane h-[80vh] min-h-[28rem] lg:h-full lg:min-h-0">
       <ChatPanel />
     </div>
   )
@@ -39,13 +39,13 @@ export function CasePart() {
             </div>
             <Guide face="students" />
           </div>
-          <div className="lg:min-h-0 lg:border-l">{chat}</div>
+          <div className="p-3 lg:min-h-0 lg:pl-0">{chat}</div>
         </>
       ) : (
         <>
-          <div className="lg:min-h-0 lg:border-r">{chat}</div>
+          <div className="p-3 lg:min-h-0 lg:pr-0">{chat}</div>
           <Tabs value={tab} onValueChange={(v) => setUi({ caseTechTab: v as CaseTechTab })} className="flex h-[80vh] min-h-[28rem] flex-col lg:h-full lg:min-h-0">
-            <div className="scroll-thin flex shrink-0 items-center overflow-x-auto border-b bg-card px-3 py-2">
+            <div className="scroll-thin flex shrink-0 items-center overflow-x-auto border-b paint-bar px-3 py-2">
               <TabsList>
                 <TabsTrigger value="retrieval" data-testid="tab-retrieval"><FileSearch /> {tx.retrieval}</TabsTrigger>
                 <TabsTrigger value="pipeline" data-testid="tab-pipeline"><Workflow /> {tx.pipeline}</TabsTrigger>

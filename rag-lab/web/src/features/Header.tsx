@@ -25,7 +25,7 @@ export function Header() {
     // Narrow screens give way in this order: tagline, wordmark, product name, usage meter, then smaller logo
     // and icons, then (below 400 px) the guide button. The Students / Tech switch, the language switch, Reset and
     // the account button always stay.
-    <header className="flex h-[72px] shrink-0 items-center gap-1.5 border-b bg-card pl-1 pr-2 sm:gap-3 sm:pl-3 sm:pr-5">
+    <header className="flex h-[72px] paint-bar shrink-0 items-center gap-1.5 border-b pl-1 pr-2 sm:gap-3 sm:pl-3 sm:pr-5">
       {/* Without a session the Activate button needs the room: below 400 px the logo gives way. */}
       <div className={cn('flex shrink-0 items-center', status !== 'active' && 'max-[399px]:hidden')}>
         <Logo className="size-10 sm:size-[60px]" />

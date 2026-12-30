@@ -7,7 +7,7 @@
 <meta name="description" content="Interaktywne laboratoria, które pokazują krok po kroku, jak działają systemy AI. Wszystko dzieje się w przeglądarce.">
 <link rel="canonical" href="https://tech-labs.warsztaty-ai.com/">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%23FFD500'/%3E%3Cg transform='translate(10 10) scale(1.8333)' fill='none' stroke='%231C1917' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14 2v6a2 2 0 0 0 .245.96l5.51 10.08A2 2 0 0 1 18 22H6a2 2 0 0 1-1.755-2.96l5.51-10.08A2 2 0 0 0 10 8V2'/%3E%3Cpath d='M6.453 15h11.094'/%3E%3Cpath d='M8.5 2h7'/%3E%3C/g%3E%3C/svg%3E">
-<meta name="theme-color" content="#FFD500">
+<meta name="theme-color" content="#F6C445">
 <script>
 // Runs before the first paint: an English visitor must not see the Polish markup flash.
 // The bottom script swaps the texts and removes the class.
@@ -23,7 +23,7 @@
 <style>.lang-pending body { visibility: hidden; }</style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=IBM+Plex+Sans:wght@400;500;600;700&family=Roboto+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Grandstander:wght@600;700;800&family=Nunito:wght@400;600;700&display=swap">
 <style>
 /* ============================================================
    edulab - Colors & Type foundation
@@ -227,44 +227,72 @@
 body.edu { background: var(--paper); color: var(--ink); font-family: var(--font-sans); }
 </style>
 <style>
+/* ─── "Painted paper" ───
+   The look of the comic. The token block is a copy of packages/web-core/painted.css, which the labs load:
+   change both together. Every lab card has the pastel of its robot. */
+:root {
+  --font-display: 'Grandstander', 'Nunito', system-ui, sans-serif;
+  --font-sans: 'Nunito', system-ui, -apple-system, sans-serif;
+
+  --ink: #35263F; --ink-2: #51415C; --ink-3: #64546F;
+  --paper: #FFFDF9; --surface: #FFFDF9;
+  --line-strong: #83718C;
+
+  --yellow: #F6C445; --yellow-600: #EAB42F; --yellow-soft: #F6C445; --yellow-ink: #35263F; --on-primary: #35263F;
+  --blue: #3F87B0; --blue-600: #1C6894; --blue-soft: #1C6894; --blue-ink: #FFFDF9;
+  --green: #4E8F55; --green-600: #2F6B3C; --green-soft: #2F6B3C; --green-ink: #FFFDF9;
+  --red: #CF5245; --red-600: #B23A2E; --red-soft: #B23A2E; --red-ink: #FFFDF9;
+  --grape: #6B47B0; --grape-soft: #6B47B0; --grape-ink: #FFFDF9;
+  --success: var(--green); --success-soft: var(--green-soft); --success-ink: var(--green-ink);
+  --warning: var(--yellow); --warning-soft: var(--yellow); --warning-ink: var(--yellow-ink);
+  --danger: var(--red); --danger-soft: var(--red-soft); --danger-ink: var(--red-ink);
+  --info: var(--blue); --info-soft: var(--blue-soft); --info-ink: var(--blue-ink);
+
+  /* the paper note on which a robot speaks */
+  --note: #FCE7AE;
+
+  --r-xs: 7px; --r-sm: 12px; --r-md: 18px; --r-lg: 24px; --r-xl: 30px;
+  --shadow-sm: 0 0 0 transparent;
+  --shadow-md: 0 6px 18px rgba(53, 38, 63, .14);
+  --shadow-lg: 0 16px 40px rgba(53, 38, 63, .18);
+  --shadow-primary: 0 0 0 transparent;
+
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .25 0 0 0 0 .3 0 0 0 .13 0'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+body.edu { background: var(--wash) var(--grain); }
+:root { --wash: #FBEEE5; --paper-2: #FFF8F1; --paper-3: #F6E6DA; --line: #F0DDD0; --line-2: #E3CCBC; }
+.lab-rag { --tint: #ECD9F3; } .lab-agent { --tint: #CFE4EF; } .lab-vision { --tint: #D6E8CB; }
+
 /* ─── Page ─── */
 *, *::before, *::after { box-sizing: border-box; }
 body { margin: 0; padding: 0; min-height: 100vh; display: flex; flex-direction: column; }
 :focus-visible { outline: 3px solid transparent; outline-offset: 2px; box-shadow: var(--focus-ring); }
 
 /* ─── Top menu ─── */
-.edu-header { width: 100%; background: var(--paper); border-bottom: 1px solid var(--line-2); }
+.edu-header { width: 100%; }
 .edu-header-inner { padding: 8px var(--gutter); display: flex; align-items: center; gap: 12px; }
 .edu-logo { width: 64px; height: 64px; display: block; margin-right: -6px; }
 .edu-wordmark { font-family: var(--font-display); font-weight: 700; font-size: 22px; letter-spacing: -.02em; color: var(--ink); }
-.edu-seg { margin-left: auto; display: inline-flex; gap: 2px; padding: 3px; background: var(--paper-2); border-radius: var(--r-pill); }
+.edu-seg { margin-left: auto; display: inline-flex; gap: 2px; padding: 3px; background: var(--paper); border-radius: var(--r-pill); }
 .edu-seg button { border: none; background: transparent; padding: 7px 14px; border-radius: var(--r-pill); font-family: var(--font-sans); font-size: 13px; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; color: var(--ink-2); cursor: pointer; transition: background-color .15s, color .15s; }
 .edu-seg button:hover { background: var(--paper-3); color: var(--ink); }
 .edu-seg button[aria-pressed="true"] { background: var(--yellow); color: var(--yellow-ink); }
 
 /* ─── Page head ─── */
-.page-head { padding: 44px var(--gutter) 52px; text-align: left; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 48px; align-items: center; }
-.app-title { font-family: var(--font-display); font-weight: 800; font-size: clamp(2.3rem, 5vw, 3.3rem); letter-spacing: -.025em; line-height: 1.05; color: var(--ink); margin: 0 0 14px; }
+.page-head { padding: 20px var(--gutter) 48px; text-align: left; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 48px; align-items: center; }
+.app-title { font-family: var(--font-display); font-weight: 700; font-size: clamp(2.9rem, 6.4vw, 5.4rem); letter-spacing: -.01em; line-height: 1.05; color: var(--ink); margin: 0 0 14px; }
 .page-head-art { display: block; width: 100%; height: auto; border-radius: var(--r-xl); }
 .edu-lead { font-size: 1.15rem; line-height: 1.6; color: var(--ink-2); margin: 0; }
 
 /* ─── Section band ─── */
 main { flex: 1; display: flex; flex-direction: column; }
-.sec { flex: 1; margin: 0; padding: 52px 0 60px; border-top: 1px solid var(--line); background: var(--paper-2); }
+.sec { flex: 1; margin: 0; padding: 52px 0 64px; border-radius: 60px 60px 0 0; background: var(--paper-2); }
 .sec > .wrap { padding: 0 var(--gutter); }
-.sec-head { display: flex; align-items: center; gap: 14px; margin-bottom: 26px; }
+.sec-head { margin-bottom: 20px; }
 .sec-head h2 { margin: 0; }
-.sec-head::after { content: ""; flex: 1; height: 1px; background: var(--line-2); }
 
-/* ─── Badges and icons ─── */
+/* ─── Icons ─── */
 .ic { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-.badge { flex: none; width: 34px; height: 34px; border-radius: var(--r-sm); display: inline-grid; place-items: center; }
-.badge-lg { width: 46px; height: 46px; border-radius: var(--r-md); }
-.badge-lg .ic { width: 24px; height: 24px; }
-.tone-ink { background: var(--ink); color: var(--yellow); }
-.tone-grape { background: var(--grape-soft); color: var(--grape-ink); }
-.tone-blue { background: var(--blue-soft); color: var(--blue-ink); }
-.tone-green { background: var(--green-soft); color: var(--green-ink); }
 
 /* ─── Lab cards ─── */
 /* The lab cards always fill the full width, in line with the comic tile above. */
@@ -276,35 +304,31 @@ main { flex: 1; display: flex; flex-direction: column; }
   .labs .card:last-child:nth-child(odd) .card-art { max-height: 300px; object-fit: cover; object-position: 50% 60%; }
 }
 @media (max-width: 650px) { .labs { grid-template-columns: minmax(0, 1fr); } }
-.card { background: var(--surface); border: 1px solid var(--line-2); border-radius: var(--r-lg); box-shadow: var(--shadow-sm); overflow: hidden; display: flex; flex-direction: column; }
-.card-art { display: block; width: 100%; height: auto; border-bottom: 1px solid var(--line); }
-.card-head { padding: 14px 22px; background: var(--paper-2); border-bottom: 1px solid var(--line); display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-.tile-h { display: flex; align-items: center; gap: 12px; min-width: 0; }
-.tile-h h3 { margin: 0; font-size: 22px; }
-/* Three cards in a row: a slightly smaller title keeps the lab name on one line. */
-.labs .card-head { padding-inline: 16px; }
-.labs .tile-h { gap: 10px; }
-.labs .tile-h h3 { font-size: 19px; }
-.card-meta { font-family: var(--font-mono); font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3); white-space: nowrap; }
-.card-body { padding: 20px 22px; flex: 1; }
-.card-body p { margin: 0; }
-.card-foot { padding: 14px 22px 18px; border-top: 1px dashed var(--line-2); }
+.card { background: var(--tint) var(--grain); border-radius: var(--r-xl); overflow: hidden; display: flex; flex-direction: column; }
+.card-art { display: block; width: 100%; height: auto; }
+.card-head { padding: 20px 24px 0; }
+.card-head h3 { margin: 0; font-size: 24px; }
+.card-meta { display: block; margin-bottom: 4px; font-weight: 700; font-size: 15px; color: var(--ink-2); }
+.card-body { padding: 8px 24px 0; flex: 1; }
+.card-body p { margin: 0; color: var(--ink); }
+.card-foot { padding: 18px 24px 26px; }
 .edu-btn { display: inline-flex; align-items: center; gap: 8px; font-family: var(--font-display); font-weight: 600; font-size: 16px; text-decoration: none; background: var(--yellow); color: var(--on-primary); border-radius: var(--r-pill); padding: 12px 22px; box-shadow: var(--shadow-primary); transition: background-color .15s; }
 .edu-btn:hover { background: var(--yellow-600); }
 
 /* ─── Comic tile: one wide card above the labs ─── */
-.comic { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); margin-bottom: 44px; }
+.comic { --tint: #D5C7EC; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); margin-bottom: 44px; }
 .comic-art { display: block; width: 100%; height: 100%; min-height: 260px; max-height: 340px; object-fit: cover; object-position: 60% 50%; }
-.comic-text { display: flex; flex-direction: column; min-width: 0; }
+.comic-text { display: flex; flex-direction: column; justify-content: center; min-width: 0; padding: 0 12px; }
+.comic .card-head h3 { font-size: clamp(28px, 3vw, 40px); }
+.comic .card-body { flex: none; }
 
 @media (max-width: 768px) {
   .page-head { padding: 28px var(--gutter) 32px; grid-template-columns: 1fr; gap: 24px; }
   .comic { grid-template-columns: 1fr; }
   .comic-art { min-height: 0; max-height: 240px; }
+  .comic-text { padding: 0; }
   .sec { padding: 36px 0 44px; }
-  .sec-head { flex-wrap: wrap; }
-  .sec-head h2 { flex: 1; min-width: 0; }
-  .sec-head::after { flex: 1 0 100%; }
+  .sec { border-radius: 36px 36px 0 0; }
 }
 </style>
 </head>
@@ -333,11 +357,8 @@ main { flex: 1; display: flex; flex-direction: column; }
       <img class="comic-art" src="art/comic.webp" alt="" width="900" height="774">
       <div class="comic-text">
         <div class="card-head">
-          <span class="tile-h">
-            <span class="badge tone-ink"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7v14"/><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/></svg></span>
-            <h3 data-en="One Bad Can">Jedna zła puszka</h3>
-          </span>
           <span class="card-meta" data-en="Comic">Komiks</span>
+          <h3 data-en="One Bad Can">Jedna zła puszka</h3>
         </div>
         <div class="card-body">
           <p data-en="Matylda starts work at a cannery, and a box with a bulging can lands on her desk. Three AI helpers, one from each lab, show her how to deal with it. A good place to start if you are new here.">Matylda zaczyna pracę w fabryce konserw, a na jej biurko trafia karton z wybrzuszoną puszką. Trzy pomocnice AI, po jednej z każdego laboratorium, pokazują jej, co z tym zrobić. Dobry początek, jeśli jesteś tu pierwszy raz.</p>
@@ -349,21 +370,16 @@ main { flex: 1; display: flex; flex-direction: column; }
     </article>
 
     <div class="sec-head">
-      <span class="badge badge-lg tone-ink"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2v6a2 2 0 0 0 .245.96l5.51 10.08A2 2 0 0 1 18 22H6a2 2 0 0 1-1.755-2.96l5.51-10.08A2 2 0 0 0 10 8V2"/><path d="M6.453 15h11.094"/><path d="M8.5 2h7"/></svg></span>
       <h2 data-en="Labs">Laboratoria</h2>
     </div>
 
     <div class="labs">
       <!-- One <article class="card"> per lab. To add a lab: copy this block, change the
            icon, texts (Polish in the tag, English in data-en) and the link to the lab's folder. -->
-      <article class="card">
+      <article class="card lab-rag">
         <img class="card-art" src="art/card-rag.webp" alt="" width="800" height="533">
         <div class="card-head">
-          <span class="tile-h">
-            <span class="badge tone-grape"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5V19A9 3 0 0 0 21 19V5"/><path d="M3 12A9 3 0 0 0 21 12"/></svg></span>
-            <h3>RAG Lab</h3>
-          </span>
-          <span class="card-meta">PL / EN</span>
+          <h3>RAG Lab</h3>
         </div>
         <div class="card-body">
           <p data-en="Build a small RAG system from a fictional company's documents and watch every step: chunking, vectors, cosine search, the prompt and the answer.">Zbuduj mały system RAG z dokumentów fikcyjnej firmy i zobacz każdy krok: podział na fragmenty, wektory, wyszukiwanie cosinusowe, prompt i odpowiedź.</p>
@@ -372,14 +388,10 @@ main { flex: 1; display: flex; flex-direction: column; }
           <a class="edu-btn" href="rag-lab/"><span data-en="Open the lab">Otwórz laboratorium</span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></a>
         </div>
       </article>
-      <article class="card">
+      <article class="card lab-agent">
         <img class="card-art" src="art/card-agent.webp" alt="" width="800" height="533">
         <div class="card-head">
-          <span class="tile-h">
-            <span class="badge tone-blue"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8V4H8"/><rect width="16" height="12" x="4" y="8" rx="2"/><path d="M2 14h2"/><path d="M20 14h2"/><path d="M15 13v2"/><path d="M9 13v2"/></svg></span>
-            <h3>Service Agent Lab</h3>
-          </span>
-          <span class="card-meta">PL / EN</span>
+          <h3>Service Agent Lab</h3>
         </div>
         <div class="card-body">
           <p data-en="Watch from the inside how an AI agent handles a customer request: which company systems it queries, which tools it uses, what comes back, and when it asks a human for approval.">Zobacz od środka, jak agent AI obsługuje zgłoszenie klienta: które systemy firmy odpytuje, jakich narzędzi używa, co dostaje w odpowiedzi i kiedy prosi człowieka o zgodę.</p>
@@ -388,14 +400,10 @@ main { flex: 1; display: flex; flex-direction: column; }
           <a class="edu-btn" href="agent-lab/"><span data-en="Open the lab">Otwórz laboratorium</span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></a>
         </div>
       </article>
-      <article class="card">
+      <article class="card lab-vision">
         <img class="card-art" src="art/card-vision.webp" alt="" width="800" height="533">
         <div class="card-head">
-          <span class="tile-h">
-            <span class="badge tone-green"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg></span>
-            <h3>RYBEX Vision Lab</h3>
-          </span>
-          <span class="card-meta">PL / EN</span>
+          <h3>RYBEX Vision Lab</h3>
         </div>
         <div class="card-body">
           <p data-en="Build a camera quality-control system for a fish cannery: collect and label photos of tins, train a real image model in your browser, test it and run it on a 3D production line.">Zbuduj kamerową kontrolę jakości dla fabryki konserw rybnych: zbierz i opisz zdjęcia puszek, wytrenuj prawdziwy model obrazu w przeglądarce, przetestuj go i uruchom na linii produkcyjnej 3D.</p>

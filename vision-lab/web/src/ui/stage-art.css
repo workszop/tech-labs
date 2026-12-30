@@ -1,6 +1,6 @@
 /* The illustration sits in the top right corner of the stage heading; the heading keeps clear of it. */
 .stage-head:has(.stage-art) { position: relative; padding-right: 184px; min-height: 172px; justify-content: center; }
-.stage-art { position: absolute; top: 0; right: 0; width: 152px; height: 152px; border-radius: var(--r-lg); }
+.stage-art { position: absolute; top: 0; right: 0; width: 152px; height: 152px; border-radius: var(--r-xl); }
 @media (max-width: 700px) {
   .stage-head:has(.stage-art) { padding-right: 0; min-height: 0; }
   .stage-head:has(.stage-art) h1 { padding-right: 96px; min-height: 84px; display: flex; align-items: center; }

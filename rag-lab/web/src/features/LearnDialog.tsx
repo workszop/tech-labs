@@ -70,9 +70,9 @@ function CosineDemo() {
   return (
     <div className="flex items-center gap-4 rounded-lg border border-hairline bg-subtle p-3">
       <svg viewBox="0 0 150 110" className="h-28 w-40 shrink-0">
-        <line x1={cx} y1={cy} x2={cx + r} y2={cy} stroke="#177AA8" strokeWidth="3" strokeLinecap="round" />
-        <line x1={cx} y1={cy} x2={cx + r * Math.cos(rad)} y2={cy - r * Math.sin(rad)} stroke="#7A5AC2" strokeWidth="3" strokeLinecap="round" />
-        <path d={`M ${cx + 22} ${cy} A 22 22 0 0 0 ${cx + 22 * Math.cos(rad)} ${cy - 22 * Math.sin(rad)}`} fill="none" stroke="#625B53" />
+        <line x1={cx} y1={cy} x2={cx + r} y2={cy} stroke="#1C6894" strokeWidth="3" strokeLinecap="round" />
+        <line x1={cx} y1={cy} x2={cx + r * Math.cos(rad)} y2={cy - r * Math.sin(rad)} stroke="#6B47B0" strokeWidth="3" strokeLinecap="round" />
+        <path d={`M ${cx + 22} ${cy} A 22 22 0 0 0 ${cx + 22 * Math.cos(rad)} ${cy - 22 * Math.sin(rad)}`} fill="none" stroke="#64546F" />
       </svg>
       <div className="flex-1 text-sm text-foreground">
         <input type="range" min={0} max={180} value={angle} onChange={(e) => setAngle(Number(e.target.value))} className="w-full accent-foreground" aria-label={tx.angleAria} />

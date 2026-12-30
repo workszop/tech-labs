@@ -2,7 +2,7 @@
 """Builds comic/index.html (Polish) and comic/en/index.html (English) from pages.py. Run: python3 comic/src/build.py
 
 One row of panels per 16:9 screen on a laptop, a scrolling column on a phone. The interface (bar, titles, cards, buttons)
-follows the edulab look of the labs index; the hand-lettered fonts are only for what is drawn: bubbles, signs, the notebook.
+follows the Painted paper look of the labs index; the hand-lettered fonts are only for what is drawn: bubbles, signs, the notebook.
 """
 import importlib, json, os, re, sys
 from pathlib import Path
@@ -11,19 +11,19 @@ sys.path.insert(0,str(Path(__file__).parent))
 import pages as B
 OUT=Path(__file__).parent.parent
 EXTRA='''
-:root{--ink:#1C1917;--ink-2:#44403C;--stone:#F5F3F0;--line:#C9C2B7;--yellow:#FFD500}
+:root{--ink:#35263F;--ink-2:#51415C;--stone:#FBEEE5;--line:#E3CCBC;--yellow:#F6C445}
 body{background:var(--stone);color:var(--ink);font-family:Grandstander,sans-serif}
-.k{--ac:#1C1917}.g{--ac:#7A5AC2}.n{--ac:#177AA8}.z{--ac:#078342}
-.page{background:#fff}h2{font-family:Outfit,sans-serif;letter-spacing:-.02em}header span{font-family:'IBM Plex Sans',sans-serif;color:var(--ink-2)}
+.k{--ac:#35263F}.g{--ac:#6B47B0}.n{--ac:#1C6894}.z{--ac:#2F6B3C}
+.page{background:#FFFDF9}h2{font-family:Grandstander,sans-serif;letter-spacing:-.02em}header span{font-family:Nunito,sans-serif;color:var(--ink-2)}
 .c{background:#ffe98f}.hand{color:#3b2a63}.cover h1{color:var(--ink)}
-.foot{font-family:'IBM Plex Sans',sans-serif}.foot>div{background:var(--stone);border:1px solid var(--line);color:var(--ink-2);font-weight:400}.foot b{font-family:Outfit,sans-serif;font-weight:700}
-.foot a{background:var(--yellow);color:var(--ink);border-radius:999px;font-family:Outfit,sans-serif;font-weight:600;padding:13u 26u}.foot a:hover{background:#F0C800}
-.end{font-family:'IBM Plex Sans',sans-serif;font-weight:400;color:var(--ink-2)}.end a{color:#177AA8}
-nav{background:#fff;border:0;font-family:'IBM Plex Sans',sans-serif;gap:4px}
-nav a,nav button{font:600 15px/1 'IBM Plex Sans',sans-serif;color:var(--ink-2);border:1px solid transparent;border-radius:999px;padding:11px 13px}
-nav a:hover,nav button:hover{background:#EAE6E0;color:var(--ink)}nav a.on{background:var(--yellow);color:var(--ink)}nav button{border-color:#857C69}nav button:disabled{opacity:.45;cursor:default}
+.foot{font-family:Nunito,sans-serif}.foot>div{background:var(--stone);border:1px solid var(--line);color:var(--ink-2);font-weight:400}.foot b{font-family:Grandstander,sans-serif;font-weight:700}
+.foot a{background:var(--yellow);color:var(--ink);border-radius:999px;font-family:Grandstander,sans-serif;font-weight:600;padding:13u 26u}.foot a:hover{background:#EAB42F}
+.end{font-family:Nunito,sans-serif;font-weight:400;color:var(--ink-2)}.end a{color:#1C6894}
+nav{background:#FFFDF9;border:0;font-family:Nunito,sans-serif;gap:4px}
+nav a,nav button{font:600 15px/1 Nunito,sans-serif;color:var(--ink-2);border:1px solid transparent;border-radius:999px;padding:11px 13px}
+nav a:hover,nav button:hover{background:#F6E6DA;color:var(--ink)}nav a.on{background:var(--yellow);color:var(--ink)}nav button{border-color:#83718C}nav button:disabled{opacity:.45;cursor:default}
 nav #next{background:var(--yellow);border-color:var(--yellow);color:var(--ink)}
-nav .home{display:flex;align-items:center;gap:4px;padding:0 12px 0 2px;font:700 19px/1 Outfit,sans-serif;letter-spacing:-.02em;color:var(--ink)}nav .home img{width:42px;height:42px}
+nav .home{display:flex;align-items:center;gap:4px;padding:0 12px 0 2px;font:700 19px/1 Grandstander,sans-serif;letter-spacing:-.02em;color:var(--ink)}nav .home img{width:42px;height:42px}
 .langs{display:flex;gap:2px;padding:3px;background:var(--stone);border-radius:999px}.langs a{padding:8px 12px;font-size:13px}
 :focus-visible{outline:3px solid transparent;box-shadow:0 0 0 2px #fff,0 0 0 5px var(--ink)}
 @media screen and (min-width:701px),print{
@@ -35,7 +35,7 @@ main{height:calc(100vh - 58px);display:grid;place-items:center}
 .slide .row{margin:0;justify-content:center;gap:20u}.slide .p{--u:calc(var(--s)*.987)}.slide.full .p{--u:calc(var(--s)*.93)}.slide.full{gap:8u}
 .slide .foot{--u:calc(var(--s)*.84);grid-template-columns:4fr 6fr}.foot>div{padding:14u 24u}.foot b{margin-bottom:2u}.foot .turn{display:grid;grid-template-columns:1fr auto;column-gap:20u;align-items:center}.foot .turn a{grid-column:2;grid-row:1/3;margin:0;text-align:center}
 .slide.on.cover{display:block;padding:0}.cover img{object-position:50% 60%}.cover h1,.cover p{left:80u;right:auto;text-align:left}.cover h1{top:200u;font-size:112u;line-height:1.02}.cover p{top:470u;font-size:46u}
-nav{position:fixed;top:auto;bottom:0;left:0;right:0;height:58px;flex-wrap:nowrap;border-top:1px solid var(--line);padding:6px 14px}nav .home{margin-right:auto}.langs{margin-left:auto}#cnt{min-width:66px;text-align:center;font:500 14px 'IBM Plex Sans',sans-serif}
+nav{position:fixed;top:auto;bottom:0;left:0;right:0;height:58px;flex-wrap:nowrap;border-top:1px solid var(--line);padding:6px 14px}nav .home{margin-right:auto}.langs{margin-left:auto}#cnt{min-width:66px;text-align:center;font:500 14px Nunito,sans-serif}
 }
 @media screen and (min-width:701px) and (max-width:960px){#fs,nav .home span{display:none}}
 @media screen and (max-width:700px){nav button,#cnt,nav .home span{display:none}nav{flex-wrap:nowrap;gap:0;padding:4px 6px;border-bottom:1px solid var(--line)}nav a{padding:12px 10px}nav .home{padding:0 2px;margin-right:auto}.langs{margin-left:auto}.langs a{padding:9px 9px}
@@ -76,11 +76,11 @@ def build(lang):
     title=tr('Jedna zła puszka – komiks Tech Labs'); desc=tr('Komiks o pierwszym dniu Matyldy w fabryce konserw i o trzech pomocnicach AI z laboratoriów Tech Labs.')
     doc=f'''<!doctype html>
 <html lang="{lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>{title}</title><meta name="description" content="{desc}"><meta name="theme-color" content="#FFD500">
+<title>{title}</title><meta name="description" content="{desc}"><meta name="theme-color" content="#F6C445">
 <!-- Generated by comic/src/build.py: edit comic/src, not this file. -->
 <link rel="icon" type="image/png" href="{B.ART}edulab-mark-ink.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@700&family=Grandstander:wght@500..800&family=IBM+Plex+Sans:wght@400;500;600&family=Outfit:wght@600;700;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@700&family=Grandstander:wght@500..800&family=Nunito:wght@400;500;600;700&display=swap">
 <style>{B.conv(B.CSS+EXTRA)}</style></head><body>
 {B.conv(nav+"<main>"+chr(10).join(secs)+"</main>")}
 <script>{js}</script></body></html>

@@ -1,3 +1,4 @@
+import face from '@/assets/face.webp'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { ArrowLeft, ArrowRight, BookOpen, Check, ChevronDown, Coins, Eye, Download, FileSearch, Filter, Flag, FlaskConical, FolderTree, GitCompare, Map as MapIcon, Scissors, ShieldAlert, Stethoscope, Tag, Trash2, Wrench } from 'lucide-react'
 import { Button } from '@/components/ui/button'
@@ -503,15 +504,16 @@ export function StepStrip() {
       data-guide-step={c.id ?? 'closing'}
       data-done={c.done}
       data-compact={compact}
-      className="shrink-0 border-b bg-background px-2 py-1.5 sm:px-4"
+      className="shrink-0 px-2 py-1.5 sm:px-4"
     >
       {/* Read out when the step changes: its count and title. */}
       <div className="sr-only" aria-live="polite" aria-atomic="true" data-testid="step-announce">
         {countText(c)}: {c.closing ? c.tx.closingTitle : c.text!.title}
       </div>
-      <div className="mx-auto max-w-[72rem] rounded-xl border-2 border-[var(--yellow)] bg-card px-3 py-2 sm:px-4">
+      <div className="mx-auto paint-note max-w-[72rem] rounded-xl px-3 py-2 sm:px-4">
         {compact ? (
           <div className="flex items-center gap-3">
+            <img src={face} alt="" width={200} height={200} className="paint-face size-11 max-sm:hidden" />
             <div className="min-w-0 flex-1">
               <StepHead c={c} count compact headingRef={heading} />
               {/* The step was finished in the chat here; its expected result is in the card, often out of view. */}
@@ -546,6 +548,7 @@ export function StepStrip() {
           </div>
         ) : (
           <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:gap-4">
+            <img src={face} alt="" width={200} height={200} className="paint-face size-11 max-sm:hidden" />
             <div className="min-w-0 flex-1 space-y-1.5">
               <StepHead c={c} count headingRef={heading} />
               {c.closing ? (
@@ -647,7 +650,7 @@ function StepCard({ c, face, move }: { c: Current; face: 'students' | 'tech'; mo
       data-testid="guide-step-card"
       data-guide-step={c.id ?? 'closing'}
       data-done={c.done}
-      className="overflow-hidden rounded-xl border-2 border-[var(--yellow)] bg-card shadow-sm"
+      className="paint-note overflow-hidden rounded-xl"
     >
       <div className="border-b border-hairline bg-subtle px-4 py-2.5"><StepHead c={c} /></div>
       <div className="space-y-3 px-4 py-3">

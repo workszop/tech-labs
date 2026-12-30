@@ -62,7 +62,7 @@ export function ConfirmationCard({ item, live, cost, customers, products, onDeci
       ref={ref}
       tabIndex={-1}
       aria-label={tx.title}
-      className="@container overflow-hidden rounded-lg border border-border bg-card shadow-sm"
+      className="@container paint-note overflow-hidden rounded-xl"
       data-testid="confirmation-card"
       data-state={state}
     >
@@ -85,10 +85,10 @@ export function ConfirmationCard({ item, live, cost, customers, products, onDeci
       <div className="flex flex-wrap items-center justify-end gap-2 border-t border-dashed border-border px-3 py-2">
         {pending ? (
           <>
-            <Button variant="outline" size="sm" onClick={() => decide(false)} data-testid="confirm-reject">
+            <Button variant="danger" size="sm" onClick={() => decide(false)} data-testid="confirm-reject">
               <X /> {tx.reject}
             </Button>
-            <Button size="sm" onClick={() => decide(true)} data-testid="confirm-approve">
+            <Button size="sm" className="bg-ok text-white hover:bg-foreground" onClick={() => decide(true)} data-testid="confirm-approve">
               <Check /> {tx.approve}
             </Button>
           </>

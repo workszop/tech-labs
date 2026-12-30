@@ -1,0 +1,64 @@
+/* ============================================================
+   "Painted paper": the look of the Tech Labs comic, shared by RAG Lab, Service Agent Lab and RYBEX Vision Lab.
+   Loaded after each lab's own stylesheet. It re-points the edulab tokens (colours, fonts, radii, shadows) and adds
+   a few shape rules; components keep reading the same token names.
+   The lab is chosen by <html data-lab="rag | agent | vision">: every lab has the pastel of its robot.
+   The labs index (index.html) and the comic (comic/src/build.py) carry the same values inline.
+
+   Contrast: ink, ink-2 and ink-3 pass 4.5:1 on the wash, on every paper step and on the note; line-strong passes 3:1.
+   ============================================================ */
+:root {
+  --font-display: 'Grandstander', 'Nunito', system-ui, sans-serif;
+  --font-sans: 'Nunito', system-ui, -apple-system, sans-serif;
+
+  --ink: #35263F; --ink-2: #51415C; --ink-3: #64546F;
+  --paper: #FFFDF9; --surface: #FFFDF9;
+  --line-strong: #83718C;
+
+  --yellow: #F6C445; --yellow-600: #EAB42F; --yellow-soft: #F6C445; --yellow-ink: #35263F; --on-primary: #35263F;
+  --blue: #3F87B0; --blue-600: #1C6894; --blue-soft: #1C6894; --blue-ink: #FFFDF9;
+  --green: #4E8F55; --green-600: #2F6B3C; --green-soft: #2F6B3C; --green-ink: #FFFDF9;
+  --red: #CF5245; --red-600: #B23A2E; --red-soft: #B23A2E; --red-ink: #FFFDF9;
+  --grape: #6B47B0; --grape-soft: #6B47B0; --grape-ink: #FFFDF9;
+  --success: var(--green); --success-soft: var(--green-soft); --success-ink: var(--green-ink);
+  --warning: var(--yellow); --warning-soft: var(--yellow); --warning-ink: var(--yellow-ink);
+  --danger: var(--red); --danger-soft: var(--red-soft); --danger-ink: var(--red-ink);
+  --info: var(--blue); --info-soft: var(--blue-soft); --info-ink: var(--blue-ink);
+
+  /* the paper note on which a robot speaks */
+  --note: #FCE7AE;
+
+  --r-xs: 7px; --r-sm: 12px; --r-md: 18px; --r-lg: 24px; --r-xl: 30px;
+  --shadow-sm: 0 0 0 transparent;
+  --shadow-md: 0 6px 18px rgba(53, 38, 63, .14);
+  --shadow-lg: 0 16px 40px rgba(53, 38, 63, .18);
+  --shadow-primary: 0 0 0 transparent;
+
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .25 0 0 0 0 .3 0 0 0 .13 0'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+/* wash: the page; paper-2 / paper-3: wells inside white cards; accent: headings and the current place */
+html[data-lab='rag']    { --wash: #ECD9F3; --paper-2: #F7EEFA; --paper-3: #EFE1F5; --line: #EADBF0; --line-2: #DDC8E6; --lab: #6B47B0; }
+html[data-lab='agent']  { --wash: #CFE4EF; --paper-2: #EAF4F9; --paper-3: #DBEAF2; --line: #D6E6EF; --line-2: #BDD5E2; --lab: #1C6894; }
+html[data-lab='vision'] { --wash: #D6E8CB; --paper-2: #EEF6E8; --paper-3: #E0EDD7; --line: #DBE9D1; --line-2: #C3D9B6; --lab: #2F6B3C; }
+
+body, body.edu { background: var(--wash) var(--grain); }
+h1, h2, h3 { letter-spacing: -.005em; }
+/* Labels in small capitals become plain bold words: the comic never shouts. */
+.uppercase.font-mono { font-family: var(--font-sans); font-weight: 700; letter-spacing: 0; text-transform: none; }
+.uppercase.font-mono:is(.text-\[10px\], .text-\[10\.5px\], .text-\[11px\]) { font-size: 12px; }
+
+/* Page shells let the wash through; headers and tab rows lie on it without a rule. */
+.bg-background { background-color: transparent; }
+.paint-bar { background: transparent; border-color: transparent; }
+.paint-pane { background: var(--surface); border-radius: var(--r-xl); overflow: hidden; }
+
+/* Card heads: no strip, the title in the colour of the lab. */
+.border-b.bg-subtle { background-color: transparent; border-color: transparent; }
+/* padding: the letters of Grandstander sit high in their line box */
+.border-b.bg-subtle :is(h2, h3) { color: var(--lab); padding-top: .18em; }
+
+/* The robot's note: pale yellow paper, main button in ink so that it stands out on yellow. */
+.paint-note { background: var(--note); border-color: transparent; }
+.paint-note button.bg-primary { background-color: var(--ink); color: var(--paper); }
+.paint-note button.bg-primary:hover { background-color: var(--ink-2); }
+.paint-face { flex: none; border-radius: 50%; object-fit: cover; user-select: none; }

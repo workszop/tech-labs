@@ -29,7 +29,7 @@ function useIsDesktop() {
   return desk
 }
 
-const Handle = () => <Separator className="w-px bg-border transition-colors data-[separator=hover]:bg-foreground data-[separator=active]:bg-foreground" />
+const Handle = () => <Separator className="mx-1 w-1 rounded-full bg-transparent transition-colors data-[separator=hover]:bg-foreground data-[separator=active]:bg-foreground" />
 
 export default function App() {
   const status = useStore((s) => s.auth.status)
@@ -58,12 +58,12 @@ export default function App() {
             <Banners />
             {(desktop || mobileTab === 'chat') && <ModelNotice />}
             {desktop ? (
-              <Group orientation="horizontal" className="min-h-0 flex-1">
-                <Panel defaultSize="30" minSize="320px" maxSize="50" className="bg-card">{systems}</Panel>
+              <Group orientation="horizontal" className="min-h-0 flex-1 px-3 pb-3 pt-2">
+                <Panel defaultSize="30" minSize="320px" maxSize="50" className="paint-pane">{systems}</Panel>
                 <Handle />
-                <Panel defaultSize="41" minSize="360px">{workspace}</Panel>
+                <Panel defaultSize="41" minSize="360px" className="paint-pane">{workspace}</Panel>
                 <Handle />
-                <Panel defaultSize="29" minSize="320px" maxSize="42" className="bg-card">{chat}</Panel>
+                <Panel defaultSize="29" minSize="320px" maxSize="42" className="paint-pane">{chat}</Panel>
               </Group>
             ) : (
               <>

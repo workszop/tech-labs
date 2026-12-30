@@ -49,7 +49,7 @@ export function PartsBar() {
     <div className="relative shrink-0">
       {/* `relative`: the screen-reader texts (absolutely positioned) stay inside the bar's own scroll box; without it,
           a mark far to the right in a narrow window widened the whole page. */}
-      <nav ref={nav} onScroll={measure} aria-label={tx.partsAria} className="scroll-thin relative flex shrink-0 gap-1 overflow-x-auto border-b bg-card px-2 py-1.5 sm:px-4" data-testid="parts-bar">
+      <nav ref={nav} onScroll={measure} aria-label={tx.partsAria} className="scroll-thin relative flex shrink-0 gap-1 overflow-x-auto border-b paint-bar px-2 py-1.5 sm:px-4" data-testid="parts-bar">
         {PARTS.map((id, i) => {
           const active = id === current
           const mark = marks[i]
@@ -62,7 +62,7 @@ export function PartsBar() {
               data-step-here={id === stepHere || undefined}
               className={cn(
                 'flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl px-3 py-1.5 text-[13px] transition-colors cursor-pointer',
-                active ? 'bg-primary font-semibold text-primary-foreground' : 'text-[var(--ink-2)] hover:bg-muted',
+                active ? 'bg-card font-semibold text-query' : 'text-[var(--ink-2)] hover:bg-muted',
               )}
             >
               <span>{tx.parts[id]}</span>
@@ -74,7 +74,7 @@ export function PartsBar() {
               )}
               {mark && (
                 <>
-                  <span aria-hidden="true" className={cn('rounded-full px-1.5 py-px font-mono text-[10.5px] tabular-nums', active ? 'bg-card text-foreground' : 'bg-subtle text-foreground')} data-testid={`mark-${id}`}>
+                  <span aria-hidden="true" className={cn('rounded-full px-1.5 py-px font-mono text-[10.5px] tabular-nums', active ? 'bg-muted text-foreground' : 'bg-subtle text-foreground')} data-testid={`mark-${id}`}>
                     {mark.short}
                   </span>
                   <span className="sr-only">{`, ${mark.long}`}</span>
@@ -93,7 +93,7 @@ export function PartsBar() {
             tabIndex={-1}
             aria-hidden="true"
             onClick={() => nav.current?.scrollBy({ left: side === 'right' ? 160 : -160, behavior: 'smooth' })}
-            className={cn('absolute inset-y-0 grid w-10 cursor-pointer place-items-center from-card from-60% to-transparent', side === 'right' ? 'right-0 bg-linear-to-l pl-3' : 'left-0 bg-linear-to-r pr-3')}
+            className={cn('absolute inset-y-0 grid w-10 cursor-pointer place-items-center from-[var(--wash)] from-60% to-transparent', side === 'right' ? 'right-0 bg-linear-to-l pl-3' : 'left-0 bg-linear-to-r pr-3')}
             data-testid={`parts-more-${side}`}
           >
             {side === 'right' ? <ChevronRight className="size-5" /> : <ChevronLeft className="size-5" />}

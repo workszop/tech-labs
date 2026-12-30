@@ -55,12 +55,12 @@ function StageNode({ data }: NodeProps<Node<StageData>>) {
 
 // React Flow draws edges and arrowheads in SVG with colours passed from JS: literal edulab hex.
 const EDGE = {
-  idle: '#857C69', // --line-strong
-  done: '#078342', // --green-600
-  doc: '#177AA8', // --blue-600
-  label: '#44403C', // --ink-2
-  labelBg: '#FFFFFF', // --paper
-  dots: '#C9C2B7', // --line-2
+  idle: '#83718C', // --line-strong
+  done: '#2F6B3C', // --green-600
+  doc: '#1C6894', // --blue-600
+  label: '#51415C', // --ink-2
+  labelBg: '#FFFDF9', // --paper
+  dots: '#DDC8E6', // --line-2
 }
 const EDGE_LABEL_STYLE = { fontSize: 10, fontFamily: "'Roboto Mono', ui-monospace, monospace", fill: EDGE.label }
 
@@ -170,7 +170,8 @@ export function PipelineFlow() {
 
   return (
     <div className="flex h-full min-h-0 flex-col">
-      <div className="flex shrink-0 flex-wrap items-center gap-x-2 gap-y-1.5 border-b border-hairline bg-card px-4 py-2.5">
+      <div className="paint-pane mx-3 shrink-0">
+      <div className="flex flex-wrap items-center gap-x-2 gap-y-1.5 border-b border-hairline px-4 py-2.5">
         <h2 className="font-display text-[16px] font-bold leading-tight text-foreground">{tx.title}</h2>
         <span className="text-xs text-muted-foreground">{tx.hint}</span>
         <Explain topic="rag" />
@@ -179,7 +180,7 @@ export function PipelineFlow() {
           <Badge variant="query">{tx.legendAnswering}</Badge>
         </div>
       </div>
-      <div className="relative h-[310px] shrink-0 border-b bg-card">
+      <div className="relative h-[310px]">
         <ReactFlow
           nodes={nodes}
           edges={edges}
@@ -197,6 +198,7 @@ export function PipelineFlow() {
         >
           <Background variant={BackgroundVariant.Dots} gap={18} size={1.5} color={EDGE.dots} />
         </ReactFlow>
+      </div>
       </div>
       <div className="scroll-thin min-h-0 flex-1 overflow-y-auto">
         <StageDetails node={selected} />

@@ -8,6 +8,7 @@
    2. app aliases (data colours, tints, names read by inline SVG / JS)
    3. Tailwind theme remap: existing utilities resolve to edulab tokens
    4. base, focus ring, app component classes
+   The colours and fonts on screen come from packages/web-core/painted.css, loaded after this file.
    Light only: edulab has no dark theme, so there is no dark variant block.
    ============================================================ */
 

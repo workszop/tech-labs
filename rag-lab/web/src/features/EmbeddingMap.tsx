@@ -18,21 +18,21 @@ type PlotlyModule = typeof import('plotly.js-dist-min')
 // Document palette = base, deep, light and deepest steps of the five folder tones
 // (blue, green, berry, ochre, stone), every step >= 3:1 on white. Grape stays reserved for the question.
 const DOC_PALETTE = [
-  '#177AA8', '#078342', '#C6478B', '#9A7B00', '#625B53',
-  '#105A7C', '#055F30', '#8E2F62', '#6B5500', '#44403C',
-  '#1E8FC2', '#00A651', '#D56BA3', '#B08900', '#857C69',
+  '#1C6894', '#2F6B3C', '#C6478B', '#9A7B00', '#64546F',
+  '#105A7C', '#055F30', '#8E2F62', '#6B5500', '#51415C',
+  '#1E8FC2', '#00A651', '#D56BA3', '#B08900', '#83718C',
   '#0B3F57', '#03411F', '#5F1F42', '#4A3B00',
 ]
 const PLOT = {
-  ink: '#1C1917', // --ink: outline of chunks that went into the context, hover label
-  text: '#44403C', // --ink-2: axis titles, legend
-  muted: '#625B53', // --ink-3: tick and point labels
-  grid: '#E0DBD3', // --line
-  paper: '#FFFFFF', // --paper: plot background, marker outlines
-  query: '#7A5AC2', // --grape: the question diamond
-  ok: '#078342', // --green-600: question-to-chunk connections, top-k ring
-  danger: '#C0392B', // threshold ring
-  sans: "'IBM Plex Sans', system-ui, sans-serif",
+  ink: '#35263F', // --ink: outline of chunks that went into the context, hover label
+  text: '#51415C', // --ink-2: axis titles, legend
+  muted: '#64546F', // --ink-3: tick and point labels
+  grid: '#EADBF0', // --line
+  paper: '#FFFDF9', // --paper: plot background, marker outlines
+  query: '#6B47B0', // --grape: the question diamond
+  ok: '#2F6B3C', // --green-600: question-to-chunk connections, top-k ring
+  danger: '#B23A2E', // threshold ring
+  sans: "'Nunito', system-ui, sans-serif",
   mono: "'Roboto Mono', ui-monospace, monospace",
 }
 
